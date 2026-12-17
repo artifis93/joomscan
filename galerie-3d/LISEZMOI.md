@@ -1,0 +1,27 @@
+# Galerie 3D — copie de sauvegarde du projet
+
+Copie de la version **v174** de la galerie, identique à l'artefact Claude
+« Galerie 3D v174 ». L'empreinte SHA-256 de `index.html` est
+`8214fc564a84fa34194a62b73fb365db99565283ab6afa672fa55a0305544c4f`.
+
+## Contenu
+
+| Chemin | Rôle |
+|---|---|
+| `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 1 Mo. |
+| `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
+| `src/` | Les morceaux de code séparés, pour les modifier plus facilement. `base.html` est le cœur du programme. `overlay.html` est l'animation d'ouverture. `ins_block.js` et `real5.js` à `real8.js` sont les ajouts successifs. |
+| `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. |
+| `TESTS.md` | Le rapport du test complet. |
+| `tests/` | La batterie de tests automatiques (`suite.js`, Playwright) et ses images d'essai. Mode d'emploi dans `TESTS.md`. |
+
+## Utilisation
+
+- **Ouvrir la galerie sur votre ordinateur** : double-cliquez sur `index.html`
+  (Chrome ou Edge conseillés). Il faut un accès à Internet pour charger le
+  moteur 3D Babylon.js.
+- **Mettre une exposition sur un site** : ouvrez la galerie, puis cliquez sur
+  « Publier sur un site » et suivez les étapes.
+- **Vos expositions** sont dans les fichiers `.json` créés par le bouton
+  « Enregistrer ». Ils ne font pas partie de cette copie : gardez-les à part,
+  par exemple sur une clé USB ou dans un espace de stockage en ligne.
