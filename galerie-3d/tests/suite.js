@@ -1,13 +1,14 @@
 // Batterie de tests complète de la Galerie 3D — usage : node suite.js <chemin new.html> <profil: desktop|tablet|phone|visitor> [urlVisiteur]
-const {chromium,devices}=require('playwright');const fs=require('fs'),path=require('path');
-const BJS=fs.readFileSync('process.env.BABYLON_JS||require.resolve("babylonjs/babylon.js")');
+const PW=require('playwright'),{devices}=PW;const NAV=process.env.NAVIGATEUR||'chromium';const fs=require('fs'),path=require('path');
+const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
 const QA=__dirname,HTML=path.resolve(process.argv[2]),PROF=process.argv[3]||'desktop',VURL=process.argv[4];
 const R=[];let errs=[];
 const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';try{const r=await fn();det=r===undefined?'':String(r);if(/^ECHEC/.test(det))st='ECHEC'}catch(e){st='ECHEC';det=String(e.message||e).split('\n')[0].slice(0,220)}
   if(errs.length){st=st==='OK'?'ERREUR JS':st;det+=(det?' · ':'')+'erreurs : '+[...new Set(errs)].slice(0,3).join(' | ')}
-  R.push({id,name,st,det,ms:Date.now()-t0});console.log(`[${PROF}] ${id} ${st.padEnd(9)} ${name}${det?' — '+det:''}`)};
+  R.push({id,name,st,det,ms:Date.now()-t0});console.log(`[${PROF}/${NAV}] ${id} ${st.padEnd(9)} ${name}${det?' — '+det:''}`)};
 (async()=>{
- const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ if((PROF==='phone'||PROF==='tablet')&&NAV!=='chromium'){console.log('['+PROF+'] profil tactile : seulement avec NAVIGATEUR=chromium');return}
+ const b=await PW[NAV].launch(NAV==='chromium'&&process.platform==='linux'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});console.log('['+PROF+'] navigateur '+NAV+' '+b.version()+' sur '+process.platform+' '+process.arch);
  const opt=PROF==='phone'?devices['Pixel 7']:PROF==='tablet'?devices['Galaxy Tab S4']:{viewport:{width:1366,height:820}};
  const ctx=await b.newContext({...opt,acceptDownloads:true});const p=await ctx.newPage();
  p.on('pageerror',e=>errs.push(e.message.slice(0,140)));
@@ -31,7 +32,7 @@ const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';tr
   await step('V03','Mode visiteur : œuvres chargées depuis expo.json',async()=>{await W(1500);const n=await ev(()=>works.filter(k=>k.wall>=0).length);return n>=6?n+' œuvres accrochées':'ECHEC : '+n});
   await step('V04','Mode visiteur : pas de sauvegarde automatique ni d’éditeur',async()=>{const a=await ev(()=>!!window._autoS);return !a?'désactivée':'ECHEC : active'});
   await step('V05','Mode visiteur : clic sur un tableau → fiche',async()=>{const L=await proj();if(!L.length)return 'ECHEC : aucun tableau visible';await p.mouse.click(L[0].x,L[0].y);await W(2500);const c=await ev(()=>curW&&curW.id);return c?'tableau visé : '+c:'ECHEC'});
-  await b.close();fs.writeFileSync(path.join(QA,'res_'+PROF+'.json'),JSON.stringify(R,null,1));return}
+  await b.close();fs.writeFileSync(path.join(QA,'res_'+PROF+'_'+NAV+'.json'),JSON.stringify(R,null,1));return}
 
  await step('T02','Ajouter 6 images (fichiers JPG)',async()=>{await p.setInputFiles('#f',[1,2,3,4,5,6].map(i=>path.join(QA,'oeuvre'+i+'.jpg')));for(let i=0;i<40&&await ev(()=>works.length)<6;i++)await W(500);await W(1500);const r=await ev(()=>({n:works.length,h:works.filter(k=>k.wall>=0).length}));return r.n===6?r.h+' / 6 accrochées automatiquement':'ECHEC : '+JSON.stringify(r)});
  await step('T03','Titre / artiste / année de l’exposition',async()=>{await ev(()=>{S.title='Expo QA';S.artist='Artiste Test';S.year='2026';updTitle()});const t=await ev(()=>$('ttl').textContent);return /Expo QA/.test(t)?t:'ECHEC : '+t});
@@ -45,7 +46,7 @@ const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';tr
   await step('M02','Tactile : glisser sur le côté = tourner',async()=>{const a=await ev(()=>cam.rotation.y);const vp=p.viewportSize();await tdrag(vp.width*.3,vp.height*.35,vp.width*.7,vp.height*.35);const c=await ev(()=>cam.rotation.y);return Math.abs(c-a)>.15?'rotation '+((c-a)*57.3).toFixed(0)+'°':'ECHEC'});
   await step('M03','Mobile : anticrénelage réel, pas de filtre de netteté',async()=>{const r=await ev(()=>({s:window._PP&&window._PP.samples,sh:window._PP&&window._PP.sharpenEnabled,dev:DEV}));return r.s>=4&&!r.sh?'appareil '+r.dev+', échantillons '+r.s:'ECHEC '+JSON.stringify(r)});
   await step('M04','Mobile : fluidité mesurée (navigateur de test, rendu logiciel)',async()=>{await W(2000);return Math.round(await ev(()=>eng.getFps()))+' images/s (indicatif : pas de carte graphique ici)'});
-  await b.close();fs.writeFileSync(path.join(QA,'res_'+PROF+'.json'),JSON.stringify(R,null,1));return}
+  await b.close();fs.writeFileSync(path.join(QA,'res_'+PROF+'_'+NAV+'.json'),JSON.stringify(R,null,1));return}
 
  // ---- ordinateur : édition complète ----
  await step('E01','Passer en mode édition et revenir',async()=>{await ev(()=>$('mode').click());await W(1200);const m=await ev(()=>mode);await ev(()=>$('mode').click());await W(1000);const m2=await ev(()=>mode);await ev(()=>$('mode').click());await W(1000);return m==='edit'&&m2==='visit'?'édition ↔ visite OK':'ECHEC '+m+'/'+m2});
@@ -77,5 +78,5 @@ const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';tr
  await step('E14','Publier sur un site : ZIP (index.html + expo.json)',async()=>{await closeAll();await ev(()=>$('pub').click());await W(800);const [d]=await Promise.all([p.waitForEvent('download',{timeout:20000}),clk('#pb_zip')]);const z=path.join(QA,'site_'+PROF+'.zip');await d.saveAs(z);return '« '+d.suggestedFilename()+' » '+Math.round(fs.statSync(z).size/1024)+' Ko'});
  await step('E15','Plein écran (bouton présent et actif)',async()=>{const ok=await ev(()=>typeof fsT==='function'&&!!$('fs'));return ok?'bouton présent (le plein écran réel ne s’active pas sans écran)':'ECHEC'});
  await step('E16','Bilan des erreurs JavaScript pendant toute la session',async()=>'voir colonne erreurs de chaque étape');
- await b.close();fs.writeFileSync(path.join(QA,'res_'+PROF+'.json'),JSON.stringify(R,null,1));
-})().catch(e=>{console.log('FATAL',e.message);fs.writeFileSync(path.join(QA,'res_'+PROF+'.json'),JSON.stringify(R,null,1))});
+ await b.close();fs.writeFileSync(path.join(QA,'res_'+PROF+'_'+NAV+'.json'),JSON.stringify(R,null,1));
+})().catch(e=>{console.log('FATAL',e.message);fs.writeFileSync(path.join(QA,'res_'+PROF+'_'+NAV+'.json'),JSON.stringify(R,null,1))});

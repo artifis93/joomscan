@@ -138,25 +138,36 @@ web, comme sur un vrai site.
 11. Sur téléphone : avancer et tourner en glissant le doigt. Les cadres ne
     scintillent pas.
 
-## Relancer le test automatique
+## Relancer le test automatique (Mac M5, Linux)
 
-Il faut Node.js, puis :
+Le script `tests/lancer-tests.sh` fait tout en une seule commande :
+
+1. il installe Playwright et ses trois navigateurs : Chromium (= Chrome/Edge),
+   Firefox et WebKit (= le moteur de Safari) ;
+2. il lance le test « ordinateur » dans les trois navigateurs ;
+3. il lance les tests téléphone et tablette (simulés dans Chromium) ;
+4. il ouvre le site publié comme un visiteur, dans les trois navigateurs ;
+5. il écrit le bilan dans `tests/resultats/rapport.txt`.
+
+**Sur le Mac**, il faut une fois pour toutes installer Node.js (version LTS,
+sur https://nodejs.org). Ensuite, dans le Terminal :
 
 ```sh
-cd galerie-3d/tests
-npm install playwright babylonjs
-npx playwright install chromium      # ajouter firefox webkit si le réseau le permet
-node suite.js ../index.html desktop   # puis phone, tablet
+git clone -b claude/galerie-3d-analysis-oo7q8q https://github.com/artifis93/joomscan.git
+cd joomscan/galerie-3d/tests
+bash lancer-tests.sh
 ```
 
-Pour le profil `visitor` : décompresser le ZIP créé par le test, le servir en
-HTTP (par exemple `python3 -m http.server 8765`), puis :
+La première fois, l'installation prend quelques minutes (environ 500 Mo de
+navigateurs, rangés dans `~/Library/Caches/ms-playwright`). Le test complet
+dure ensuite de 10 à 20 minutes. Des fenêtres ne s'ouvrent pas : les
+navigateurs tournent en arrière-plan.
 
-```sh
-node suite.js <dossier>/expo3d/index.html visitor http://127.0.0.1:8765/expo3d/index.html
-```
+Options :
 
-Le test peut tourner tel quel sur un Mac ou un PC Windows. C'est le moyen le
-plus simple de couvrir ces systèmes. Pour tester Firefox et WebKit (Safari)
-depuis le serveur Claude, il faudrait autoriser l'hôte `cdn.playwright.dev`
-dans les réglages réseau de l'environnement.
+- `NAVS=webkit bash lancer-tests.sh` : un seul navigateur ;
+- `SANS_INSTALL=1 bash lancer-tests.sh` : sauter l'installation, si elle est
+  déjà faite.
+
+Un test lancé à la main reste possible :
+`NAVIGATEUR=webkit node suite.js ../index.html desktop`.
