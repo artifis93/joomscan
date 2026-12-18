@@ -286,3 +286,11 @@ Test ciblé `tests/rotation-arrondis.js` (Chromium, Linux) : 17/17 OK.
 
 Non-régression : sélection 2D 13/13 + 0 erreur, couleurs-barre 15/15,
 mobilier-2d 11/11.
+
+## v184 — sens de la flèche de rotation
+
+La flèche courbe s'oriente selon le coin survolé (et suit la souris pendant la
+rotation), le creux tourné vers l'objet comme dans Illustrator.
+`tests/rotation-arrondis.js` : 18/18 OK (nouveau contrôle : flèche à 0°, 90°,
+180°, 270° pour les coins haut-gauche, haut-droit, bas-droit, bas-gauche).
+Suite complète bureau : 24/24.

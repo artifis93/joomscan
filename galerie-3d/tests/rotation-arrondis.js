@@ -28,6 +28,7 @@ await p.evaluate(()=>$('pxrotl').click());q=await Q(i2);ok('bouton « vers la ga
 // 2. flèche de rotation dans le coin
 const cor=await p.evaluate(i=>{const q=S.rects[i],P=shapePoly(q),b=bboxOf(P),r=pxc.getBoundingClientRect();return {x:r.left+sx(b.x1)+12,y:r.top+sz(b.z1)-12,cx:r.left+sx((b.x0+b.x1)/2),cy:r.top+sz((b.z0+b.z1)/2)}},i2);
 await p.mouse.move(cor.x,cor.y);await p.waitForTimeout(150);const cur=await p.evaluate(()=>pxc.style.cursor);ok('curseur de rotation près du coin',/url\(/.test(cur),cur.slice(0,40));
+const ca=await p.evaluate(()=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([x,z])=>+(decodeURIComponent(_pxRotCur(sx(x),sz(z),[0,0])).match(/rotate\((\d+)/)||[])[1]));ok('flèche de rotation tournée selon le coin (HG, HD, BD, BG)',JSON.stringify(ca)==='[0,90,180,270]',ca);
 // tourner de ~45° dans le sens horaire (sur l'écran : le coin haut-droit descend)
 const R=Math.hypot(cor.x-cor.cx,cor.y-cor.cy),a0=Math.atan2(cor.y-cor.cy,cor.x-cor.cx);
 await p.mouse.down();for(let k=1;k<=6;k++){const a=a0+(Math.PI/4)*k/6;await p.mouse.move(cor.cx+R*Math.cos(a),cor.cy+R*Math.sin(a))}

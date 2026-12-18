@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="claude:search" content="Galerie d'art virtuelle en 3D : on dessine la salle, on y accroche ses œuvres et on s'y promène. Un catalogue d'espaces prédéfinis (halles, enfilades, salles à piliers) montre des vues intérieures et des maquettes réalistes. Murs blancs, sols en béton ou parquet, verrières.">
-<title>Galerie 3D v183 (test Babylon)</title>
+<title>Galerie 3D v184 (test Babylon)</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:light}html,body{margin:0;height:100%;overflow:hidden;font:14px system-ui,sans-serif;background:#bdbdb8;color:#1d2123}
 #c{position:fixed;top:88px;left:0;width:100%;height:calc(100% - 88px);display:block;outline:none;touch-action:none}
@@ -4444,7 +4444,8 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const RT={d:null};
   const rotZone=(X,Y)=>{if(PX.tool!=='sel'||!PX.ms.length||!PX.lv.sh||PX.mode)return null;const b=bboxOf(PX.ms.flatMap(q=>shapePoly(q))),L=sx(b.x0),R=sx(b.x1),T=sz(b.z1),B=sz(b.z0);
     if(X>=L-3&&X<=R+3&&Y>=T-3&&Y<=B+3)return null;for(const [cx,cy] of [[L,T],[R,T],[L,B],[R,B]]){const d=Math.hypot(X-cx,Y-cy);if(d>8&&d<26)return {b}}return null};
-  const ROTC='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M5 14a8 8 0 0 1 9-9" fill="none" stroke="#fff" stroke-width="4"/><path d="M5 14a8 8 0 0 1 9-9" fill="none" stroke="#000" stroke-width="1.6"/><path d="M12 2l4 3-4 3z M2 12l3 4 3-4z" fill="#000" stroke="#fff" stroke-width=".8"/></svg>')+'") 12 12, alias';
+  const RCC={},rotCur=(X,Y,C)=>{let a=Math.round((Math.atan2(Y-sz(C[1]),X-sx(C[0]))*180/Math.PI+135)/15)*15;a=((a%360)+360)%360;return RCC[a]||(RCC[a]='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g transform="rotate('+a+' 12 12)"><path d="M5 14a8 8 0 0 1 9-9" fill="none" stroke="#fff" stroke-width="4"/><path d="M5 14a8 8 0 0 1 9-9" fill="none" stroke="#000" stroke-width="1.6"/><path d="M12 2l4 3-4 3z M2 12l3 4 3-4z" fill="#000" stroke="#fff" stroke-width=".8"/></g></svg>')+'") 12 12, alias')};
+  window._pxRotCur=rotCur;
   pxc.parentNode.addEventListener('pointerdown',e=>{if(e.target!==pxc||e.button>0||PX.space||document.getElementById('plx').hidden)return;const [X,Y]=XY(e);
     /* rond d'arrondi */
     if(wOn()){const w=widgets().find(w=>Math.hypot(w.X-X,w.Y-Y)<=7);if(w){e.stopPropagation();e.preventDefault();const q=PX.ms[0];if(orLk([q])){orMsg();return}
@@ -4458,9 +4459,9 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     if(WG.d){e.stopPropagation();const D=WG.d,q=D.q,gx=wx(X),gz=wz(Y),d=(gx-D.V[0])*D.b[0]+(gz-D.V[1])*D.b[1],C=corners(q);let r=Math.max(0,D.r0+(d-D.d0)*D.s);r=Math.round(r*100)/100;
       if(D.all)q.cr=q.cr.map((_,i)=>C[i]?Math.min(r,Math.round(C[i].max*100)/100):0);else q.cr[D.i]=C[D.i]?Math.min(r,Math.round(C[D.i].max*100)/100):0;D.r=D.all?r:q.cr[D.i];D.X=X;D.Y=Y;D.n++;pxDraw();return}
     if(RT.d){e.stopPropagation();const D=RT.d;let cw=-(Math.atan2(wz(Y)-D.C[1],wx(X)-D.C[0])-D.a0)/RAD;while(cw>180)cw-=360;while(cw<=-180)cw+=360;cw=e.shiftKey?Math.round(cw/15)*15:Math.round(cw);
-      if(cw!==D.cw){D.cw=cw;D.L.forEach(({q,s})=>{Object.keys(q).forEach(k=>delete q[k]);Object.assign(q,JSON.parse(s));if(cw)rotQ(q,cw,D.C)})}D.X=X;D.Y=Y;pxDraw();return}
+      if(cw!==D.cw){D.cw=cw;D.L.forEach(({q,s})=>{Object.keys(q).forEach(k=>delete q[k]);Object.assign(q,JSON.parse(s));if(cw)rotQ(q,cw,D.C)})}D.X=X;D.Y=Y;pxc.style.cursor=rotCur(X,Y,D.C);pxDraw();return}
   },true);
-  pxc.addEventListener('pointermove',e=>{if(WG.d||RT.d||PX.mode||PX.space)return;const X=e.offsetX,Y=e.offsetY;if(rotZone(X,Y))pxc.style.cursor=ROTC;else if(wOn()&&widgets().some(w=>Math.hypot(w.X-X,w.Y-Y)<=7))pxc.style.cursor='pointer'});
+  pxc.addEventListener('pointermove',e=>{if(WG.d||RT.d||PX.mode||PX.space)return;const X=e.offsetX,Y=e.offsetY;{const z=rotZone(X,Y);if(z){pxc.style.cursor=rotCur(X,Y,[(z.b.x0+z.b.x1)/2,(z.b.z0+z.b.z1)/2]);return}}if(wOn()&&widgets().some(w=>Math.hypot(w.X-X,w.Y-Y)<=7))pxc.style.cursor='pointer'});
   addEventListener('pointerup',()=>{if(WG.d){const D=WG.d;WG.d=null;if(D.n)pxApply();try{pxFill()}catch(_){}pxDraw()}
     if(RT.d){const D=RT.d;RT.d=null;if(D.cw){pxApply()}else D.L.forEach(({q,s})=>{Object.keys(q).forEach(k=>delete q[k]);Object.assign(q,JSON.parse(s))});try{pxFill()}catch(_){}pxDraw()}},true);
 
