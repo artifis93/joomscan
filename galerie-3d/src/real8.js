@@ -1316,10 +1316,11 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     document.body.appendChild(fly);const R=g.w.getBoundingClientRect();fly.style.left=(R.right+4)+'px';fly.style.top=Math.max(6,Math.min(innerHeight-fly.offsetHeight-6,R.top-24))+'px';
     fly.addEventListener('click',e=>{const it=e.target.closest('[data-t]');if(!it)return;show(g,it.dataset.t);close();setTool(it.dataset.t)})};
   window.pxToolFly=id=>{const g=groups.find(x=>x.id===id);if(g)open(g)};
-  groups.forEach(g=>{let tm=0,lp=false;
-    g.w.addEventListener('pointerdown',e=>{if(e.button)return;lp=false;clearTimeout(tm);tm=setTimeout(()=>{lp=true;open(g)},380)});
+  groups.forEach(g=>{let tm=0,lp=false,t0=0;
+    g.w.addEventListener('pointerdown',e=>{if(e.button)return;lp=false;t0=performance.now();clearTimeout(tm);tm=setTimeout(()=>{lp=true;open(g)},380)});
     ['pointerup','pointerleave','pointercancel'].forEach(t=>g.w.addEventListener(t,()=>clearTimeout(tm)));
     g.w.addEventListener('click',e=>{const r=g.w.getBoundingClientRect(),corner=e.clientX-r.left>25&&e.clientY-r.top>25;
+      if(!lp&&t0&&performance.now()-t0>=380&&!e.altKey){clearTimeout(tm);lp=true;open(g)}t0=0;
       if(lp){lp=false;e.stopPropagation();e.preventDefault();return}
       if(corner){e.stopPropagation();e.preventDefault();open(g);return}
       if(e.altKey){e.stopPropagation();e.preventDefault();const i=g.t.indexOf(g.cur),n=g.t[(i+1)%g.t.length];show(g,n);setTool(n)}},true);
@@ -1329,3 +1330,19 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* raccourcis clavier et autres changements d'outil : la famille affiche l'outil actif */
   const _st=setTool;setTool=function(t){const r=_st.apply(this,arguments);try{groups.forEach(g=>{if(g.t.includes(PX.tool)&&g.cur!==PX.tool)show(g,PX.tool)})}catch(_){}return r};
 }}
+
+/* ===== 37. v187 : lignes fines nettes en 3D (pieds de chaises, cadres, plinthes) — lissage MSAA ×4 + FXAA, sans le filtre
+   « netteté » qui accentuait les marches d'escalier ; pleine résolution dès que la caméra s'arrête (la baisse automatique de
+   résolution ne joue plus qu'en mouvement) ===== */
+{const fixPP=()=>{try{const p=window._PP;if(!p)return;const w2=eng.webGLVersion>=2;p.samples=w2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false}catch(e){console.warn('[Galerie3D] lissage',e)}};
+  if(typeof rzPipe==='function'){const _rp=rzPipe;rzPipe=function(){const r=_rp.apply(this,arguments);fixPP();return r}}
+  fixPP();setTimeout(fixPP,1500);
+  window._g3dAA=fixPP;
+  const FULL=()=>{try{return BASE}catch(_){return 1}};
+  let lastMv=performance.now(),px=null;
+  scene.onBeforeRenderObservable.add(()=>{const c=cam.position,r=cam.rotation,k=[c.x,c.y,c.z,r.x,r.y].map(v=>Math.round(v*1000)).join();if(k!==px){px=k;lastMv=performance.now()}});
+  const moving=()=>performance.now()-lastMv<700;window._g3dMoving=moving;
+  const set=eng.setHardwareScalingLevel.bind(eng);
+  eng.setHardwareScalingLevel=function(v){if(!moving()&&v>FULL()+1e-3)return;return set(v)};
+  setInterval(()=>{try{if(!moving()){try{hs=1}catch(_){}if(eng.getHardwareScalingLevel()>FULL()+1e-3)set(FULL())}}catch(_){}},300);
+}

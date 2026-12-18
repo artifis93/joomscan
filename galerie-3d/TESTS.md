@@ -331,3 +331,15 @@ sélection 2D 13/13, mobilier-2d 11/11.
 Non-régression : onglets-plan 18/18 (Mobilier remplace Pathfinder dans la
 liste), rotation-arrondis 18/18, couleurs-barre 15/15, sélection 2D 13/13,
 mobilier-2d 11/11.
+
+## v187 — lignes fines nettes en 3D
+
+Cause des « marches d'escalier » (pieds de chaises, cadres, plinthes) : quand
+l'ordinateur ralentit, la 3D baissait sa résolution (jusqu'à 1/1,8) et ne la
+remontait plus caméra arrêtée ; un filtre de netteté accentuait les bords.
+Maintenant : MSAA ×4 + FXAA, filtre de netteté coupé ; pleine résolution dès que
+la caméra s'arrête, baisse de résolution seulement en mouvement.
+
+`tests/lissage-3d.js` : 6/6 OK. Comparaison v186 / v187 sur une chaise et un
+banc : bords nets en v187. Non-régression : suite complète 24/24,
+mobilier-outils 21/21.
