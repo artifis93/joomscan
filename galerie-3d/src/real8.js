@@ -836,3 +836,20 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
         c.fillStyle=col;c.fillText(t,mx,my+.5);c.textBaseline='alphabetic';c.restore()})})
   }catch(e){console.warn('[Galerie3D] cotes emplacements',e)}};
 }
+
+/* ===== 31. v179 : plan 2D — le mobilier (canapés, bancs, fauteuils, chaises, tables, socles, vitrines, arbres…) dessiné en gris, à sa place et dans son orientation ===== */
+{
+  const fp=c=>{try{if(RZK&&RZK[c.k]){const d=RZD(c);if(d&&d[0]>0&&d[1]>0)return [d[0],d[1]]}}catch(_){}
+    return c.k==='t'?[+c.tw||1,c.sh==='round'?(+c.tw||1):(+c.td||1)]:c.k==='f'?[.72,.8]:[.5,.5]};
+  const round=c=>(c.k==='t'&&c.sh==='round')||c.k==='tr';
+  window.pxFurn=function(cx){if(typeof chairs==='undefined'||!chairs||!chairs.length)return;const ps=PX.v.ps;
+    cx.save();cx.setLineDash([]);cx.lineJoin='round';
+    chairs.forEach(c=>{if(!isFinite(+c.x)||!isFinite(+c.z))return;const [w,d]=fp(c),r=+c.ry||0,co=Math.cos(r),si=Math.sin(r);
+      /* rotation de Babylon autour de Y : x' = x·cos + z·sin ; z' = −x·sin + z·cos */
+      const W=(lx,lz)=>[sx(c.x+lx*co+lz*si),sz(c.z-lx*si+lz*co)];
+      cx.fillStyle='rgba(134,142,150,.55)';cx.strokeStyle='#5c636a';cx.lineWidth=1.2;cx.beginPath();
+      if(round(c)){const C=W(0,0);cx.arc(C[0],C[1],Math.max(2,w/2*ps),0,7)}
+      else{const P=[W(-w/2,-d/2),W(w/2,-d/2),W(w/2,d/2),W(-w/2,d/2)];cx.moveTo(...P[0]);P.slice(1).forEach(q=>cx.lineTo(...q));cx.closePath()}
+      cx.fill();cx.stroke()});
+    cx.restore()};
+}
