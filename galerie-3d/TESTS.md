@@ -242,3 +242,17 @@ Test ciblé `tests/mobilier-2d.js` (Chromium, Linux) : 11/11 OK.
 - cadenas « Plan 3D d'origine » fermé : la pièce ne bouge ni à la souris, ni aux
   flèches du clavier, ni à la flèche blanche, avec un message ; cadenas ouvert :
   elle se déplace.
+
+## v181 — sélection au rectangle, barre du haut, cadenas, cotes des fenêtres
+
+Test ciblé `tests/selection-2d.js` (Chromium, Linux) : 14/14 OK.
+
+- calque « Mobilier » (œil + cadenas) dans la liste des calques ;
+- rectangle de la flèche noire : choisit les meubles et les emplacements de tableaux
+  en plus des formes ; glisser un meuble choisi déplace toute la sélection ;
+- barre du haut : meuble (dimensions, orientation, X/Z), forme (orientation,
+  « verrouillée »), fenêtre (largeur, hauteur, allège, mur, orientation), sélection
+  multiple (« 6 objets choisis · 1 forme · 2 meubles · 3 emplacements ») ;
+- cadenas « Mobilier » : ni la souris ni les flèches ne déplacent un meuble ;
+- cadenas « Formes du plan » : ni une fenêtre ni la pièce ne bougent ;
+- déplacement d'une fenêtre : cotes jusqu'aux emplacements voisins du même mur.

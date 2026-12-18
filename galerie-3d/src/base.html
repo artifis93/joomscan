@@ -64,7 +64,7 @@ kbd{border:1px solid #999;border-radius:4px;padding:2px 7px;font-size:12px}#ab2{
 #plx button:hover:not(:disabled){background:#eef2ff;border-color:#9fb2f0}#plx button:disabled{opacity:.4;cursor:default}
 #plx input[type=number],#plx select{font:inherit;padding:3px 4px;border:1px solid #c4c4c4;border-radius:4px;background:#fff;color:#222;min-width:0}#plx input[type=number]{width:62px}#plx input:disabled,#plx select:disabled{background:#eee}
 #pxtop{flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:#ececec;border-bottom:1px solid #bdbdbd;flex-wrap:nowrap;height:44px;overflow-x:auto;overflow-y:hidden}#pxtop>*{flex:none;white-space:nowrap}
-#pxtop .pxlab{font-size:13px;min-width:92px}#pxtop #pxinfo{color:#666;flex:1 1 40px;min-width:40px;overflow:hidden;text-overflow:ellipsis}#pxtop .sp{flex:none;width:6px}#pxtop .sp.g{flex:none;width:1px;height:22px;background:#c8c8c8;margin:0 2px}
+#pxtop .pxlab{font-size:13px;min-width:92px}#pxtop #pxinfo{color:#444;flex:0 1 auto;min-width:40px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pxtop .sp{flex:none;width:6px}#pxtop .sp.g{flex:none;width:1px;height:22px;background:#c8c8c8;margin:0 2px}
 #pxtop label{display:inline-flex;align-items:center;gap:4px}#pxtw.off{opacity:.45}
 #pxtop .tg[aria-pressed=true],#pxtop .tg.on{background:#dbe4ff;border-color:#7d97ee;color:#1c3aa9}#pxtop .pri{background:#2f4fd8;color:#fff;border-color:#2f4fd8;font-weight:600}#pxtop .pri:hover:not(:disabled){background:#2540b8;border-color:#2540b8}
 #pxmain{flex:1;display:flex;min-height:0}
@@ -1841,7 +1841,7 @@ function doorEnd(sn){if(!sn)return;const g=gapPred(),cnt1=sn.n+(g.gp?1:0);sn.hol
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
 const PU={u:[],r:[]},pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{PU.u.push(pxState());if(PU.u.length>80)PU.u.shift();PU.r=[]};
 const PX={v:{x:0,z:0,ps:40},sel:null,ms:[],mode:null,st:null,dirty:0,tool:'sel',grid:true,mag:true,rul:true,space:false,mx:0,mz:0,mi:false,open:true,la:'sh',
-  lv:{gd:1,sl:1,sh:1,or:1},lk:{gd:0,sl:0,sh:0,im:0,or:1},hv:null,ss:[],sw:-1},pxc=$('plxc'),pxx=pxc.getContext('2d');
+  lv:{gd:1,sl:1,sh:1,or:1,mb:1},lk:{gd:0,sl:0,sh:0,im:0,or:1,mb:0},hv:null,ss:[],sw:-1},pxc=$('plxc'),pxx=pxc.getContext('2d');
 const RUL=22,rd2=v=>Math.round(v*100)/100,fmN=v=>(Math.round(v*100)/100).toString().replace('.',','),
   W_=()=>pxc.clientWidth,H_=()=>pxc.clientHeight,
   sx=x=>W_()/2+(x-PX.v.x)*PX.v.ps,sz=z=>H_()/2-(z-PX.v.z)*PX.v.ps,wx=X=>(X-W_()/2)/PX.v.ps+PX.v.x,wz=Y=>-(Y-H_()/2)/PX.v.ps+PX.v.z;
@@ -2000,11 +2000,11 @@ function pxLayers(){const row=(id,name,o={})=>'<div class="lr'+(PX.la===id?' on'
     (o.lk===undefined?'<i class="ey off"></i>':'<button class="lkb'+(o.lk?' on':'')+'" data-lk="'+id+'" title="'+(o.lk?'Déverrouiller':'Verrouiller')+'">'+(o.lk?IC.lock:IC.lockO)+'</button>')+
     (o.tw?'<button class="tw'+(PX.open?' on':'')+'" data-tw="1">'+IC.open+'</button>':'<span class="tw0"></span>')+(o.th||'<span class="th"></span>')+'<b>'+name+'</b></div>';
   const L=S.layer,sh=[...S.rects].reverse().map(q=>'<div class="lr sub'+(PX.ms.includes(q)?' on':'')+'" data-s="'+S.rects.indexOf(q)+'"><i class="ey off"></i><i class="ey off"></i><span class="tw0"></span><span class="th">'+thumb(q)+'</span><b>'+shName(q)+'</b></div>').join('');
-  $('pxlist').innerHTML=row('gd','Repères',{ey:PX.lv.gd,lk:PX.lk.gd})+row('sl','Emplacements des tableaux',{ey:PX.lv.sl})+
+  $('pxlist').innerHTML=row('gd','Repères',{ey:PX.lv.gd,lk:PX.lk.gd})+row('sl','Emplacements des tableaux',{ey:PX.lv.sl})+row('mb','Mobilier ('+(typeof chairs!=='undefined'&&chairs?chairs.length:0)+')',{ey:PX.lv.mb,lk:PX.lk.mb})+
     row('sh','Formes du plan ('+S.rects.length+')',{ey:PX.lv.sh,lk:PX.lk.sh,tw:1})+(PX.open?sh||'<div class="lr sub emp">Aucune forme : utilisez les outils à gauche</div>':'')+
     row('im',L&&L.src?'Image de fond':'Image de fond (aucune)',{ey:L&&L.src?L.vis!==false:undefined,lk:L&&L.src?PX.lk.im:undefined})+
     row('or',S.orig?'Plan 3D d’origine':'Plan 3D d’origine (aucun)',{ey:S.orig?PX.lv.or:undefined,lk:S.orig?PX.lk.or:undefined});
-  $('pxlcnt').textContent='5 calques'}
+  $('pxlcnt').textContent='6 calques'}
 function lyFill(){const L=S.layer,on=!!(L&&L.src);['lyo','lyw','lyx','lyz','lyr','lymv','lyc','lyd'].forEach(i=>$(i).disabled=!on);$('pxly').classList.toggle('off',!on);
   if(on){$('lyo').value=Math.round((L.op==null?.45:L.op)*100);$('lyw').value=rd2(L.w);$('lyx').value=rd2(L.x);$('lyz').value=rd2(L.z);$('lyr').value=rd2(L.rot||0)}else $('lymv').checked=false}
 const polyArea=P=>Math.abs(PF.area(P)),perim=P=>P.reduce((t,p,i)=>t+Math.hypot(p[0]-P[(i+1)%P.length][0],p[1]-P[(i+1)%P.length][1]),0);
@@ -2129,9 +2129,10 @@ function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; o
 function pxRemove(list){[...list].filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(b)-S.rects.indexOf(a)).forEach(q=>{const k=S.rects.indexOf(q);if(k<0)return;const o=S.rects.slice(0,k).reduce((t,p)=>t+pxN(p),0),n=pxN(q);S.rects.splice(k,1);
     const rm=p=>{if(p.wall>=o&&p.wall<o+n)p.wall=-1;else if(p.wall>=o+n)p.wall-=n};wallHolders().forEach(rm)});if(S.crosses)S.crosses=S.crosses.filter(c=>c.wall>=0)}
 /* v180 : cadenas « Plan 3D d’origine » fermé = la pièce de base ne bouge pas par erreur */
-function orLk(L){return !!(PX.lk&&PX.lk.or&&(L||[]).some(q=>q&&q.base))}
-function orMsg(){PX._orT=0;pxMsg('Pièce d’origine verrouillée : ouvrez le cadenas « Plan 3D d’origine » (Calques) pour la déplacer ou la modifier.',true);PX._orT=Date.now()}
-function pxDelete(){if(PX.ms.some(q=>q.base))pxMsg('La forme de base ne peut pas être supprimée (vous pouvez la modifier).',true);if(!PX.ms.filter(q=>!q.base).length)return;pxSnap();pxRemove(PX.ms);PX.sel=null;PX.ms=[];pxApply();pxFill();pxDraw()}
+function orLk(L){L=(L||[]).filter(Boolean);if(!L.length||!PX.lk)return false;if(PX.lk.sh){PX._lkw='sh';return true}if(PX.lk.or&&L.some(q=>q.base)){PX._lkw='or';return true}return false}
+function shLk(){if(PX.lk&&PX.lk.sh&&PX.ms.length){PX._lkw='sh';orMsg();return true}return false}
+function orMsg(){PX._orT=0;pxMsg(PX._lkw==='sh'?'Calque « Formes du plan » verrouillé : ouvrez son cadenas (Calques) pour déplacer ou modifier les formes.':'Pièce d’origine verrouillée : ouvrez le cadenas « Plan 3D d’origine » (Calques) pour la déplacer ou la modifier.',true);PX._orT=Date.now()}
+function pxDelete(){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de base ne peut pas être supprimée (vous pouvez la modifier).',true);if(!PX.ms.filter(q=>!q.base).length)return;pxSnap();pxRemove(PX.ms);PX.sel=null;PX.ms=[];pxApply();pxFill();pxDraw()}
 function pxCreate(t,x,z,w,d){const q={x,z,w,d,t,th:.3,r:0};if(t==='circle'){q.t='circle'}S.rects.push(q);PX.sel=q;PX.ms=[q];return q}
 const DEFD={rect:[3,2],wall:[3,.2],circle:[2,2],L:[4,4],T:[4,3],Lr:[4,4]};
 /* Indices d'arêtes : on déplace les tableaux avec les murs quand un point est ajouté ou supprimé */
@@ -2144,13 +2145,13 @@ function addVertex(h){pxSnap();const q=h.q;toPoly(q);const P=shapePoly(q),fk=j=>
 function delVertex(q,k){const P=shapePoly(q),c=P.length;if(c<=3){pxMsg('Une forme doit garder au moins 3 points.',true);return false}pxSnap();toPoly(q);
   const fk=j=>{if(j===k)j=(k-1+c)%c;return j>k?j-1:j};if(q.base)baseRemap(fk,c-1);else remapEdges(q,fk,c-1);P.splice(k,1);setPts(q,P);return true}
 /* Pathfinder */
-function pxPath(op){if(PX.ms.some(q=>q.base))pxMsg('La forme de base est ignorée par le Pathfinder.');const L=PX.ms.filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(a)-S.rects.indexOf(b));if(L.length<2){pxMsg('Pathfinder : sélectionnez au moins 2 formes (Maj + clic).',true);return}
+function pxPath(op){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de base est ignorée par le Pathfinder.');const L=PX.ms.filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(a)-S.rects.indexOf(b));if(L.length<2){pxMsg('Pathfinder : sélectionnez au moins 2 formes (Maj + clic).',true);return}
   let res;try{res=PF.run(op,L.map(shapePoly))}catch(e){pxMsg(e.message==='trou'?'Impossible : le résultat contiendrait un trou fermé (anneau). Gardez des formes séparées, ou faites déborder la forme.':'Pathfinder : opération impossible sur ces formes.',true);return}
   res=res.filter(P=>P&&P.length>=3);if(!res.length){pxMsg('Le résultat est vide : aucune modification.',true);return}
   pxSnap();pxRemove(L);const nw=res.map(P=>newPoly(P.slice().reverse()));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();pxFill();pxDraw();
   pxMsg('Pathfinder : '+({u:'union',d:'soustraction',i:'intersection',x:'exclusion'}[op])+' effectuée ('+nw.length+' forme'+(nw.length>1?'s':'')+'). Les tableaux des formes fusionnées sont à replacer.')}
 /* Alignement : sur la sélection (≥ 2 formes), sur l'ensemble du plan ou sur l'origine ; répartition régulière (≥ 3 formes) */
-function pxAlign(m){const L=PX.ms.filter(q=>!q.base),A=S.rects.filter(q=>!q.base);if(!L.length)return;pxSnap();let ref=$('pxref').value;if(ref==='sel'&&L.length<2)ref='all';const bs=ref==='sel'?L:A,o=ref==='org',
+function pxAlign(m){if(shLk())return;const L=PX.ms.filter(q=>!q.base),A=S.rects.filter(q=>!q.base);if(!L.length)return;pxSnap();let ref=$('pxref').value;if(ref==='sel'&&L.length<2)ref='all';const bs=ref==='sel'?L:A,o=ref==='org',
   x0=o?0:Math.min(...bs.map(q=>q.x)),x1=o?0:Math.max(...bs.map(q=>q.x+q.w)),z0=o?0:Math.min(...bs.map(q=>q.z)),z1=o?0:Math.max(...bs.map(q=>q.z+q.d));
   if(/^d/.test(m)){if(L.length<3){PU.u.pop();pxMsg('Répartition : sélectionnez au moins 3 formes.',true);return}const hz=m[1]==='h',cn=m[2]==='c',K=[...L].sort((a,b)=>cn?(hz?a.x+a.w/2-b.x-b.w/2:a.z+a.d/2-b.z-b.d/2):(hz?a.x-b.x:a.z-b.z)),la=K[K.length-1];
     if(cn){const c0=hz?K[0].x+K[0].w/2:K[0].z+K[0].d/2,c1=hz?la.x+la.w/2:la.z+la.d/2;K.forEach((q,i)=>{const c=c0+(c1-c0)*i/(K.length-1);if(hz)q.x=c-q.w/2;else q.z=c-q.d/2})}
@@ -2158,7 +2159,7 @@ function pxAlign(m){const L=PX.ms.filter(q=>!q.base),A=S.rects.filter(q=>!q.base
   else L.forEach(q=>{if(m==='l')q.x=x0;else if(m==='r')q.x=x1-q.w;else if(m==='c')q.x=(x0+x1)/2-q.w/2;else if(m==='t')q.z=z1-q.d;else if(m==='b')q.z=z0;else if(m==='m')q.z=(z0+z1)/2-q.d/2});
   L.forEach(q=>{q.x=rd2(q.x);q.z=rd2(q.z)});pxApply();pxFill();pxDraw()}
 function pxRot(n){if(!PX.ms.length)return;if(orLk(PX.ms)){orMsg();return}pxSnap();PX.ms.forEach(q=>{for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}});pxApply();pxFill();pxDraw()}
-function pxFlip(ax){const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}pxSnap();L.forEach(q=>{if(q.t==='rect'||q.t==='circle')return;toPoly(q);const c=q.P.length;
+function pxFlip(ax){if(shLk())return;const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}pxSnap();L.forEach(q=>{if(q.t==='rect'||q.t==='circle')return;toPoly(q);const c=q.P.length;
     q.P=q.P.map(([u,v])=>ax==='h'?[1-u,v]:[u,1-v]).reverse();
     const rm=p=>{const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,s)=>t+pxN(s),0);if(p.wall>=o&&p.wall<o+c){p.wall=o+((c-2-(p.wall-o))%c+c)%c;p.a=-p.a}};wallHolders().forEach(rm)});pxApply();pxFill();pxDraw()}
 function pxRep(n,dx,dz){const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('La forme de base ne peut pas être dupliquée.',true);return}n=Math.max(1,Math.min(50,n|0||1));pxSnap();let last=[];
@@ -2267,7 +2268,7 @@ pxc.onpointerleave=()=>{if(!PX.mode){PX.mi=false;pxRedraw()}};
 pxc.ondblclick=e=>{if(PX.tool==='hand')pxFit()};
 pxc.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey||!e.shiftKey&&Math.abs(e.deltaX)<1){zoomAt(e.deltaY<0?1.15:1/1.15,e.offsetX,e.offsetY)}else{PX.v.x+=(e.shiftKey?e.deltaY:e.deltaX)/PX.v.ps;pxRedraw()}},{passive:false});
 /* ---- Champs numériques, boutons, panneaux ---- */
-[['pxx','x'],['pxz','z'],['pxw','w'],['pxd','d'],['pxt','th']].forEach(([id,k])=>$(id).onchange=e=>{const r=PX.sel;if(!r||PX.ms.length!==1)return;pxSnap();r[k]=+e.target.value||0;if(r.t==='circle'&&$('pxlk').checked&&(k==='w'||k==='d'))r.w=r.d=r[k];r.w=Math.max(.1,r.w);r.d=Math.max(.1,r.d);r.th=Math.max(.05,r.th||.3);pxApply();pxFill();pxDraw()});
+[['pxx','x'],['pxz','z'],['pxw','w'],['pxd','d'],['pxt','th']].forEach(([id,k])=>$(id).onchange=e=>{const r=PX.sel;if(!r||PX.ms.length!==1)return;if(orLk([r])){orMsg();pxFill();return}pxSnap();r[k]=+e.target.value||0;if(r.t==='circle'&&$('pxlk').checked&&(k==='w'||k==='d'))r.w=r.d=r[k];r.w=Math.max(.1,r.w);r.d=Math.max(.1,r.d);r.th=Math.max(.05,r.th||.3);pxApply();pxFill();pxDraw()});
 document.querySelectorAll('#plx [data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 document.querySelectorAll('#plx [data-al]').forEach(b=>b.onclick=()=>pxAlign(b.dataset.al));
 document.querySelectorAll('#plx [data-pf]').forEach(b=>b.onclick=()=>pxPath(b.dataset.pf));
