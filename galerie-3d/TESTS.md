@@ -256,3 +256,16 @@ Test ciblé `tests/selection-2d.js` (Chromium, Linux) : 14/14 OK.
 - cadenas « Mobilier » : ni la souris ni les flèches ne déplacent un meuble ;
 - cadenas « Formes du plan » : ni une fenêtre ni la pièce ne bougent ;
 - déplacement d'une fenêtre : cotes jusqu'aux emplacements voisins du même mur.
+
+## v182 — couleurs (nuancier TSL, couleur courante) et barre du haut modifiable
+
+Test ciblé `tests/couleurs-barre.js` (Chromium, Linux) : 15/15 OK.
+
+- Aspect : nuancier + Hex seulement ; double-clic sur une couleur = sélecteur TSL
+  (carré saturation × luminosité, barre de teinte, champs T / S / L / Hex) ;
+  la couleur réglée reste dans le nuancier et s'applique à la forme choisie ;
+- pastille de couleur courante sous les loupes ; les nouvelles formes la prennent ;
+  « Par défaut » la retire ;
+- barre du haut : orientation, X, Z d'un meuble, longueur d'une table, L / P /
+  orientation d'une forme, largeur d'une fenêtre, modifiables au clavier ;
+  champs grisés quand le cadenas est fermé.
