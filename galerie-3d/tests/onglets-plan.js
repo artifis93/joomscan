@@ -16,7 +16,7 @@ const fld=async(lbl,v)=>{await p.evaluate(lbl=>{const l=[...document.querySelect
 // 1. orientation saisie
 const vis=sel=>p.evaluate(s=>{const e=document.querySelector(s);return !!(e&&e.offsetParent!==null&&e.getClientRects().length)},sel);
 const tabs=await p.evaluate(()=>[...document.querySelectorAll('#pxside .gx')].map(g=>g.id+':'+[...g.querySelectorAll('[data-gt]')].map(b=>b.textContent).join(',')));
-ok('3 groupes d\'onglets dans l\'ordre de priorité',JSON.stringify(tabs)===JSON.stringify(['gxA:Propriétés,Aspect,Aligner,Pathfinder','gxC:Calques,Historique,Œuvres,Emplac.','gxB:Ouverture,Fenêtre,Renfoncement,Fond']),tabs);
+ok('3 groupes d\'onglets dans l\'ordre de priorité',JSON.stringify(tabs)===JSON.stringify(['gxA:Propriétés,Aspect,Mobilier,Aligner','gxC:Calques,Historique,Œuvres,Emplac.','gxB:Ouverture,Fenêtre,Renfoncement,Fond']),tabs);
 const ids=await p.evaluate(()=>['pxx','pxsw','pxhex','ptal','ptpf','ptsl','pxdoor','pxwin','pxnich','pxly','pxlist','pxord','pxhl','pxround'].filter(i=>!document.getElementById(i)||!document.getElementById(i).closest('.gxp')));
 ok('tous les réglages sont rangés dans un onglet',ids.length===0,ids);
 const hs=await p.evaluate(()=>[...document.querySelectorAll('#pxside .gxt')].map(b=>b.offsetHeight));ok('chaque barre d\'onglets tient sur une ligne',hs.every(h=>h<32),hs);
@@ -35,7 +35,7 @@ await p.evaluate(()=>setTool('nich'));await p.waitForTimeout(200);ok('outil Renf
 await p.evaluate(()=>setTool('door'));await p.waitForTimeout(200);ok('outil Ouverture → onglet Ouverture',await vis('#pxdoor'));
 await p.evaluate(()=>setTool('slot'));await p.waitForTimeout(200);ok('outil Emplacements → onglet Emplac.',await vis('#ptsl'));
 await p.evaluate(()=>setTool('sel'));
-await p.evaluate(()=>document.querySelector('#plx [data-pt="pf"]').click());await p.waitForTimeout(200);ok('ancien bouton Pathfinder → onglet Pathfinder',await vis('#ptpf'));
+await p.evaluate(()=>document.querySelector('#plx [data-pt="pf"]').click());await p.waitForTimeout(200);ok('ancien bouton Pathfinder → onglet Aligner (Pathfinder dedans)',await vis('#ptpf'));
 await p.click('#gxB .gxc');await p.waitForTimeout(150);ok('groupe replié avec ▾',!(await vis('#gxB .gxb')));
 await p.click('#gxB [data-gt="fond"]');await p.waitForTimeout(150);ok('clic sur un onglet d\'un groupe replié → déplié sur Fond',await vis('#pxly'));
 await p.click('#gxA [data-gt="asp"]');await p.waitForTimeout(150);

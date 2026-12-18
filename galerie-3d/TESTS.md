@@ -310,3 +310,24 @@ Ouverture, Emplacements). Annuler / Rétablir de l'Historique : icônes dessiné
 (E09 ouvre maintenant l'onglet Historique avant de cliquer « Annuler »),
 rotation-arrondis 18/18, couleurs-barre 15/15 (ouvre l'onglet Aspect),
 sélection 2D 13/13, mobilier-2d 11/11.
+
+## v186 — mobilier en couleurs, cible du petit plan, outils regroupés
+
+`tests/mobilier-outils.js` (Chromium, Linux) : 21/21 OK.
+
+- mobilier dessiné par famille et en couleur : chaises et fauteuils marron
+  (dossier plus foncé, accoudoirs), tables et banque d'accueil blanches, canapés
+  et bancs gris foncé (dossier, accoudoirs, coussins), plantes vertes (feuilles),
+  socles et vitrines gris clair, potelets à cordon rouges ; trait de 2 px ;
+- onglet Mobilier (bloc Objet) : couleur de chaque famille réglable (sélecteur
+  TSL), « Choisir » sélectionne la famille, « Couleurs d'origine » ;
+  Pathfinder rejoint l'onglet Aligner ;
+- petit plan d'orientation : mêmes couleurs ; cible 30 px (au lieu de 40) ;
+  clic = caméra au centre de la pièce, ou à la place libre la plus proche ;
+- barre d'outils : 4 familles (formes simples, formes à angles, ouvertures,
+  emplacements), triangle dans le coin, appui long / clic sur le coin /
+  clic droit = menu, Alt+clic = outil suivant, raccourcis clavier conservés.
+
+Non-régression : onglets-plan 18/18 (Mobilier remplace Pathfinder dans la
+liste), rotation-arrondis 18/18, couleurs-barre 15/15, sélection 2D 13/13,
+mobilier-2d 11/11.
