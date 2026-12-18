@@ -539,7 +539,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   setTimeout(()=>{try{buildRoof()}catch(_){}},0)}
 /* ===== 23. v166–v167 : fenêtres dans le plan 2D — trait bleu fin sur le mur, outil « Fenêtre » sous l'outil Ouverture, réglages dans le panneau de droite ===== */
 {const cv=typeof pxc!=='undefined'?pxc:null;if(cv&&!document.getElementById('pxwin')){
-  const WB='#1a6fe0',WS2='#0b4fb8',base=()=>(!S.solid&&S.rects&&S.rects.find(q=>q.base))||null,poly=()=>{const b=base();return b?shapePoly(b):null},n2=v=>String(Math.round(v*100)/100).replace('.',',');
+  const WB='#1a6fe0',WS2='#0b4fb8',base=()=>(!S.solid&&S.rects&&S.rects.find(q=>q.base))||null,poly=()=>{const b=base();return b?shapePoly(b):null},n2=fmN,sigOf=P=>P.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(';');
   const dI=()=>{const P=poly();return P&&S.door?Math.min(S.door.e|0,P.length-1):-1};
   let WS=-1,DR=null,HM=null;const wins=()=>Array.isArray(S.win)?S.win:(S.win=[]),isW=()=>PX.tool==='win';
   const seg=w=>{const P=poly();if(!P)return null;const k=w.e|0;if(k<0||k>=P.length||k===dI())return null;const a=P[k],b=P[(k+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-6,d=[(b[0]-a[0])/L,(b[1]-a[1])/L],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],ww=Math.max(.3,Math.min(+w.w||1.2,L)),lim=Math.max(0,L/2-ww/2),ac=Math.max(-lim,Math.min(lim,+w.a||0));
@@ -596,14 +596,14 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* v169 : les fenêtres restent à leur place quand le contour change (plume, renfoncement…) : position mémorisée en coordonnées du plan ;
      si le mur qui la porte est toujours sur la même ligne, la fenêtre est replacée sur le morceau de mur qui la contient ; sinon elle suit son mur */
   const WC=new WeakMap();let SIG='',NP=0;
-  const sync=()=>{try{const P=poly();if(!P)return;const sig=P.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(';');if(sig===SIG)return;const di=dI(),cnt=P.length;
+  const sync=()=>{try{const P=poly();if(!P)return;const sig=sigOf(P);if(sig===SIG)return;const di=dI(),cnt=P.length;
     wins().forEach(w=>{const c=WC.get(w);if(!c)return;let best=null;P.forEach((a,k)=>{if(k===di)return;const b=P[(k+1)%cnt],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)return;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],par=Math.abs(d[0]*c.d[0]+d[1]*c.d[1]);if(par<.999)return;
         const t=(c.c[0]-a[0])*d[0]+(c.c[1]-a[1])*d[1],off=Math.abs((c.c[0]-a[0])*d[1]-(c.c[1]-a[1])*d[0]);if(off>.02)return;const out=Math.max(0,-t,t-L);if(!best||out<best.out)best={k,t:t-L/2,out}});
       if(best&&best.out<.05){w.e=best.k;w.a=Math.round(best.t*1000)/1000}
       else if(cnt!==NP){let nb=null;P.forEach((a,k)=>{if(k===di)return;const b=P[(k+1)%cnt],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)return;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L];if(Math.abs(d[0]*c.d[0]+d[1]*c.d[1])<.95)return;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=(c.c[0]-m[0])*d[0]+(c.c[1]-m[1])*d[1],tc=Math.max(-L/2,Math.min(L/2,t)),dd=Math.hypot(c.c[0]-m[0]-d[0]*tc,c.c[1]-m[1]-d[1]*tc);if(!nb||dd<nb.dd)nb={k,t:tc,dd}});if(nb){w.e=nb.k;w.a=Math.round(nb.t*1000)/1000}}});
     SIG=sig;NP=cnt}catch(e){console.warn('[Galerie3D] fenêtres sync',e)}finally{memo()}};
   const memo=()=>{wins().forEach(w=>{const g=seg(w);if(g)WC.set(w,{c:[(g.p0[0]+g.p1[0])/2,(g.p0[1]+g.p1[1])/2],d:g.d})})};
-  window._winSync=sync;window._winMemo=()=>{const P=poly();if(P){SIG=P.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(';');NP=P.length}memo()};
+  window._winMemo=()=>{const P=poly();if(P){SIG=sigOf(P);NP=P.length}memo()};
   const _pa=pxApply;pxApply=function(){sync();return _pa.apply(this,arguments)};
   const _pd2=pxDraw;pxDraw=function(){sync();return _pd2.apply(this,arguments)};
   window._winMemo();
@@ -660,7 +660,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   if(!plx.hidden)setTimeout(reset,300);draw()}}
 /* ===== 25. v169 : outil « Renfoncement » (alcôve) dans la barre d'outils du plan — clic sur un mur = renfoncement ; glisser = le déplacer ; largeur / profondeur / sens dans le panneau de droite ; fenêtres et œuvres ne bougent pas ===== */
 {const cv=typeof pxc!=='undefined'?pxc:null;if(cv&&!document.getElementById('pxnich')){
-  const OR='#e8590c',base=()=>(!S.solid&&S.rects&&S.rects[0]&&S.rects[0].base)?S.rects[0]:null,n2=v=>String(Math.round(v*100)/100).replace('.',','),num=v=>parseFloat(String(v).replace(',','.'));
+  const OR='#e8590c',base=()=>(!S.solid&&S.rects&&S.rects[0]&&S.rects[0].base)?S.rects[0]:null,n2=fmN,num=v=>parseFloat(String(v).replace(',','.'));
   const un=v=>{const l=Math.hypot(v[0],v[1])||1e-9;return [v[0]/l,v[1]/l]},sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1],ad=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k],r3=v=>Math.round(v*1000)/1000;
   let RD={w:2,d:.6,s:1};try{Object.assign(RD,JSON.parse(localStorage.getItem('g3dNich')||'{}'))}catch(_){}
   let RS=-1,DR=null,HM=null;const isN=()=>PX.tool==='nich';
@@ -682,10 +682,10 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     const W=Math.min(RD.w,e.L-.4);if(W<.3){pxMsg('Ce mur est trop court pour un renfoncement.',true);return -1}const tc=Math.max(.2+W/2,Math.min(e.L-.2-W/2,Math.round(t*20)/20)),nr=outN(P0,e),N=[nr[0]*RD.s,nr[1]*RD.s];
     const p0=ad(e.a,e.d,tc-W/2),p3=ad(e.a,e.d,tc+W/2),p1=ad(p0,N,RD.d),p2=ad(p3,N,RD.d),H=capH();
     toPoly(q);const P=shapePoly(q),k=e.k,n=P.length;baseRemap(j=>j>k?j+4:j,n+4);P.splice(k+1,0,p0,p1,p2,p3);setPts(q,P);pxApply();fixH(H);return k+1}
-  function update(k0,o,H){const q=base(),R=rec(k0);if(!q||!R)return false;let W=o.w!==undefined?o.w:R.W,D=o.d!==undefined?o.d:R.D,tc=o.c!==undefined?o.c:(R.t0+R.t3)/2,nr=o.flip?[-R.nr[0],-R.nr[1]]:R.nr;
+  function update(k0,o,H,lite){const q=base(),R=rec(k0);if(!q||!R)return false;let W=o.w!==undefined?o.w:R.W,D=o.d!==undefined?o.d:R.D,tc=o.c!==undefined?o.c:(R.t0+R.t3)/2,nr=o.flip?[-R.nr[0],-R.nr[1]]:R.nr;
     W=Math.max(.3,Math.min(R.L-.4,W));D=Math.max(.1,Math.min(6,D));tc=Math.max(.2+W/2,Math.min(R.L-.2-W/2,tc));
     const p0=ad(R.A,R.d,tc-W/2),p3=ad(R.A,R.d,tc+W/2),p1=ad(p0,nr,D),p2=ad(p3,nr,D),P=shapePoly(q),U=i=>((i%R.n)+R.n)%R.n;P[U(k0)]=p0;P[U(k0+1)]=p1;P[U(k0+2)]=p2;P[U(k0+3)]=p3;
-    H=H||capH();setPts(q,P);pxApply();fixH(H);return true}
+    H=H||capH();setPts(q,P);if(!lite){pxApply();fixH(H)}return true}
   function remove(k0){const q=base(),R=rec(k0);if(!q||!R)return;const H=capH(),P=shapePoly(q),n=P.length,U=i=>((i%n)+n)%n,Rm=new Set([0,1,2,3].map(i=>U(k0+i))),ni=i=>i-[...Rm].filter(r=>r<i).length,mA=ni(U(k0-1));
     baseRemap(j=>Rm.has(j)?mA:ni(j),n-4);setPts(q,P.filter((_,i)=>!Rm.has(i)));RS=-1;pxApply();fixH(H)}
   /* dessin : renfoncement choisi en orange, aperçu en pointillés */
@@ -706,8 +706,8 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const $n=id=>document.getElementById(id);
   function fill(){const ok=!!base(),R=RS>=0?rec(RS):null;pn.classList.toggle('off',!ok);$n('pxndel').hidden=!R;$n('pxncr').hidden=!R;$n('pxnadd').classList.toggle('on',isN());
     $n('pxnt').textContent=R?'Renfoncement choisi':'Renfoncement';$n('pxni').textContent=!ok?'Disponible sur une pièce de forme de base.':R?'Glissez-le dans le plan pour le déplacer le long du mur. Les fenêtres et les tableaux restent en place.':'Réglages du prochain renfoncement. Outil Renfoncement (R), puis clic sur un mur. Cliquez un renfoncement existant pour le modifier.';
-    const v=R?{w:R.W,d:R.D,c:(R.t0+R.t3)/2-R.L/2}:RD;[['pxnw',v.w],['pxnd',v.d],['pxnc',v.c||0]].forEach(([id,x])=>{if(document.activeElement!==$n(id))$n(id).value=n2(+x)});if(document.activeElement!==$n('pxns'))$n('pxns').value=String(R?(RD.s1!==undefined&&false?1:sideOf(R)):RD.s)}
-  const sideOf=R=>{const P=shapePoly(base()),A=R.A,B=R.B,e={a:A,d:R.d,L:R.L},m=ad(A,R.d,R.t0/2),nr=[-R.d[1],R.d[0]],p=ad(m,nr,.05),ou=inPoly(P,p[0],p[1])?[-nr[0],-nr[1]]:nr;return dot(ou,R.nr)>0?1:-1};
+    const v=R?{w:R.W,d:R.D,c:(R.t0+R.t3)/2-R.L/2}:RD;[['pxnw',v.w],['pxnd',v.d],['pxnc',v.c||0]].forEach(([id,x])=>{if(document.activeElement!==$n(id))$n(id).value=n2(+x)});if(document.activeElement!==$n('pxns'))$n('pxns').value=String(R?sideOf(R):RD.s)}
+  const sideOf=R=>dot(outN(shapePoly(base()),{a:R.A,d:R.d,L:R.t0}),R.nr)>0?1:-1;
   const save=()=>{try{localStorage.setItem('g3dNich',JSON.stringify(RD))}catch(_){}};
   const act=l=>{try{window._pxAct&&window._pxAct(l)}catch(_){}};
   [['pxnw','w',.3,30],['pxnd','d',.1,6]].forEach(([id,k,lo,hi])=>$n(id).addEventListener('change',()=>{const v=num($n(id).value);if(!isFinite(v))return fill();const R=RS>=0?rec(RS):null;if(R){update(RS,{[k]:v})}else{RD[k]=Math.max(lo,Math.min(hi,v));save()}done()}));
@@ -722,11 +722,10 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     const [X,Y]=XY(e),x=wx(X),z=wz(Y),ne=nearE(x,z);if(!ne||ne.dd*PX.v.ps>40){RS=-1;done();return}
     let R=recOfEdge(ne.k);if(!R){const k0=create(ne,ne.t);if(k0<0){done();return}act('Renfoncement');R=rec(k0);if(!R){RS=-1;done();return}}else act('Déplacer le renfoncement');
     RS=R.k0;DR={k0:R.k0,s:along(R,x,z),c0:(R.t0+R.t3)/2,H:capH(),n:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}done()},true);
-  cv.parentNode.addEventListener('pointermove',e=>{if(e.target!==cv&&!DR)return;const [X,Y]=XY(e);HM=[X,Y];if(DR){e.stopPropagation();const R=rec(DR.k0);if(!R)return;const t=along(R,wx(X),wz(Y)),c=DR.c0+(PX.mag===false?t-DR.s:Math.round((t-DR.s)*20)/20);if(Math.abs(c-(R.t0+R.t3)/2)>1e-3){update(DR.k0,{c},DR.H);DR.n++;pxDraw();fill()}return}if(isN())pxDraw()},true);
+  cv.parentNode.addEventListener('pointermove',e=>{if(e.target!==cv&&!DR)return;const [X,Y]=XY(e);HM=[X,Y];if(DR){e.stopPropagation();const R=rec(DR.k0);if(!R)return;const t=along(R,wx(X),wz(Y)),c=DR.c0+(PX.mag===false?t-DR.s:Math.round((t-DR.s)*20)/20);if(Math.abs(c-(R.t0+R.t3)/2)>1e-3){update(DR.k0,{c},DR.H,1);DR.n++;pxRedraw();fill()}return}if(isN())pxRedraw()},true);
   cv.addEventListener('pointerleave',()=>{HM=null;if(isN())pxDraw()});
-  const up=e=>{if(!DR)return;DR=null;try{cv.releasePointerCapture(e.pointerId)}catch(_){}done()};cv.parentNode.addEventListener('pointerup',up,true);cv.parentNode.addEventListener('pointercancel',up,true);
+  const up=e=>{if(!DR)return;const D=DR;DR=null;if(D.n){pxApply();fixH(D.H)}try{cv.releasePointerCapture(e.pointerId)}catch(_){}done()};cv.parentNode.addEventListener('pointerup',up,true);cv.parentNode.addEventListener('pointercancel',up,true);
   addEventListener('keydown',e=>{if(RS<0||!isN()||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const pl=document.getElementById('plx');if(!pl||pl.hidden)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();$n('pxndel').click()}else if(e.key==='Escape'){RS=-1;done()}},true);
-  window._nich={rec,create,update,remove,get RS(){return RS},get DR(){return DR}};
   setInterval(()=>{if(pn.offsetParent)fill()},1500);fill()}}
 /* ===== 26. v170 : Murs › Texture « Image perso » — ouvre le choix du fichier (avant : ne faisait rien) ; annuler remet la texture précédente ; l'image garde ses proportions sur le mur ===== */
 {const sel=document.getElementById('sft'),fi=document.getElementById('sff');if(sel&&fi&&!sel._ip){sel._ip=1;
@@ -748,7 +747,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
      et fin du scintillement des cadres (anticrénelage réel, pas de renforcement de netteté, résolution stable, toile sans micro-relief) ===== */
 {const cv=document.getElementById('c');if(cv&&typeof scene!=='undefined'&&!window._tw){window._tw=1;
   const touchDev=()=>{try{return DEV!=='desktop'||matchMedia('(pointer:coarse)').matches}catch(_){return false}};
-  let one=null,n=0;const ids=new Set();
+  let one=null;const ids=new Set();
   cv.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')ids.add(e.pointerId)},true);
   ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{ids.delete(e.pointerId)},true));
   /* observateur ajouté en dernier : s'il n'y a ni objet saisi ni geste à deux doigts, le doigt pilote la marche */
@@ -775,7 +774,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 /* ===== 29. v173 : sauvegarde automatique de l'exposition (dans le navigateur) + reprise à la réouverture + avertissement avant de fermer sans enregistrer ===== */
 {const isPub=()=>{try{return PUB||document.body.classList.contains('pub')}catch(_){return false}};
  if(!isPub()&&typeof projectText==='function'&&!window._autoS){window._autoS=1;
-  const K='g3dAuto';let ready=false,fileT=null,lastT=null,dbP=null,warned=false,ldAt=0;
+  const K='g3dAuto';let ready=false,fileT=null,lastT=null,dbP=null,warned=false;
   const idb=()=>dbP||(dbP=new Promise((ok,ko)=>{try{const r=indexedDB.open('g3d',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
   const put=async v=>{try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,K);t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});return true}catch(e){
       try{const s=JSON.stringify(v);if(s.length<4.5e6){localStorage.setItem(K,s);return true}}catch(_){}if(!warned){warned=true;notify('Sauvegarde automatique impossible dans ce navigateur (exposition trop lourde ou stockage bloqué). Pensez à cliquer sur « Enregistrer ».')}return false}};
@@ -788,19 +787,16 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     '#g3drec{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:99998;background:#fff;color:#1b1f27;border-radius:14px;box-shadow:0 10px 40px #0004;padding:16px 18px;width:min(460px,92vw);font:14px/1.45 system-ui,sans-serif;display:grid;gap:10px}#g3drec b{font-size:15px}#g3drec small{color:#666}#g3drec .bt{display:flex;gap:8px;justify-content:flex-end}#g3drec button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #cfd3dc;background:#fff;font:600 13.5px system-ui;cursor:pointer}#g3drec button.pr{background:#1a6fe0;border-color:#1a6fe0;color:#fff}';document.head.appendChild(st);
   const mark=t=>{const sv=document.getElementById('sv');if(!sv)return;const d=t!=null&&fileT!=null&&t!==fileT;sv.classList.toggle('dirty',d);sv.title=d?'Modifications non enregistrées dans un fichier'+(lastAt?' · sauvegarde automatique dans ce navigateur à '+new Date(lastAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'Enregistrer l’exposition dans un fichier'};
   let lastAt=0,busy=false;
-  const tick=async(force)=>{if(!ready)return;if(busy){mark(now());return}const t=now();if(t==null)return;if(t===lastT&&!force){mark(t);return}busy=true;try{if(await put({t,at:Date.now(),dirty:t!==fileT,title:S.title||'',n:works.length})){lastT=t;lastAt=Date.now()}}finally{busy=false}mark(t)};
+  const tick=async(force,t0)=>{if(!ready||busy)return;let t=t0!=null?t0:now();if(t==null)return;if(t===fileT)t=fileT;if(t===lastT&&!force){mark(t);return}busy=true;try{if(await put({t,at:Date.now(),dirty:t!==fileT,title:S.title||'',n:works.length})){lastT=t;lastAt=Date.now()}}finally{busy=false}mark(t)};
   let deb=0;const soon=()=>{clearTimeout(deb);deb=setTimeout(()=>tick(),2500)};
   ['pointerup','keyup','change','input','drop'].forEach(ev=>addEventListener(ev,()=>{if(ready)soon()},true));
   setInterval(()=>{if(ready&&document.visibilityState==='visible')tick()},30000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tick()});addEventListener('pagehide',()=>tick());
-  addEventListener('beforeunload',e=>{if(!ready)return;const t=now();if(t!=null&&fileT!=null&&t!==fileT){tick();e.preventDefault();e.returnValue='';return ''}});
+  addEventListener('beforeunload',e=>{if(!ready)return;const t=now();if(t!=null&&fileT!=null&&t!==fileT){tick(false,t);e.preventDefault();e.returnValue='';return ''}});
   /* enregistrement réussi dans un fichier : l'état devient « enregistré » */
-  let ok=false;
-  if(window.showSaveFilePicker){const o=window.showSaveFilePicker.bind(window);window.showSaveFilePicker=async function(){const h=await o.apply(this,arguments);ok=true;return h}}
-  if(typeof dlSave==='function'){const o=dlSave;dlSave=async function(){const r=await o.apply(this,arguments);ok=true;return r}}
-  const _sa=saveAs;saveAs=async function(text,def,desc){if(desc!=='Galerie 3D')return _sa.apply(this,arguments);ok=false;const path=inViewer()?'v':window.showSaveFilePicker?'p':'d';const r=await _sa.apply(this,arguments);if(ok||path==='d'){fileT=text;mark(now());tick(true)}return r};
+  const _sa=saveAs;saveAs=async function(text,def,desc){const r=await _sa.apply(this,arguments);if(r&&desc==='Galerie 3D'){fileT=text;mark(text);tick(true,text)}return r};
   /* ouvrir un fichier : ce qui est ouvert est déjà sur le disque */
-  const _lp=loadProject;loadProject=function(){const r=_lp.apply(this,arguments);if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true)},400);return r};
+  const _lp=loadProject;loadProject=function(){const r=_lp.apply(this,arguments);if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400);return r};
   /* au démarrage : proposer de reprendre une exposition non enregistrée */
   const restore=rec=>{window._autoRestoring=true;try{loadProject(JSON.parse(rec.t));try{fillUI()}catch(_){}try{spawn()}catch(_){}}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');console.warn('[Galerie3D] reprise',e)}finally{window._autoRestoring=false}
     fileT='';setTimeout(()=>{ready=true;tick(true)},600)};
