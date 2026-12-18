@@ -2040,7 +2040,7 @@ function slFill(){const all=slotsNow(),occ=all.filter(s=>slotMatches(s).w.length
   ['pxsa','pxsy'].forEach(i=>{$(i).disabled=!one;$(i).value=''});if(one){$('pxsa').value=rd2(one.a);$('pxsy').value=rd2(one.y)}
   $('pxsn').textContent=PX.ss.length===0?'Aucun emplacement sélectionné':PX.ss.length===1&&one?'Emplacement n° '+one.n+' · mur '+(one.wall+1):PX.ss.length+' emplacements sélectionnés';
   ['pxsst','pxsdel','pxssp'].forEach(i=>$(i).disabled=!PX.ss.length);$('pxsap').disabled=false}
-const HINT={door:'Ouverture : cliquez ou glissez sur un mur de la pièce de base pour placer l’ouverture ; glissez ses poignées vertes pour la largeur',slot:'Emplacements : cliquez sur un mur pour ajouter un emplacement, glissez un emplacement pour le déplacer (Maj : sélection multiple, Suppr : supprimer)',start:'Carré de début : cliquez l’emplacement qui doit porter le n° 1',zoomout:'Zoom arrière : cliquez pour dézoomer',sel:'Flèche noire : cliquez une forme, glissez pour en sélectionner plusieurs, poignées pour étirer · Maj : ajouter · flèches : déplacer',
+const HINT={door:'Ouverture : cliquez ou glissez sur un mur de la pièce de base pour placer l’ouverture ; glissez ses poignées vertes pour la largeur',slot:'Emplacements : cliquez sur un mur pour ajouter un emplacement, glissez un emplacement pour le déplacer (Maj : sélection multiple, Suppr : supprimer)',start:'Carré de début : cliquez l’emplacement qui doit porter le n° 1',zoomout:'Zoom arrière : cliquez pour dézoomer',sel:'Flèche noire : cliquez une forme ou un emplacement de tableau, glissez pour le déplacer ou pour en sélectionner plusieurs, poignées pour étirer · Maj : ajouter · flèches : déplacer',
   dsel:'Flèche blanche : déplacez un point ou un côté d’une forme (elle devient une forme libre)',pen:'Plume : cliquez sur un côté pour ajouter un point, sur un point pour le supprimer',
   hand:'Main : glissez pour déplacer la vue (ou barre d’espace)',zoom:'Zoom : cliquez (Alt = dézoom) ou glissez un cadre',
   shape:'Glissez pour dessiner (Maj : proportions égales) · un simple clic crée une forme standard · V pour revenir à la sélection'};
@@ -2196,6 +2196,10 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
     const wa=wallAt(X,Y,30);if(wa){const c=slotAdd(wa.wall,wa.a);if(c){PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:[{c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y}],solo:true,fresh:1}}pxFill();pxDraw()}
     else{if(!e.shiftKey)PX.ss=[];pxFill();pxDraw()}return}
   const onH=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).some(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8),onV=PX.tool==='dsel'&&vtxHit(X,Y);
+  /* v177 : flèche noire — clic sur un emplacement de tableau = le choisir, glisser = le déplacer (Maj : sélection multiple, Suppr : retirer) */
+  if(PX.tool==='sel'&&!onH&&PX.lv.sl&&!PX.lk.sl){const hs=slotHit(X,Y);if(hs){PX.ms=[];PX.sel=null;PX.sw=hs.wall;const was=PX.ss.some(z=>skm(hs,z));if(e.shiftKey){PX.ss=was?PX.ss.filter(z=>!skm(hs,z)):[...PX.ss,{wall:hs.wall,a:hs.a,y:hs.y}]}else if(!was)PX.ss=[{wall:hs.wall,a:hs.a,y:hs.y}];
+      if(PX.ss.some(z=>skm(hs,z))){xmat();const cs=PX.ss.map(z=>S.crosses.find(c=>skm(z,c))).filter(Boolean);PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:cs.map(c=>({c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y})),solo:cs.length===1}}pxFill();pxDraw();return}
+    if(!e.shiftKey)PX.ss=[]}
   const g=(PX.tool==='sel'||PX.tool==='dsel')&&!onH&&!onV&&guideHit(X,Y);if(g){PX.mode='gmove';PX.st={g};return}
   if(PX.tool==='pen'){const vh=vtxHit(X,Y);if(vh){if(delVertex(vh.q,vh.i)){PX.sel=vh.q;PX.ms=[vh.q];pxApply();pxFill();pxDraw()}return}
     const eh=edgeHit(X,Y,9);if(eh){const i=addVertex(eh);PX.mode='vtx';PX.st={q:eh.q,i};PX.dirty=1;PX.pre=undefined;pxFill();pxDraw();return}
