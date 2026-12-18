@@ -343,3 +343,39 @@ la caméra s'arrête, baisse de résolution seulement en mouvement.
 `tests/lissage-3d.js` : 6/6 OK. Comparaison v186 / v187 sur une chaise et un
 banc : bords nets en v187. Non-régression : suite complète 24/24,
 mobilier-outils 21/21.
+
+## v188 — nouveaux meubles, bouton cible d'origine
+
+Quatre objets ajoutés dans l'onglet Mobilier :
+- **Fauteuil lounge**, dans Assises : cadre en bois en traîneau (chêne clair,
+  chêne foncé, noyer ou noir), assise et dossier en bouclette (crème, taupe,
+  sable ou gris).
+- **Chaise coque**, dans Assises : coque d'une seule pièce, en tissu (moutarde,
+  cognac, gris) ou laquée (jaune, rouge, anthracite, blanc). Dimensions de la
+  cote : 55,5 × 53 × 79 cm, assise à 44 cm. Pieds coniques en hêtre, noirs ou
+  assortis à la coque.
+- **Table réfectoire**, dans Tables : plateau blanc, gris ou chêne, pieds
+  carrés blancs, noirs ou alu. Longueur réglable.
+- **Table bois**, dans Tables : plateau chêne clair, chêne foncé, blanc ou noir,
+  pieds en acier fuselés et inclinés. Longueur réglable.
+
+Dans le plan 2D, le fauteuil et la chaise sont classés dans « Chaises et
+fauteuils » (marron), les deux tables dans « Tables » (blanc). Le bouton cible
+de la vue 3D revient à 40 px avec une icône de 24 px ; le curseur cible du petit
+plan reste à 18 px.
+
+`tests/nouveaux-meubles.js` : 10/10 OK. Il vérifie le bouton à 40 px, les
+tuiles, les dimensions mesurées en 3D (chaise 55,8 × 53,4 × 79,5 cm), le
+contact avec le sol, les variantes, la longueur, les familles du plan et
+l'absence d'erreur JS.
+
+Non-régression :
+- suite complète : 24/24 ;
+- mobilier-outils : 21/21, avec le contrôle de taille du bouton cible passé à
+  40 px ;
+- lissage-3d : 6/6 ;
+- onglets-plan : 17/17 ;
+- rotation-arrondis : 18/18 ;
+- couleurs-barre : 15/15 ;
+- sélection 2D : 13/13 ;
+- mobilier-2d : 11/11.

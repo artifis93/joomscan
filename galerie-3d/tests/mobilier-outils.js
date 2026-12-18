@@ -39,7 +39,7 @@ await p.evaluate(()=>{const o=document.getElementById('pxok');o.click()});await 
 const mm=await p.evaluate(()=>{mmT=0;return new Promise(r=>setTimeout(()=>{const M=mmMap(),c=chairs[0],d=mmc.getImageData(Math.round(M.X(c.x)),Math.round(M.Z(c.z)),1,1).data,t=chairs[4],e=mmc.getImageData(Math.round(M.X(t.x)),Math.round(M.Z(t.z)),1,1).data;r([[...d].slice(0,3),[...e].slice(0,3)])},400))});
 ok('petit plan d\'orientation : mêmes couleurs (chaise bleue réglée, plante verte)',mm[0][2]>150&&mm[0][0]<90&&mm[1][1]>mm[1][0]+30,mm);
 await p.evaluate(()=>{pxFurnSetCol('ch',null)});
-const cw=await p.evaluate(()=>{const r=$('ctr').getBoundingClientRect();return [r.width,r.height]});ok('cible plus petite (30 px au lieu de 40)',cw[0]<=32&&cw[1]<=32,cw);
+const cw=await p.evaluate(()=>{const r=$('ctr').getBoundingClientRect();return [r.width,r.height]});ok('bouton cible à sa taille d’origine (40 px, v188)',Math.round(cw[0])===40&&Math.round(cw[1])===40,cw);
 await p.evaluate(()=>{cam.position.x=-4;cam.position.z=-3});await p.evaluate(()=>$('ctr').click());await p.waitForTimeout(300);
 let cp=await p.evaluate(()=>{const c=centerPoint();return {d:Math.hypot(cam.position.x-c.x,cam.position.z-c.z),c}});ok('clic sur la cible : caméra au centre de la pièce',cp.d<.3,cp);
 await p.evaluate(()=>{const c=centerPoint();chairs.push({id:'qc',k:'t',sh:'rect',tw:1.6,td:.9,th:.75,bs:'ped',tc:'#ffffff',tt:'none',bc:'#ffffff',bt:'none',x:c.x,z:c.z,ry:0});buildChairs()});await p.waitForTimeout(400);
