@@ -1,6 +1,6 @@
-# Rapport de test complet — Galerie 3D v174
+# Rapport de test complet — Galerie 3D v175
 
-Date : 17 décembre 2026. Version testée : **v174**, le fichier `index.html` de cette copie.
+Dates : 17 décembre 2026 (Linux) et 18 décembre 2026 (Mac M5). Versions testées : v174, puis **v175** (le fichier `index.html` de cette copie).
 
 ## Résumé
 
@@ -22,6 +22,47 @@ Les autres échecs du premier passage venaient du test lui-même : délais trop
 courts en rendu logiciel, bouton caché par le défilement, mauvais chemin vers
 le site publié. Ils sont corrigés dans `tests/suite.js`.
 
+## Test sur Mac M5 (macOS 27.3, puce Apple M5) — 18 décembre 2026
+
+Lancé sur le Mac avec `tests/lancer-tests.sh` sur la v174 : Playwright 1.66,
+Chromium 161, Firefox 162, WebKit 27.2 (le moteur de Safari).
+
+| Profil | Navigateur | Résultat |
+|---|---|---|
+| Ordinateur | Chromium (Chrome / Edge) | **24/24 OK** |
+| Ordinateur | WebKit (Safari) | 23/24 : un échec, défaut réel corrigé en v175 (voir plus bas) |
+| Ordinateur | Firefox | non lancé : le navigateur n'a pas démarré au premier essai (voir plus bas) |
+| Téléphone (simulé) | Chromium | 10/12 : deux échecs dus au test, corrigés (voir plus bas) |
+| Tablette (simulée) | Chromium | **12/12 OK** |
+| Visiteur (site publié) | Chromium | **6/6 OK** |
+| Visiteur (site publié) | WebKit (Safari) | **6/6 OK** |
+| Visiteur (site publié) | Firefox | 6/6 en fonctionnement ; une fausse erreur, due au test, corrigée |
+| **Total** | | **86 OK, 4 échecs analysés ci-dessous** |
+
+Sur le Mac, WebKit charge la galerie en 6 s environ, contre 10 à 15 s pour
+Chromium dans les mêmes conditions de test.
+
+**Analyse des échecs :**
+
+1. **WebKit, E02 (Choisir un espace) — défaut réel, corrigé en v175.**
+   L'« Espace neutre », 15e espace du catalogue, n'a pas d'image de maquette.
+   La galerie la cherchait quand même (`sp/iso14.jpg`). Chrome ignore en
+   silence l'image manquante, Safari signale une erreur. L'image était
+   masquée proprement, donc sans gêne visible. La v175 ne la cherche plus.
+2. **Téléphone, M01 et M02 (glisser le doigt) — défaut du test, corrigé.**
+   Le test précédent (T08) laissait la fenêtre « À propos » ouverte. Sur
+   l'écran du Pixel 7, elle couvrait l'endroit où le doigt glisse. Sur une
+   page neuve, le glisser fonctionne sur le Mac : 4,08 m parcourus. Le test
+   ferme maintenant tout avant de glisser.
+3. **Firefox, visiteur T01 — fausse erreur, corrigée dans le test.** Pour
+   fonctionner sans Internet, le test bloque les ressources en ligne de
+   Babylon. Firefox signale ce blocage comme une erreur « Cross-Origin ».
+   Ces messages sont maintenant ignorés.
+4. **Firefox, ordinateur — navigateur non démarré.** Au tout premier lancement
+   après l'installation, Firefox a quitté aussitôt (« Could not find profile
+   folder »). Lancé de nouveau ensuite, il démarre normalement : c'était
+   sans doute la vérification de macOS sur une application neuve.
+
 ## Où le test a été fait, et où il ne l'a pas été
 
 | Système / navigateur | Testé ? |
@@ -29,14 +70,13 @@ le site publié. Ils sont corrigés dans `tests/suite.js`.
 | **Linux** + Chromium 158 (moteur de Chrome et d'Edge) | ✅ Oui, automatiquement |
 | Téléphone et tablette Android (simulés dans Chromium) | ✅ Oui, en simulation |
 | **Windows 10 / Windows 11** (Chrome, Edge, Firefox) | ❌ Non |
-| **Mac** (Safari, Chrome) | ❌ Non |
-| iPhone / iPad (Safari) | ❌ Non |
-| Firefox (tous systèmes) | ❌ Non |
+| **Mac M5** (Chromium, WebKit = Safari, Firefox) | ✅ Oui, automatiquement (voir plus haut) |
+| Vrai Safari de macOS, iPhone / iPad | ❌ Non (WebKit en est le moteur, mais ce n'est pas exactement Safari) |
+| Firefox | ✅ Mac (partiel : site visiteur) ; ❌ Windows |
 
-**Pourquoi** : le test tourne dans un serveur Linux dans le cloud. Il n'y a
-pas de machine Windows ou Mac à disposition. Le téléchargement de Firefox et de
-WebKit (le moteur de Safari) est bloqué par le réseau de ce serveur. Seul
-Chromium est installé.
+**Pourquoi** : le premier test a tourné sur un serveur Linux dans le cloud,
+où seul Chromium est installé. Le second a tourné sur votre Mac M5. Aucune
+machine Windows n'était disponible.
 
 **Ce que cela veut dire en pratique** : Chrome et Edge utilisent le même
 moteur (Chromium) sous Windows 10, Windows 11, Mac et Linux. Le

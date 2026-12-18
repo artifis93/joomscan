@@ -1454,7 +1454,7 @@ function spPhoto(cv,s,tint){if(!cv)return;{const ix=SPC.indexOf(s);if(ix>=0&&!ti
 /* v139 : bouton Retour = se placer face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, retour au centre de la salle */
 {const c0=$('ctr');if(c0)c0.onclick=()=>{try{tour(0)}catch(_){}let L=[];try{L=works.filter(k=>k.wall>=0)}catch(_){}if(L.length){try{toWork(L[0]);return}catch(e){console.warn('[Galerie3D] retour',e)}}try{c0.__v134&&c0.__v134()}catch(e){console.warn('[Galerie3D] retour',e)}}}
 /* v138 : maquette 3D raytracée dans « Votre sélection » */
-{const _p=sp3Pick;sp3Pick=function(s){_p(s);const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .tx');if(ix<0||!tx||SPR.bad)return;const im=document.createElement('img');im.alt='Maquette de '+s.n;im.style.cssText='display:block;width:100%;border-radius:6px;margin:10px 0 0;background:#eee';im.onerror=()=>im.remove();im.src='sp/iso'+ix+'.jpg';tx.before(im)}}
+{const _p=sp3Pick;sp3Pick=function(s){_p(s);const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .tx');if(ix<0||!tx||SPR.bad||s.neutral)return;const im=document.createElement('img');im.alt='Maquette de '+s.n;im.style.cssText='display:block;width:100%;border-radius:6px;margin:10px 0 0;background:#eee';im.onerror=()=>im.remove();im.src='sp/iso'+ix+'.jpg';tx.before(im)}}
 /* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
 {const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll()}catch(e){console.warn('[Galerie3D]',e)}})}}
 }

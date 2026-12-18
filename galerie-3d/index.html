@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="claude:search" content="Galerie d'art virtuelle en 3D : on dessine la salle, on y accroche ses œuvres et on s'y promène. Un catalogue d'espaces prédéfinis (halles, enfilades, salles à piliers) montre des vues intérieures et des maquettes réalistes. Murs blancs, sols en béton ou parquet, verrières.">
-<title>Galerie 3D v174 (test Babylon)</title>
+<title>Galerie 3D v175 (test Babylon)</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:light}html,body{margin:0;height:100%;overflow:hidden;font:14px system-ui,sans-serif;background:#bdbdb8;color:#1d2123}
 #c{position:fixed;top:88px;left:0;width:100%;height:calc(100% - 88px);display:block;outline:none;touch-action:none}
@@ -1476,7 +1476,7 @@ function spPhoto(cv,s,tint){if(!cv)return;{const ix=SPC.indexOf(s);if(ix>=0&&!ti
 /* v139 : bouton Retour = se placer face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, retour au centre de la salle */
 {const c0=$('ctr');if(c0)c0.onclick=()=>{try{tour(0)}catch(_){}let L=[];try{L=works.filter(k=>k.wall>=0)}catch(_){}if(L.length){try{toWork(L[0]);return}catch(e){console.warn('[Galerie3D] retour',e)}}try{c0.__v134&&c0.__v134()}catch(e){console.warn('[Galerie3D] retour',e)}}}
 /* v138 : maquette 3D raytracée dans « Votre sélection » */
-{const _p=sp3Pick;sp3Pick=function(s){_p(s);const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .tx');if(ix<0||!tx||SPR.bad)return;const im=document.createElement('img');im.alt='Maquette de '+s.n;im.style.cssText='display:block;width:100%;border-radius:6px;margin:10px 0 0;background:#eee';im.onerror=()=>im.remove();im.src='sp/iso'+ix+'.jpg';tx.before(im)}}
+{const _p=sp3Pick;sp3Pick=function(s){_p(s);const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .tx');if(ix<0||!tx||SPR.bad||s.neutral)return;const im=document.createElement('img');im.alt='Maquette de '+s.n;im.style.cssText='display:block;width:100%;border-radius:6px;margin:10px 0 0;background:#eee';im.onerror=()=>im.remove();im.src='sp/iso'+ix+'.jpg';tx.before(im)}}
 /* v146 : espace neutre (sans toit) et toit détaillé assorti à chaque espace du catalogue */
 {const s={n:'Espace neutre',d:'Salle rectangulaire à ciel ouvert, sans toit ni charpente : des murs blancs seuls, pour composer librement.',p:R4(0,0,12,9),h:[],door:0,hh:3.5,neutral:1};
   s.p=sccw(s.p);s.no=SPC.length+1;s.m2=Math.round(Math.abs(sar(s.p)));const per=s.p.reduce((t,a,j)=>{const b=s.p[(j+1)%s.p.length];return t+Math.hypot(b[0]-a[0],b[1]-a[1])},0);s.ml=Math.round(per-3);s.pos=Math.max(4,Math.floor(s.ml/2.6));s.dim='12 × 9 m';s.hh0=-1;
