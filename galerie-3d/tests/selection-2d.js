@@ -10,7 +10,7 @@ await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForFunction(()
 await p.evaluate(()=>{chairs.push({id:'qa',k:'f',x:-2,z:1,ry:0});chairs.push({id:'qb',x:-1,z:1.5,ry:0});chairs.push({id:'qc',x:3,z:-2,ry:0});buildChairs()});
 await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('[data-tool="sel"]').click());
 const W=async(x,z)=>p.evaluate(([x,z])=>{const r=pxc.getBoundingClientRect();return [r.left+sx(x),r.top+sz(z)]},[x,z]);
-const top=()=>p.evaluate(()=>$('pxsel').textContent+' | '+([...$('pxinfo').children].map(e=>{const i=e.querySelector&&e.querySelector('input,select');return i?e.firstChild.textContent+' '+i.value+(e.querySelector('i')?' '+e.querySelector('i').textContent:''):e.textContent}).join(' · ')||$('pxinfo').textContent));
+const top=()=>p.evaluate(()=>$('pxsel').textContent+' | '+([...$('pxinfo').children].map(e=>{const i=e.querySelector&&e.querySelector('input,select');const lb=e.tagName==='LABEL'?e:e.querySelector('label');return i?lb.firstChild.textContent+' '+i.value+(e.querySelector('i')?' '+e.querySelector('i').textContent:''):e.textContent}).join(' · ')||$('pxinfo').textContent));
 ok('calque « Mobilier » dans la liste',await p.evaluate(()=>[...document.querySelectorAll('#pxlist .lr b')].some(b=>/^Mobilier \(\d+\)/.test(b.textContent))));
 // rectangle autour des 2 premiers meubles
 let A=await W(-2.8,2.3),B=await W(-.5,.5);await p.mouse.move(A[0],A[1]);await p.mouse.down();await p.mouse.move(B[0],B[1],{steps:6});await p.mouse.up();await p.waitForTimeout(300);

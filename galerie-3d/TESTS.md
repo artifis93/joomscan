@@ -269,3 +269,20 @@ Test ciblé `tests/couleurs-barre.js` (Chromium, Linux) : 15/15 OK.
 - barre du haut : orientation, X, Z d'un meuble, longueur d'une table, L / P /
   orientation d'une forme, largeur d'une fenêtre, modifiables au clavier ;
   champs grisés quand le cadenas est fermé.
+
+## v183 — orientation libre, flèche de rotation au coin, arrondis de coins
+
+Test ciblé `tests/rotation-arrondis.js` (Chromium, Linux) : 17/17 OK.
+
+- barre du haut : orientation d'une forme tapée au clavier (ex. 37,5) ou choisie
+  dans la liste de préréglages (0, 15, 30, 45, 60, 90, 120, 135, 150, 180, 210,
+  225, 270, 315) ; boutons « pivoter à droite / à gauche » remis dans le bon sens ;
+- flèche de rotation : curseur courbe juste à l'extérieur d'un coin du cadre,
+  glisser = rotation (Maj = pas de 15°), historique « Pivoter » ;
+- petits ronds dans les coins : flèche noire = tous les coins, flèche blanche =
+  un seul coin, Alt+clic = arrondi → inversé → chanfrein ; volume 3D arrondi ;
+- Propriétés : « Options d'arrondi » (4 coins + chaîne pour lier les rayons,
+  ou « Coin i » jusqu'à 12 points) ; rien pour la pièce de base ; cadenas respecté.
+
+Non-régression : sélection 2D 13/13 + 0 erreur, couleurs-barre 15/15,
+mobilier-2d 11/11.

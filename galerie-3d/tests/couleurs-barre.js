@@ -52,8 +52,8 @@ await p.evaluate(()=>{PX.lk.mb=1;pxFill()});st=await p.evaluate(()=>[...document
 // forme : L et orientation
 await p.evaluate(()=>{const q=S.rects.find(q=>!q.base);PX.ms=[q];PX.sel=q;pxFill()});
 await setF('L','3');st=await p.evaluate(()=>S.rects.find(q=>!q.base).w);ok('forme : largeur modifiée',st===3,st);
-await p.evaluate(()=>{const l=[...document.querySelectorAll('#pxinfo .tf')].find(x=>x.firstChild.textContent==='Orientation');const s=l.querySelector('select');s.value='90';s.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(200);
-st=await p.evaluate(()=>S.rects.find(q=>!q.base).r);ok('forme : orientation 90°',st===1,st);
+await setF('Orientation','90');
+st=await p.evaluate(()=>{const q=S.rects.find(q=>!q.base);return [q.r,window.pxOri(q)]});ok('forme : orientation 90°',st[1]===90,st);
 // pièce verrouillée : champs grisés
 await p.evaluate(()=>{const q=S.rects.find(q=>q.base);PX.ms=[q];PX.sel=q;pxFill()});st=await p.evaluate(()=>[...document.querySelectorAll('#pxinfo .tf input,#pxinfo .tf select')].every(i=>i.disabled));ok('pièce d’origine verrouillée : champs grisés',st);
 // fenêtre : largeur
