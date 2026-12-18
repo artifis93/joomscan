@@ -9,7 +9,7 @@ const p=await (await b.newContext({viewport:{width:1500,height:1000},deviceScale
 await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
 await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});await p.waitForTimeout(1500);
 await p.evaluate(()=>{chairs.push({id:'qa',k:'f',x:-2,z:1,ry:0});chairs.push({id:'qt',k:'t',sh:'rect',tw:1.6,td:.8,th:.75,bs:'ped',tc:'#fff',tt:'none',bc:'#fff',bt:'none',x:2,z:-1,ry:0});buildChairs()});
-await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('[data-tool="sel"]').click());
+await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('[data-tool="sel"]').click());await p.evaluate(()=>window.pxTab&&pxTab('asp'));
 const W=async(x,z)=>p.evaluate(([x,z])=>{const r=pxc.getBoundingClientRect();return [r.left+sx(x),r.top+sz(z)]},[x,z]);
 // Aspect compact
 let st=await p.evaluate(()=>({pip:!!$('pxcol').offsetParent,r:!!$('pxcr').offsetParent,hex:!!$('pxhex').offsetParent,hint:!!document.getElementById('pxswh')}));ok('Aspect : nuancier + Hex seulement (pipette et R/V/B retirés)',!st.pip&&!st.r&&st.hex&&st.hint,st);

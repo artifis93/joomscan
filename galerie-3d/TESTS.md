@@ -294,3 +294,19 @@ rotation), le creux tourné vers l'objet comme dans Illustrator.
 `tests/rotation-arrondis.js` : 18/18 OK (nouveau contrôle : flèche à 0°, 90°,
 180°, 270° pour les coins haut-gauche, haut-droit, bas-droit, bas-gauche).
 Suite complète bureau : 24/24.
+
+## v185 — panneaux du plan 2D en onglets
+
+Les panneaux de droite sont regroupés en 3 blocs d'onglets, par priorité :
+- Objet : Propriétés · Aspect · Aligner · Pathfinder ;
+- Plan : Calques · Historique · Œuvres · Emplacements ;
+- Pièce : Ouverture · Fenêtre · Renfoncement · Fond.
+
+Un clic sur l'onglet actif (ou ▾) replie le bloc ; les onglets choisis sont
+gardés ; l'onglet utile s'ouvre selon l'outil (Fenêtre, Renfoncement,
+Ouverture, Emplacements). Annuler / Rétablir de l'Historique : icônes dessinées.
+
+`tests/onglets-plan.js` : 18/18 OK. Non-régression : suite complète 24/24
+(E09 ouvre maintenant l'onglet Historique avant de cliquer « Annuler »),
+rotation-arrondis 18/18, couleurs-barre 15/15 (ouvre l'onglet Aspect),
+sélection 2D 13/13, mobilier-2d 11/11.

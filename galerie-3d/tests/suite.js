@@ -68,7 +68,7 @@ const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';tr
    await p.keyboard.press('f');let q=at(ks[0],.2);await p.mouse.click(q[0],q[1]);await W(900);
    await p.keyboard.press('r');q=at(ks[0],.6);await p.mouse.click(q[0],q[1]);await W(1500);
    const r=await ev(()=>({rects:S.rects.length,pts:shapePoly(S.rects[0]).length,win:(S.win||[]).length,h:_PXH.L.map(e=>e.l)}));
-   await clk('#pxhb');await W(1200);const u=await ev(()=>shapePoly(S.rects[0]).length);
+   await ev(()=>window.pxTab&&pxTab('his'));await clk('#pxhb');await W(1200);const u=await ev(()=>shapePoly(S.rects[0]).length);
    await clk('#pxhf');await W(1200);await ev(()=>$('pxok').click());await W(1500);
    return r.rects>=2&&r.win>=1&&r.pts>=8&&u<r.pts?'formes '+r.rects+', fenêtres '+r.win+', points du contour '+r.pts+', annuler → '+u+' ; historique : '+r.h.slice(1).join(', '):'ECHEC '+JSON.stringify(r)+' annuler→'+u});
  await step('E10','Fenêtres et renfoncement présents en 3D',async()=>{const r=await ev(()=>({win:GE.WIN.length,edges:GE.E.length}));return r.win>=1?r.win+' fenêtre(s) 3D, '+r.edges+' pans de mur':'ECHEC '+JSON.stringify(r)});
