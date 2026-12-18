@@ -22,7 +22,25 @@ Les autres échecs du premier passage venaient du test lui-même : délais trop
 courts en rendu logiciel, bouton caché par le défilement, mauvais chemin vers
 le site publié. Ils sont corrigés dans `tests/suite.js`.
 
-## Test sur Mac M5 (macOS 27.3, puce Apple M5) — 18 décembre 2026
+## Test sur Mac M5, v175 — résultat final : 114 / 114 OK
+
+Second passage sur le Mac M5 (macOS 27.3) le 18 décembre 2026, avec la v175 et
+le test corrigé. **Aucun échec, aucune erreur JavaScript.**
+
+| Profil | Chromium 161 (Chrome / Edge) | WebKit 27.2 (Safari) | Firefox 162 |
+|---|---|---|---|
+| Ordinateur (24 contrôles) | ✅ 24/24 | ✅ 24/24 | ✅ 24/24 |
+| Téléphone simulé (12) | ✅ 12/12 | — | — |
+| Tablette simulée (12) | ✅ 12/12 | — | — |
+| Site publié, visiteur (6) | ✅ 6/6 | ✅ 6/6 | ✅ 6/6 |
+
+Temps de chargement sur le Mac (ordinateur) : WebKit 2,7 s, Firefox 5,6 s,
+Chromium 13,8 s. Le Chromium de test dessine la 3D sans la carte graphique,
+d'où sa lenteur ; le vrai Chrome est bien plus rapide. Les fichiers .json
+enregistrés pèsent de 217 à 382 Ko selon le navigateur, car chacun compresse
+les images à sa façon ; la réouverture est identique dans les trois (E12).
+
+## Premier passage sur Mac M5 (v174) — 18 décembre 2026
 
 Lancé sur le Mac avec `tests/lancer-tests.sh` sur la v174 : Playwright 1.66,
 Chromium 161, Firefox 162, WebKit 27.2 (le moteur de Safari).
@@ -70,9 +88,9 @@ Chromium dans les mêmes conditions de test.
 | **Linux** + Chromium 158 (moteur de Chrome et d'Edge) | ✅ Oui, automatiquement |
 | Téléphone et tablette Android (simulés dans Chromium) | ✅ Oui, en simulation |
 | **Windows 10 / Windows 11** (Chrome, Edge, Firefox) | ❌ Non |
-| **Mac M5** (Chromium, WebKit = Safari, Firefox) | ✅ Oui, automatiquement (voir plus haut) |
+| **Mac M5** (Chromium, WebKit = Safari, Firefox) | ✅ Oui : 114/114 OK en v175 |
 | Vrai Safari de macOS, iPhone / iPad | ❌ Non (WebKit en est le moteur, mais ce n'est pas exactement Safari) |
-| Firefox | ✅ Mac (partiel : site visiteur) ; ❌ Windows |
+| Firefox | ✅ Mac ; ❌ Windows |
 
 **Pourquoi** : le premier test a tourné sur un serveur Linux dans le cloud,
 où seul Chromium est installé. Le second a tourné sur votre Mac M5. Aucune
