@@ -229,3 +229,16 @@ Options :
 
 Un test lancé à la main reste possible :
 `NAVIGATEUR=webkit node suite.js ../index.html desktop`.
+
+## v180 — mobilier dans le plan 2D, cadenas du plan d'origine
+
+Test ciblé `tests/mobilier-2d.js` (Chromium, Linux) : 11/11 OK.
+
+- noms numérotés par type (« Fauteuil 1 », « Chaise 2 »…) et info-bulle au survol ;
+- flèche noire : glisser un meuble le déplace dans le plan et dans la 3D ;
+- rond bleu : rotation, Maj = pas de 15° ;
+- historique « Déplacer : … », « Pivoter : … », Annuler revient à l'état d'avant ;
+- Suppr retire le meuble, Annuler le remet ;
+- cadenas « Plan 3D d'origine » fermé : la pièce ne bouge ni à la souris, ni aux
+  flèches du clavier, ni à la flèche blanche, avec un message ; cadenas ouvert :
+  elle se déplace.

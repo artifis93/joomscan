@@ -837,19 +837,76 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   }catch(e){console.warn('[Galerie3D] cotes emplacements',e)}};
 }
 
-/* ===== 31. v179 : plan 2D — le mobilier (canapés, bancs, fauteuils, chaises, tables, socles, vitrines, arbres…) dessiné en gris, à sa place et dans son orientation ===== */
+/* ===== 31. v179-v180 : plan 2D — le mobilier dessiné en filaire, à sa place et dans son orientation ;
+   flèche noire : clic = choisir un meuble, glisser = le déplacer, rond bleu = le tourner (Maj : par pas de 15°),
+   flèches = déplacer, Suppr = retirer ; au survol, son nom (« Fauteuil 1 », « Chaise 2 »…) ===== */
 {
   const fp=c=>{try{if(RZK&&RZK[c.k]){const d=RZD(c);if(d&&d[0]>0&&d[1]>0)return [d[0],d[1]]}}catch(_){}
     return c.k==='t'?[+c.tw||1,c.sh==='round'?(+c.tw||1):(+c.td||1)]:c.k==='f'?[.72,.8]:[.5,.5]};
   const round=c=>(c.k==='t'&&c.sh==='round')||c.k==='tr';
+  const NM={f:'Fauteuil',t:'Table',sf:'Canapé',bn:'Banc capitonné',bm:'Banc design',bk:'Banc cuir',pl:'Socle',tr:'Plante',po:'Potelets',dk:'Banque d’accueil',vt:'Vitrine'};
+  const kn=c=>NM[c.k]||'Chaise';
+  const nameOf=window.pxFurnName=c=>{const k=kn(c);let i=0;for(const z of chairs){if(kn(z)===k)i++;if(z===c)break}return k+' '+i};
+  const F={sel:null,hov:null,drag:null};window._PXF=F;
+  const live=c=>c&&typeof chairs!=='undefined'&&chairs.includes(c);
+  /* rotation de Babylon autour de Y : x' = x·cos + z·sin ; z' = −x·sin + z·cos (et l'inverse pour le test de clic) */
+  const toW=(c,lx,lz)=>{const r=+c.ry||0,co=Math.cos(r),si=Math.sin(r);return [c.x+lx*co+lz*si,c.z-lx*si+lz*co]};
+  const inside=(c,gx,gz,tol)=>{const [w,d]=fp(c),r=+c.ry||0,co=Math.cos(r),si=Math.sin(r),dx=gx-c.x,dz=gz-c.z;
+    if(round(c))return Math.hypot(dx,dz)<=w/2+tol;const lx=dx*co-dz*si,lz=dx*si+dz*co;return Math.abs(lx)<=w/2+tol&&Math.abs(lz)<=d/2+tol};
+  const hit=(X,Y)=>{if(typeof chairs==='undefined'||!chairs)return null;const gx=wx(X),gz=wz(Y),tol=3/PX.v.ps;for(let i=chairs.length-1;i>=0;i--){const c=chairs[i];if(isFinite(+c.x)&&isFinite(+c.z)&&inside(c,gx,gz,tol))return c}return null};
+  /* poignée de rotation : rond bleu à 24 px au-delà du bord, dans l'axe local +z du meuble */
+  const rotH=c=>{const [w,d]=fp(c),ext=(round(c)?w:d)/2,P=toW(c,0,ext+24/PX.v.ps),E=toW(c,0,ext);return {X:sx(P[0]),Y:sz(P[1]),eX:sx(E[0]),eY:sz(E[1])}};
   window.pxFurn=function(cx){if(typeof chairs==='undefined'||!chairs||!chairs.length)return;const ps=PX.v.ps;
+    if(!live(F.sel))F.sel=null;if(!live(F.hov))F.hov=null;
     cx.save();cx.setLineDash([]);cx.lineJoin='round';
-    chairs.forEach(c=>{if(!isFinite(+c.x)||!isFinite(+c.z))return;const [w,d]=fp(c),r=+c.ry||0,co=Math.cos(r),si=Math.sin(r);
-      /* rotation de Babylon autour de Y : x' = x·cos + z·sin ; z' = −x·sin + z·cos */
-      const W=(lx,lz)=>[sx(c.x+lx*co+lz*si),sz(c.z-lx*si+lz*co)];
-      cx.fillStyle='rgba(134,142,150,.55)';cx.strokeStyle='#5c636a';cx.lineWidth=1.2;cx.beginPath();
+    chairs.forEach(c=>{if(!isFinite(+c.x)||!isFinite(+c.z))return;const [w,d]=fp(c),on=c===F.sel,hv=c===F.hov;
+      const W=(lx,lz)=>{const p=toW(c,lx,lz);return [sx(p[0]),sz(p[1])]};
+      cx.strokeStyle=on||hv?'#1971c2':'#495057';cx.lineWidth=on?2.2:hv?1.8:1.2;cx.beginPath();
       if(round(c)){const C=W(0,0);cx.arc(C[0],C[1],Math.max(2,w/2*ps),0,7)}
       else{const P=[W(-w/2,-d/2),W(w/2,-d/2),W(w/2,d/2),W(-w/2,d/2)];cx.moveTo(...P[0]);P.slice(1).forEach(q=>cx.lineTo(...q));cx.closePath()}
-      cx.fill();cx.stroke()});
+      if(on){cx.fillStyle='rgba(25,113,194,.08)';cx.fill()}cx.stroke();
+      /* petit repère au centre pour viser le meuble */
+      const C=W(0,0);cx.beginPath();cx.moveTo(C[0]-3,C[1]);cx.lineTo(C[0]+3,C[1]);cx.moveTo(C[0],C[1]-3);cx.lineTo(C[0],C[1]+3);cx.lineWidth=1;cx.stroke()});
+    const c=F.sel;if(c&&PX.tool==='sel'){const h=rotH(c);cx.strokeStyle='#1971c2';cx.lineWidth=1.2;cx.setLineDash([3,3]);cx.beginPath();cx.moveTo(h.eX,h.eY);cx.lineTo(h.X,h.Y);cx.stroke();cx.setLineDash([]);
+      cx.fillStyle='#fff';cx.beginPath();cx.arc(h.X,h.Y,6,0,7);cx.fill();cx.lineWidth=2;cx.stroke();
+      cx.font='600 11px system-ui,sans-serif';const t=nameOf(c)+' · '+Math.round(((((+c.ry||0)*180/Math.PI)%360)+360)%360)+'°',C=[sx(c.x),sz(c.z)],tw=cx.measureText(t).width;
+      cx.fillStyle='rgba(255,255,255,.9)';cx.fillRect(C[0]-tw/2-4,C[1]+10,tw+8,16);cx.fillStyle='#1971c2';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,C[0],C[1]+18)}
     cx.restore()};
+  /* info-bulle au survol */
+  const tip=document.createElement('div');tip.id='pxftip';tip.style.cssText='position:fixed;z-index:99;pointer-events:none;background:#212529;color:#fff;font:600 12px system-ui,sans-serif;padding:3px 7px;border-radius:4px;white-space:nowrap;display:none';document.body.appendChild(tip);
+  const hideTip=()=>{tip.style.display='none'};
+  const plx=()=>document.getElementById('plx');
+  const rnd=v=>Math.round(v*100)/100,act=l=>{try{window._pxAct&&window._pxAct(l)}catch(_){}};
+  const move=c=>{try{c._n&&placeChair(c)}catch(_){}};
+  const XY=e=>{const r=pxc.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+  pxc.parentNode.addEventListener('pointerdown',e=>{if(e.target!==pxc||PX.tool!=='sel'||e.button>0||PX.space||plx().hidden)return;const [X,Y]=XY(e);
+    let c=live(F.sel)?F.sel:null,mode=null;
+    if(c){const h=rotH(c);if(Math.hypot(h.X-X,h.Y-Y)<=9)mode='rot'}
+    if(!mode){
+      /* priorité aux poignées de la forme choisie et aux emplacements de tableaux */
+      if(PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).some(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8))return;
+      try{if(PX.lv.sl&&!PX.lk.sl&&slotHit(X,Y))return}catch(_){}
+      c=hit(X,Y);if(!c){if(F.sel){F.sel=null}return}mode='move'}
+    e.stopPropagation();e.preventDefault();hideTip();
+    F.sel=c;PX.sel=null;PX.ms=[];PX.ss=[];
+    F.drag={c,mode,gx:wx(X),gz:wz(Y),x:c.x,z:c.z,ry:+c.ry||0,moved:0};
+    act((mode==='rot'?'Pivoter : ':'Déplacer : ')+nameOf(c));
+    try{pxFill()}catch(_){}pxDraw()},true);
+  addEventListener('pointermove',e=>{const D=F.drag;if(!D)return;e.stopPropagation();const [X,Y]=XY(e),c=D.c,gx=wx(X),gz=wz(Y);
+    if(D.mode==='move'){c.x=rnd(D.x+gx-D.gx);c.z=rnd(D.z+gz-D.gz)}
+    else{let a=Math.atan2(gx-c.x,gz-c.z);const st=(e.shiftKey?15:1)*Math.PI/180;a=Math.round(a/st)*st;c.ry=Math.round(a*1e4)/1e4}
+    D.moved=1;move(c);pxc.style.cursor=D.mode==='rot'?'grabbing':'move';pxDraw()},true);
+  addEventListener('pointerup',()=>{if(F.drag){F.drag=null;pxDraw()}},true);
+  pxc.addEventListener('pointermove',e=>{if(F.drag||PX.mode){hideTip();return}const X=e.offsetX,Y=e.offsetY;let c=hit(X,Y);
+    const onR=PX.tool==='sel'&&live(F.sel)&&(h=>Math.hypot(h.X-X,h.Y-Y)<=9)(rotH(F.sel));if(onR)c=F.sel;
+    if(c!==F.hov){F.hov=c;pxDraw()}
+    if(c){tip.textContent=onR?'Tourner : '+nameOf(c)+' (Maj : par 15°)':nameOf(c);tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+16)+'px';tip.style.display='block';if(PX.tool==='sel')pxc.style.cursor=onR?'grab':'move'}else hideTip()});
+  pxc.addEventListener('pointerleave',()=>{hideTip();if(F.hov){F.hov=null;pxDraw()}});
+  /* clavier : flèches, Suppr, Échap sur le meuble choisi */
+  addEventListener('keydown',e=>{const c=F.sel;if(!live(c)||plx().hidden||PX.ms.length||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;const k=e.key;
+    if(k.startsWith('Arrow')){const s=e.shiftKey?.25:.05;c.x=rnd(c.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0));c.z=rnd(c.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0));move(c)}
+    else if(k==='Delete'||k==='Backspace'){const i=chairs.indexOf(c);if(i>=0){chairs.splice(i,1);F.sel=null;try{if(typeof selC!=='undefined'&&selC===c)selC=null}catch(_){}buildChairs();try{syncPanel()}catch(_){}}}
+    else if(k==='Escape'){F.sel=null}
+    else return;
+    e.preventDefault();e.stopPropagation();pxDraw()},true);
 }

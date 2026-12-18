@@ -1839,7 +1839,7 @@ function doorBegin(){const b=S.rects&&S.rects[0];if(!b||!b.base)return null;cons
   return {n,gp,d0,cnt,hold:wallHolders().filter(p=>p.wall>=0&&p.wall<cnt).map(w=>({w,...baseK(w.wall,d0,gp)})),later:wallHolders().filter(p=>p.wall>=cnt)}}
 function doorEnd(sn){if(!sn)return;const g=gapPred(),cnt1=sn.n+(g.gp?1:0);sn.hold.forEach(h=>{h.w.wall=baseE(h.k,h.pt,g.di,g.gp)});sn.later.forEach(p=>{p.wall+=cnt1-sn.cnt});pxApply()}
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
-const PU={u:[],r:[]},pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id]),t:texts.map(t=>[t.wall,t.a,t.y])}),pxSnap=()=>{PU.u.push(pxState());if(PU.u.length>80)PU.u.shift();PU.r=[]};
+const PU={u:[],r:[]},pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{PU.u.push(pxState());if(PU.u.length>80)PU.u.shift();PU.r=[]};
 const PX={v:{x:0,z:0,ps:40},sel:null,ms:[],mode:null,st:null,dirty:0,tool:'sel',grid:true,mag:true,rul:true,space:false,mx:0,mz:0,mi:false,open:true,la:'sh',
   lv:{gd:1,sl:1,sh:1,or:1},lk:{gd:0,sl:0,sh:0,im:0,or:1},hv:null,ss:[],sw:-1},pxc=$('plxc'),pxx=pxc.getContext('2d');
 const RUL=22,rd2=v=>Math.round(v*100)/100,fmN=v=>(Math.round(v*100)/100).toString().replace('.',','),
@@ -2041,13 +2041,13 @@ function slFill(){const all=slotsNow(),occ=all.filter(s=>slotMatches(s).w.length
   ['pxsa','pxsy'].forEach(i=>{$(i).disabled=!one;$(i).value=''});if(one){$('pxsa').value=rd2(one.a);$('pxsy').value=rd2(one.y)}
   $('pxsn').textContent=PX.ss.length===0?'Aucun emplacement sélectionné':PX.ss.length===1&&one?'Emplacement n° '+one.n+' · mur '+(one.wall+1):PX.ss.length+' emplacements sélectionnés';
   ['pxsst','pxsdel','pxssp'].forEach(i=>$(i).disabled=!PX.ss.length);$('pxsap').disabled=false}
-const HINT={door:'Ouverture : cliquez ou glissez sur un mur de la pièce de base pour placer l’ouverture ; glissez ses poignées vertes pour la largeur',slot:'Emplacements : cliquez sur un mur pour ajouter un emplacement, glissez un emplacement pour le déplacer (Maj : sélection multiple, Suppr : supprimer)',start:'Carré de début : cliquez l’emplacement qui doit porter le n° 1',zoomout:'Zoom arrière : cliquez pour dézoomer',sel:'Flèche noire : cliquez une forme ou un emplacement de tableau, glissez pour le déplacer ou pour en sélectionner plusieurs, poignées pour étirer · Maj : ajouter · flèches : déplacer',
+const HINT={door:'Ouverture : cliquez ou glissez sur un mur de la pièce de base pour placer l’ouverture ; glissez ses poignées vertes pour la largeur',slot:'Emplacements : cliquez sur un mur pour ajouter un emplacement, glissez un emplacement pour le déplacer (Maj : sélection multiple, Suppr : supprimer)',start:'Carré de début : cliquez l’emplacement qui doit porter le n° 1',zoomout:'Zoom arrière : cliquez pour dézoomer',sel:'Flèche noire : cliquez une forme, un emplacement de tableau ou un meuble, glissez pour le déplacer ou pour en sélectionner plusieurs, poignées pour étirer · meuble : rond bleu pour le tourner (Maj : par 15°) · Maj : ajouter · flèches : déplacer',
   dsel:'Flèche blanche : déplacez un point ou un côté d’une forme (elle devient une forme libre)',pen:'Plume : cliquez sur un côté pour ajouter un point, sur un point pour le supprimer',
   hand:'Main : glissez pour déplacer la vue (ou barre d’espace)',zoom:'Zoom : cliquez (Alt = dézoom) ou glissez un cadre',
   shape:'Glissez pour dessiner (Maj : proportions égales) · un simple clic crée une forme standard · V pour revenir à la sélection'};
 const TOOLN={door:'Ouverture',slot:'Emplacements',start:'Carré de début',zoomout:'Zoom arrière',sel:'Sélection',dsel:'Sélection directe',pen:'Plume',hand:'Main',zoom:'Zoom',rect:'Rectangle',wall:'Mur droit',circle:'Rond / ellipse',L:'Angle L',T:'Té',Lr:'L arrondi'};
 let pxMsgT=0;function pxMsg(t,bad){const e=$('pxht');e.textContent=t;e.classList.toggle('bad',!!bad);clearTimeout(pxMsgT);pxMsgT=setTimeout(()=>pxStatus(),bad?7000:3500)}
-function pxStatus(){const e=$('pxht');e.classList.remove('bad');e.textContent=TOOLN[PX.tool]+' — '+(HINT[PX.tool]||HINT.shape);$('pxco').textContent=PX.mi?'X '+fmN(PX.mx)+' m   Z '+fmN(PX.mz)+' m':'';$('pxzt').textContent=Math.round(PX.v.ps/40*100)+' %'}
+function pxStatus(){const e=Date.now()-(PX._orT||0)<5000?document.createElement('i'):$('pxht');e.classList.remove('bad');e.textContent=TOOLN[PX.tool]+' — '+(HINT[PX.tool]||HINT.shape);$('pxco').textContent=PX.mi?'X '+fmN(PX.mx)+' m   Z '+fmN(PX.mz)+' m':'';$('pxzt').textContent=Math.round(PX.v.ps/40*100)+' %'}
 const pxCursor=()=>{pxc.style.cursor=PX.space||PX.tool==='hand'?'grab':PX.tool==='zoom'?'zoom-in':PX.tool==='zoomout'?'zoom-out':PX.tool==='sel'||PX.tool==='dsel'?'default':PX.tool==='slot'||PX.tool==='start'?'pointer':'crosshair'};
 function setTool(t){PX.tool=t;PX.hv=null;pxCursor();pxFill();pxDraw()}
 /* v81 : outil « + Ajouter un tableau » : clic sur un mur = nouveau tableau à cet endroit (décalé si un voisin est trop proche) */
@@ -2092,7 +2092,7 @@ HINT.pen='Plume : cliquez dans le vide pour tracer une nouvelle forme point par 
   const selBB=()=>{const pts=PX.ms.flatMap(q=>shapePoly(q));return pts.length?bboxOf(pts):null};
   ['pointerdown','mousedown'].forEach(t=>window.addEventListener(t,e=>{if(e.target!==pxc||PX.tool!=='scale'||$('plx').hidden||e.button>0||PX.space)return;e.stopPropagation();e.preventDefault();if(t!=='pointerdown')return;
     const r=pxc.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,hq=pxHit(X,Y);if(hq&&!PX.ms.includes(hq)){PX.ms=[hq];PX.sel=hq;pxFill()}
-    if(!PX.ms.length){pxMsg('Cliquez sur une forme pour la redimensionner.',true);return}const b=selBB();if(!b)return;const gx=wx(X),gz=wz(Y);
+    if(!PX.ms.length){pxMsg('Cliquez sur une forme pour la redimensionner.',true);return}if(orLk(PX.ms)){orMsg();return}const b=selBB();if(!b)return;const gx=wx(X),gz=wz(Y);
     const ax=e.altKey?(gx>(b.x0+b.x1)/2?b.x0:b.x1):(b.x0+b.x1)/2,az=e.altKey?(gz>(b.z0+b.z1)/2?b.z0:b.z1):(b.z0+b.z1)/2;
     Object.assign(SC,{on:1,mv:0,ax,az,p0:[gx,gz],b,sx:1,sz:1,L:PX.ms.map(q=>({q,x:q.x,z:q.z,w:q.w,d:q.d}))});try{pxc.setPointerCapture(e.pointerId)}catch(_){}pxDraw()},true));
   window.addEventListener('pointermove',e=>{if(!SC.on)return;const r=pxc.getBoundingClientRect(),gx=wx(e.clientX-r.left),gz=wz(e.clientY-r.top),dx0=SC.p0[0]-SC.ax,dz0=SC.p0[1]-SC.az;
@@ -2128,6 +2128,9 @@ function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; o
   if(orph.length){xmat();orph.forEach(o=>{S.crosses.push({wall:o.wall,a:o.a,y:o.y||1.5})})}slotSpread();if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur (pas assez de place sur ce mur).')}catch(_){console.warn('[Galerie3D]',_)}}
 function pxRemove(list){[...list].filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(b)-S.rects.indexOf(a)).forEach(q=>{const k=S.rects.indexOf(q);if(k<0)return;const o=S.rects.slice(0,k).reduce((t,p)=>t+pxN(p),0),n=pxN(q);S.rects.splice(k,1);
     const rm=p=>{if(p.wall>=o&&p.wall<o+n)p.wall=-1;else if(p.wall>=o+n)p.wall-=n};wallHolders().forEach(rm)});if(S.crosses)S.crosses=S.crosses.filter(c=>c.wall>=0)}
+/* v180 : cadenas « Plan 3D d’origine » fermé = la pièce de base ne bouge pas par erreur */
+function orLk(L){return !!(PX.lk&&PX.lk.or&&(L||[]).some(q=>q&&q.base))}
+function orMsg(){PX._orT=0;pxMsg('Pièce d’origine verrouillée : ouvrez le cadenas « Plan 3D d’origine » (Calques) pour la déplacer ou la modifier.',true);PX._orT=Date.now()}
 function pxDelete(){if(PX.ms.some(q=>q.base))pxMsg('La forme de base ne peut pas être supprimée (vous pouvez la modifier).',true);if(!PX.ms.filter(q=>!q.base).length)return;pxSnap();pxRemove(PX.ms);PX.sel=null;PX.ms=[];pxApply();pxFill();pxDraw()}
 function pxCreate(t,x,z,w,d){const q={x,z,w,d,t,th:.3,r:0};if(t==='circle'){q.t='circle'}S.rects.push(q);PX.sel=q;PX.ms=[q];return q}
 const DEFD={rect:[3,2],wall:[3,.2],circle:[2,2],L:[4,4],T:[4,3],Lr:[4,4]};
@@ -2154,7 +2157,7 @@ function pxAlign(m){const L=PX.ms.filter(q=>!q.base),A=S.rects.filter(q=>!q.base
     else{const a0=hz?K[0].x:K[0].z,a1=hz?la.x+la.w:la.z+la.d,tot=K.reduce((t,q)=>t+(hz?q.w:q.d),0),gap=(a1-a0-tot)/(K.length-1);let p=a0;K.forEach(q=>{if(hz){q.x=p;p+=q.w+gap}else{q.z=p;p+=q.d+gap}})}}
   else L.forEach(q=>{if(m==='l')q.x=x0;else if(m==='r')q.x=x1-q.w;else if(m==='c')q.x=(x0+x1)/2-q.w/2;else if(m==='t')q.z=z1-q.d;else if(m==='b')q.z=z0;else if(m==='m')q.z=(z0+z1)/2-q.d/2});
   L.forEach(q=>{q.x=rd2(q.x);q.z=rd2(q.z)});pxApply();pxFill();pxDraw()}
-function pxRot(n){if(!PX.ms.length)return;pxSnap();PX.ms.forEach(q=>{for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}});pxApply();pxFill();pxDraw()}
+function pxRot(n){if(!PX.ms.length)return;if(orLk(PX.ms)){orMsg();return}pxSnap();PX.ms.forEach(q=>{for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}});pxApply();pxFill();pxDraw()}
 function pxFlip(ax){const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}pxSnap();L.forEach(q=>{if(q.t==='rect'||q.t==='circle')return;toPoly(q);const c=q.P.length;
     q.P=q.P.map(([u,v])=>ax==='h'?[1-u,v]:[u,1-v]).reverse();
     const rm=p=>{const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,s)=>t+pxN(s),0);if(p.wall>=o&&p.wall<o+c){p.wall=o+((c-2-(p.wall-o))%c+c)%c;p.a=-p.a}};wallHolders().forEach(rm)});pxApply();pxFill();pxDraw()}
@@ -2202,17 +2205,17 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
       if(PX.ss.some(z=>skm(hs,z))){xmat();const cs=PX.ss.map(z=>S.crosses.find(c=>skm(z,c))).filter(Boolean);PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:cs.map(c=>({c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y})),solo:cs.length===1}}pxFill();pxDraw();return}
     if(!e.shiftKey)PX.ss=[]}
   const g=(PX.tool==='sel'||PX.tool==='dsel')&&!onH&&!onV&&guideHit(X,Y);if(g){PX.mode='gmove';PX.st={g};return}
-  if(PX.tool==='pen'){const vh=vtxHit(X,Y);if(vh){if(delVertex(vh.q,vh.i)){PX.sel=vh.q;PX.ms=[vh.q];pxApply();pxFill();pxDraw()}return}
+  if(PX.tool==='pen'){const vh=vtxHit(X,Y),eh0=!vh&&edgeHit(X,Y,9);if((vh&&orLk([vh.q]))||(eh0&&orLk([eh0.q]))){orMsg();return}if(vh){if(delVertex(vh.q,vh.i)){PX.sel=vh.q;PX.ms=[vh.q];pxApply();pxFill();pxDraw()}return}
     const eh=edgeHit(X,Y,9);if(eh){const i=addVertex(eh);PX.mode='vtx';PX.st={q:eh.q,i};PX.dirty=1;PX.pre=undefined;pxFill();pxDraw();return}
     pxMsg('Plume : cliquez sur le contour d’une forme.');return}
-  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i};pxFill();pxDraw();return}
-    const eh=PX.ms.length&&edgeHit(X,Y,7);if(eh&&PX.ms.includes(eh.q)){toPoly(eh.q);const P=shapePoly(eh.q);PX.mode='seg';PX.st={q:eh.q,i:eh.i,P,gx:wx(X),gz:wz(Y)};return}}
+  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh&&orLk([vh.q])){orMsg();return}if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i};pxFill();pxDraw();return}
+    const eh=PX.ms.length&&edgeHit(X,Y,7);if(eh&&PX.ms.includes(eh.q)&&orLk([eh.q])){orMsg();return}if(eh&&PX.ms.includes(eh.q)){toPoly(eh.q);const P=shapePoly(eh.q);PX.mode='seg';PX.st={q:eh.q,i:eh.i,P,gx:wx(X),gz:wz(Y)};return}}
   if(PX.tool==='sel'||PX.tool==='dsel'){
     const h=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).find(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8);
-    if(h){PX.mode='size';PX.st={h:h.id,o:{...PX.sel}};return}
+    if(h){if(orLk([PX.sel])){orMsg();return}PX.mode='size';PX.st={h:h.id,o:{...PX.sel}};return}
     const hit=pxHit(X,Y);
     if(hit){if(e.shiftKey){PX.ms=PX.ms.includes(hit)?PX.ms.filter(q=>q!==hit):[...PX.ms,hit];PX.sel=PX.ms.includes(hit)?hit:PX.ms[PX.ms.length-1]||null}else{if(!PX.ms.includes(hit))PX.ms=[hit];PX.sel=hit}
-      if(PX.sel){PX.mode='move';PX.st={gx:wx(X),gz:wz(Y),b:selBox(),o:PX.ms.map(q=>({q,x:q.x,z:q.z}))}}}
+      if(PX.sel){if(orLk(PX.ms))orMsg();else{PX.mode='move';PX.st={gx:wx(X),gz:wz(Y),b:selBox(),o:PX.ms.map(q=>({q,x:q.x,z:q.z}))}}}}
     else{if(!e.shiftKey){PX.sel=null;PX.ms=[]}PX.mode='box';PX.st={X0:X,Y0:Y,X1:X,Y1:Y,add:e.shiftKey}}
     pxFill();pxDraw();return}
   if(PX.lk.sh||!PX.lv.sh){pxMsg('Le calque « Formes du plan » est masqué ou verrouillé.',true);return}
@@ -2321,7 +2324,7 @@ $('lyo').oninput=e=>{if(S.layer){S.layer.op=(+e.target.value||5)/100;pxDraw()}};
 $('lyc').onclick=()=>{if(!S.layer)return;PX.cal=PX.cal?null:[];$('lyc').textContent=PX.cal?'Cliquez le 1er point…':'Calibrer l’échelle (2 clics)'};
 $('lyd').onclick=()=>{S.layer=null;PX.lyS=PX.lyI=null;PX.cal=null;lyFill();pxFill();pxDraw()};
 function pxRestore(j){const o=JSON.parse(j);S.rects=o.r||[];S.guides=o.g||[];if(o.d)S.door=o.d;S.crosses=o.c||null;S.off=o.o||0;S.slotGap=o.sg||0;
-  if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2]}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});
+  if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2]}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});if(o.m){const ids=o.m.map(c=>c.id).join('|');if(ids!==chairs.map(c=>c.id).join('|')||o.m.some((c,i)=>JSON.stringify(c)!==JSON.stringify((({_n,...z})=>z)(chairs[i])))){const pos=o.m.every((c,i)=>{const z=chairs[i];if(!z||z.id!==c.id)return false;const{_n,...a}=z;return JSON.stringify({...a,x:0,z:0,ry:0})===JSON.stringify({...c,x:0,z:0,ry:0})});if(pos)o.m.forEach((c,i)=>{const z=chairs[i];z.x=c.x;z.z=c.z;z.ry=c.ry;try{z._n&&placeChair(z)}catch(_){}});else{chairs=JSON.parse(JSON.stringify(o.m));try{if(typeof selC!=='undefined')selC=null}catch(_){}buildChairs()}}}
   PX.sel=null;PX.ms=[];PX.ss=[];pxApply();pxFill();pxDraw()}
 $('pxun').onclick=()=>{if(!PU.u.length)return;PU.r.push(pxState());pxRestore(PU.u.pop())};
 $('pxre').onclick=()=>{if(!PU.r.length)return;PU.u.push(pxState());pxRestore(PU.r.pop())};
@@ -2362,6 +2365,7 @@ addEventListener('keydown',e=>{if($('plx').hidden)return;if(/INPUT|SELECT|TEXTAR
   else if(mod&&k==='0'){e.preventDefault();pxFit()}
   else if(mod&&(k==='='||k==='+')){e.preventDefault();zoomAt(1.25,W_()/2,H_()/2)}
   else if(mod&&k==='-'){e.preventDefault();zoomAt(1/1.25,W_()/2,H_()/2)}
+  else if(e.key.startsWith('Arrow')&&PX.ms.length&&orLk(PX.ms)){e.preventDefault();orMsg()}
   else if(e.key.startsWith('Arrow')&&PX.ms.length){e.preventDefault();const s=e.shiftKey?.25:.05,dx=e.key==='ArrowLeft'?-s:e.key==='ArrowRight'?s:0,dz=e.key==='ArrowUp'?s:e.key==='ArrowDown'?-s:0;
     pxSnap();PX.ms.forEach(q=>{q.x=rd2(q.x+dx);q.z=rd2(q.z+dz)});pxApply();pxFill();pxDraw()}
   else if(!mod&&e.shiftKey&&k==='z'){setTool('zoomout')}
