@@ -1,8 +1,8 @@
 # Galerie 3D — copie de sauvegarde du projet
 
-Copie de la version **v188** de la galerie, identique à l'artefact Claude
-« Galerie 3D v188 ». L'empreinte SHA-256 de `index.html` est
-`9ce68c56c647c4c082c8b7fd40a53c197ea95f6df53925e5b37c94d875b5cdea`.
+Copie de la version **v189** de la galerie, identique à l'artefact Claude
+« Galerie 3D v189 ». L'empreinte SHA-256 de `index.html` est
+`2e82938e2d1d5efa9c4e08117e395bf88822cc04533ddcf2caa1e8672712bcaa`.
 
 ## Contenu
 

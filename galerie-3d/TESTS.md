@@ -379,3 +379,40 @@ Non-régression :
 - couleurs-barre : 15/15 ;
 - sélection 2D : 13/13 ;
 - mobilier-2d : 11/11.
+
+## v189 — fiche par meuble, cube dans le plan 2D, coussins arrondis
+
+- **Fiche à gauche par meuble.** Quand un meuble est choisi en mode édition
+  (chaises, bancs, canapés, socles, plantes, potelets, vitrines, nouveaux
+  meubles), une fiche s'ouvre à gauche, avec quatre onglets :
+  - **Modèle** : Modèle, Structure, Longueur, Hauteur du socle… L'onglet est
+    caché quand l'objet n'a rien à régler.
+  - **Matière principale** (assise, coque, plateau, coussins…) et
+    **Structure** (pieds, cadre) : couleur, matière (d'origine, tissu, cuir,
+    bois, métal brossé, marbre, béton, unie ou image importée), répétition du
+    motif, « Importer une texture… » et « Revenir aux réglages d'origine ».
+  - **Actions** : Dupliquer, Supprimer.
+
+  Les réglages valent pour ce meuble seul et sont gardés dans le fichier
+  enregistré (champ `mo`). La table et le fauteuil tapissé gardent leur fiche.
+- **Barre du bas.** Il ne reste que la rotation et Supprimer : les champs vides
+  « Modèle / Longueur / Hauteur du socle » ne s'affichent plus pour une chaise.
+- **Panneau « Couleurs du mobilier »** (bois et métal de toutes les chaises) :
+  retiré.
+- **Cube dans le plan 2D.** Il est dessiné dans sa couleur. Avec la flèche
+  noire, on peut le choisir, le déplacer (la 3D suit), le bouger aux flèches du
+  clavier et le supprimer avec Suppr.
+- **Fauteuil lounge.** Les coussins ont des arêtes arrondies (3,5 cm).
+
+`tests/fiche-meubles.js` (avec l'image `tests/damier.png`) : 16/16 OK.
+
+Non-régression :
+- suite complète : 24/24 ;
+- nouveaux-meubles : 10/10 ;
+- mobilier-outils : 21/21 ;
+- mobilier-2d : 11/11 ;
+- sélection 2D : 13/13 ;
+- onglets-plan : 17/17 ;
+- rotation-arrondis : 18/18 ;
+- couleurs-barre : 15/15 ;
+- lissage-3d : 6/6.
