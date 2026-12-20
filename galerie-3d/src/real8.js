@@ -279,7 +279,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   q('[data-c=x]').onclick=()=>close();q('[data-c=cancel]').onclick=()=>close();m.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();fillText()}catch(_){}close(1);return}
     const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(_){}};
-  window._RT=RT;window._rtLive=live;
+  window._RT=RT;
   const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};setInterval(sync,1500);sync()}}
 
 /* ===== 15. v163 : le panneau « Texte / affiche » utilise le même éditeur que la présentation ===== */
@@ -510,7 +510,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
       blk=mat('dblk',()=>{const q=pbr('#1d1f22',.45,.8);q.maxSimultaneousLights=12;return q}),dark=mat('dgap',()=>{const m=new BABYLON.StandardMaterial('dgap',scene);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(.05,.05,.055);return m});
     const rod=(a,b,r,m)=>{const L=BABYLON.Vector3.Distance(a,b);if(L<.03)return;const c=BABYLON.MeshBuilder.CreateCylinder('rdet',{height:L,diameter:r*2,tessellation:10},scene);c.position=a.add(b).scale(.5);const d=b.subtract(a).normalize(),ax=BABYLON.Vector3.Cross(V(0,1,0),d),an=Math.acos(Math.max(-1,Math.min(1,d.y)));if(ax.length()>1e-6)c.rotationQuaternion=BABYLON.Quaternion.RotationAxis(ax.normalize(),an);c.material=m||blk;add(c)};
     const box=(p,sx,sy,sz,m,ry)=>{const b=BABYLON.MeshBuilder.CreateBox('rdet',{width:sx,height:sy,depth:sz},scene);b.position=p;if(ry)b.rotation.y=ry;b.material=m||blk;add(b);return b};
-    const ryA=along?Math.PI/2:0;/* platine boulonnée vue des deux côtés d'une ferme (plan de la ferme : axe u constant) */
+    /* platine boulonnée vue des deux côtés d'une ferme (plan de la ferme : axe u constant) */
     const bolts=(c,s)=>{const d=bw*.5+.02;[-1,1].forEach(k=>[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const w=W(k*d,a*s*.3),p=V(c.x+w[0],c.y+b*s*.3,c.z+w[1]),q=W(k*(d+.015),a*s*.3),p2=V(c.x+q[0],c.y+b*s*.3,c.z+q[1]);rod(p,p2,.011,steel)}))};
     /* 1. bac acier : relief des nervures, orienté dans le sens de la pente */
     if(R.tx==='bac')roofN.forEach(m=>{if(m.name!=='roof'||!m.material)return;const mt=m.material;try{const t=mt.albedoTexture||mt.diffuseTexture;if(t&&!t._bac){t._bac=1;t.uScale=t.vScale=1;if(!along)t.wAng=Math.PI/2}
@@ -1288,7 +1288,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     goal=null;goalYaw=null;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z};viewY=1.7;viewPitch=0;
     try{SETTLE=0}catch(_){}try{if(typeof FOV0!=='undefined'){FOVB=FOV0;FOVT=FOV0}}catch(_){}
     let ry=null;const k0=works.find(x=>x.wall>=0);if(k0){const q=pos(k0.wall,k0.a,k0.y);ry=Math.atan2(q[0]-p.x,q[2]-p.z);curW=k0}else if(S.start&&isFinite(S.start.ry))ry=S.start.ry;else{const e=[...GE.E].sort((a,b)=>b.len-a.len)[0];if(e)ry=Math.atan2(-e.n[0],-e.n[1])}
-    if(ry!==null&&isFinite(ry))cam.rotation.y=ry;mmT=0;try{updNav()}catch(_){}window._g3dLastCenter={x:p.x,z:p.z,c:c0};return p};
+    if(ry!==null&&isFinite(ry))cam.rotation.y=ry;mmT=0;try{updNav()}catch(_){}return p};
 }
 
 /* ===== 36. v186 : barre d'outils du plan regroupée par familles, façon Adobe — un bouton par famille (dernier outil choisi),
@@ -1342,7 +1342,6 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 {const fixPP=()=>{try{const p=window._PP;if(!p)return;const w2=eng.webGLVersion>=2;p.samples=w2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false}catch(e){console.warn('[Galerie3D] lissage',e)}};
   if(typeof rzPipe==='function'){const _rp=rzPipe;rzPipe=function(){const r=_rp.apply(this,arguments);fixPP();return r}}
   fixPP();setTimeout(fixPP,1500);
-  window._g3dAA=fixPP;
   const FULL=()=>{try{return BASE}catch(_){return 1}};
   let lastMv=performance.now(),px=null;
   scene.onBeforeRenderObservable.add(()=>{const c=cam.position,r=cam.rotation,k=[c.x,c.y,c.z,r.x,r.y].map(v=>Math.round(v*1000)).join();if(k!==px){px=k;lastMv=performance.now()}});
