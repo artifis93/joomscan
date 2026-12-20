@@ -19,7 +19,7 @@ function ctMesh(name,faces,mat,uvs){/* faces : [{P:[[x,y,z]...],T:[i,j,k,...],N:
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;vd.normals=nor;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
 const ctArea=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2};
 function ctOff(p,d){const s=ctArea(p)>0?1:-1;return p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],n=(u,v)=>{const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz)||1;return [s*dz/L,-s*dx/L]},n1=n(pa,a),n2=n(a,pb),den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*d,a[1]+(n1[1]+n2[1])*k*d]})}
-const ctIn=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+
 /* dalle horizontale percée (dessous, dessus, chants extérieurs et parois des trémies) */
 function ctSlab(outer,holes,y0,y1,mat,wmat){const flat=[],hi=[];outer.forEach(p=>flat.push(p[0],p[1]));holes.forEach(h=>{hi.push(flat.length/2);h.forEach(p=>flat.push(p[0],p[1]))});
   const T=earcut(flat,hi,2),pts=[];for(let i=0;i<flat.length;i+=2)pts.push([flat[i],flat[i+1]]);const F=[];
@@ -33,10 +33,10 @@ function ctBlack(){return ctMat('bk',()=>{const m=pbr('#1b1c1f',.45,.6);m.maxSim
 function ctGlowM(){return ctMat('gw',()=>{const m=new BABYLON.StandardMaterial('ctg',scene);m.disableLighting=true;m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(1,1,1);m.backFaceCulling=false;m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.zOffset=-2;return m})}
 /* plan des puits de lumière (même règle que les images raytracées du catalogue) */
 function ctSkies(P,holes,mode){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),Lx=x1-x0,Lz=z1-z0,o=[];
-  if(mode==='oct'){const r=Math.min(Lx,Lz)*.2,cx=(x0+x1)/2,cz=(z0+z1)/2;const OP=[...Array(8).keys()].map(k=>[cx+r*Math.cos(Math.PI/8+k*Math.PI/4),cz+r*Math.sin(Math.PI/8+k*Math.PI/4)]);if(!holes.some(hq=>OP.some(c=>ctIn(c[0],c[1],hq))||hq.some(q=>ctIn(q[0],q[1],OP)))){o.push({k:'oct',P:OP,cx,cz,r});return o}}
+  if(mode==='oct'){const r=Math.min(Lx,Lz)*.2,cx=(x0+x1)/2,cz=(z0+z1)/2;const OP=[...Array(8).keys()].map(k=>[cx+r*Math.cos(Math.PI/8+k*Math.PI/4),cz+r*Math.sin(Math.PI/8+k*Math.PI/4)]);if(!holes.some(hq=>OP.some(c=>ptIn(c[0],c[1],hq))||hq.some(q=>ptIn(q[0],q[1],OP)))){o.push({k:'oct',P:OP,cx,cz,r});return o}}
   const nx=Math.max(1,Math.round(Lx/7)),nz=Math.max(1,Math.round(Lz/9));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const sx=x0+Lx*(i+.5)/nx,sz=z0+Lz*(j+.5)/nz,w=Math.min(Lx/nx*.5,3.2),d=Math.min(Lz/nz*.55,4.5),m=.4;
-    const cs=[[sx-w/2-m,sz-d/2-m],[sx+w/2+m,sz-d/2-m],[sx+w/2+m,sz+d/2+m],[sx-w/2-m,sz+d/2+m]];if(!cs.every(c=>ctIn(c[0],c[1],P)))continue;
-    if(holes.some(hq=>cs.some(c=>ctIn(c[0],c[1],hq))||hq.some(q=>q[0]>sx-w/2-m&&q[0]<sx+w/2+m&&q[1]>sz-d/2-m&&q[1]<sz+d/2+m)))continue;
+    const cs=[[sx-w/2-m,sz-d/2-m],[sx+w/2+m,sz-d/2-m],[sx+w/2+m,sz+d/2+m],[sx-w/2-m,sz+d/2+m]];if(!cs.every(c=>ptIn(c[0],c[1],P)))continue;
+    if(holes.some(hq=>cs.some(c=>ptIn(c[0],c[1],hq))||hq.some(q=>q[0]>sx-w/2-m&&q[0]<sx+w/2+m&&q[1]>sz-d/2-m&&q[1]<sz+d/2+m)))continue;
     o.push({k:'rect',P:[[sx-w/2,sz-d/2],[sx+w/2,sz-d/2],[sx+w/2,sz+d/2],[sx-w/2,sz+d/2]],cx:sx,cz:sz,w,d})}return o}
 /* projecteur sur rail (d'après les photos de référence) : adaptateur, bras, corps cylindrique noir mat, face avant en retrait, optique chaude */
 function ctSpot(parts,glow,p,n,y,aim){const dir=(aim||V(-n[0],-.62,-n[1])).normalize(),yaw=Math.atan2(n[0],n[1]);
@@ -59,7 +59,7 @@ function ctHaloM(){const lc=CTL.lc;return ctMat('halo'+lc,()=>{const c=cnv(128,1
   const t=new BABYLON.Texture(c.toDataURL(),scene);t.hasAlpha=true;const m=new BABYLON.StandardMaterial('halo',scene);m.disableLighting=true;m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveTexture=t;m.emissiveColor=col(lc).scale(.13);m.diffuseColor=BABYLON.Color3.Black();m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.backFaceCulling=false;m.disableDepthWrite=true;m.zOffset=-2;return m})}
 function ctLights(P,y,add,o,ry,sk){o=o||{};const lt=CTL.lt||'rail';if(lt==='none')return;if(lt==='rail'||lt==='galerie')ctRails(P,y,add,o);if(lt==='rail')return;
   const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),lx=(x1-x0)>=(z1-z0),pend=!!o.pend,
-    ok=(x,z,m)=>ctIn(x,z,P)&&ctIn(x+m,z,P)&&ctIn(x-m,z,P)&&ctIn(x,z+m,P)&&ctIn(x,z-m,P)&&!(sk&&sk.some(q=>ctIn(x,z,q.P)||Math.hypot(x-q.cx,z-q.cz)<1.2)),
+    ok=(x,z,m)=>ptIn(x,z,P)&&ptIn(x+m,z,P)&&ptIn(x-m,z,P)&&ptIn(x,z+m,P)&&ptIn(x,z-m,P)&&!(sk&&sk.some(q=>ptIn(x,z,q.P)||Math.hypot(x-q.cx,z-q.cz)<1.2)),
     blk=[],lens=[],wh=[],hal=[],wire=(x,z,ya,yb)=>{if(yb-ya<.02)return;const w=BABYLON.MeshBuilder.CreateCylinder('lw',{diameter:.005,height:yb-ya,tessellation:5},scene);w.position.set(x,(ya+yb)/2,z);blk.push(w)},
     halo=(x,z,r)=>{const d=BABYLON.MeshBuilder.CreateDisc('lh',{radius:r,tessellation:28},scene);d.rotation.x=Math.PI/2;d.position.set(x,.006,z);hal.push(d)},hy=x=>pend?Math.max(h-.1,ry(x[0],x[1])-1.6):y;
   if(lt==='spot'||lt==='galerie'){const sp=lt==='galerie'?2.8:2.2,nx=Math.max(1,Math.round((x1-x0)/sp)),nz=Math.max(1,Math.round((z1-z0)/sp));
@@ -77,7 +77,7 @@ function ctLights(P,y,add,o,ry,sk){o=o||{};const lt=CTL.lt||'rail';if(lt==='none
 /* rails en segments (pas en continu) : un tronçon par cimaise, alimentation au plafond, 2 ou 3 projecteurs, et leur lumière sur le mur */
 function ctRails(P,y,add,o){o=o||{};const s=ctArea(P)>0?1:-1,parts=[],glow=[],sc=[],off=o.off||1.3,hang=o.hang||0;P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<2.6)return;const d=[dx/L,dz/L],nin=[-s*dz/L,s*dx/L];
     const avail=L-2*off+.6,SL=Math.min(2.4,Math.max(1.2,avail*.8)),GP=1.1,ns=Math.max(1,Math.floor((avail+GP)/(SL+GP))),tot=ns*SL+(ns-1)*GP,st=(L-tot)/2,ry=Math.atan2(d[0],d[1]);
-    for(let k=0;k<ns;k++){const t0=st+k*(SL+GP),c0=[a[0]+d[0]*(t0+SL/2)+nin[0]*off,a[1]+d[1]*(t0+SL/2)+nin[1]*off];if(!ctIn(c0[0],c0[1],P))continue;
+    for(let k=0;k<ns;k++){const t0=st+k*(SL+GP),c0=[a[0]+d[0]*(t0+SL/2)+nin[0]*off,a[1]+d[1]*(t0+SL/2)+nin[1]*off];if(!ptIn(c0[0],c0[1],P))continue;
       const r=Box({width:.034,height:.036,depth:SL},'rail');r.position.set(c0[0],y-.018-hang,c0[1]);r.rotation.y=ry;parts.push(r);
       [-1,1].forEach(e=>{const cp=Box({width:.04,height:.042,depth:.016},'rail');cp.position.set(c0[0]+d[0]*e*SL/2,y-.021-hang,c0[1]+d[1]*e*SL/2);cp.rotation.y=ry;parts.push(cp)});
       if(hang){[-.4,.4].forEach(f=>{const w=BABYLON.MeshBuilder.CreateCylinder('rail',{diameter:.006,height:hang,tessellation:6},scene);w.position.set(c0[0]+d[0]*f*SL,y-hang/2,c0[1]+d[1]*f*SL);parts.push(w)})}

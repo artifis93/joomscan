@@ -441,6 +441,15 @@ Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
   s'affichait, mais l'exposition ouverte avait déjà perdu ses œuvres et ses
   cubes. Ces fichiers sont maintenant refusés avant toute modification. Si le
   chargement échoue en cours de route, l'exposition est remise comme avant.
+- **Importer un fichier qui n'est pas une image lisible** (HEIC d'iPhone,
+  PDF, fichier abîmé) : l'import restait bloqué sans message, et les images
+  suivantes de la même sélection n'étaient jamais importées. Le fichier est
+  maintenant ignoré avec un message, et les autres sont importés. C'est
+  corrigé pour les œuvres, les images de texte, les textures de toit, de
+  meuble et de sol, et le fond de plan. Une vidéo illisible n'est plus
+  ajoutée comme une œuvre noire.
+- **Raccourci R** : une chaise étant sélectionnée, taper « r » dans une zone
+  de texte multiligne (code de publication) la faisait tourner.
 - **Historique du plan 2D** :
   - les cubes en font maintenant partie (Annuler / Rétablir après un
     déplacement ou Suppr) ;
