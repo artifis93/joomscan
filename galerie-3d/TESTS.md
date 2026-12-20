@@ -442,6 +442,9 @@ Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
   - « Pivoter : meuble » n'est plus perdu quand une flèche du clavier suit
     vite la rotation ;
   - Annuler juste après une action ne recule plus de deux étapes.
+  - un clic sur une ligne de l'historique juste après une action mène à la
+    bonne étape, même quand l'historique est plein (50 étapes) ; il menait
+    une étape trop loin. L'action en attente garde aussi son libellé.
 - Code mort retiré : ancien « Choisir un espace », `IC0`, appels à `dirty()`.
 
 Nouveau test ciblé `tests/cube-enregistrement.js`, 12 contrôles :
