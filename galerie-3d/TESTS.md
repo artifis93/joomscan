@@ -476,3 +476,72 @@ Nouveau test ciblé `tests/cube-enregistrement.js`, 12 contrôles :
 
 Sur la v189 d'origine, 8 de ces contrôles échouent. La réouverture n'y est pas
 testée, faute de fichier enregistré.
+
+## v190 — plan 2D : barre de menus, aperçu 3D, panneau Formes
+
+Dans le plan 2D, la rangée de boutons du haut de l'écran est remplacée par une
+**barre de menus façon Illustrator**, posée au-dessus de la ligne
+d'informations :
+
+- **Fichier** : Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Enregistrer sous
+  (Maj+Ctrl+S), Importer (images, vidéo, image de fond), plan seul, Publier,
+  Fermer le plan. Une fois le fichier ouvert ou enregistré, « Enregistrer »
+  réécrit ce même fichier sans redemander de nom (Chrome et Edge). Ailleurs,
+  le fichier est téléchargé comme avant.
+- **Édition** : Annuler, Rétablir, Dupliquer, Répéter, Supprimer, instantané,
+  effacer l'historique.
+- **Objet** : Transformer (pivoter, miroir), Aligner et répartir,
+  Pathfinder, formes paramétriques, perçage, couleur, verrouillage.
+- **Sélection** : tout, désélectionner (Maj+Ctrl+A), inverser, la pièce, et
+  chaque famille de mobilier.
+- **Affichage** : zooms, ajuster, 100 %, règles, grille, magnétisme,
+  repères, aperçu 3D.
+- **Galerie** (propre à la galerie) : voir en 3D, mode visite ou édition,
+  choisir un espace, ouverture, fenêtres, renfoncements, emplacements des
+  tableaux, ordre des œuvres, couleurs du mobilier, plein écran.
+- **Fenêtre** : chaque panneau de droite (coché s'il est affiché), outils,
+  panneaux, aperçu 3D, Formes, puis la liste des **écrans** (vue 3D en visite
+  ou en édition, plan 2D, choix d'un espace, publication) et
+  « Réinitialiser la disposition ».
+- **Aide** : raccourcis clavier (F1).
+
+Les menus s'ouvrent au clic ou au clavier : F10 ou Alt+F, puis les flèches,
+Entrée et Échap. Un menu ouvert suit la souris d'un titre à l'autre. Les
+commandes impossibles sont grisées. Les actions faites par un menu entrent
+dans l'historique du plan comme les autres.
+
+« Voir en 3D », « Aperçu 3D » et « Formes » sont à droite de la barre de
+menus, donc toujours visibles.
+
+**Aperçu 3D** (Maj+F3) : une petite fenêtre montre la salle en 3D pendant
+qu'on dessine, et suit chaque modification.
+
+- Elle se déplace par sa barre de titre et se redimensionne par le coin. Elle
+  s'agrandit par ⤢ ou un double-clic sur la barre.
+- Vue en orbite : glisser pour tourner, Maj ou clic droit pour déplacer,
+  molette pour zoomer, double-clic pour recentrer.
+- « Coupe » enlève tout ce qui dépasse des murs (toit, plafond), pour voir
+  l'intérieur. « Visiteur » montre la vue du visiteur.
+- En revenant à la 3D, la vue normale est rétablie.
+
+**Panneau Formes** : il fonctionne comme les primitives d'un logiciel 3D.
+
+- **Créer** : polygone, étoile, ellipse, arc (anneau ouvert), rectangle
+  arrondi ou croix, avec seulement les réglages utiles à chaque forme.
+  Après la création, changer un réglage modifie la forme tant qu'elle reste
+  sélectionnée. Chaque changement est une étape de l'historique.
+- **Percer** : un trou rectangulaire, rond ou polygonal, avec un décalage.
+  « Plusieurs trous » ouvre une grille (colonnes, rangées, entraxes).
+  - Dans la pièce (forme de base), chaque trou devient un pilier.
+  - Une autre forme est entaillée. Un trou fermé à l'intérieur d'une forme
+    est refusé avec un message, car le plan ne sait pas représenter un
+    anneau.
+
+Nouveau test ciblé `tests/menu-plan.js`, 27 contrôles :
+
+- menus, survol, clavier, cases cochées ;
+- création d'une forme, réglage qui la modifie, annulation ;
+- perçage de la pièce, trou fermé refusé, entaille ;
+- aperçu 3D (placement, agrandissement, rotation, retour à la vue normale) ;
+- aide, Ctrl+S, aucune erreur.
+

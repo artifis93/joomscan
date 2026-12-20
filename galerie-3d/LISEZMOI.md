@@ -1,9 +1,10 @@
 # Galerie 3D — copie de sauvegarde du projet
 
-Copie de la version **v189** de la galerie, avec des corrections faites
-après l'artefact Claude « Galerie 3D v189 » (liste dans `TESTS.md`, section
-« Corrections après la v189 »). L'empreinte SHA-256 de `index.html` est
-`f774211f4b80d4707d851e72eb77047fe682a9948af2475ca709826513055d16`.
+Copie de la version **v190** de la galerie : la v189 (artefact Claude
+« Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
+« Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
+Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
+`ff74d64d50206fb418f0d3410887e0523a20f162fad4ea7621ec4198df236e50`.
 
 ## Contenu
 
@@ -11,7 +12,7 @@ après l'artefact Claude « Galerie 3D v189 » (liste dans `TESTS.md`, section
 |---|---|
 | `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 1 Mo. |
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
-| `src/` | Les morceaux de code séparés, pour les modifier plus facilement. `base.html` est le cœur du programme. `overlay.html` est l'animation d'ouverture. `ins_block.js` et `real5.js` à `real8.js` sont les ajouts successifs. |
+| `src/` | Les morceaux de code séparés, pour les modifier plus facilement. `base.html` est le cœur du programme. `overlay.html` est l'animation d'ouverture. `ins_block.js` et `real5.js` à `real9.js` sont les ajouts successifs (`real9.js` : menus du plan 2D, aperçu 3D, panneau Formes). |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. |
 | `TESTS.md` | Le rapport du test complet. |
 | `tests/` | La batterie de tests automatiques (`suite.js`, Playwright) et ses images d'essai. Mode d'emploi dans `TESTS.md`. |
