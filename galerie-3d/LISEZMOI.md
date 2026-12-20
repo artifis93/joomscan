@@ -1,9 +1,9 @@
 # Galerie 3D — copie de sauvegarde du projet
 
-Copie de la version **v189** de la galerie, avec deux corrections faites
-après l'artefact Claude « Galerie 3D v189 » (couleur du canapé, onglets des
-panneaux). L'empreinte SHA-256 de `index.html` est
-`105fc8b7bd3429e892914c835a440dd773010b1f255dd00479f419c06721873b`.
+Copie de la version **v189** de la galerie, avec des corrections faites
+après l'artefact Claude « Galerie 3D v189 » (liste dans `TESTS.md`, section
+« Corrections après la v189 »). L'empreinte SHA-256 de `index.html` est
+`c5e2ef3feed92fbd8f959116f2e62311675bc2ecc44af0f76757a603d8f4d28a`.
 
 ## Contenu
 

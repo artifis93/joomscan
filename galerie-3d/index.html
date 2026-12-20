@@ -3897,7 +3897,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     const on=hl.querySelector('.on');if(on){const r=on.getBoundingClientRect(),R=hl.getBoundingClientRect();if(r.bottom>R.bottom)hl.scrollTop+=r.bottom-R.bottom;else if(r.top<R.top)hl.scrollTop-=R.top-r.top}
     $h('pxhc').textContent=(H.cur+1)+' / '+H.L.length+' état'+(H.L.length>1?'s':'');$h('pxhb').disabled=H.cur<=0;$h('pxhf').disabled=H.cur>=H.L.length-1;$h('pxhdl').disabled=H.cur<=0}
   hl.addEventListener('click',e=>{const r=e.target.closest('.hr');if(!r)return;if(r.dataset.s!==undefined)go(+r.dataset.s,true);else go(+r.dataset.i)});
-  $h('pxhb').onclick=()=>{if(H.cur>0)go(H.cur-1)};$h('pxhf').onclick=()=>{if(H.cur<H.L.length-1)go(H.cur+1)};
+  $h('pxhb').onclick=()=>{flush();if(H.cur>0)go(H.cur-1)};$h('pxhf').onclick=()=>{flush();if(H.cur<H.L.length-1)go(H.cur+1)};
   $h('pxhsn').onclick=()=>{record();const e=H.L[H.cur];H.snaps.push({s:e.s,l:'Instantané '+(H.snaps.length+1),t:hm(),im:thumb()});draw()};
   $h('pxhdl').onclick=()=>{if(H.cur<=0)return;const i=H.cur;go(i-1);H.L.length=i;draw()};
   $h('pxhcl').onclick=()=>{reset('État actuel')};
@@ -3908,6 +3908,9 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   pxc.parentNode.addEventListener('pointerdown',e=>{if(e.target!==pxc)return;const m=PX.mode;act=(m==='draw'&&TOOLL[PX.tool])||MODEL[m]||(PX.tool==='win'?null:TOOLL[PX.tool])||null;if(m==='move'&&PX.ms.length>1)act='Déplacer '+PX.ms.length+' formes';if(m==='sdrag'&&PX.st&&PX.st.fresh)act='Ajouter un emplacement'},false);
   pxc.parentNode.addEventListener('pointerdown',e=>{if(e.target===pxc&&PX.tool==='win')act=null},true);
   addEventListener('pointerup',()=>{if(!plx.hidden)later()},true);
+  /* une nouvelle action commence (ou Annuler / Rétablir) alors que la précédente attend encore son enregistrement (fil principal chargé) : l'enregistrer d'abord, sinon les deux fusionnent sous le libellé de la seconde, ou Annuler recule de deux étapes */
+  const flush=()=>{if(!tmr||plx.hidden)return;clearTimeout(tmr);tmr=0;const l=pend;pend=null;record(l)};
+  addEventListener('keydown',e=>{if(!/^(Shift|Control|Alt|Meta)$/.test(e.key))flush()},true);addEventListener('pointerdown',flush,true);
   plx.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||sec.contains(b)||b.closest('#pxhis,.gxt')||b.id==='pxun'||b.id==='pxre'||b.dataset.tool)return;const t=(b.title||b.textContent||'').split(/ — | \(|\n/)[0].trim();if(t)act=t.length>34?t.slice(0,32)+'…':t;later(t&&t.length>34?t.slice(0,32)+'…':t)},true);
   plx.addEventListener('change',e=>{const el=e.target;if(sec.contains(el)||el.closest('#pxhis'))return;let l=null;if(el.closest('#pxnich')){const r=el.closest('label');l='Renfoncement : '+(r?(r.firstChild.textContent||'').trim().split(' (')[0].toLowerCase():'réglage')}else if(el.closest('#pxwin')){const r=el.closest('label');l='Fenêtre : '+(r?r.textContent.trim().split(' (')[0].toLowerCase():'réglage')}else{const lb=el.closest('label');const sc=el.closest('#pxdoor')?'Ouverture : ':'';l=lb?sc+lb.textContent.trim().replace(/\s+/g,' ').slice(0,28):null}
     if(el.id==='pxjf')l='Ouvrir un plan';later(l,120)},true);

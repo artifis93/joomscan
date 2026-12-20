@@ -416,3 +416,35 @@ Non-régression :
 - rotation-arrondis : 18/18 ;
 - couleurs-barre : 15/15 ;
 - lissage-3d : 6/6.
+
+## Corrections après la v189
+
+Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
+
+- **Couleur du canapé** : le champ de couleur avait le même identifiant
+  qu'un autre champ. Il ne réagissait donc pas.
+- **Retour arrière dans un texte modifiable** : la touche supprimait l'objet
+  choisi (l'affiche, par exemple) au lieu d'effacer une lettre.
+- **Fuites de textures** : les textures n'étaient pas libérées à la
+  réouverture d'un projet ni à la suppression d'un tableau.
+- **Enregistrer avec un cube** : l'enregistrement plantait (« Converting
+  circular structure to JSON ») et aucun fichier n'était créé.
+- **Ouvrir un projet** : des réglages du projet précédent restaient actifs
+  (salle, éclairage, chaises).
+- **Historique du plan 2D** :
+  - les cubes en font maintenant partie (Annuler / Rétablir après un
+    déplacement ou Suppr) ;
+  - « Pivoter : meuble » n'est plus perdu quand une flèche du clavier suit
+    vite la rotation ;
+  - Annuler juste après une action ne recule plus de deux étapes.
+- Code mort retiré : ancien « Choisir un espace », `IC0`, appels à `dirty()`.
+
+Nouveau test ciblé `tests/cube-enregistrement.js`, 12 contrôles :
+
+- ajout d'un cube ;
+- enregistrement (.json téléchargé) et réouverture ;
+- dans le plan 2D : déplacer, Ctrl+Z / Ctrl+Y, Suppr, Annuler, et Suppr
+  suivi tout de suite de Ctrl+Z.
+
+Sur la v189 d'origine, 8 de ces contrôles échouent. La réouverture n'y est pas
+testée, faute de fichier enregistré.
