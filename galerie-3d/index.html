@@ -1698,7 +1698,7 @@ $('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{o
     const d=c.toDataURL('image/jpeg',.88),o=cur();S.roof=Object.assign({},o,{t:o.t&&o.t!=='none'?o.t:'flat'},tgt==='ti'?{ti:d,tx:'img'}:{si:d,sx:'img',sc:o.sc||'#ffffff'});buildRoof()}}
 $('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){sel=null;selC=null;selB=null;buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&selT){selT=null;buildTexts()}
   $('hint').textContent=mode==='edit'?'Cliquez un tableau pour le sélectionner · glissez-le pour le déplacer · Suppr pour l’effacer':HINT0;buildWorks();syncPanel()};
-const projectText=()=>JSON.stringify({S,SF,chairs:chairs.map(({_n,...c})=>c),blocks:blocks.map(({_n,...b})=>b),texts:texts.map(({_r,...t})=>t),works:works.map(({_r,...k})=>k.video?{...k,vsrc:''}:k)});
+const projectText=()=>JSON.stringify({S,SF,chairs:chairs.map(({_n,...c})=>c),blocks:blocks.map(({_n,_s,...b})=>b),texts:texts.map(({_r,...t})=>t),works:works.map(({_r,...k})=>k.video?{...k,vsrc:''}:k)});
 $('sv').onclick=()=>{saveAs(projectText(),(S.title||'galerie'),'Galerie 3D')};
 $('op').onclick=()=>$('jf').click();
 $('jf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
