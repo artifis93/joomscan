@@ -2535,7 +2535,7 @@ const IC={"oeuvres": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/
 const rtabs=$('rtabs'),setRT=t=>{rtabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rt===t));$('cat').hidden=t!=='oeuvres';$('sf').hidden=t==='oeuvres';document.querySelectorAll('#sf .tp').forEach(p=>p.hidden=p.dataset.t!==t)};
 rtabs.onclick=e=>{const b=e.target.closest('button');if(b)setRT(b.dataset.rt)};setRT('oeuvres');
 function tabify(p,ico,defs){const hd=p.querySelector(':scope>b');if(hd){hd.className='ph';hd.insertAdjacentHTML('afterbegin',I(ico))}
-  const bar=document.createElement('div');bar.className='ptabs',panes=[];
+  const bar=document.createElement('div');bar.className='ptabs';const panes=[];
   defs.forEach(([lab,ic,ids],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=I(ic)+'<span>'+lab+'</span>';const pn=document.createElement('div');pn.className='ppn';pn.dataset.pi=i;panes.push(pn);
     ids.forEach(id=>{const e=document.getElementById(id);if(!e)return;const lb=e.closest('label');pn.appendChild(lb&&p.contains(lb)?lb:e)});
     b.onclick=()=>{p.dataset.tab=i;panes.forEach((q,j)=>q.hidden=j!==i);[...bar.children].forEach((x,j)=>x.classList.toggle('on',j===i))};bar.appendChild(b)});
@@ -3426,9 +3426,9 @@ RZK.sf=rzSofa;
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles'),ref=document.getElementById('pgtl');if(tl&&!document.getElementById('sfab')){const b=document.createElement('button');b.className='tile';b.type='button';b.id='sfab';b.title='Ajouter : Canapé (cuir, tissu, velours, longueur réglable)';
   b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v6H3zM5 17v2M19 17v2"/></svg><span>Canapé</span>';
   b.onclick=()=>{try{const VT=viewTarget(),e=VT.e,a=VT.a,c={id:'c'+Date.now(),k:'sf',v:'noir',f:'chrome',L:2.2,x:e.m[0]+e.d[0]*a+e.n[0]*2.4,z:e.m[1]+e.d[1]*a+e.n[1]*2.4,ry:Math.atan2(-e.n[0],-e.n[1])};chairs.push(c);buildChairs();try{selChair(c)}catch(_){}}catch(e){console.warn('[Galerie3D] canapé',e)}};if(ref)tl.insertBefore(b,ref);else tl.appendChild(b)}}
-{const s=document.getElementById('rzop');if(s&&!document.getElementById('sfcl')){const w=document.createElement('label');w.id='sfcl';w.innerHTML='Couleur<input id="sfc" type="color" style="width:2.4em;height:1.6em;padding:0">';s.appendChild(w);
-  document.getElementById('sfc').onchange=e=>{if(selC&&selC.k==='sf'){selC.cc=e.target.value;buildChairs()}};document.getElementById('rzv').addEventListener('change',()=>{if(selC&&selC.k==='sf'){delete selC.cc;buildChairs();rzSel()}})}}
-{const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const c=selC,g=id=>document.getElementById(id);if(!g('sfcl'))return;const t=c&&c.k==='sf';g('sfcl').hidden=!t;if(t){g('rzll').hidden=false;g('rzl').value=c.L||RZC.sf.L;g('sfc').value=c.cc||(RZC.sf.vs[c.v||'noir']||RZC.sf.vs.noir)[0];if(!c.f)g('rzf').value='chrome'}}}
+{const s=document.getElementById('rzop');if(s&&!document.getElementById('sfcl')){const w=document.createElement('label');w.id='sfcl';w.innerHTML='Couleur<input id="sfcc" type="color" style="width:2.4em;height:1.6em;padding:0">';s.appendChild(w);
+  document.getElementById('sfcc').onchange=e=>{if(selC&&selC.k==='sf'){selC.cc=e.target.value;buildChairs()}};document.getElementById('rzv').addEventListener('change',()=>{if(selC&&selC.k==='sf'){delete selC.cc;buildChairs();rzSel()}})}}
+{const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const c=selC,g=id=>document.getElementById(id);if(!g('sfcl'))return;const t=c&&c.k==='sf';g('sfcl').hidden=!t;if(t){g('rzll').hidden=false;g('rzl').value=c.L||RZC.sf.L;g('sfcc').value=c.cc||(RZC.sf.vs[c.v||'noir']||RZC.sf.vs.noir)[0];if(!c.f)g('rzf').value='chrome'}}}
 /* -- 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, OFF, .babylon — format reconnu automatiquement) -- */
 RZC.pl.vs.import=['#cfcfcf','Forme 3D importée'];
 const M3={},M3L={p:null};

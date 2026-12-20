@@ -2507,7 +2507,7 @@ const IC={"oeuvres": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/
 const rtabs=$('rtabs'),setRT=t=>{rtabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rt===t));$('cat').hidden=t!=='oeuvres';$('sf').hidden=t==='oeuvres';document.querySelectorAll('#sf .tp').forEach(p=>p.hidden=p.dataset.t!==t)};
 rtabs.onclick=e=>{const b=e.target.closest('button');if(b)setRT(b.dataset.rt)};setRT('oeuvres');
 function tabify(p,ico,defs){const hd=p.querySelector(':scope>b');if(hd){hd.className='ph';hd.insertAdjacentHTML('afterbegin',I(ico))}
-  const bar=document.createElement('div');bar.className='ptabs',panes=[];
+  const bar=document.createElement('div');bar.className='ptabs';const panes=[];
   defs.forEach(([lab,ic,ids],i)=>{const b=document.createElement('button');b.type='button';b.innerHTML=I(ic)+'<span>'+lab+'</span>';const pn=document.createElement('div');pn.className='ppn';pn.dataset.pi=i;panes.push(pn);
     ids.forEach(id=>{const e=document.getElementById(id);if(!e)return;const lb=e.closest('label');pn.appendChild(lb&&p.contains(lb)?lb:e)});
     b.onclick=()=>{p.dataset.tab=i;panes.forEach((q,j)=>q.hidden=j!==i);[...bar.children].forEach((x,j)=>x.classList.toggle('on',j===i))};bar.appendChild(b)});
