@@ -3,7 +3,7 @@
 Copie de la version **v189** de la galerie, avec deux corrections faites
 après l'artefact Claude « Galerie 3D v189 » (couleur du canapé, onglets des
 panneaux). L'empreinte SHA-256 de `index.html` est
-`8e813471f4dcb8f28ed97ce4ab94c11c7e6a6737f32138fe211783820f911de4`.
+`b66048be4227596d08ce0993bd3b5168088eab031e641ac499f4af0efb1acd4c`.
 
 ## Contenu
 
