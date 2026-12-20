@@ -436,6 +436,11 @@ Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
   circular structure to JSON ») et aucun fichier n'était créé.
 - **Ouvrir un projet** : des réglages du projet précédent restaient actifs
   (salle, éclairage, chaises).
+- **Ouvrir un fichier qui n'est pas une exposition** (liste de nombres ou
+  d'objets quelconques) : le message « Fichier de projet invalide »
+  s'affichait, mais l'exposition ouverte avait déjà perdu ses œuvres et ses
+  cubes. Ces fichiers sont maintenant refusés avant toute modification. Si le
+  chargement échoue en cours de route, l'exposition est remise comme avant.
 - **Historique du plan 2D** :
   - les cubes en font maintenant partie (Annuler / Rétablir après un
     déplacement ou Suppr) ;
