@@ -427,6 +427,11 @@ Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
   choisi (l'affiche, par exemple) au lieu d'effacer une lettre.
 - **Fuites de textures** : les textures n'étaient pas libérées à la
   réouverture d'un projet ni à la suppression d'un tableau.
+- **Fuite des couleurs de meubles** : chaque couleur essayée dans la fiche
+  d'un meuble (en glissant le sélecteur, des dizaines) créait une matière et
+  deux textures, jamais libérées. 120 couleurs : 154 matières au lieu de 33.
+  Après une pause d'une seconde et demie, celles qu'aucun objet n'utilise
+  plus sont libérées (34 matières).
 - **Enregistrer avec un cube** : l'enregistrement plantait (« Converting
   circular structure to JSON ») et aucun fichier n'était créé.
 - **Ouvrir un projet** : des réglages du projet précédent restaient actifs

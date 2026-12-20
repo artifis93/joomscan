@@ -1444,6 +1444,11 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     ['p','s'].forEach(x=>{const o=c.mo[x];if(!o)return;ms.filter(m=>roleOf(m,c)===x).forEach(m=>{const om=m.metadata.origMat;
       if(!o.t||o.t==='orig'){if(o.c)m.material=tint(om,o.c)}else m.material=fmMat(o.c||hexOf(om),o.t,false,o.i,o.s)})})};
   {const _bc=buildChairs;buildChairs=function(){const r=_bc.apply(this,arguments);try{chairs.forEach(c=>{try{applyMo(c)}catch(e){console.warn('[Galerie3D] matières meuble',e)}})}catch(_){}return r}}
+  /* chaque couleur essayée (glisser le sélecteur) créait une matière et ses textures, gardées pour toujours en cache : après une pause, libérer celles qu'aucun objet n'utilise plus */
+  {let pg=0;const purge=()=>{const used=new Set();scene.meshes.forEach(m=>{if(m.material){used.add(m.material);(m.material.subMaterials||[]).forEach(x=>used.add(x))}const o=m.metadata&&m.metadata.origMat;if(o)used.add(o)});
+      try{Object.values(RZM).forEach(x=>used.add(x))}catch(_){}
+      [TC,TBM].forEach(M=>M.forEach((mt,k)=>{if(used.has(mt))return;M.delete(k);try{if(!mt.isDisposed?.())mt.dispose(false,true)}catch(_){}}))};
+    const _bc2=buildChairs;buildChairs=function(){const r=_bc2.apply(this,arguments);clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500);return r}}
   /* -- d. la fiche -- */
   const cur=()=>{try{return mode==='edit'&&selC&&selC.k!=='t'&&selC.k!=='f'?selC:null}catch(_){return null}};
   const tabs=()=>[...document.querySelectorAll('#erz>.ptabs>button')];

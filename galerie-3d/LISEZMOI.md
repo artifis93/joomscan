@@ -3,7 +3,7 @@
 Copie de la version **v189** de la galerie, avec des corrections faites
 après l'artefact Claude « Galerie 3D v189 » (liste dans `TESTS.md`, section
 « Corrections après la v189 »). L'empreinte SHA-256 de `index.html` est
-`c5e2ef3feed92fbd8f959116f2e62311675bc2ecc44af0f76757a603d8f4d28a`.
+`18a2ed94afc552cd8a31e6043bfc705ac3cc30c48eddee451496df7835aeff93`.
 
 ## Contenu
 
