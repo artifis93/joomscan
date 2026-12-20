@@ -1509,3 +1509,11 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   tagK('ct',m=>m.name==='rzm');tagK('tv',m=>m.name==='rzb'&&m.getBoundingInfo().boundingBox.extendSize.y<.02&&m.getBoundingInfo().boundingBox.extendSize.x>.3);tagK('tb',m=>m.name==='rzb'&&m.getBoundingInfo().boundingBox.extendSize.y<.02);
   setTimeout(()=>{try{syncPanel()}catch(_){}},0);
 }
+/* ===== v190 : ouvrir un projet repart des réglages par défaut pour tout ce que le fichier ne précise pas
+   (sinon titre, présentation, hauteur des murs, toit, mobilier… du projet précédent restaient) ===== */
+{const S_DEF=JSON.stringify(S),SF_DEF=JSON.stringify(SF);const _lp=loadProject;
+  loadProject=function(j){if(j&&!Array.isArray(j)&&Array.isArray(j.works)){const d=JSON.parse(S_DEF);
+    if(j.S)Object.keys(S).forEach(k=>{if(!(k in j.S)){if(k in d)S[k]=d[k];else delete S[k]}});
+    if(!j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(SF_DEF))}
+    if(!Array.isArray(j.chairs))j=Object.assign({},j,{chairs:[]})}
+   return _lp.apply(this,[j].concat([].slice.call(arguments,1)))}}
