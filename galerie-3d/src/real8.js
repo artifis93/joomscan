@@ -167,7 +167,7 @@ const PLF={cube:'Cube',cyl:'Cylindre',cylf:'Colonne fine',cyll:'Cylindre large'}
    '<label title="Tirant fin qui relie les pieds de la ferme"><input id="hlti" type="checkbox"> Tirants</label>';
   lb.parentNode.insertBefore(d,lb.nextSibling);const g=id=>document.getElementById(id),num=(v,a,b,df)=>{const n=+String(v).replace(',','.');return isFinite(n)&&String(v).trim()!==''?Math.max(a,Math.min(b,n)):df};
   const sync=()=>{const R=S.roof||{},on=R.t==='cathall';d.hidden=!on;if(!on)return;g('hlw').value=R.hw||'f';g('hlbs').value=R.bs||4.5;g('hlnp').value=R.np==null?2:R.np;g('hlcl').value=R.cl==null?1.2:R.cl;g('hlhr').value=Math.round((R.hr==null?.12:R.hr)*100);g('hlc').value=R.hc||'#2a2d31';g('hlhj').checked=!!R.hj;g('hlti').checked=!!R.ti};
-  const set=(k,v)=>{S.roof=Object.assign({},S.roof,{[k]:v});buildRoof();try{dirty&&dirty()}catch(_){}};
+  const set=(k,v)=>{S.roof=Object.assign({},S.roof,{[k]:v});buildRoof();};
   g('hlw').onchange=e=>set('hw',e.target.value);g('hlbs').onchange=e=>set('bs',num(e.target.value,2,12,4.5));g('hlnp').onchange=e=>set('np',Math.round(num(e.target.value,0,8,2)));g('hlcl').onchange=e=>set('cl',num(e.target.value,0,3,1.2));
   g('hlhr').onchange=e=>set('hr',num(e.target.value,0,40,12)/100);g('hlc').onchange=e=>set('hc',e.target.value);g('hlhj').onchange=e=>set('hj',e.target.checked);g('hlti').onchange=e=>set('ti',e.target.checked);
   const _b=buildRoof;buildRoof=function(){const r=_b.apply(this,arguments);try{sync()}catch(_){}return r};sync()}}
@@ -278,7 +278,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   ed.addEventListener('paste',e=>{const h=e.clipboardData&&e.clipboardData.getData('text/html'),t=e.clipboardData&&e.clipboardData.getData('text/plain');e.preventDefault();if(h)document.execCommand('insertHTML',false,rtClean(h));else if(t)document.execCommand('insertText',false,t);live()});
   q('[data-c=x]').onclick=()=>close();q('[data-c=cancel]').onclick=()=>close();m.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();fillText()}catch(_){}close(1);return}
-    const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(_){}try{dirty&&dirty()}catch(_){}};
+    const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(_){}};
   window._RT=RT;window._rtLive=live;
   const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};setInterval(sync,1500);sync()}}
 
@@ -574,7 +574,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     $w('pxwadd').classList.toggle('on',isW());
     if(w){const g=seg(w);[['pxww',g?g.ww:w.w],['pxwa',g?g.ac:w.a],['pxwh',w.hh||1.4],['pxwy',w.y||.9]].forEach(([id,v])=>{if(document.activeElement!==$w(id))$w(id).value=n2(+v)})}}
   const show=()=>{try{const sd=document.getElementById('pxside');if(sd&&!sd.classList.contains('hid')){const r=pn.getBoundingClientRect(),R=sd.getBoundingClientRect();if(r.bottom>R.bottom||r.top<R.top)sd.scrollTop+=r.bottom-R.bottom+8}}catch(_){}};
-  const commit=()=>{show();try{buildRoom()}catch(_){}try{winUI.fill&&winUI.fill()}catch(_){}try{dirty&&dirty()}catch(_){}};
+  const commit=()=>{show();try{buildRoom()}catch(_){}try{winUI.fill&&winUI.fill()}catch(_){}};
   [['pxww',v=>({w:Math.max(.3,v)})],['pxwa',v=>({a:v})],['pxwh',v=>({hh:Math.max(.3,Math.min((typeof h!=='undefined'?h:3)-.2,v))})],['pxwy',v=>({y:Math.max(.1,v)})]].forEach(([id,f])=>$w(id).addEventListener('change',()=>{const w=wins()[WS],v=num($w(id).value);if(!w||!isFinite(v))return;Object.assign(w,f(v));const g=seg(w);if(g){w.w=g.ww;w.a=g.ac}pxRedraw();fill();commit()}));
   $w('pxwadd').onclick=()=>setTool(isW()?'sel':'win');$w('pxwdel').onclick=()=>{if(WS<0)return;wins().splice(WS,1);WS=-1;fill();pxRedraw();commit()};
   function hit(X,Y){const ps=PX.v.ps,x=wx(X),z=wz(Y);let r=null;wins().forEach((w,i)=>{const g=seg(w);if(!g)return;const t=(x-g.m[0])*g.d[0]+(z-g.m[1])*g.d[1],px=g.m[0]+g.d[0]*t,pz=g.m[1]+g.d[1]*t,dn=Math.hypot(x-px,z-pz)*ps,tol=Math.max(7,WALLT*ps+4);if(dn>tol)return;
