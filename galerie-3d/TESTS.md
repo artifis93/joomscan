@@ -545,3 +545,7 @@ Nouveau test ciblé `tests/menu-plan.js`, 27 contrôles :
 - aperçu 3D (placement, agrandissement, rotation, retour à la vue normale) ;
 - aide, Ctrl+S, aucune erreur.
 
+Après ces ajouts : suite complète 54 / 54 OK et tests ciblés 166 / 166 OK
+(dont `menu-plan.js` 27 / 27). Sur tablette et téléphone, ouvrir un menu ne
+fait pas apparaître le clavier virtuel.
+

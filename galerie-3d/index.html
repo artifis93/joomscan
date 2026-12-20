@@ -4858,7 +4858,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const bar=document.createElement('div');bar.id='pxmb';bar.setAttribute('role','menubar');
   bar.innerHTML='<b class="lg" title="Galerie 3D">G3</b>'+M.map((m,i)=>'<button class="mt" type="button" role="menuitem" aria-haspopup="true" data-m="'+i+'">'+m.t+'</button>').join('')+'<span class="dn" id="pxmbn"></span>';
   plx.insertBefore(bar,plx.firstChild);
-  const kb=document.createElement('input');kb.id='pxmk';kb.readOnly=true;kb.tabIndex=-1;kb.setAttribute('aria-hidden','true');document.body.appendChild(kb);
+  const kb=document.createElement('input');kb.id='pxmk';kb.readOnly=true;kb.setAttribute('inputmode','none');kb.tabIndex=-1;kb.setAttribute('aria-hidden','true');document.body.appendChild(kb);
   const name=()=>{const d=$('sv').classList.contains('dirty');$('pxmbn').innerHTML=esc(fname())+(d?' <i title="Modifications non enregistrées">●</i>':'')};
   setInterval(()=>{if(!plx.hidden)name()},1500);
   let cur=-1;const dd=[];
@@ -4873,7 +4873,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   function trim(lvl){while(dd.length>lvl+1)dd.pop().remove()}
   function hl(lvl,i,sub){const d=dd[lvl];if(!d)return;trim(lvl);d._hi=i;d.querySelectorAll('.mi').forEach(r=>r.classList.toggle('hi',+r.dataset.i===i));
     const it=d._it[i];if(sub&&it&&it.sub&&!(it.en&&!it.en())){const r=d.querySelector('[data-i="'+i+'"]').getBoundingClientRect();dd.push(build(items(it.sub),r.right-2,r.top-5,lvl+1))}}
-  function open(i){close();cur=i;const b=bar.querySelector('[data-m="'+i+'"]');b.classList.add('on');name();const r=b.getBoundingClientRect();dd.push(build(items(M[i].it),r.left,r.bottom+1,0));kb.focus({preventScroll:true})}
+  function open(i){close();cur=i;const b=bar.querySelector('[data-m="'+i+'"]');b.classList.add('on');name();const r=b.getBoundingClientRect();dd.push(build(items(M[i].it),r.left,r.bottom+1,0));if(!matchMedia('(pointer:coarse)').matches)kb.focus({preventScroll:true})}
   function close(){trim(-1);if(cur>=0){const b=bar.querySelector('.mt.on');b&&b.classList.remove('on')}cur=-1;if(document.activeElement===kb)kb.blur()}
   function run(lvl,i){const d=dd[lvl],it=d&&d._it[i];if(!it||it==='-'||it.h)return;if(it.en&&!it.en())return;if(it.sub){hl(lvl,i,true);if(dd[lvl+1])hl(lvl+1,first(dd[lvl+1]));return}
     close();try{it.f()}catch(e){console.warn('[Galerie3D] menu',e)}if(!plx.hidden)done()}
