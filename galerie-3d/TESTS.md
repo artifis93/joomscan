@@ -448,6 +448,12 @@ Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
   corrigé pour les œuvres, les images de texte, les textures de toit, de
   meuble et de sol, et le fond de plan. Une vidéo illisible n'est plus
   ajoutée comme une œuvre noire.
+- **Mémoire qui grossit** : chaque reconstruction des cubes laissait une
+  matière en mémoire, et chaque réglage du toit (y compris en glissant une
+  couleur) en laissait 4 à 8, plus une texture. Ces matières orphelines sont
+  maintenant libérées. Sur 126 combinaisons de toit (13 types, variantes),
+  le rendu est identique avant et après, et aucun objet n'utilise une
+  matière libérée.
 - **Raccourci R** : une chaise étant sélectionnée, taper « r » dans une zone
   de texte multiligne (code de publication) la faisait tourner.
 - **Historique du plan 2D** :

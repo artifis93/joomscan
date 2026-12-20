@@ -397,6 +397,8 @@ const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(_){}};
 const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000;
 /* image importée : null si le fichier n'est pas une image lisible (HEIC, PDF, fichier abîmé…), avec un message */
 const imgOf=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}),badImg=f=>notify('« '+(f&&f.name||'Fichier')+' » n’est pas une image lisible (JPEG, PNG, WebP ou GIF).');
+/* copie de l'image dans un canevas d'au plus max pixels de côté */
+const fitCv=(im,max)=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
 const pbr=(h,r=.9,m=0)=>{const x=new BABYLON.PBRMaterial('m',scene);x.albedoColor=col(h);x.roughness=r;x.metallic=m;return x};
 const Box=(o,n='b')=>BABYLON.MeshBuilder.CreateBox(n,o,scene);
 const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
@@ -1389,7 +1391,7 @@ $('ac').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;
   chairs.push({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
 $('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;chairs.push({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
 addEventListener('keydown',e=>{if(mode==='edit'&&selC&&!inField(e)){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
-function buildBlocks(){bN.forEach(m=>m.dispose());bN=[];bS.forEach(m=>m.dispose(false,true));bS=[];
+function buildBlocks(){bN.forEach(m=>m.dispose(false,true));bN=[];bS.forEach(m=>m.dispose(false,true));bS=[];
   blocks.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;m.material=pbr(b.c,.8);
     m.checkCollisions=true;m.receiveShadows=true;m.metadata={block:b};b._n=m;bN.push(m);
     const W=b.w/100+1,D2=b.d/100+1,g=BABYLON.MeshBuilder.CreateGround('bs',{width:W,height:D2},scene);g.position.set(b.x,.004,b.z);g.rotation.y=b.ry||0;g.isPickable=false;
@@ -1592,7 +1594,7 @@ function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.rando
 $('et_al').onchange=e=>{if(selT){selT.al=e.target.value;buildTexts()}};
 $('et_im').onclick=()=>$('et_if').click();
 $('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)}),
-  im=await imgOf(u);if(!im)return badImg(f);const k=Math.min(1,1400/Math.max(im.width,im.height)),c=cnv(Math.round(im.width*k),Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  im=await imgOf(u);if(!im)return badImg(f);const c=fitCv(im,1400);
   const png=/png/i.test(f.type),nw=!selT;if(nw)newText('poster');const t=selT;if(nw)t.text='';t.kind='poster';t.img=c.toDataURL(png?'image/png':'image/jpeg',.9);t.nb=png;t.h=t.w*c.height/c.width;t._ar=1;buildTexts();fillText()};
 $('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=v;t.h=v*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
 $('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=v;t.w=v*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
@@ -1665,7 +1667,7 @@ $('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{o
   $('rtx').addEventListener('change',()=>{if($('rtx').value==='img'&&!cur().ti){tgt='ti';$('rtf').click();return}up()});
   $('rsx').addEventListener('change',()=>{if($('rsx').value==='img'&&!cur().si){tgt='si';$('rtf').click();return}S.roof=Object.assign({},cur(),{sx:$('rsx').value});if($('rsx').value!=='none'&&!cur().sc)S.roof.sc='#ffffff';if($('rsx').value==='none')S.roof.sc='';buildRoof()});
   $('rtxi').onclick=()=>{tgt='ti';$('rtf').click()};$('rsxi').onclick=()=>{tgt='si';$('rtf').click()};
-  $('rtf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)}),im=await imgOf(u);if(!im)return badImg(f);const k=Math.min(1,1024/Math.max(im.width,im.height)),c=cnv(Math.round(im.width*k),Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  $('rtf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)}),im=await imgOf(u);if(!im)return badImg(f);const c=fitCv(im,1024);
     const d=c.toDataURL('image/jpeg',.88),o=cur();S.roof=Object.assign({},o,{t:o.t&&o.t!=='none'?o.t:'flat'},tgt==='ti'?{ti:d,tx:'img'}:{si:d,sx:'img',sc:o.sc||'#ffffff'});buildRoof()}}
 $('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){sel=null;selC=null;selB=null;buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&selT){selT=null;buildTexts()}
   $('hint').textContent=mode==='edit'?'Cliquez un tableau pour le sélectionner · glissez-le pour le déplacer · Suppr pour l’effacer':HINT0;buildWorks();syncPanel()};
@@ -1681,8 +1683,8 @@ $('fs').onclick=fsT;
 $('add').onclick=()=>{pend=null;$('f').click()};
 $('f').onchange=async e=>{const files=[...e.target.files];e.target.value='';
   for(const f of files){const u=await new Promise(r=>{const fr=new FileReader;fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}),
-    im=await imgOf(u);if(!im){badImg(f);continue}const k=Math.min(1,3200/Math.max(im.width,im.height)),c=document.createElement('canvas');
-    c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    im=await imgOf(u);if(!im){badImg(f);continue}const c=fitCv(im,3200);
+    
     const n=works.length,ct=contour(c),pl=pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'',w:60,h:Math.round(60*im.height/im.width),
       wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const e=GE.E[k.wall],fa=e?freeA(k,k.wall,k.a,k.y,e.len/2-.2-hx(k).w):null;if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
   if(!$('plx').hidden){try{slotAdopt()}catch(_){console.warn('[Galerie3D]',_)}}buildWorks();if(!$('plx').hidden){try{pxFill();pxDraw()}catch(_){console.warn('[Galerie3D]',_)}}};
@@ -2223,9 +2225,9 @@ $('pxlist').onclick=e=>{const t=e.target.closest('[data-ey],[data-lk],[data-tw],
   else if(t.dataset.s!==undefined){const q=S.rects[+t.dataset.s];if(q&&!PX.lk.sh){PX.ms=e.shiftKey?(PX.ms.includes(q)?PX.ms.filter(z=>z!==q):[...PX.ms,q]):[q];PX.sel=PX.ms[PX.ms.length-1]||null}}
   else if(t.dataset.l){PX.la=t.dataset.l;if(t.dataset.l==='im'&&!(S.layer&&S.layer.src))$('lyf').click()}
   pxFill();pxDraw()};
-function lyLoad(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onerror=()=>badImg(f);im.onload=()=>{const m=Math.min(1,1800/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*m);cv.height=Math.round(im.height*m);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+function lyLoad(f){if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=fitCv(im,1800);
   let src;try{src=cv.toDataURL('image/jpeg',.82)}catch(_){src=fr.result}
-  const w=Math.max(2,W_()/PX.v.ps*.8);S.layer={src,op:.45,w:Math.round(w*2)/2,x:PX.v.x,z:PX.v.z,rot:0,vis:true};PX.lyS=null;lyFill();pxFill();pxDraw()};im.onerror=()=>notify('Image illisible.');im.src=fr.result};fr.readAsDataURL(f)}
+  const w=Math.max(2,W_()/PX.v.ps*.8);S.layer={src,op:.45,w:Math.round(w*2)/2,x:PX.v.x,z:PX.v.z,rot:0,vis:true};PX.lyS=null;lyFill();pxFill();pxDraw()};im.onerror=()=>badImg(f);im.src=fr.result};fr.readAsDataURL(f)}
 $('lyim').onclick=()=>$('lyf').click();$('lyf').onchange=e=>{const f=e.target.files[0];e.target.value='';lyLoad(f)};
 $('lyo').oninput=e=>{if(S.layer){S.layer.op=(+e.target.value||5)/100;pxDraw()}};
 [['lyw','w'],['lyx','x'],['lyz','z'],['lyr','rot']].forEach(([id,k])=>$(id).onchange=e=>{const L=S.layer;if(!L)return;let v=+e.target.value;if(!isFinite(v))v=0;if(k==='w')v=Math.max(.5,v);L[k]=v;lyFill();pxDraw()});
@@ -2484,7 +2486,7 @@ function efApply(fn){const c=efF();if(!c)return;fn(c);buildChairs();selChair(c)}
 [['ef_uc','uc'],['ef_wc','wc']].forEach(([id,k])=>{const inp=$(id);inp.oninput=()=>efApply(c=>{c[k]=inp.value})});
 [['ef_ut','ut','ui','ef_uif'],['ef_wt','wt','wi','ef_wif']].forEach(([id,k,im,fi])=>$(id).onchange=e=>{efApply(c=>{c[k]=e.target.value});const c=efF();if(c&&c[k]==='img'&&!c[im])$(fi).click()});
 $('ef_us').onchange=e=>efApply(c=>{c.us=Math.max(.5,Math.min(40,+e.target.value||6))});
-function efImg(inp,key,tk){inp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onerror=()=>badImg(f);im.onload=()=>{const m=Math.min(1,768/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*m);cv.height=Math.round(im.height*m);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let src;try{src=cv.toDataURL('image/jpeg',.88)}catch(_){src=fr.result}efApply(c=>{c[key]=src;c[tk]='img'})};im.onerror=()=>notify('Image illisible.');im.src=fr.result};fr.readAsDataURL(f)}}
+function efImg(inp,key,tk){inp.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const cv=fitCv(im,768);let src;try{src=cv.toDataURL('image/jpeg',.88)}catch(_){src=fr.result}efApply(c=>{c[key]=src;c[tk]='img'})};im.onerror=()=>badImg(f);im.src=fr.result};fr.readAsDataURL(f)}}
 efImg($('ef_uif'),'ui','ut');efImg($('ef_wif'),'wi','wt');$('ef_ui').onclick=()=>$('ef_uif').click();$('ef_wi').onclick=()=>$('ef_wif').click();
 $('ef_del').onclick=()=>$('cd').click();
 $('ef_dup').onclick=()=>{const c=efF();if(!c)return;const n={...c,id:'c'+Date.now(),x:c.x+.7,z:c.z+.7};delete n._n;chairs.push(n);buildChairs();selChair(n)};
@@ -4691,7 +4693,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     si.onchange=()=>upd(x,o=>{o.s=Math.max(.5,Math.min(40,+String(si.value).replace(',','.')||2))});
     $e('erz_'+x+'i').onclick=()=>fi.click();
     $e('erz_'+x+'r').onclick=()=>{const c=cur();if(!c||!c.mo)return;delete c.mo[x];if(!Object.keys(c.mo).length)delete c.mo;buildChairs();try{selChair(c)}catch(_){}};
-    fi.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onerror=()=>badImg(f);im.onload=()=>{const k=Math.min(1,768/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);let src;try{src=cv.toDataURL('image/jpeg',.88)}catch(_){src=fr.result}
+    fi.onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onerror=()=>badImg(f);im.onload=()=>{const cv=fitCv(im,768);let src;try{src=cv.toDataURL('image/jpeg',.88)}catch(_){src=fr.result}
       upd(x,o=>{o.i=src;o.t='img';if(!o.s)o.s=2;if(!o.c)o.c='#ffffff'})};im.src=fr.result};fr.readAsDataURL(f)}});
   $e('erz_del').onclick=()=>{const b=$e('cd');if(b)b.click()};
   $e('erz_dup').onclick=()=>{const c=cur();if(!c)return;const n=JSON.parse(JSON.stringify({...c,_n:undefined}));delete n._n;n.id='c'+Date.now();n.x=+c.x+.6;n.z=+c.z+.6;chairs.push(n);buildChairs();try{selChair(n)}catch(_){}};
@@ -4755,6 +4757,13 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
    return _lp.apply(this,[j].concat([].slice.call(arguments,1)))}
    catch(e){if(Array.isArray(nw))try{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(bk.S));Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(bk.SF));
      works=bk.works;chairs=bk.chairs;blocks=bk.blocks;texts=bk.texts;sel=null;rebuildAll();buildWorks();syncPanel()}catch(e2){console.warn('[Galerie3D] retour à l’exposition précédente',e2)}throw e}}}
+/* v190 : toit — les matières créées à chaque reconstruction sans servir (lumière, verrière, ciel, ombre, joints : options désactivées) restaient en mémoire ; on libère celles qu'aucun objet n'utilise, sauf celles gardées en cache */
+{const _br=buildRoof;buildRoof=function(){const before=new Set(scene.materials);const r=_br.apply(this,arguments);
+  try{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.forEach(x=>keep.add(x));else if(o)Object.values(o).forEach(x=>keep.add(x))}catch(_){}};
+    [typeof WM!=='undefined'&&WM,typeof WFMs!=='undefined'&&WFMs,typeof WGMs!=='undefined'&&WGMs,typeof WAM!=='undefined'&&WAM,typeof IM2!=='undefined'&&IM2,typeof CM!=='undefined'&&CM,typeof NM!=='undefined'&&NM,typeof RZM!=='undefined'&&RZM,typeof CTM!=='undefined'&&CTM,typeof TBM!=='undefined'&&TBM].forEach(add);
+    scene.meshes.forEach(m=>{const t=m.material;if(t){keep.add(t);(t.subMaterials||[]).forEach(x=>keep.add(x))}const md=m.metadata;if(md&&typeof md==='object')Object.values(md).forEach(v=>{if(v instanceof BABYLON.Material)keep.add(v)})});
+    scene.materials.filter(m=>!before.has(m)&&!keep.has(m)).forEach(m=>{try{m.dispose(false,true)}catch(_){}})}catch(e){console.warn('[Galerie3D] matières du toit',e)}
+  return r}}
 
 </script>
 <script>
