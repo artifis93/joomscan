@@ -6,9 +6,8 @@ autorisation.**
 ## Règles communes à toutes les étapes
 
 1. **Un commit par sous-étape**, sur la branche de travail. Chaque commit
-   s'annule seul avec `git revert`. La version de référence est marquée
-   par une étiquette Git (`reference-audit-v190`) avant la première
-   modification.
+   s'annule seul avec `git revert`. La version de référence est le commit
+   `f52b5f2`.
 2. **Contrôle après chaque sous-étape** :
    - syntaxe du `index.html` assemblé ;
    - suite principale (54 contrôles) ;

@@ -12,13 +12,13 @@ Chaque entrée indique :
 | Élément | Valeur |
 |---|---|
 | Commit | `f52b5f2` |
-| Étiquette Git | `reference-audit-v190` |
+| Étiquette Git | `reference-audit-v190`, **locale seulement** : le dépôt distant refuse l'envoi d'étiquettes depuis cet environnement. Le commit `f52b5f2` est bien sur la branche distante. |
 | Branche | `claude/galerie-3d-analysis-oo7q8q` |
 | Fichier livré | `index.html`, titre « Galerie 3D v190 (test Babylon) », SHA-256 dans LISEZMOI.md |
 | Tests | Suite principale 54/54 (Chromium) ; enregistrer-fichier 5/5, menu-plan 28/28, fichier-incomplet 8/8, fichier-piege 3/3 sur cette version exacte ; les autres tests ciblés sont réussis sur les versions de la journée (voir TESTS.md) |
 | Données de démonstration et configurations | `tests/expo_desktop.json`, images de test, `src/build.sh` : inchangés |
 
-Pour revenir à cette version : `git checkout reference-audit-v190`.
+Pour revenir à cette version : `git checkout f52b5f2`. Pour poser l'étiquette sur votre Mac : `git tag reference-audit-v190 f52b5f2`.
 
 Les 3 dernières corrections de la recherche de bugs ont été faites **avant**
 la demande d'audit, puis testées et incluses dans ce commit de référence :

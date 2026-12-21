@@ -2,8 +2,8 @@
 
 **Date :** 21/12/2026.
 
-**Version de référence :** commit `f52b5f2`, étiquette Git
-`reference-audit-v190`, branche `claude/galerie-3d-analysis-oo7q8q`.
+**Version de référence :** commit `f52b5f2`, branche
+`claude/galerie-3d-analysis-oo7q8q`.
 
 **Méthode :**
 
