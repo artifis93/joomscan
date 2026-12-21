@@ -1,0 +1,153 @@
+# Matrice des tests — Galerie 3D v190
+
+Audit fait le 21/12/2026. Aucun test n'a été modifié pour cet audit.
+
+## 1. Inventaire
+
+Tous les tests pilotent un vrai navigateur (Playwright + Chromium). Le
+moteur 3D est rendu en logiciel (SwiftShader), donc lentement.
+
+### 1.1 Suite principale : `tests/lancer-tests.sh` → `tests/suite.js`
+
+Elle passe par 4 profils : ordinateur, téléphone, tablette (tactile
+simulé), puis visiteur. Le profil visiteur ouvre le site publié (ZIP créé
+par le test E14), servi par un petit serveur local. 54 contrôles en
+Chromium.
+
+| Code | Ce qui est vérifié |
+|---|---|
+| T01 | Chargement (animation, moteur 3D, nombre d'objets) |
+| T02 | Ajout de 6 images JPG, accrochage automatique |
+| T03 | Titre / artiste / année |
+| T04–T06 | Viser un tableau ; œuvre suivante / précédente ; visite guidée |
+| T07–T08 | Menu visiteur et aide ; À propos |
+| M01–M04 | Gestes tactiles ; anticrénelage mobile ; fluidité mesurée |
+| E01 | Passage édition ↔ visite |
+| E02–E03 | Chaque espace du catalogue ; œuvres replacées |
+| E04–E05 | Toutes les textures de murs ; image perso |
+| E06 | Tous les types de toit |
+| E07 | Canapés, bancs, fauteuils |
+| E08 | Textes et affiches + éditeur de mise en page |
+| E09–E10 | Plan 2D : rectangle, fenêtre, renfoncement, historique ; présence en 3D |
+| E11–E12 | Enregistrer (.json) ; rouvrir (intégrité) |
+| E13 | Sauvegarde automatique (navigateur) |
+| E14 | Publier : ZIP (index.html + expo.json) |
+| E15 | Plein écran |
+| E16 | Bilan des erreurs JavaScript de toute la session |
+| V01–V05 | Site publié : barre d'édition cachée, titre, œuvres de expo.json, pas d'éditeur ni de sauvegarde auto, fiche d'un tableau |
+
+### 1.2 Tests ciblés : `tests/*.js`, lancés un par un
+
+Commande : `node X.js ../index.html`.
+
+| Fichier | Contrôles | Domaine |
+|---|---|---|
+| couleurs-barre.js | 15 | Nuancier TSL, couleur courante, barre du haut (meuble, forme, fenêtre), verrous |
+| cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
+| enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
+| fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |
+| fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
+| fichier-piege.js | 3 | Projet piégé : HTML, police, image → rien ne s'exécute |
+| lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
+| menu-plan.js | 28 | Barre de menus, clavier, Formes (créer, percer), aperçu 3D, aide, Ctrl+S |
+| mobilier-2d.js | 11 | Survol, déplacement, rotation, historique, verrou de la pièce |
+| mobilier-outils.js | 21 | Couleurs par famille, onglet Mobilier, petit plan, familles d'outils |
+| nouveaux-meubles.js | 10 | Fauteuil lounge, chaise coque, tables : dimensions, posés au sol |
+| onglets-plan.js | 17 | Panneaux du plan en onglets, mémorisation, Annuler / Rétablir |
+| rotation-arrondis.js | 18 | Orientation, rotation au coin, arrondis de coins, verrous |
+| selection-2d.js | 13 | Sélection au rectangle, déplacement groupé, verrous, cotes des fenêtres |
+| **Total** | **183** | |
+
+## 2. État réel, vérifié aujourd'hui
+
+| Test | Résultat sur la dernière version | Remarque |
+|---|---|---|
+| Suite principale (Chromium) | 54 / 54 réussis aujourd'hui (versions intermédiaires) ; relance sur la toute dernière version en cours | Environ 40 à 60 min par passage |
+| Firefox et WebKit | **Non exécutés** | Navigateurs non installés dans cet environnement ; le script les lance par défaut sur Mac |
+| Tests ciblés | Tous réussis (relances de la journée) | Voir TESTS.md |
+
+## 3. Fiabilité
+
+| Problème | Constat | Effet |
+|---|---|---|
+| **Attentes fixes** | 167 attentes fixes (`waitForTimeout`) dans les tests ciblés, contre 20 attentes sur condition (`waitForFunction`) dans tous les tests | Échecs aléatoires sur machine lente ou chargée : vus aujourd'hui sur `fiche-meubles` lancé en parallèle et sur le délai de 5 s de Ctrl+S |
+| **Tests « boîte blanche »** | Les tests lisent et appellent l'intérieur du programme : `S`, `PX`, `works`, `loadProject`, `pxDraw`, `_PXM`… | Toute refactorisation qui renomme ces éléments casse les tests, même si l'appli marche. **Risque n° 1 du plan.** |
+| **Code de démarrage copié** | Les 14 tests ciblés recopient les mêmes ≈ 6 lignes : lancement, routage de babylon.js, attente de l'animation | À regrouper dans un `tests/outils.js` |
+| **Tests ciblés hors de la suite** | `lancer-tests.sh` ne lance que `suite.js` | Un oubli de relance laisse passer une régression |
+| **Pas de parallélisme possible** | Deux navigateurs en même temps faussent les mesures | Durée totale : ≈ 1 h 30 pour tout passer |
+| **Messages de réussite** | Format homogène `OK` / `ÉCHEC` + code de sortie | Bon point |
+
+## 4. Matrice de couverture
+
+Légende :
+
+- ● = couvert par au moins un contrôle direct ;
+- ◐ = effleuré (l'élément est seulement chargé ou affiché, sans
+  vérification de son comportement) ;
+- ○ = non couvert.
+
+| Fonctionnalité | Initialisation | Création | Modification | Suppression | Sauvegarde | Restauration | Interaction | Erreurs |
+|---|---|---|---|---|---|---|---|---|
+| Chargement / moteur 3D | ● T01 | – | – | – | – | – | – | ● E16 |
+| Œuvres (images) | ● | ● T02 | ◐ | ○ | ● E11 | ● E12 | ● T04 | ● fichier-incomplet |
+| Œuvres **vidéo** | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Ordre des œuvres / visite guidée | ● | – | ○ ordre manuel | – | ○ | ○ | ● T05-T06 | – |
+| Textes et affiches | ● | ● E08 | ● E08 | ○ | ◐ | ◐ | ◐ | ● fichier-piege |
+| Présentation « À propos » | ● T08 | – | ○ éditeur riche | – | ◐ | ◐ | ● | ● fichier-piege |
+| Espaces (catalogue) | ● E02 | ● | – | – | ◐ | ◐ | ● | ○ |
+| Murs : textures, image perso | ● E04 | – | ● E05 | – | ◐ | ◐ | ● | ○ fichier illisible |
+| Toits | ● E06 | ● | ○ réglages fins | – | ◐ | ◐ | – | ○ |
+| Fenêtres / renfoncements | ● E09-E10 | ● | ● selection-2d | ○ | ◐ | ◐ | ● | – |
+| Plan 2D : formes, outils | ● | ● E09, menu-plan | ● rotation-arrondis | ● | ◐ | ● historique | ● | ● trou refusé |
+| Plan 2D : Pathfinder | – | ◐ (entaille) | ○ union / intersection | – | – | – | ○ | ● trou fermé |
+| Plan 2D : calque image | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Mobilier (chaises, canapés, tables) | ● | ● E07, nouveaux-meubles | ● fiche-meubles | ● mobilier-2d | ● | ● | ● | – |
+| Cubes | ● | ● | ● | ● | ● cube-enregistrement | ● | ● | ● fichier-incomplet |
+| Plantes / arbres | ◐ | ◐ | ○ | ○ | ○ | ○ | ○ | – |
+| **Formes 3D importées** (OBJ, STL, 3DS, GLB…) | ○ | ○ | ○ | ○ | ○ | ○ | ○ | ○ |
+| Fauteuil tapissé (effets, image) | ○ | ○ | ○ | – | ○ | ○ | ○ | ○ |
+| Rendu : qualité, ombres, SSAO, reflets du sol | ◐ lissage-3d | – | ◐ | – | – | – | – | – |
+| Historique du plan (annuler / rétablir) | ● | – | ● | – | – | ● | ● | ○ |
+| Enregistrer / Enregistrer sous / Ouvrir | – | – | – | – | ● E11, enregistrer-fichier | ● E12 | ● Ctrl+S | ● fichier inaccessible, fichier-incomplet, fichier-piege |
+| Sauvegarde automatique + **reprise** | ● E13 | – | – | – | ● | ○ boîte de reprise | ○ | ○ quota dépassé |
+| Publier (ZIP, optimisation d'images) | – | ● E14 | – | – | ● | ● V01-V05 | – | ○ |
+| Tactile / mobile | ● M01-M04 | – | – | – | – | – | ● | – |
+| Aperçu 3D du plan | ● menu-plan | – | ● | – | – | – | ● | – |
+| Mode iframe (galerie intégrée à une page) | ○ | – | – | – | – | – | ○ | – |
+
+## 5. Trous de couverture, par risque
+
+| Priorité | Élément non couvert | Pourquoi c'est sensible |
+|---|---|---|
+| 1 | Formes 3D importées (`m3Parse`, `m3Parse3ds`) | Lecture de fichiers binaires externes. Fonctions longues (3,6 et 2,6 Ko). Aucune vérification. |
+| 1 | Reprise de la sauvegarde automatique (boîte « Exposition non enregistrée retrouvée ») | Perte de travail possible si elle casse |
+| 1 | Œuvres vidéo (`VideoTexture`, lecteur flottant) | Ressources à libérer, lecture automatique |
+| 2 | Calque image du plan, Pathfinder union / intersection, ordre manuel des œuvres | Fonctions d'édition courantes |
+| 2 | Fauteuil tapissé (effets, image), plantes | Matériaux et textures créés dynamiquement |
+| 2 | Fuites mémoire après reconstructions répétées | Mesurées stables pendant l'audit ; à transformer en test permanent pour la refactorisation |
+| 3 | Mode iframe, réglages de rendu (ombres, SSAO, reflets) | Moins utilisés, mais visibles |
+
+## 6. Tests complémentaires proposés
+
+À écrire **avant** les refactorisations correspondantes, pour servir de
+filet.
+
+1. `tests/outils.js` : code de démarrage commun. Il remplace les 6 lignes
+   copiées dans chaque test, sans changer ce que les tests vérifient.
+2. `tests/lancer-cibles.sh` : lance les 14 tests ciblés à la suite et fait
+   le bilan.
+3. `tests/memoire-3d.js` : compte les maillages, matériaux, textures et
+   écouteurs avant et après 10 reconstructions (salle, toit, meubles,
+   œuvres, ouverture de projet). Il échoue si les compteurs augmentent.
+4. `tests/formes-importees.js` : un petit OBJ, un STL et un 3DS en
+   fichiers de test ; dimensions, posé sur le socle, enregistrement /
+   réouverture.
+5. `tests/reprise-auto.js` : modifier, recharger la page, accepter la
+   reprise ; puis le cas « Ignorer ».
+6. `tests/video.js` : œuvre vidéo ; suppression → la texture vidéo est
+   libérée.
+7. `tests/plan-avance.js` : calque image, Pathfinder (union,
+   intersection), ordre manuel des œuvres.
+8. **Tests « boîte noire »** des parcours principaux : clics et clavier
+   seulement, sans appel aux fonctions internes. Ce sont eux qui
+   garantiront la non-régression pendant les renommages.
