@@ -5,6 +5,7 @@
 // (maillages, matières, textures, géométries, nœuds, lumières) ; on répète
 // l'opération plusieurs fois et on recompte : les nombres doivent être égaux.
 // Même contrôle pour les écouteurs d'événements de window et document.
+// Les 2 derniers cycles se font gorges lumineuses allumées (correction R2).
 // La taille du tas JavaScript est seulement affichée : elle varie avec le
 // ramasse-miettes et ne prouve rien à elle seule.
 const {ok,ouvrir}=require('./outils');const fs=require('fs'),path=require('path');
@@ -27,6 +28,9 @@ const ops=[
   ['ouvrir et fermer le plan 2D',async()=>{$('plb').click();await new Promise(z=>setTimeout(z,600));$('pxok').click()},3],
   ['appliquer le plan 2D',async()=>{$('plb').click();await new Promise(z=>setTimeout(z,600));for(let i=0;i<3;i++){pxApply();await new Promise(z=>setTimeout(z,300))}$('pxok').click()},2],
   ['plan 2D : panneau Formes',async()=>{$('plb').click();await new Promise(z=>setTimeout(z,800));_PXM.showForms('new');document.getElementById('pxfmgo').click();await new Promise(z=>setTimeout(z,800));$('pxhb').click();await new Promise(z=>setTimeout(z,800));$('pxok').click()},3],
+  /* R2 (audit Babylon F2) : mêmes cycles avec les gorges lumineuses allumées */
+  ['gorges allumées : reconstruire la salle',()=>{S.cove={on:1,c:'#ffd6a0',i:.9};rebuildAll()},4],
+  ['gorges allumées : rouvrir l’exposition',()=>{S.cove={on:1,c:'#ffd6a0',i:.9};loadProject(JSON.parse(projectText()))},3]
 ];
 const tas0=await tas();
 for(const [nom,fn,n] of ops){

@@ -264,9 +264,33 @@ Elles sont décrites dans TESTS.md.
     lecture).
   - Version corrigée : 13 OK, 2 non vérifiables ici (inchangés), aucune
     erreur JavaScript.
-  - Passage complet de tous les tests sur la version corrigée : **en cours**
-    au moment du commit ; son résultat sera ajouté ici.
+  - Passage complet de tous les tests sur la version corrigée : tests ciblés
+    **256 OK, 0 échec**, 2 non vérifiables ici ; suite principale **53/54**.
+    L'échec est T04 sur tablette (« aucun tableau à l'écran »). Il est
+    intermittent (relancé 2 fois : 1 échec, 1 OK) et **échoue aussi sur la
+    version d'avant R1** : contrôle à délai fixe, tablette simulée à
+    0 image/s ici. Il ne vient pas de R1 (aucune vidéo dans ce contrôle).
+    Ce test instable est à fiabiliser dans une étape « tests » ultérieure.
 - **Annulation :** `git revert` de ce commit.
+
+### 21/12/2026 — R2 : un seul matériau pour les gorges lumineuses (audit Babylon F2)
+- **Autorisé par vous :** « oui, corrige aussi les gorges lumineuses (R2) ».
+- **Modifié :** `src/base.html`, `rzCove()` : le matériau `rzcv` est gardé
+  dans `RZ.cvM` et réutilisé tant qu'il existe dans la scène ; sa couleur est
+  remise à chaque appel. Avant, chaque reconstruction de la salle en créait
+  un nouveau et l'ancien restait en mémoire. `index.html` reconstruit.
+  - Le nom `RZ.cv` était déjà pris (liste des nœuds des gorges, dans une
+    surcouche de `rzCove`) : la première tentative l'écrasait et ne
+    corrigeait rien. Repéré par la mesure, corrigé avant ce commit.
+- **Tests :** `tests/memoire-3d.js` + 2 cycles gorges allumées
+  (reconstruire la salle ×4, rouvrir l'exposition ×3).
+  - Contrôle sur la version d'avant R2 : échec (matériaux 77 → 81).
+  - Version corrigée : **12/12**, aucune erreur JavaScript.
+  - Sonde : 4 couleurs successives depuis le panneau → toujours 1 matériau,
+    couleur appliquée, 9 bandeaux sur ce matériau ; gorges éteintes → 0.
+  - Passage complet de tous les tests : lancé après ce commit, résultat
+    ajouté ici.
+- **Annulation :** `git revert` de ce commit (indépendant de R1).
 
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
