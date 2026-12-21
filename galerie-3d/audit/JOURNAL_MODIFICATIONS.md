@@ -201,6 +201,31 @@ Elles sont décrites dans TESTS.md.
     partie « tests ciblés » de `lancer-tout.sh` (étape 0.3) : bilan juste.
 - **Annulation :** `git revert` de ce commit.
 
+### 21/12/2026 — Étape 0.7 : attentes fixes remplacées là où c'est sûr
+
+- **Modifié :** tests seulement (5 fichiers), `tests/outils.js`
+  (`attendre()`) et `audit/MATRICE_TESTS.md`. Aucun code de l'application.
+- **Fait :** 17 attentes fixes sont devenues des attentes sur condition, 10 s
+  au plus. Elles sont toutes du même motif : action, pause, puis contrôle
+  d'un état que l'action doit produire.
+  - couleurs-barre 1, fiche-meubles 2, formes-3d 1, menu-plan 6,
+    mobilier-outils 7.
+  - Vérification par programme : en retirant les attentes, l'ancien et le
+    nouveau fichier sont identiques. Les contrôles n'ont pas changé.
+- **Écarté volontairement :** 8 attentes du même motif, où la condition est
+  vraie avant l'action. Ce sont des refus (« rien n'a changé »), un état
+  resté d'un contrôle précédent, ou `_W.length` déjà vrai avant un nouveau
+  Ctrl+S.
+- **Restent 157 attentes fixes.** Elles attendent des minuteries internes
+  (historique 60–120 ms, ouverture du plan 350 ms, reconstructions 3D) qui
+  ne donnent aucun signal. Le détail par catégorie est dans
+  MATRICE_TESTS.md. Les remplacer demanderait un signal dans l'application,
+  donc une modification du code, hors de l'étape 0.
+- **Tests :** les 5 tests modifiés, un par un : couleurs-barre 15/15,
+  fiche-meubles 16/16, formes-3d 21/21, menu-plan 28/28, mobilier-outils
+  21/21. Total **101/101**, aucune erreur JavaScript.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

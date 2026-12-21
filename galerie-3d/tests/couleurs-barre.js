@@ -1,6 +1,6 @@
 // Usage : node couleurs-barre.js ../index.html   (SHOT=1 pour les captures)
 // v182 : Aspect compact, nuancier TSL (double-clic), couleur courante sous les loupes, valeurs modifiables dans la barre du haut
-const {ok,ouvrir}=require('./outils');
+const {ok,attendre,ouvrir}=require('./outils');
 const SHOT=process.env.SHOT;
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{echelle:1,console:'avert'});
 await p.evaluate(()=>{chairs.push({id:'qa',k:'f',x:-2,z:1,ry:0});chairs.push({id:'qt',k:'t',sh:'rect',tw:1.6,td:.8,th:.75,bs:'ped',tc:'#fff',tt:'none',bc:'#fff',bt:'none',x:2,z:-1,ry:0});buildChairs()});
@@ -13,7 +13,7 @@ await p.evaluate(()=>{const q=pxCreate('rect',-4,-3,2,1.2);pxApply();PX.ms=[q];P
 // double-clic sur la 1re couleur
 await p.evaluate(()=>{const s=document.getElementById('pxside');const i=document.querySelector('#pxsw i[data-p="0"]');i.scrollIntoView({block:'center'})});
 let sw=await p.evaluate(()=>{const r=document.querySelector('#pxsw i[data-p="0"]').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
-await p.mouse.dblclick(sw[0],sw[1]);await p.waitForTimeout(300);
+await p.mouse.dblclick(sw[0],sw[1]);await attendre(p,()=>!!document.getElementById('pxtsl'));
 ok('double-clic : le sélecteur TSL s’ouvre',await p.evaluate(()=>!!document.getElementById('pxtsl')));
 // glisser dans le carré
 const q=await p.evaluate(()=>{const r=document.getElementById('tslq').getBoundingClientRect();return [r.left,r.top,r.width,r.height]});

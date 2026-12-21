@@ -1,6 +1,6 @@
 // Usage : node menu-plan.js ../index.html
 // v190 : plan 2D — barre de menus façon Illustrator, aperçu 3D flottant, panneau Formes (créer, percer)
-const {ok,ouvrir}=require('./outils');
+const {ok,attendre,ouvrir}=require('./outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1500,height:950},console:'tout'});
 await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);
 const r=await p.evaluate(()=>{const g=id=>{const b=$(id).getBoundingClientRect();return [b.top,b.height].map(Math.round)};return {mb:g('pxmb'),top:g('pxtop'),bar:getComputedStyle($('pxsv')).display}});
@@ -8,16 +8,16 @@ ok('barre de menus en haut, au-dessus de la ligne d’informations',r.mb[0]===0&
 await p.click('#pxmb [data-m="0"]');await p.waitForTimeout(200);
 const it=await p.evaluate(()=>[...document.querySelectorAll('.pxdd .mi b')].map(e=>e.textContent));ok('menu Fichier',it.includes('Enregistrer sous…')&&it.includes('Ouvrir…'),it);
 await p.hover('#pxmb [data-m="2"]');await p.waitForTimeout(200);const t2=await p.evaluate(()=>document.querySelector('#pxmb .mt.on').textContent);ok('survol : passe au menu Objet',t2==='Objet',t2);
-await p.hover('.pxdd .mi:has-text("Aligner")');await p.waitForTimeout(200);
+await p.hover('.pxdd .mi:has-text("Aligner")');await attendre(p,()=>document.querySelectorAll('.pxdd').length===2);
 ok('sous-menu Aligner ouvert',await p.evaluate(()=>document.querySelectorAll('.pxdd').length===2));
-await p.keyboard.press('Escape');await p.keyboard.press('Escape');await p.waitForTimeout(100);ok('Échap ferme',await p.evaluate(()=>!document.querySelector('.pxdd')));
+await p.keyboard.press('Escape');await p.keyboard.press('Escape');await attendre(p,()=>!document.querySelector('.pxdd'));ok('Échap ferme',await p.evaluate(()=>!document.querySelector('.pxdd')));
 // clavier
 await p.keyboard.press('F10');await p.keyboard.press('ArrowRight');await p.keyboard.press('ArrowDown');await p.waitForTimeout(100);
 const kh=await p.evaluate(()=>[document.querySelector('#pxmb .mt.on').textContent,document.querySelector('.pxdd .mi.hi b').textContent]);ok('navigation clavier',kh[0]==='Édition',kh);await p.keyboard.press('Escape');
 // Affichage > Grille
 const g0=await p.evaluate(()=>PX.grid);await p.click('#pxmb [data-m="4"]');await p.click('.pxdd .mi:has-text("Grille")');ok('Affichage › Grille bascule',await p.evaluate(()=>PX.grid)===!g0);
 // Fenêtre > Historique
-await p.click('#pxmb [data-m="6"]');await p.click('.pxdd .mi:has-text("Historique")');await p.waitForTimeout(200);ok('Fenêtre › Historique ouvre l’onglet',await p.evaluate(()=>!!$('pxhl')&&$('pxhl').offsetParent!==null));
+await p.click('#pxmb [data-m="6"]');await p.click('.pxdd .mi:has-text("Historique")');await attendre(p,()=>!!$('pxhl')&&$('pxhl').offsetParent!==null);ok('Fenêtre › Historique ouvre l’onglet',await p.evaluate(()=>!!$('pxhl')&&$('pxhl').offsetParent!==null));
 await p.click('#pxmb [data-m="6"]');await p.waitForTimeout(150);const ck=await p.evaluate(()=>[...document.querySelectorAll('.pxdd .mi')].filter(e=>e.querySelector('.ck').textContent).map(e=>e.querySelector('b').textContent));ok('Fenêtre coche les panneaux visibles',ck.includes('Historique'),ck);await p.keyboard.press('Escape');
 // Sélection > Tout / Désélectionner
 await p.click('#pxmb [data-m="3"]');await p.click('.pxdd .mi:has-text("Tout sélectionner")');const n1=await p.evaluate(()=>PX.ms.length);await p.keyboard.press('Control+Shift+A');ok('Tout sélectionner puis Maj+Ctrl+A',n1>0&&await p.evaluate(()=>PX.ms.length)===0,n1);
@@ -47,10 +47,10 @@ await p.mouse.move(bx[0],bx[1]);await p.mouse.down();await p.mouse.move(bx[0]+80
 const sel0=await p.evaluate(()=>PX.ms.length);
 await p.click('#pxok');await p.waitForTimeout(800);const back=await p.evaluate(()=>({cam:scene.activeCamera===cam,clip:scene.clipPlane,st:$('c').getAttribute('style'),fr:$('pxpv').hidden,w:eng.getRenderWidth()}));
 ok('Voir en 3D : vue normale rétablie',back.cam&&!back.clip&&!/z-index/.test(back.st||'')&&back.fr,back);
-await p.evaluate(()=>$('plb').click());await p.waitForTimeout(1200);ok('retour au plan : aperçu de nouveau affiché',await p.evaluate(()=>!$('pxpv').hidden&&scene.activeCamera.name==='pxpvCam'));
-await p.keyboard.press('Shift+F3');await p.waitForTimeout(300);ok('Maj+F3 ferme l’aperçu',await p.evaluate(()=>$('pxpv').hidden&&scene.activeCamera===cam));
+await p.evaluate(()=>$('plb').click());await attendre(p,()=>!$('pxpv').hidden&&scene.activeCamera.name==='pxpvCam');ok('retour au plan : aperçu de nouveau affiché',await p.evaluate(()=>!$('pxpv').hidden&&scene.activeCamera.name==='pxpvCam'));
+await p.keyboard.press('Shift+F3');await attendre(p,()=>$('pxpv').hidden&&scene.activeCamera===cam);ok('Maj+F3 ferme l’aperçu',await p.evaluate(()=>$('pxpv').hidden&&scene.activeCamera===cam));
 // Aide
-await p.keyboard.press('F1');await p.waitForTimeout(200);ok('F1 : raccourcis',await p.evaluate(()=>!!$('pxhelp')));await p.keyboard.press('Escape');ok('Échap ferme l’aide',await p.evaluate(()=>!$('pxhelp')));
+await p.keyboard.press('F1');await attendre(p,()=>!!$('pxhelp'));ok('F1 : raccourcis',await p.evaluate(()=>!!$('pxhelp')));await p.keyboard.press('Escape');ok('Échap ferme l’aide',await p.evaluate(()=>!$('pxhelp')));
 // Ctrl+S : enregistrement
 await p.evaluate(()=>{window.showSaveFilePicker=undefined});const dl=p.waitForEvent('download',{timeout:20000}).catch(()=>null);await p.keyboard.press('Control+s');const d=await dl;ok('Ctrl+S enregistre',!!d,d&&d.suggestedFilename());
 ok('« Voir en 3D » toujours visible dans la barre de menus',await p.evaluate(()=>$('pxok').closest('#pxmb')!==null));

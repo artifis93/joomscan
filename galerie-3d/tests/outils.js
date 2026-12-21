@@ -25,6 +25,12 @@ const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/bab
 /* une ligne de bilan par contrôle ; un échec rend le code de sortie non nul */
 const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
 
+/* attendre qu'une condition soit vraie dans la page, max ms au plus (étape 0.7).
+   Remplace une attente fixe seulement si la condition décrit l'état que l'action
+   doit produire (menu ouvert, outil actif…), jamais un « rien n'a changé ».
+   Ne lève pas d'erreur : le contrôle qui suit dit OK ou ÉCHEC. */
+const attendre=(p,fn,arg,max=10000)=>p.waitForFunction(fn,arg,{timeout:max,polling:50}).then(()=>true,()=>false);
+
 /* contrôle impossible dans cet environnement : ligne NON VÉRIFIÉ avec la raison
    (ni OK ni ÉCHEC ; le bilan la compte à part) */
 const nonVerifie=(n,raison)=>console.log('NON VÉRIFIÉ '+n+' → '+raison);
@@ -71,4 +77,4 @@ async function ouvrir(fichier,o={}){
     await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
   return {b,ctx,p,errs}}
 
-module.exports={ok,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};
+module.exports={ok,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};

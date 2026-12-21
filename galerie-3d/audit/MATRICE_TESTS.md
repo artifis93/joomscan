@@ -151,3 +151,37 @@ filet.
 8. **Tests « boîte noire »** des parcours principaux : clics et clavier
    seulement, sans appel aux fonctions internes. Ce sont eux qui
    garantiront la non-régression pendant les renommages.
+
+## Mise à jour du 21/12/2026 — étape 0.7 : attentes fixes
+
+- **Remplacées : 17 attentes fixes** de 5 tests (couleurs-barre,
+  fiche-meubles, formes-3d, menu-plan, mobilier-outils). Elles sont
+  devenues des attentes sur condition, avec `attendre()` de
+  `tests/outils.js`, 10 s au plus.
+  - Le motif retenu : action, pause, puis contrôle d'un état que l'action
+    doit produire (menu ouvert ou fermé, outil actif, onglet affiché, cube
+    supprimé, aperçu 3D ouvert ou fermé…).
+  - Le test attend maintenant cet état précis au lieu d'une durée.
+- **Écartées volontairement : 8 attentes du même motif.**
+  - Les contrôles de refus (« rien n'a changé »), qui sont vrais avant
+    même l'action.
+  - Un état qui pouvait rester d'un contrôle précédent (classe « bad »).
+  - Les comparaisons faites hors de la condition, dont `_W.length`, déjà
+    vrai avant un nouveau Ctrl+S.
+- **Restent 157 attentes fixes**, classées par ce qui les précède :
+
+  | Après… | Nombre | Pourquoi l'attente reste fixe |
+  |---|---|---|
+  | un appel de fonction dans la page | 62 | Reconstructions 3D et redessins sans signal de fin ; certaines servent de marge avant l'action suivante |
+  | un clic ou une saisie | 26 | Historique du plan enregistré 60 à 120 ms après l'action, par une minuterie interne |
+  | la souris | 24 | Idem, et glisser-déposer dont l'effet n'est pas observable seul |
+  | le clavier | 20 | Idem (Ctrl+Z, flèches, Suppr) |
+  | l'ouverture du plan 2D | 16 | L'historique se met à jour 350 ms après l'ouverture, sans signal |
+  | le retour à la vue 3D | 6 | Reconstruction de la salle |
+  | une attente sur condition | 2 | Petite marge après le chargement d'un fichier |
+  | l'appui long | 1 | La durée de l'appui est ce qui est testé |
+
+  Remplacer celles-ci demanderait un signal « terminé » dans
+  l'application, par exemple un compteur d'enregistrements de
+  l'historique. C'est une modification du code : elle est
+  exclue de l'étape 0 et demandera votre accord le moment venu.

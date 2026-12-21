@@ -1,6 +1,6 @@
 // Usage : node mobilier-outils.js ../index.html   (SHOT=1 pour les captures)
 // v186 : mobilier en couleurs par famille (plan 2D + petit plan), onglet Mobilier, cible du petit plan, outils regroupés façon Adobe
-const {ok,ouvrir}=require('./outils');
+const {ok,attendre,ouvrir}=require('./outils');
 const SHOT=process.env.SHOT;
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{echelle:1,console:'avert'});
 await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('[data-tool="sel"]').click());
@@ -27,7 +27,7 @@ await p.click('#pxmobl .mr[data-f="ch"] .msw');await p.waitForTimeout(300);
 await p.evaluate(()=>{const x=document.getElementById('tslX');x.focus();x.select()});await p.keyboard.type('#1c7ed6');await p.keyboard.press('Enter');await p.waitForTimeout(150);await p.evaluate(()=>{const o=document.getElementById('tslok');if(o)o.click()});await p.waitForTimeout(400);
 c1=await px(-3,1,0,4);const st=await p.evaluate(()=>JSON.parse(localStorage.getItem('g3dFurnCol')||'{}'));
 ok('couleur des chaises changée (sélecteur TSL) et gardée',c1[2]>150&&c1[0]<90&&/^#1c7ed[0-9a-f]$/.test(st.ch),{c1,st});
-await p.click('#pxmobl .mr[data-f="ch"] .mch');await p.waitForTimeout(200);ok('« Choisir » sélectionne toutes les chaises et fauteuils',await p.evaluate(()=>_PXF.ms.length===2&&_PXF.ms.every(c=>pxFurnFamOf(c).id==='ch')));
+await p.click('#pxmobl .mr[data-f="ch"] .mch');await attendre(p,()=>_PXF.ms.length===2&&_PXF.ms.every(c=>pxFurnFamOf(c).id==='ch'));ok('« Choisir » sélectionne toutes les chaises et fauteuils',await p.evaluate(()=>_PXF.ms.length===2&&_PXF.ms.every(c=>pxFurnFamOf(c).id==='ch')));
 await p.evaluate(()=>{_PXF.ms=[];pxDraw()});
 /* petit plan : couleurs reprises */
 await p.evaluate(()=>{const o=document.getElementById('pxok');o.click()});await p.waitForTimeout(1500);
@@ -47,18 +47,18 @@ ok('4 familles d\'outils, un seul bouton visible par famille',JSON.stringify(tg)
 const corner=async g=>{const r=await p.evaluate(g=>{const w=document.querySelector('.tgp[data-g="'+g+'"]').getBoundingClientRect();return {x:w.right-4,y:w.bottom-4}},g);await p.mouse.click(r.x,r.y)};
 await corner('ouv');await p.waitForTimeout(250);const fl=await p.evaluate(()=>{const f=document.getElementById('pxtfly');return f?[...f.querySelectorAll('[data-t]')].map(b=>b.dataset.t+'|'+b.querySelector('span').textContent).join(','):null});
 ok('clic sur le petit coin : menu de la famille Ouvertures',fl==='door|Ouverture,win|Fenêtre,nich|Renfoncement',fl);
-await p.click('#pxtfly [data-t="win"]');await p.waitForTimeout(250);
+await p.click('#pxtfly [data-t="win"]');await attendre(p,()=>PX.tool==='win'&&document.querySelector('.tgp[data-g="ouv"] button:not(.tgh)').dataset.tool==='win'&&!document.getElementById('pxtfly'));
 ok('choisir Fenêtre : outil actif, bouton de la famille remplacé, menu fermé',await p.evaluate(()=>PX.tool==='win'&&document.querySelector('.tgp[data-g="ouv"] button:not(.tgh)').dataset.tool==='win'&&!document.getElementById('pxtfly')));
 const cen=await p.evaluate(()=>{const w=document.querySelector('.tgp[data-g="base"]').getBoundingClientRect();return {x:w.left+14,y:w.top+14}});
-await p.keyboard.down('Alt');await p.mouse.click(cen.x,cen.y);await p.keyboard.up('Alt');await p.waitForTimeout(200);
+await p.keyboard.down('Alt');await p.mouse.click(cen.x,cen.y);await p.keyboard.up('Alt');await attendre(p,()=>PX.tool==='circle'&&document.querySelector('.tgp[data-g="base"] button:not(.tgh)').dataset.tool==='circle');
 ok('Alt+clic : outil suivant de la famille (Rectangle → Rond)',await p.evaluate(()=>PX.tool==='circle'&&document.querySelector('.tgp[data-g="base"] button:not(.tgh)').dataset.tool==='circle'));
-await p.mouse.move(cen.x,cen.y+150);await p.keyboard.press('t');await p.waitForTimeout(200);ok('raccourci T : la famille « formes à angles » affiche le Té',await p.evaluate(()=>PX.tool==='T'&&document.querySelector('.tgp[data-g="ang"] button:not(.tgh)').dataset.tool==='T'));
+await p.mouse.move(cen.x,cen.y+150);await p.keyboard.press('t');await attendre(p,()=>PX.tool==='T'&&document.querySelector('.tgp[data-g="ang"] button:not(.tgh)').dataset.tool==='T');ok('raccourci T : la famille « formes à angles » affiche le Té',await p.evaluate(()=>PX.tool==='T'&&document.querySelector('.tgp[data-g="ang"] button:not(.tgh)').dataset.tool==='T'));
 const er=await p.evaluate(()=>{const w=document.querySelector('.tgp[data-g="empl"]').getBoundingClientRect();return {x:w.left+14,y:w.top+14}});
-await p.mouse.click(er.x,er.y,{button:'right'});await p.waitForTimeout(250);ok('clic droit : menu de la famille Emplacements',await p.evaluate(()=>{const f=document.getElementById('pxtfly');return !!f&&f.querySelectorAll('[data-t]').length===3}));
+await p.mouse.click(er.x,er.y,{button:'right'});await attendre(p,()=>{const f=document.getElementById('pxtfly');return !!f&&f.querySelectorAll('[data-t]').length===3});ok('clic droit : menu de la famille Emplacements',await p.evaluate(()=>{const f=document.getElementById('pxtfly');return !!f&&f.querySelectorAll('[data-t]').length===3}));
 await p.keyboard.press('Escape');await p.waitForTimeout(100);
-await p.mouse.move(er.x,er.y);await p.mouse.down();await p.waitForTimeout(1200);await p.mouse.up();await p.waitForTimeout(200);ok('appui long : menu de la famille',await p.evaluate(()=>!!document.getElementById('pxtfly')));
+await p.mouse.move(er.x,er.y);await p.mouse.down();await p.waitForTimeout(1200);await p.mouse.up();await attendre(p,()=>!!document.getElementById('pxtfly'));ok('appui long : menu de la famille',await p.evaluate(()=>!!document.getElementById('pxtfly')));
 if(SHOT)await p.screenshot({path:'m186.png'});
 await p.keyboard.press('Escape');
-await p.evaluate(()=>document.querySelector('#plx [data-pt="pf"]').click());await p.waitForTimeout(200);ok('Pathfinder rangé dans l\'onglet Aligner',await p.evaluate(()=>!!document.getElementById('ptpf').offsetParent&&document.querySelector('#gxA [data-gt].on').dataset.gt==='al'));
+await p.evaluate(()=>document.querySelector('#plx [data-pt="pf"]').click());await attendre(p,()=>!!document.getElementById('ptpf').offsetParent&&document.querySelector('#gxA [data-gt].on').dataset.gt==='al');ok('Pathfinder rangé dans l\'onglet Aligner',await p.evaluate(()=>!!document.getElementById('ptpf').offsetParent&&document.querySelector('#gxA [data-gt].on').dataset.gt==='al'));
 console.log('erreurs',errs);ok('aucune erreur JavaScript',errs.length===0,errs);
 await b.close()})();

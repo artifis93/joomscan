@@ -8,7 +8,7 @@
 // Les réglages sont dans le panneau du mobilier, pas forcément affiché : le
 // test change la valeur du champ et envoie l'événement, comme le ferait un clic.
 // Les fichiers d'essai sont fabriqués ici : un tétraèdre (4 sommets, 4 faces).
-const {ok,ouvrir}=require('./outils');
+const {ok,attendre,ouvrir}=require('./outils');
 const V=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],F=[[0,2,1],[0,1,3],[0,3,2],[1,2,3]];
 const obj=V.map(v=>'v '+v.join(' ')).join('\n')+'\n'+F.map(f=>'f '+f.map(i=>i+1).join(' ')).join('\n')+'\n';
 const stlA='solid t\n'+F.map(f=>' facet normal 0 0 0\n  outer loop\n'+f.map(i=>'   vertex '+V[i].join(' ')).join('\n')+'\n  endloop\n endfacet').join('\n')+'\nendsolid t\n';
@@ -37,7 +37,7 @@ ok('lecture 3DS : 4 faces, couleur rouge de la matière',L.tds.t===4&&L.tds.s>=4
 ok('3DS abîmé refusé avec un message',/3ds illisible/.test(L.mauvais3ds),L.mauvais3ds);
 ok('extension inconnue : rien de lu',L.inconnu===null,L.inconnu);
 // 2. import par le bouton, sur un socle sélectionné
-await p.evaluate(()=>{const c={id:'c'+Date.now(),k:'pl',x:0,z:1,ry:0};chairs.push(c);buildChairs();selChair(c)});await p.waitForTimeout(500);
+await p.evaluate(()=>{const c={id:'c'+Date.now(),k:'pl',x:0,z:1,ry:0};chairs.push(c);buildChairs();selChair(c)});await attendre(p,()=>!$('m3bl').hidden&&$('m3ml').hidden);
 ok('socle sélectionné : bouton « Importer une forme 3D… » visible',await p.evaluate(()=>!$('m3bl').hidden&&$('m3ml').hidden));
 const pose=()=>p.waitForFunction(()=>selC&&selC._n&&selC._n.getChildMeshes().some(m=>m.name==='m3'),null,{timeout:20000}).then(()=>true,()=>false);
 await p.setInputFiles('#m3f',{name:'tetra.obj',mimeType:'text/plain',buffer:Buffer.from(obj)});

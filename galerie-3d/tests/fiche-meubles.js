@@ -1,6 +1,6 @@
 // Usage : node fiche-meubles.js ../index.html   (SHOT=prefixe pour enregistrer des vues)
 // v189 : fiche à gauche par meuble (matière principale / structure, texture importée), panneau « Couleurs du mobilier » retiré, cube dans le plan 2D, coussins arrondis
-const {ok,ouvrir}=require('./outils');const fs=require('fs'),path=require('path');
+const {ok,attendre,ouvrir}=require('./outils');const fs=require('fs'),path=require('path');
 const SHOT=process.env.SHOT;
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{echelle:1,console:'avert'});
 await p.evaluate(()=>{const x=document.getElementById('plx');if(x&&!x.hidden)document.getElementById('pxok').click()});await p.waitForTimeout(2000);
@@ -26,7 +26,7 @@ await p.evaluate(()=>[...document.querySelectorAll('#erz .ptabs>button')][2].cli
 await p.setInputFiles('#erz_sif',path.resolve(__dirname,'damier.png'));await p.waitForFunction(()=>selC&&selC.mo&&selC.mo.s&&selC.mo.s.i,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(800);
 const m2=await p.evaluate(()=>{const c=selC;const o=c.mo&&c.mo.s;const ms=c._n.getChildMeshes().filter(m=>m.metadata&&m.metadata.chair===c&&m.name!=='cs'&&m.material&&m.material.albedoTexture&&(m.material.albedoTexture.url||m.material.albedoTexture.name||'').startsWith('data:image'));return {t:o&&o.t,img:!!(o&&o.i),n:ms.length,sel:$('erz_st').value,rs:!$('erz_sr').hidden}});
 ok('pieds : texture importée appliquée (matière « Image importée »)',m2.t==='img'&&m2.img&&m2.n>0&&m2.sel==='img'&&m2.rs,m2);
-await p.evaluate(()=>$('erz_pr').click());await p.waitForTimeout(400);
+await p.evaluate(()=>$('erz_pr').click());await attendre(p,()=>!selC.mo.p&&selC._n.getChildMeshes().some(m=>m.material===chW));
 ok('« Revenir aux réglages d’origine » remet l’assise d’origine',await p.evaluate(()=>!selC.mo.p&&selC._n.getChildMeshes().some(m=>m.material===chW)));
 // 5. un meuble paramétrable : banc capitonné → onglet Modèle présent avec ses champs
 const f2=await p.evaluate(()=>{const c={id:'cbn',k:'bn',x:chairs[0].x+1.5,z:chairs[0].z,ry:0,v:'noir',f:'chrome'};chairs.push(c);buildChairs();selChair(c);
@@ -49,7 +49,7 @@ await p.mouse.move(px.L+px.X,px.T+px.Y);await p.mouse.down();await p.mouse.move(
 const mv=await p.evaluate(()=>({x:blocks[0].x,mx:blocks[0]._n.position.x,ps:PX.v.ps,sel:window._PXB.sel===blocks[0]}));const x0=await p.evaluate(()=>rzCenter().cx-2);
 ok('cube déplacé à la souris dans le plan (3D suit)',mv.sel&&Math.abs(mv.x-(x0+80/mv.ps))<.15&&Math.abs(mv.mx-mv.x)<.01,{...mv,att:x0+80/mv.ps});
 if(SHOT)await p.screenshot({path:SHOT+'_plan.png'});
-await p.keyboard.press('Delete');await p.waitForTimeout(300);ok('Suppr retire le cube choisi',await p.evaluate(()=>blocks.length===0));
+await p.keyboard.press('Delete');await attendre(p,()=>blocks.length===0);ok('Suppr retire le cube choisi',await p.evaluate(()=>blocks.length===0));
 if(SHOT){await p.evaluate(()=>$('pxok')&&$('pxok').click());await p.evaluate(()=>{const x=$('plx');if(x&&!x.hidden)$('plb').click()});await p.waitForTimeout(1500);
   await p.evaluate(()=>{if(mode!=='edit')$('mode').click();const c=chairs.find(c=>c.k==='lf'),c0=rzCenter();chairs.forEach(z=>{if(z!==c&&z.k!=='ct'){}});c.x=c0.cx;c.z=c0.cz;c.ry=Math.PI;const t=chairs.find(c=>c.k==='ct');t.x=c0.cx+1;t.z=c0.cz;t.ry=Math.PI;buildChairs();selChair(c);
     cam.position.set(c0.cx+.3,1.25,c0.cz+1.9);cam.setTarget(new BABYLON.Vector3(c0.cx+.4,.4,c0.cz))});await p.waitForTimeout(4000);await p.screenshot({path:SHOT+'_fiche.png'})}
