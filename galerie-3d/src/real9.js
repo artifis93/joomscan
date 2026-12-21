@@ -235,7 +235,9 @@
     else if(t==='rr'){const r=Math.max(0,Math.min(p.r,w,d)),m=r>.001?6:0;[[w-r,d-r,0],[-w+r,d-r,1],[-w+r,-d+r,2],[w-r,-d+r,3]].forEach(([cx,cz,q])=>{for(let i=0;i<=m;i++){const a=(q+i/(m||1))*Math.PI/2;P.push([cx+r*Math.cos(a),cz+r*Math.sin(a)])}})}
     else if(t==='cross'){const a=Math.min(Math.max(.05,p.t),w*1.9)/2,b=Math.min(Math.max(.05,p.t),d*1.9)/2;P.push([a,b],[a,d],[-a,d],[-a,b],[-w,b],[-w,-b],[-a,-b],[-a,-d],[a,-d],[a,-b],[w,-b],[w,b])}
     else if(t==='rect')P.push([w,d],[-w,d],[-w,-d],[w,-d]);
-    const ro=(p.rot||0)*Math.PI/180,c=Math.cos(ro),s=Math.sin(ro);return P.map(([x,z])=>[rd3(x*c-z*s),rd3(x*s+z*c)])}
+    const ro=(p.rot||0)*Math.PI/180,c=Math.cos(ro),s=Math.sin(ro),Q=P.map(([x,z])=>[rd3(x*c-z*s),rd3(x*s+z*c)]);
+    /* pas de sommets confondus (coins d'un arrondi maximal) */
+    return Q.filter((q,i)=>{const o=Q[(i+1)%Q.length];return Math.abs(q[0]-o[0])+Math.abs(q[1]-o[1])>.002})}
   const prm=()=>({w:val('w',3),d:val('d',3),rot:val('rot',0),n:val('n',6),k:val('k',45),a:val('a',180),t:val('t',.6),r:val('r',.5),s:val('s',32)});
   const at=(P,cx,cz)=>P.map(([x,z])=>[rd3(x+cx),rd3(z+cz)]);
   const sig=q=>JSON.stringify(shapePoly(q));

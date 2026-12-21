@@ -1679,7 +1679,9 @@ $('op').onclick=()=>$('jf').click();
 $('jf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{loadProject(JSON.parse(await f.text()))}catch(_){notify('Fichier de projet invalide.')}};
 function loadProject(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
-  if(j.S)Object.assign(S,j.S);if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});rebuildAll();Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});sel=null;buildWorks();syncPanel()}
+  if(j.S)Object.assign(S,j.S);if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
+  /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
+  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});rebuildAll();Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});sel=null;buildWorks();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;
 $('add').onclick=()=>{pend=null;$('f').click()};
@@ -5001,7 +5003,9 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     else if(t==='rr'){const r=Math.max(0,Math.min(p.r,w,d)),m=r>.001?6:0;[[w-r,d-r,0],[-w+r,d-r,1],[-w+r,-d+r,2],[w-r,-d+r,3]].forEach(([cx,cz,q])=>{for(let i=0;i<=m;i++){const a=(q+i/(m||1))*Math.PI/2;P.push([cx+r*Math.cos(a),cz+r*Math.sin(a)])}})}
     else if(t==='cross'){const a=Math.min(Math.max(.05,p.t),w*1.9)/2,b=Math.min(Math.max(.05,p.t),d*1.9)/2;P.push([a,b],[a,d],[-a,d],[-a,b],[-w,b],[-w,-b],[-a,-b],[-a,-d],[a,-d],[a,-b],[w,-b],[w,b])}
     else if(t==='rect')P.push([w,d],[-w,d],[-w,-d],[w,-d]);
-    const ro=(p.rot||0)*Math.PI/180,c=Math.cos(ro),s=Math.sin(ro);return P.map(([x,z])=>[rd3(x*c-z*s),rd3(x*s+z*c)])}
+    const ro=(p.rot||0)*Math.PI/180,c=Math.cos(ro),s=Math.sin(ro),Q=P.map(([x,z])=>[rd3(x*c-z*s),rd3(x*s+z*c)]);
+    /* pas de sommets confondus (coins d'un arrondi maximal) */
+    return Q.filter((q,i)=>{const o=Q[(i+1)%Q.length];return Math.abs(q[0]-o[0])+Math.abs(q[1]-o[1])>.002})}
   const prm=()=>({w:val('w',3),d:val('d',3),rot:val('rot',0),n:val('n',6),k:val('k',45),a:val('a',180),t:val('t',.6),r:val('r',.5),s:val('s',32)});
   const at=(P,cx,cz)=>P.map(([x,z])=>[rd3(x+cx),rd3(z+cz)]);
   const sig=q=>JSON.stringify(shapePoly(q));

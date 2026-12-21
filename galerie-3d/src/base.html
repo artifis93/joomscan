@@ -1651,7 +1651,9 @@ $('op').onclick=()=>$('jf').click();
 $('jf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{loadProject(JSON.parse(await f.text()))}catch(_){notify('Fichier de projet invalide.')}};
 function loadProject(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
-  if(j.S)Object.assign(S,j.S);if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});rebuildAll();Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});sel=null;buildWorks();syncPanel()}
+  if(j.S)Object.assign(S,j.S);if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
+  /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
+  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});rebuildAll();Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});sel=null;buildWorks();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;
 $('add').onclick=()=>{pend=null;$('f').click()};

@@ -506,10 +506,29 @@ testée, faute de fichier enregistré.
 - Test de robustesse des menus : les 97 commandes du plan, sous-menus
   compris, s'exécutent sans erreur ni valeur invalide. Plein écran et
   Publier sont exclus, car ils ouvrent une fenêtre du système.
+- Chargement des images choisies (calque du plan, effets, motifs du
+  mobilier) : une seule fonction `fileImg` au lieu de trois copies.
+  L'optimisation des images de publication réutilise `imgOf`. Vérifié :
+  image réduite en JPEG, fichier illisible signalé. Dans `menu-plan.js`,
+  l'attente du téléchargement Ctrl+S passe de 5 à 20 s : le moteur
+  graphique logiciel dépassait parfois 5 s.
+- Ouvrir un projet incomplet (ancien, ou modifié à la main) ne plante
+  plus. Avant, une œuvre ou un texte sans mur, ou un cube sans taille ni
+  couleur, arrêtait l'ouverture au milieu et laissait la galerie à
+  moitié reconstruite. Ces œuvres et textes sont maintenant non
+  accrochés, et ces cubes reçoivent les valeurs par défaut.
+- Panneau Formes : un rectangle à arrondi maximal (rayon = demi-côté)
+  produisait des sommets confondus. Ils sont maintenant retirés. Valeurs
+  extrêmes vérifiées (0 côté, rayon ou épaisseur trop grands, taille
+  nulle) : contours valides, sans doublon.
+- Suite complète : 54/54. Tests ciblés fichier-piege, menu-plan,
+  cube-enregistrement, fiche-meubles et fichier-incomplet : tous OK.
 
-- Chargement des images choisies (calque du plan, effets, motifs du mobilier) : une seule fonction `fileImg` au lieu de trois copies ; l'optimisation des images de publication réutilise `imgOf`. Vérifié : image réduite en JPEG, fichier illisible signalé. Test `menu-plan.js` : délai d'attente du téléchargement Ctrl+S porté à 20 s (le moteur graphique logiciel dépassait parfois 5 s). Suite complète : 54/54.
 Nouveau test ciblé `tests/fichier-piege.js`. Il échoue sur la version
 précédente (code exécuté, texte perdu) et réussit sur celle-ci.
+
+Nouveau test ciblé `tests/fichier-incomplet.js` (8 cas). Il échoue sur
+la version précédente (2 cas plantent) et réussit sur celle-ci.
 
 ## v190 — plan 2D : barre de menus, aperçu 3D, panneau Formes
 
