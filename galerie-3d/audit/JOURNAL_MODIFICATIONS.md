@@ -243,6 +243,14 @@ Elles sont décrites dans TESTS.md.
 - **Recommandations R1 à R6 :** en attente d'autorisation.
 - **Annulation :** `git revert` de ce commit.
 
+### 21/12/2026 — Clôture de l'étape 0 : passage complet de tous les tests
+- **Modifié :** rien. Passage de `tests/lancer-tout.sh` (`SANS_INSTALL=1
+  NAVS=chromium`) sur une copie de la version au commit 23441c6.
+- **Résultat :** suite principale **54/54** ; tests ciblés **253 OK, 0 échec,
+  2 non vérifiables ici** (video.js : le lecteur vidéo de ce conteneur met
+  plus de 4 s à charger une vidéo ; à lancer sur Mac). Bilan : tout est OK.
+- **Non couvert :** Firefox et WebKit (seul Chromium est installé ici).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
