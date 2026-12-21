@@ -251,6 +251,23 @@ Elles sont décrites dans TESTS.md.
   plus de 4 s à charger une vidéo ; à lancer sur Mac). Bilan : tout est OK.
 - **Non couvert :** Firefox et WebKit (seul Chromium est installé ici).
 
+### 21/12/2026 — R1 : une vidéo dont l'œuvre disparaît est libérée (audit Babylon F1)
+- **Autorisé par vous :** « oui, corrige la vidéo qui continue de jouer (R1) ».
+- **Modifié :** `src/base.html`, début de `buildWorks()` : chaque vidéo du
+  cache `VT` dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre
+  exposition) est libérée par `dispose()`, ce qui la met en pause, puis
+  retirée de `VT`/`VTS`. L'adresse `blob:` n'est pas révoquée : annuler une
+  suppression recrée la vidéo. `index.html` reconstruit par `build.sh`.
+- **Tests :** `tests/video.js` + 3 contrôles (suppression, décrochage,
+  ouverture d'une autre exposition).
+  - Contrôle sur l'ancienne version : les 3 échouent (vidéos encore en
+    lecture).
+  - Version corrigée : 13 OK, 2 non vérifiables ici (inchangés), aucune
+    erreur JavaScript.
+  - Passage complet de tous les tests sur la version corrigée : **en cours**
+    au moment du commit ; son résultat sera ajouté ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

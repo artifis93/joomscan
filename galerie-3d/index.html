@@ -1008,6 +1008,8 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
 
 function buildWorks(){if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
+  /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
+  try{Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){console.warn('[Galerie3D] vidéo',e)}delete VT[id];delete VTS[id]}})}catch(_){}
   works.forEach((k,i)=>{if(k.wall<0)return;
     const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall),th=Math.atan2(-n[0],-n[1]);
     const aw=k.w/100,ah=k.h/100,f=k.f/100,m=k.m/100,d=(k.t||((k.f>0||k.m>0)?2.5:2))/100;

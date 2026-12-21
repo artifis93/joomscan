@@ -62,4 +62,22 @@ else ok('« Charger la vidéo… » : une œuvre image à transformer',false,'au
 // 5. fichier enregistré
 const e5=await p.evaluate(()=>{const j=JSON.parse(projectText()),v=j.works.filter(k=>k.video);return {n:v.length,vsrc:v.map(k=>k.vsrc),apercu:v.every(k=>/^data:image/.test(k.img||''))}});
 ok('fichier enregistré : œuvres vidéo gardées avec leur aperçu, sans la vidéo elle-même',e5.n>=1&&e5.vsrc.every(s=>s==='')&&e5.apercu,e5);
+// 6. R1 (audit Babylon F1) : une vidéo dont l'œuvre disparaît ne doit plus jouer en arrière-plan.
+//    Les vidéos sont mises en lecture directement (play) : le contrôle porte sur l'arrêt, pas sur le lecteur.
+const joue=()=>p.evaluate(async()=>{for(const t of Object.values(VT))try{await t.video.play()}catch(_){}return Object.values(VT).filter(t=>!t.video.paused).length});
+const etat=()=>p.evaluate(()=>({VT:Object.keys(VT).length,enLecture:scene.textures.filter(t=>t instanceof BABYLON.VideoTexture&&t.video&&!t.video.paused).length,texturesVideo:scene.textures.filter(t=>t instanceof BABYLON.VideoTexture).length}));
+const j0=await joue();
+const id6=await p.evaluate(()=>{const k=works.find(k=>k.video&&k.title==='video');window.__v6=VT[k.id].video;window.__n6=Object.keys(VT).length;select(k);$('e_d').click();return k.id});await p.waitForTimeout(500);
+const s6=await p.evaluate(id=>({resteDansVT:!!VT[id],enPause:__v6.paused,VTavant:__n6,VTapres:Object.keys(VT).length,texturesVideo:scene.textures.filter(t=>t instanceof BABYLON.VideoTexture).length}),id6);
+ok('œuvre vidéo supprimée : sa vidéo est arrêtée et libérée, les autres restent',j0>=1&&!s6.resteDansVT&&s6.enPause&&s6.VTapres===s6.VTavant-1&&s6.texturesVideo===s6.VTapres,{avantEnLecture:j0,apres:s6});
+await joue();
+await p.evaluate(()=>{works.filter(k=>k.video).forEach(k=>k.wall=-1);buildWorks()});await p.waitForTimeout(500);
+const s7=await etat();
+ok('œuvres vidéo décrochées du mur : leurs vidéos sont arrêtées et libérées',s7.VT===0&&s7.enLecture===0&&s7.texturesVideo===0,s7);
+// remise au mur, lecture, puis ouverture d'une autre exposition
+await p.evaluate(()=>{works.filter(k=>k.video).forEach(k=>placeFree(k));buildWorks()});
+await p.waitForFunction(()=>Object.keys(VT).length>=1,null,{timeout:10000}).catch(()=>{});const j8=await joue();
+await p.evaluate(async j=>{loadProject(j);await new Promise(z=>setTimeout(z,2000))},JSON.parse(fs.readFileSync(path.join(__dirname,'expo_desktop.json'),'utf8')));
+const s8=await etat();
+ok('autre exposition ouverte : plus aucune vidéo en lecture ni en mémoire',j8>=1&&s8.VT===0&&s8.enLecture===0&&s8.texturesVideo===0,{avantEnLecture:j8,apres:s8});
 ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();
