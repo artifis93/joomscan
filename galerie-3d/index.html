@@ -1926,7 +1926,7 @@ function colFill(){const q=PX.sel,c=q&&q.fill||'';const on=PX.ms.length>0,h=hexO
   $('pxc3').checked=!!(q&&q.c3);$('pxc3').disabled=!on||!c;document.querySelectorAll('#pxsw i').forEach(i=>i.classList.toggle('on',(i.dataset.c||'')===c&&!!c))}
 let ordSig='';
 function ordFill(force){const L=$('pxord');if(!L)return;const sl=slotsNow(),hung=works.filter(k=>k.wall>=0),sig=hung.map(k=>k.id+':'+k.wall+':'+k.a).join('|')+'#'+PX.ss.map(s=>s.wall+':'+s.a).join('|');if(!force&&sig===ordSig)return;ordSig=sig;
-  L.innerHTML=hung.map((k,i)=>{const q=sl.find(z=>slotMatch(z,k)),on=q&&PX.ss.some(s=>skm(s,q));return '<div class="or'+(on?' on':'')+'" draggable="true" data-id="'+esc(k.id)+'"><span class="rk">'+(i+1)+'</span><img src="'+k.img+'" alt=""><div class="ot"><b>'+esc(k.title||'Sans titre')+'</b><small>'+k.h+' × '+k.w+' cm · '+(q?'repère n° '+q.n:'hors repère')+'</small></div><button data-d="up" title="Monter dans la liste"'+(i?'':' disabled')+'>▲</button><button data-d="dn" title="Descendre dans la liste"'+(i<hung.length-1?'':' disabled')+'>▼</button><button data-d="go" class="gob" title="Repérer sur le plan">'+IC.target+'</button></div>'}).join('')||'<div class="lbl small">Aucune œuvre accrochée.</div>';
+  L.innerHTML=hung.map((k,i)=>{const q=sl.find(z=>slotMatch(z,k)),on=q&&PX.ss.some(s=>skm(s,q));return '<div class="or'+(on?' on':'')+'" draggable="true" data-id="'+esc(k.id)+'"><span class="rk">'+(i+1)+'</span><img src="'+esc(k.img)+'" alt=""><div class="ot"><b>'+esc(k.title||'Sans titre')+'</b><small>'+esc(k.h)+' × '+esc(k.w)+' cm · '+(q?'repère n° '+q.n:'hors repère')+'</small></div><button data-d="up" title="Monter dans la liste"'+(i?'':' disabled')+'>▲</button><button data-d="dn" title="Descendre dans la liste"'+(i<hung.length-1?'':' disabled')+'>▼</button><button data-d="go" class="gob" title="Repérer sur le plan">'+IC.target+'</button></div>'}).join('')||'<div class="lbl small">Aucune œuvre accrochée.</div>';
   $('pxordc').textContent=hung.length+' œuvre'+(hung.length>1?'s':'')+' · ordre = liste des visiteurs et visite guidée'}
 function ordMove(id,toId,before){S.ordAuto=false;const a=works.findIndex(k=>k.id===id);if(a<0)return;const k=works.splice(a,1)[0];let b=toId?works.findIndex(z=>z.id===toId):works.length;if(b<0)b=works.length;works.splice(before===false?b+1:b,0,k);ordAfter()}
 function ordAfter(){ordSig='';try{fillCat()}catch(_){console.warn('[Galerie3D]',_)}try{if(!$('vl').hidden)fillVL()}catch(_){console.warn('[Galerie3D]',_)}ordFill(true)}
@@ -2555,7 +2555,7 @@ $('pub').onclick=()=>{
   document.body.appendChild(o);
   const $$=id=>o.querySelector('#'+id),site=$$('pb_site'),dir=$$('pb_dir'),hr=$$('pb_h');site.value=sv0.site||'';dir.value=sv0.dir||'expo3d';hr.value=sv0.h||80;$$('pb_mb').textContent=mb.toFixed(1)+' Mo';
   let cms=sv0.cms==='jo'?'jo':'wp';const folder=()=>(dir.value||'expo3d').trim().replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'expo3d',
-    base=()=>{let u=(site.value||'').trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;return (u||'https://VOTRE-SITE').replace(/\/+$/,'')},
+    base=()=>{let u=(site.value||'').trim().replace(/[\s"'<>`]+/g,'');if(u&&!/^https?:\/\//i.test(u))u='https://'+u;return (u||'https://VOTRE-SITE').replace(/\/+$/,'')},
     url=()=>base()+'/'+folder()+'/',
     upd=()=>{$$('pb_hv').textContent=hr.value;$$('pb_url').textContent=url();$$('pb_code').value=(cms==='jo'?joCode:wpCode)(url()+'index.html',hr.value,S.title||'Galerie 3D');try{localStorage.setItem('g3dpub',JSON.stringify({site:site.value,dir:dir.value,h:hr.value,cms:cms}))}catch(_){console.warn('[Galerie3D]',_)}};
   [site,dir,hr].forEach(e=>e.oninput=upd);upd();
@@ -2572,8 +2572,7 @@ $('pub').onclick=()=>{
   $$('pb_zip').onclick=async()=>{const en=new TextEncoder(),d=folder(),ttl=S.title||'Galerie 3D',zb=$$('pb_zip'),zl=zb.textContent;let expo=projectText();
     if($$('pb_opt').checked){zb.disabled=true;zb.textContent='Optimisation des images…';try{const t0=expo.length;expo=await optImgs(expo,+$$('pb_px').value,.85);$$('pb_info').textContent='Exposition : '+(t0/1048576).toFixed(1)+' Mo → '+(expo.length/1048576).toFixed(1)+' Mo après optimisation.'}catch(e){$$('pb_info').textContent='Optimisation impossible, images conservées telles quelles.'}zb.disabled=false;zb.textContent=zl}
     if(!PRISTINE){notify('Impossible de préparer la page de la galerie. Rechargez la page puis réessayez.');return}
-    const esc2=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    const idx=PRISTINE.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="g3d-visiteur" content="1">').replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc2(ttl)+'</title>');
+    const idx=PRISTINE.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="g3d-visiteur" content="1">').replace(/<title>[\s\S]*?<\/title>/,()=>'<title>'+esc(ttl)+'</title>');
     const readme='GALERIE 3D – DOSSIER À PUBLIER\n===============================\n\nContenu :\n- index.html : la galerie (mode visiteur, sans outils d’édition)\n- expo.json  : votre exposition (œuvres, salle, textes…)\n- img/       : les images de l’exposition (à envoyer avec le reste)\n- integration-wordpress.html : le code à coller dans WordPress\n- integration-joomla.html : le code à coller dans Joomla 5 ou 6\n\nÉtapes :\n1. Envoyez le dossier « '+d+' » à la racine de votre site (FTP ou gestionnaire de fichiers de l’hébergeur).\n   La galerie sera visible à : '+url()+'\n2. Dans WordPress : Pages > Ajouter > bloc « HTML personnalisé » > collez le contenu de integration-wordpress.html > Publier.\n   Dans Joomla 5/6 : Système > Configuration globale > Filtres de texte : « Aucun filtrage » pour votre groupe ; choisissez l’éditeur CodeMirror (ou Aucun) dans votre profil ; créez un module « Personnalisé » (ou un article) et collez integration-joomla.html.\n3. Testez sur ordinateur, tablette et téléphone (l’affichage s’adapte automatiquement à l’appareil).\n\nMettre à jour l’exposition : rouvrez votre projet (.json) dans la galerie, modifiez-le, refaites « Publier sur un site » puis remplacez le dossier sur votre site.\n\nImportant : le site doit être en https. WordPress.com gratuit n’accepte pas ce type de contenu (voir l’aide dans la fenêtre « Publier »).\n';
     const spl=splitImgs(expo);const blob=makeZip([{name:d+'/index.html',data:en.encode(idx)},{name:d+'/expo.json',data:en.encode(spl.json)},...spl.files.map(f=>({name:d+'/'+f.name,data:f.data})),{name:d+'/integration-wordpress.html',data:en.encode(wpCode(url()+'index.html',hr.value,ttl))},{name:d+'/integration-joomla.html',data:en.encode(joCode(url()+'index.html',hr.value,ttl))},{name:d+'/LISEZMOI.txt',data:en.encode(readme)}]);
     const fn=d+'.zip';
@@ -3423,15 +3422,15 @@ const PLF={cube:'Cube',cyl:'Cylindre',cylf:'Colonne fine',cyll:'Cylindre large'}
   menuAct.back=()=>ctrFn.call(c);const f=()=>{/* v186 : la cible place la caméra au centre de la pièce (décalée si un objet gêne) */if(window.g3dCenter){try{g3dCenter();return}catch(e){console.warn('[Galerie3D] centre',e)}}backFn()};f.__sw=1;c.onclick=f;done=true};
   setTimeout(swap,0);setTimeout(swap,2500);setTimeout(swap,8000)}
 /* -- 14. Présentation de l'exposition : icône ⓘ à côté du titre + mini traitement de texte (grande fenêtre) dans l'édition -- */
-function rtClean(html){const d=new DOMParser().parseFromString('<div>'+(html||'')+'</div>','text/html'),OK={P:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,H3:1,H4:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,A:1,SPAN:1,DIV:1,FONT:1,HR:1};
+function rtClean(html){const d=new DOMParser().parseFromString(String(html||''),'text/html'),OK={P:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,H3:1,H4:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,A:1,SPAN:1,DIV:1,FONT:1,HR:1};
   const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1){c.remove();return}walk(c);
     if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH)$/i.test(c.tagName)){c.remove();return}if(!OK[c.tagName]){while(c.firstChild)c.parentNode.insertBefore(c.firstChild,c);c.remove();return}
     const ff=((c.style&&c.style.fontFamily)||c.getAttribute('face')||'').trim(),fz=(c.style&&c.style.fontSize)||'',al=(c.style&&c.style.textAlign)||c.getAttribute('align')||'',co=(c.style&&c.style.color)||c.getAttribute('color')||'',hr=c.tagName==='A'?c.getAttribute('href')||'':'';
     [...c.attributes].forEach(a=>c.removeAttribute(a.name));
     if(/^(left|right|center|justify)$/.test(al))c.style.textAlign=al;if(co&&/^(#[0-9a-f]{3,8}|rgb\([\d,\s.]+\))$/i.test(co))c.style.color=co;if(ff&&/^[\w\s"',-]{1,80}$/.test(ff))c.style.fontFamily=ff;{const m=/^(\d+(?:\.\d+)?)px$/.exec(fz);if(m)c.style.fontSize=Math.max(8,Math.min(72,+m[1]))+'px'}
     if(c.tagName==='A'){if(/^(https?:|mailto:)/i.test(hr)){c.setAttribute('href',hr);c.setAttribute('target','_blank');c.setAttribute('rel','noopener noreferrer')}else{while(c.firstChild)c.parentNode.insertBefore(c.firstChild,c);c.remove()}}})};
-  walk(d.body.firstChild);return d.body.firstChild.innerHTML.trim()}
-const rtText=h=>{const d=document.createElement('div');d.innerHTML=h||'';d.querySelectorAll('p,div,h3,h4,li,br,blockquote').forEach(e=>e.insertAdjacentText(e.tagName==='BR'?'afterend':'beforeend','\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()};
+  walk(d.body);return d.body.innerHTML.trim()}
+const rtText=h=>{const d=new DOMParser().parseFromString(String(h||''),'text/html').body;d.querySelectorAll('p,div,h3,h4,li,br,blockquote').forEach(e=>e.insertAdjacentText(e.tagName==='BR'?'afterend':'beforeend','\n'));return d.textContent.replace(/\n{3,}/g,'\n\n').trim()};
 const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<br>');
 {const st=document.createElement('style');st.textContent=
   '#ttl .tti{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:26px;height:26px;margin-left:8px;padding:0;border:0;border-radius:50%;background:transparent;color:#1b1f27;cursor:pointer}#ttl .tti:hover{background:#eef2ff;color:#1a5fd6}#ttl .tti svg{width:20px;height:20px}'+
@@ -3465,7 +3464,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   const RT={K:3,mode:'pres',t:null,bk:null,lt:0},hdr=m.querySelector('header b'),dlg=m.querySelector('[role=dialog]');
   const hx=c=>{const v=(c||'').match(/\d+(\.\d+)?/g);return v&&v.length>=3?'#'+v.slice(0,3).map(n=>(+n|0).toString(16).padStart(2,'0')).join(''):(c||'')};
   const fam=f=>(f||'').split(',')[0].replace(/["']/g,'').trim();
-  const lineHTML=(t,l)=>{const s=[];if(l.font)s.push("font-family:'"+l.font+"'");if(l.size)s.push('font-size:'+l.size*RT.K+'px');if(l.color)s.push('color:'+l.color);if(l.al)s.push('text-align:'+l.al);if(l.bo!==undefined)s.push('font-weight:'+(l.bo?700:400));if(l.it!==undefined)s.push('font-style:'+(l.it?'italic':'normal'));return '<p'+(s.length?' style="'+s.join(';')+'"':'')+'>'+(l.s?esc(l.s):'<br>')+'</p>'};
+  const lineHTML=(t,l)=>{const s=[];if(l.font)s.push("font-family:'"+l.font+"'");if(l.size)s.push('font-size:'+l.size*RT.K+'px');if(l.color)s.push('color:'+l.color);if(l.al)s.push('text-align:'+l.al);if(l.bo!==undefined)s.push('font-weight:'+(l.bo?700:400));if(l.it!==undefined)s.push('font-style:'+(l.it?'italic':'normal'));return '<p'+(s.length?' style="'+esc(s.join(';'))+'"':'')+'>'+(l.s?esc(l.s):'<br>')+'</p>'};
   const parseLines=t=>{const out=[],A0=t.al||'center';
     const blk=b=>{const segs=[{s:'',n:null}];const w=n=>{n.childNodes.forEach(c=>{if(c.nodeType===3){const g=segs[segs.length-1];g.s+=c.nodeValue;if(!g.n&&c.nodeValue.trim())g.n=c.parentElement}else if(c.nodeType===1){if(c.tagName==='BR')segs.push({s:'',n:null});else if(/^(P|DIV|H3|H4|LI|BLOCKQUOTE|UL|OL)$/.test(c.tagName)){blk(c)}else w(c)}})};
       if(/^(UL|OL)$/.test(b.tagName)){[...b.children].forEach(blk);return}w(b);if(segs.length>1&&!segs[segs.length-1].s.trim()&&!segs[segs.length-1].n)segs.pop();
@@ -3513,7 +3512,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   renderLines=function(){const t=selT,box=$('etl');if(!box)return;box.innerHTML='';if(!t)return;t.lines=t.lines||(t.text||'').split('\n').map(s=>({s}));
     const pv=document.createElement('div');pv.className='pv';pv.title='Cliquer pour éditer le texte';pv.style.background=(t.kind==='poster'||t.img)&&!t.nb?t.bg:'#fafafa';
     const mx=Math.max(...t.lines.map(l=>l.size||t.size)),k=Math.min(2.2,22/mx);
-    pv.innerHTML=t.lines.map(l=>{const s=["font-family:'"+(l.font||t.font)+"',sans-serif",'font-size:'+Math.max(9,(l.size||t.size)*k)+'px','color:'+(l.color||t.color),'text-align:'+(l.al||t.al||'center'),'font-weight:'+((l.bo!==undefined?l.bo:t.bo)?700:400),'font-style:'+((l.it!==undefined?l.it:t.it)?'italic':'normal')];return '<p style="'+s.join(';')+'">'+(l.s?esc(l.s):'&nbsp;')+'</p>'}).join('')||'<i class="e">(vide)</i>';
+    pv.innerHTML=t.lines.map(l=>{const s=["font-family:'"+(l.font||t.font)+"',sans-serif",'font-size:'+Math.max(9,(l.size||t.size)*k)+'px','color:'+(l.color||t.color),'text-align:'+(l.al||t.al||'center'),'font-weight:'+((l.bo!==undefined?l.bo:t.bo)?700:400),'font-style:'+((l.it!==undefined?l.it:t.it)?'italic':'normal')];return '<p style="'+esc(s.join(';'))+'">'+(l.s?esc(l.s):'&nbsp;')+'</p>'}).join('')||'<i class="e">(vide)</i>';
     pv.onclick=()=>rtOpenText(t);box.append(pv)};
   /* double-clic sur un texte du mur en mode édition : ouvre l'éditeur */
   try{$('c').addEventListener('dblclick',()=>{if(mode!=='edit')return;const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.text);if(p&&p.hit){const t=p.pickedMesh.metadata.text;if(selT!==t)selText(t);rtOpenText(t)}})}catch(_){}
@@ -4205,7 +4204,6 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     else return;
     if(!PX.ms.length){e.preventDefault();e.stopPropagation()}try{pxFill()}catch(_){}pxDraw()},true);
   /* barre du haut : ce qui est choisi, avec dimensions et orientation — v182 : les valeurs se modifient directement (Entrée pour valider) */
-  const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
   const v2=x=>String(Math.round((+x||0)*100)/100).replace('.',',');
   const fire=(id,v)=>{const el=document.getElementById(id);if(!el)return;el.value=String(v);el.dispatchEvent(new Event('change',{bubbles:true}))};
   let FK='';const ORP=[0,15,30,45,60,90,120,135,150,180,210,225,270,315];

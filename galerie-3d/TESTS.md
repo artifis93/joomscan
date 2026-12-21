@@ -477,6 +477,22 @@ Nouveau test ciblé `tests/cube-enregistrement.js`, 12 contrôles :
 Sur la v189 d'origine, 8 de ces contrôles échouent. La réouverture n'y est pas
 testée, faute de fichier enregistré.
 
+- **Fichier d'exposition piégé** : un `.json` modifié à la main pouvait
+  exécuter du code dans l'éditeur. Les points d'entrée étaient l'image ou les
+  dimensions d'une œuvre (liste « Ordre des œuvres » du plan), et la police ou
+  la couleur d'une ligne de texte mural (aperçu et éditeur). Ces valeurs sont
+  maintenant échappées. L'éditeur de présentation analyse le texte sans
+  l'exécuter. Il ne perd plus la fin d'une présentation qui contient
+  `</div>`.
+- **Publication** : un titre contenant `$'` ou `$&` abîmait la page publiée,
+  et une adresse de site avec un guillemet ou une espace cassait le code à
+  coller. Les deux sont corrigés.
+- Deux copies locales de la fonction d'échappement HTML sont retirées au
+  profit de la fonction commune.
+
+Nouveau test ciblé `tests/fichier-piege.js`. Il échoue sur la version
+précédente (code exécuté, texte perdu) et réussit sur celle-ci.
+
 ## v190 — plan 2D : barre de menus, aperçu 3D, panneau Formes
 
 Dans le plan 2D, la rangée de boutons du haut de l'écran est remplacée par une
