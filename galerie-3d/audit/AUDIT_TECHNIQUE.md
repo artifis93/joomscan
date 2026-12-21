@@ -247,6 +247,9 @@ test.
 3. Rendu à la demande quand rien ne bouge (caméra immobile, pas de vidéo,
    pas d'animation). Gain d'énergie important sur portable et téléphone.
    À faire avec prudence : la pleine résolution à l'arrêt en dépend.
+   *Précision du 21/12/2026 (AUDIT_BABYLON.md) : les cartes d'ombres sont
+   déjà gelées au repos (`refreshRate = 0` après 1,5 à 2,5 s sans
+   interaction). La piste porte donc sur le reste du rendu.*
 4. Une seule fonction « qualité adaptative » à la place des 3 mécanismes
    (§ 3.6).
 

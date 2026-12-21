@@ -226,6 +226,23 @@ Elles sont décrites dans TESTS.md.
   21/21. Total **101/101**, aucune erreur JavaScript.
 - **Annulation :** `git revert` de ce commit.
 
+### 21/12/2026 — Audit spécifique Babylon.js (lecture seule)
+- **Modifié :** documents seulement. Nouveau `audit/AUDIT_BABYLON.md` ; une
+  précision dans `AUDIT_TECHNIQUE.md` § 6.3 (les ombres sont déjà gelées au
+  repos). Aucun code de l'application, aucun test.
+- **Méthode :** lecture du script assemblé et 3 sondes de mesure en
+  exécution, hors dépôt (Chromium logiciel : nombres exacts, temps GPU non
+  mesurables).
+- **Défauts constatés :** F1 une vidéo supprimée reste en lecture ; F2 un
+  matériau `rzcv` perdu à chaque reconstruction quand les gorges sont
+  allumées ; F3 une ouverture de projet construit les œuvres deux fois ;
+  F4 accumulation de matériaux en changeant d'espace (en partie bornée).
+- **Correction d'une estimation :** les 24 textures de mur identiques
+  partagent une seule texture GPU. La mémoire réelle des textures de
+  l'exposition de démo est d'environ 121 Mo, pas 258 Mo.
+- **Recommandations R1 à R6 :** en attente d'autorisation.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
