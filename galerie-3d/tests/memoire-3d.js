@@ -1,0 +1,38 @@
+// Usage : node memoire-3d.js ../index.html
+// Étape 0.4 : la mémoire 3D reste stable quand on répète une opération.
+// Pour chaque opération : un premier passage (il peut remplir un cache, par
+// exemple les matières du panneau Formes), puis on compte les objets Babylon
+// (maillages, matières, textures, géométries, nœuds, lumières) ; on répète
+// l'opération plusieurs fois et on recompte : les nombres doivent être égaux.
+// Même contrôle pour les écouteurs d'événements de window et document.
+// La taille du tas JavaScript est seulement affichée : elle varie avec le
+// ramasse-miettes et ne prouve rien à elle seule.
+const {ok,ouvrir}=require('./outils');const fs=require('fs'),path=require('path');
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1500,height:950},console:'avert',pause:3000});
+// une vraie exposition (œuvres, textes, mobilier) + 2 volumes + toit à deux pans
+const PJ=JSON.parse(fs.readFileSync(path.join(__dirname,'expo_desktop.json'),'utf8'));
+await p.evaluate(async j=>{j.blocks=[{w:80,h:80,d:80,x:1,z:1,c:'#aa3333'},{w:50,h:120,d:50,x:-1,z:2,c:'#3333aa'}];j.S.roof=Object.assign({},j.S.roof||{},{t:'gable'});loadProject(j);await new Promise(z=>setTimeout(z,4000))},PJ);
+const cdp=await p.context().newCDPSession(p);
+const ecouteurs=async()=>{const n={};for(const x of ['window','document']){const {result}=await cdp.send('Runtime.evaluate',{expression:x});n[x]=(await cdp.send('DOMDebugger.getEventListeners',{objectId:result.objectId})).listeners.length}return n};
+const compter=async()=>({...await p.evaluate(()=>({maillages:scene.meshes.length,matieres:scene.materials.length,textures:scene.textures.length,geometries:scene.geometries.length,noeuds:scene.transformNodes.length,lumieres:scene.lights.length})),...await ecouteurs()});
+const tas=()=>p.evaluate(()=>performance.memory?Math.round(performance.memory.usedJSHeapSize/1e6):null);
+const ecart=(a,c)=>Object.keys(a).filter(k=>a[k]!==c[k]).map(k=>k+' '+a[k]+' → '+c[k]);
+const ops=[
+  ['reconstruire la salle',()=>rebuildAll(),5],
+  ['reconstruire le toit',()=>buildRoof(),5],
+  ['reconstruire les sièges',()=>buildChairs(),5],
+  ['reconstruire les œuvres',()=>buildWorks(),5],
+  ['changer de toit (4 formes)',()=>{for(const t of ['flat','glass','gable','mono']){S.roof=Object.assign({},S.roof,{t});buildRoof()}},3],
+  ['rouvrir l’exposition',()=>loadProject(JSON.parse(projectText())),3],
+  ['ouvrir et fermer le plan 2D',async()=>{$('plb').click();await new Promise(z=>setTimeout(z,600));$('pxok').click()},3],
+  ['appliquer le plan 2D',async()=>{$('plb').click();await new Promise(z=>setTimeout(z,600));for(let i=0;i<3;i++){pxApply();await new Promise(z=>setTimeout(z,300))}$('pxok').click()},2],
+  ['plan 2D : panneau Formes',async()=>{$('plb').click();await new Promise(z=>setTimeout(z,800));_PXM.showForms('new');document.getElementById('pxfmgo').click();await new Promise(z=>setTimeout(z,800));$('pxhb').click();await new Promise(z=>setTimeout(z,800));$('pxok').click()},3],
+];
+const tas0=await tas();
+for(const [nom,fn,n] of ops){
+  await p.evaluate(fn);await p.waitForTimeout(1500);const a=await compter();
+  for(let i=0;i<n;i++){await p.evaluate(fn);await p.waitForTimeout(400)}
+  await p.waitForTimeout(1500);const c=await compter();const e=ecart(a,c);
+  ok(nom+' ×'+n+' : mêmes nombres d’objets 3D et d’écouteurs',e.length===0,e.length?e:a)}
+const tas1=await tas();console.log('info tas JavaScript : '+tas0+' Mo au départ, '+tas1+' Mo à la fin');
+ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();

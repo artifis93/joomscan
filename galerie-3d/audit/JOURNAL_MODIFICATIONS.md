@@ -71,6 +71,30 @@ Elles sont décrites dans TESTS.md.
   `suite.js` n'est pas modifié.
 - **Annulation :** `git revert` de ce commit.
 
+### 21/12/2026 — Étape 0.4 : test de stabilité de la mémoire 3D
+
+- **Ajouté :** `tests/memoire-3d.js` (10 contrôles). Aucun code de
+  l'application n'est modifié.
+  - Il charge l'exposition de démonstration, avec 2 volumes et un toit à
+    deux pans.
+  - Pour chacune des 9 opérations, il fait un premier passage (un cache
+    peut s'y remplir), puis il compte les maillages, matières, textures,
+    géométries, nœuds et lumières, et les écouteurs de window et document.
+  - Il répète ensuite l'opération 2 à 5 fois, puis recompte. Les nombres
+    doivent être identiques.
+  - Les 9 opérations : reconstruire la salle, le toit, les sièges, les
+    œuvres ; changer de toit ; rouvrir l'exposition ; ouvrir et fermer le
+    plan 2D ; appliquer le plan ; panneau Formes.
+- **Pourquoi :** l'audit a mesuré l'absence de fuite à la main. Ce test
+  garde cette mesure pendant toute la refactorisation.
+- **Tests :**
+  - sur `index.html` v190 : **10/10 OK**, aucune erreur JavaScript ;
+  - contrôle du test lui-même, sur une copie temporaire non ajoutée au
+    dépôt : une fuite volontaire d'un maillage et une d'un écouteur sont
+    bien signalées en ÉCHEC (« maillages 253 → 256 », « window 85 → 88 ») ;
+    l'opération sans fuite reste OK.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
