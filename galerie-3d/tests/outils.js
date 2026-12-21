@@ -29,8 +29,31 @@ const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(
    (ni OK ni ÉCHEC ; le bilan la compte à part) */
 const nonVerifie=(n,raison)=>console.log('NON VÉRIFIÉ '+n+' → '+raison);
 
-/* la galerie est prête quand l'écran de chargement a disparu */
-const pret=p=>p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});
+/* ===== Façade de test (étape 0.6) =====
+   Les tests lisent et appellent directement des noms internes de l'application
+   (variables et fonctions du script principal). INTERNES les recense tous :
+   à chaque ouverture, ouvrir() vérifie qu'ils existent encore. Si une
+   refactorisation en renomme un, chaque test affiche une ligne ÉCHEC « façade »
+   qui le nomme, au lieu d'échouer plus loin sans explication.
+   Pour réparer sans toucher aux tests : ajouter dans ALIAS l'ancien nom et
+   l'expression qui donne le nouveau, par exemple  pxDraw:'planDessiner'.
+   L'alias est installé sur window, en lecture seule : suffisant pour appeler
+   une fonction ou lire un objet ; un test qui réaffecte une variable renommée
+   doit être corrigé lui-même. Liste établie le 21/12/2026 par l'analyse des
+   fonctions envoyées à la page par les 19 tests ciblés, complétée à la main. */
+const INTERNES=['$','S','PX','chairs','blocks','works','texts','selC','mode','scene','cam','eng',
+  'buildChairs','buildBlocks','buildRoof','buildWorks','rebuildAll','selChair','select','selText','syncPanel','fillUI',
+  'projectText','loadProject','BASE','PGS','rzCenter','rzPipe','rzSel','RZD','chW','col','bboxOf','centerPoint',
+  'pxDraw','pxFill','pxApply','pxCreate','pxHit','slotHit','shapePoly','polyArea','setTool','orMsg','pxc','pxx','sx','sz','wx','wz',
+  'mmT','mmMap','mmc','m3Parse','VT','VB','_autoSave','_PXM','_winAPI'];
+const ALIAS={};
+/* vérifie les noms internes, installe les alias ; rend la liste des noms introuvables */
+const facade=p=>p.evaluate(([noms,alias])=>{const manque=[];for(const n of noms){let t;try{t=(0,eval)('typeof '+n)}catch(_){t='erreur'}
+    if(t!=='undefined'&&t!=='erreur')continue;
+    if(alias[n]){Object.defineProperty(window,n,{configurable:true,get:()=>(0,eval)(alias[n])});continue}manque.push(n)}return manque},[INTERNES,ALIAS]);
+
+/* la galerie est prête quand l'écran de chargement a disparu (et les alias de la façade sont remis, après un rechargement) */
+const pret=async p=>{await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});return facade(p)};
 
 async function ouvrir(fichier,o={}){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -43,7 +66,9 @@ async function ouvrir(fichier,o={}){
   if(o.dialogues)p.on('dialog',d=>d.accept());
   await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));
   await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
-  if(o.charger!==false){await p.goto('file://'+path.resolve(fichier));await pret(p);await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
+  if(o.charger!==false){await p.goto('file://'+path.resolve(fichier));const manque=await pret(p);
+    if(manque.length)ok('façade de test : noms internes de l’application introuvables (à ajouter dans ALIAS de tests/outils.js)',false,manque);
+    await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
   return {b,ctx,p,errs}}
 
-module.exports={ok,nonVerifie,ouvrir,pret,BJS};
+module.exports={ok,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};

@@ -237,6 +237,13 @@ rendu 3D logiciel, moins sur le Mac. `SANS_SUITE=1 bash lancer-tout.sh`
 lance seulement les tests ciblés. Un test ciblé ajouté au dossier est pris
 en compte tout seul.
 
+**Noms internes (façade de test).** Les tests utilisent environ 60 noms
+internes de l'application (`S`, `PX`, `pxDraw`, `loadProject`…). La liste
+est dans `INTERNES`, en tête de `tests/outils.js`, et chaque test vérifie à
+l'ouverture qu'ils existent encore. Si une modification du code en renomme
+un, une ligne « ÉCHEC façade de test » le nomme. On répare alors en une
+ligne, dans `ALIAS` (ancien nom → nouveau), sans retoucher les tests.
+
 Une ligne **NON VÉRIFIÉ** signale un contrôle impossible dans
 l'environnement du test, avec la raison. Exemple : sous Linux sans carte
 graphique, le lecteur vidéo de Chromium met plus de 4 s à charger une

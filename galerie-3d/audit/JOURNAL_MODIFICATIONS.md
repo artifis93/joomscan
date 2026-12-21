@@ -128,7 +128,7 @@ Elles sont décrites dans TESTS.md.
   - `reprise-auto.js` (11 contrôles) : pastille « non enregistré »,
     sauvegarde dans le navigateur, fenêtre de reprise, « Reprendre »,
     « Ignorer », plus de fenêtre ensuite.
-  - `video.js` (13 contrôles) et `video.webm` (4 Ko, 1 s, 4:3, fabriquée
+  - `video.js` (12 contrôles) et `video.webm` (4 Ko, 1 s, 4:3, fabriquée
     avec ffmpeg) : ajout, aperçu, texture vidéo en 3D, lecteur (lecture,
     pause, arrêt, son), fichier illisible, « Charger la vidéo… » sur une
     œuvre existante, contenu du fichier enregistré.
@@ -160,13 +160,45 @@ Elles sont décrites dans TESTS.md.
   - formes-3d 21/21 OK (le message du commit e2c27b5 dit 22/22 par erreur de
     compte) ;
   - reprise-auto 11/11 OK ;
-  - video 11 OK et 2 NON VÉRIFIÉ ;
+  - video 10 OK et 2 NON VÉRIFIÉ (le message du commit e2c27b5 dit « 11 OK »
+    par erreur de compte, confirmée par le bilan de `lancer-tout.sh`) ;
   - calque-pathfinder 18/18 OK ;
   - aucune erreur JavaScript.
 
   Les 14 tests de l'étape 0.2 n'ont pas été relancés après l'ajout de
   `nonVerifie()` à `outils.js`, qui est un simple ajout. Le passage complet
   de fin d'étape 0 les couvrira.
+- **Annulation :** `git revert` de ce commit.
+
+### 21/12/2026 — Étape 0.6 : façade de test, côté tests
+
+- **Modifié :** `tests/outils.js` et TESTS.md seulement. Aucun code de
+  l'application, et aucun contrôle des tests, n'est modifié.
+- **Choix :** le plan prévoyait un objet `window.G3D_TEST` par lequel les
+  tests passeraient. Il aurait fallu réécrire les centaines d'accès des 19
+  tests, ou ajouter du code à l'application. À la place, un seul endroit,
+  côté tests, connaît les noms internes dont les tests dépendent :
+  - `INTERNES` : 59 noms (`S`, `PX`, `pxDraw`, `loadProject`, `_autoSave`…).
+    Liste établie par analyse des fonctions envoyées à la page par les
+    tests, puis complétée à la main pour le code passé par variable ;
+  - à chaque ouverture, et après chaque rechargement via `pret()`, la page
+    est contrôlée. Un nom introuvable donne une ligne « ÉCHEC façade de
+    test » qui le nomme ; tout va bien : aucune ligne, donc les comptes des
+    tests sont inchangés ;
+  - `ALIAS` (vide pour l'instant) : ancien nom → nouveau. L'alias est posé
+    sur window, en lecture. Un renommage se répare donc en une ligne, sans
+    retoucher les tests.
+- **Pourquoi :** les étapes suivantes vont renommer ou regrouper des
+  fonctions. Sans cela, un renommage casserait des tests sans explication.
+- **Tests :**
+  - témoin hors dépôt : tous les noms présents → aucune ligne ; un nom
+    disparu → ligne ÉCHEC qui le nomme ; le même nom avec un alias vers
+    `pxDraw` → aucune ligne, l'alias donne bien `pxDraw`, y compris après
+    un rechargement de la page ;
+  - les 19 tests ciblés par `SANS_SUITE=1 bash lancer-tout.sh`, sur une
+    copie figée : **253 contrôles OK, 0 échec, 2 non vérifiables ici**
+    (vidéo), code de sortie 0. C'est aussi le premier passage réel de la
+    partie « tests ciblés » de `lancer-tout.sh` (étape 0.3) : bilan juste.
 - **Annulation :** `git revert` de ce commit.
 
 <!-- Modèle d'entrée :
