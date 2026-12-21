@@ -95,6 +95,27 @@ Elles sont décrites dans TESTS.md.
     l'opération sans fuite reste OK.
 - **Annulation :** `git revert` de ce commit.
 
+### 21/12/2026 — Étape 0.3 : un seul script pour tous les tests
+
+- **Ajouté :** `tests/lancer-tout.sh`. Aucun code de l'application n'est
+  modifié, et `lancer-tests.sh` reste tel quel.
+  - Il lance d'abord le test complet (`lancer-tests.sh`), puis chaque
+    test ciblé (`*.js` sauf `suite.js` et `outils.js`), un à la fois.
+  - Il écrit un bilan unique dans `tests/resultats/bilan-tout.txt`.
+  - Le code de sortie vaut 1 dès qu'un contrôle échoue.
+  - Un test qui s'arrête sur une exception compte comme raté, même s'il
+    n'a écrit aucune ligne ÉCHEC.
+  - TESTS.md explique comment l'utiliser.
+- **Tests :** sur une copie isolée (hors dépôt), avec un faux test complet,
+  le vrai `fichier-piege.js`, un test qui échoue exprès et un test qui
+  plante :
+  - avec les échecs : bilan « AU MOINS UN ÉCHEC », code 1, les 3 problèmes
+    bien comptés ;
+  - sans eux : bilan « tout est OK », code 0.
+- **Pas encore vérifié :** le passage complet réel (environ 1 h 30). Il sera
+  fait à la fin de l'étape 0 : il couvre alors tous les nouveaux tests.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

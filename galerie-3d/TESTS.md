@@ -230,6 +230,13 @@ Options :
 Un test lancé à la main reste possible :
 `NAVIGATEUR=webkit node suite.js ../index.html desktop`.
 
+**Tout lancer d'un coup** : `bash lancer-tout.sh` enchaîne le test complet
+puis chaque test ciblé (dans Chromium), un à la fois, et écrit un seul bilan
+dans `tests/resultats/bilan-tout.txt`. Comptez environ 1 h 30 à 2 h en
+rendu 3D logiciel, moins sur le Mac. `SANS_SUITE=1 bash lancer-tout.sh`
+lance seulement les tests ciblés. Un test ciblé ajouté au dossier est pris
+en compte tout seul.
+
 Les tests ciblés (`menu-plan.js`, `cube-enregistrement.js`, etc.) partagent
 leur démarrage dans `tests/outils.js` : la fonction `ouvrir()` lance
 Chromium, ouvre la galerie et attend la fin de l'ouverture. Un nouveau test
