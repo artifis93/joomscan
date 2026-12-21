@@ -1,12 +1,7 @@
 // Usage : node selection-2d.js ../index.html
 // v181 : sélection au rectangle (formes + meubles + emplacements), barre du haut, cadenas Mobilier / Formes, cotes des fenêtres
-const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
-const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const p=await (await b.newContext({viewport:{width:1400,height:1000},deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
-await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
-await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});await p.waitForTimeout(1500);
+const {ok,ouvrir}=require('./outils');
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1400,height:1000},echelle:1,console:'avert'});
 await p.evaluate(()=>{chairs.push({id:'qa',k:'f',x:-2,z:1,ry:0});chairs.push({id:'qb',x:-1,z:1.5,ry:0});chairs.push({id:'qc',x:3,z:-2,ry:0});buildChairs()});
 await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('[data-tool="sel"]').click());
 const W=async(x,z)=>p.evaluate(([x,z])=>{const r=pxc.getBoundingClientRect();return [r.left+sx(x),r.top+sz(z)]},[x,z]);

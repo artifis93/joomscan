@@ -1,13 +1,8 @@
 // Usage : node mobilier-outils.js ../index.html   (SHOT=1 pour les captures)
 // v186 : mobilier en couleurs par famille (plan 2D + petit plan), onglet Mobilier, cible du petit plan, outils regroupés façon Adobe
-const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
-const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
+const {ok,ouvrir}=require('./outils');
 const SHOT=process.env.SHOT;
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const p=await (await b.newContext({viewport:{width:1500,height:1000},deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
-await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
-await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});await p.waitForTimeout(1500);
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{echelle:1,console:'avert'});
 await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('[data-tool="sel"]').click());
 const mk=(x,z,w,d)=>p.evaluate(([x,z,w,d])=>{const q=pxCreate('rect',x,z,w,d);pxApply();PX.ms=[q];PX.sel=q;pxFill();pxDraw();return S.rects.indexOf(q)},[x,z,w,d]);
 const Q=i=>p.evaluate(i=>{const q=S.rects[i];return {t:q.t,ang:q.ang,r:q.r,cr:q.cr,ck:q.ck,n:shapePoly(q).length,nr:pxRoundPoly(q).length,P:shapePoly(q).map(a=>a.map(v=>Math.round(v*100)/100))}},i);

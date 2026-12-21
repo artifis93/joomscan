@@ -45,6 +45,32 @@ Elles sont décrites dans TESTS.md.
   deviendront les tests de l'étape 0 si le plan est accepté.
 - **En attente :** votre autorisation pour commencer l'étape 0.
 
+### 21/12/2026 — Étape 0.2 : démarrage commun des tests ciblés
+
+- **Modifié :** tests seulement. Aucun code de l'application.
+  - nouveau `tests/outils.js` : `ok()` et `ouvrir()` (lancement de
+    Chromium, chargement de la galerie, attente de la fin de l'ouverture,
+    collecte des erreurs) ;
+  - les 14 tests ciblés l'utilisent. Seules leurs lignes de démarrage ont
+    changé : chaque contrôle est identique. Les variantes (taille de fenêtre,
+    téléchargements, boîtes de dialogue, faux sélecteur de fichier, filtre
+    de la console, pause après l'ouverture) sont conservées une par une ;
+  - TESTS.md : comment écrire un nouveau test.
+- **Pourquoi :** les mêmes 6 à 7 lignes étaient copiées dans 14 fichiers.
+- **Incident pendant la migration :** `cube-enregistrement.js` et
+  `fiche-meubles.js` utilisaient aussi `fs` ou `path` après le démarrage.
+  Leur premier passage a échoué (« path is not defined », et le fichier
+  téléchargé n'était plus lu). Les deux `require` ont été remis, et les deux
+  tests repassent.
+- **Tests :** les 14 tests ciblés, un par un, sur `index.html` v190 :
+  **183/183 OK**, aucune erreur JavaScript. Le détail : couleurs-barre 15,
+  cube-enregistrement 12, enregistrer-fichier 5, fiche-meubles 16,
+  fichier-incomplet 8, fichier-piege 3, lissage-3d 6, menu-plan 28,
+  mobilier-2d 11, mobilier-outils 21, nouveaux-meubles 10, onglets-plan 17,
+  rotation-arrondis 18, selection-2d 13. Suite principale non relancée :
+  `suite.js` n'est pas modifié.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

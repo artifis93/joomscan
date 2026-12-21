@@ -1,11 +1,7 @@
 // Usage : node fichier-piege.js ../index.html
 // Exposition piégée (HTML dans la présentation, la police d'un texte, l'image d'une œuvre) : rien ne doit s'exécuter
-const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const p=await (await b.newContext({viewport:{width:1400,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
-await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});await p.waitForTimeout(1500);
+const {ok,ouvrir}=require('./outils');
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1400,height:900}});
 const X='x"><img src=x onerror="window.__pwn=(window.__pwn||0)+1">';
 await p.evaluate(X=>{const j=JSON.parse(projectText());j.S=j.S||{};j.S.aboutH='<p>avant</p></div><p>après '+X+'</p><img src=x onerror="window.__pwn=9">';j.S.about='avant après';
   j.works=(j.works||[]);j.works.push({id:'wq',title:'T',h:'50" onerror="window.__pwn=5',w:40,img:'data:image/png;base64,iVBORw0KGgo="><img src=x onerror="window.__pwn=7">',wall:0,a:0,y:1.5});

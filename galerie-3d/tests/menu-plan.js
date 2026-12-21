@@ -1,11 +1,7 @@
 // Usage : node menu-plan.js ../index.html
 // v190 : plan 2D — barre de menus façon Illustrator, aperçu 3D flottant, panneau Formes (créer, percer)
-const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const p=await (await b.newContext({viewport:{width:1500,height:950}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(/Galerie3D/.test(m.text()))errs.push(m.text())});
-await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
-await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});await p.waitForTimeout(1500);
+const {ok,ouvrir}=require('./outils');
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1500,height:950},console:'tout'});
 await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);
 const r=await p.evaluate(()=>{const g=id=>{const b=$(id).getBoundingClientRect();return [b.top,b.height].map(Math.round)};return {mb:g('pxmb'),top:g('pxtop'),bar:getComputedStyle($('pxsv')).display}});
 ok('barre de menus en haut, au-dessus de la ligne d’informations',r.mb[0]===0&&r.top[0]===r.mb[1]+1||r.top[0]===r.mb[1],r);

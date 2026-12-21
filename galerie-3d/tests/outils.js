@@ -1,0 +1,45 @@
+// Outils communs des tests ciblés de la Galerie 3D.
+//
+//   const {ok, ouvrir} = require('./outils');
+//   const {b, p, errs} = await ouvrir(process.argv[2], {options});
+//
+// ouvrir() lance Chromium (rendu 3D logiciel SwiftShader), sert babylon.js
+// depuis le disque (BABYLON_JS ou node_modules), coupe les ressources
+// externes facultatives, ouvre la galerie et attend la fin de l'animation
+// d'ouverture.
+//
+// Options (toutes facultatives) :
+//   viewport        {width, height}                 défaut 1500 × 1000
+//   echelle         deviceScaleFactor               défaut : celui de Playwright (1)
+//   telechargements true : accepte les téléchargements
+//   dialogues       true : accepte les boîtes confirm() / alert()
+//   init            fonction exécutée dans la page avant le script de la galerie
+//   console         'avert' : les avertissements « [Galerie3D] » comptent comme erreurs
+//                   'tout'  : tous les messages « [Galerie3D] » comptent comme erreurs
+//   pile            true : erreurs avec leur pile d'appels (900 caractères)
+//   pause           attente en ms après l'animation d'ouverture   défaut 1500
+//   charger         false : ne pas ouvrir la galerie (le test appelle p.goto lui-même)
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
+
+/* une ligne de bilan par contrôle ; un échec rend le code de sortie non nul */
+const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
+
+/* la galerie est prête quand l'écran de chargement a disparu */
+const pret=p=>p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});
+
+async function ouvrir(fichier,o={}){
+  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+  const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
+  if(o.init)await ctx.addInitScript(o.init);
+  const p=await ctx.newPage();const errs=[];
+  p.on('pageerror',e=>errs.push(o.pile?e.stack.slice(0,900):e.message));
+  if(o.console==='avert')p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
+  else if(o.console==='tout')p.on('console',m=>{if(/Galerie3D/.test(m.text()))errs.push(o.pile?m.text().slice(0,300):m.text())});
+  if(o.dialogues)p.on('dialog',d=>d.accept());
+  await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));
+  await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
+  if(o.charger!==false){await p.goto('file://'+path.resolve(fichier));await pret(p);await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
+  return {b,ctx,p,errs}}
+
+module.exports={ok,ouvrir,pret,BJS};

@@ -1,13 +1,8 @@
 // Usage : node nouveaux-meubles.js ../index.html   (SHOT=prefixe pour enregistrer des vues)
 // v188 : fauteuil lounge, chaise coque, table réfectoire, table bois + bouton cible revenu à 40 px
-const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
-const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
-const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
+const {ok,ouvrir}=require('./outils');
 const SHOT=process.env.SHOT;
-(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const p=await (await b.newContext({viewport:{width:1500,height:1000},deviceScaleFactor:1})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
-await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
-await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});await p.waitForTimeout(1500);
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{echelle:1,console:'avert'});
 await p.evaluate(()=>{const x=document.getElementById('plx');if(x&&!x.hidden)document.getElementById('pxok').click()});await p.waitForTimeout(2500);
 // 1. bouton cible : taille d'avant
 const ct=await p.evaluate(()=>{const b=$('ctr').getBoundingClientRect(),s=$('ctr').querySelector('svg').getBoundingClientRect();return [Math.round(b.width),Math.round(b.height),Math.round(s.width)]});

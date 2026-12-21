@@ -230,6 +230,18 @@ Options :
 Un test lancé à la main reste possible :
 `NAVIGATEUR=webkit node suite.js ../index.html desktop`.
 
+Les tests ciblés (`menu-plan.js`, `cube-enregistrement.js`, etc.) partagent
+leur démarrage dans `tests/outils.js` : la fonction `ouvrir()` lance
+Chromium, ouvre la galerie et attend la fin de l'ouverture. Un nouveau test
+commence par :
+
+```js
+const {ok,ouvrir}=require('./outils');
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2]);
+  // … contrôles avec ok('nom', condition, détail) …
+  ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();
+```
+
 ## v180 — mobilier dans le plan 2D, cadenas du plan d'origine
 
 Test ciblé `tests/mobilier-2d.js` (Chromium, Linux) : 11/11 OK.
