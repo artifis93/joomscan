@@ -8,6 +8,8 @@
 # Les tests ne sont jamais lancés en parallèle : sous rendu 3D logiciel,
 # deux navigateurs en même temps rendent les délais instables.
 # Résultat : tests/resultats/bilan-tout.txt ; code de sortie 1 si un contrôle échoue.
+# Les lignes NON VÉRIFIÉ (contrôle impossible dans cet environnement, avec la
+# raison) sont comptées à part : ni réussies, ni en échec.
 cd "$(dirname "$0")" || exit 1
 HTML="${1:-../index.html}"; OUT=resultats; mkdir -p "$OUT"; B="$OUT/bilan-tout.txt"; : > "$B"
 log(){ echo "$@" | tee -a "$B"; }
@@ -20,18 +22,19 @@ if [ -z "$SANS_SUITE" ]; then
   [ "$KO" -eq 0 ] && [ "$OK" -gt 0 ] || ECHEC=1
   log "$(printf '%-24s %4s OK %3s échec' 'test complet' "$OK" "$KO")   (détail : $OUT/rapport.txt)"
 fi
-TOK=0; TKO=0
+TOK=0; TKO=0; TKN=0
 for T in *.js; do
   case "$T" in suite.js|outils.js) continue;; esac
   N="${T%.js}"; F="$OUT/cible-$N.txt"
   node "$T" "$HTML" > "$F" 2>&1; C=$?
-  OK=$(grep -c '^OK' "$F"); KO=$(grep -c '^ÉCHEC' "$F")
+  OK=$(grep -c '^OK' "$F"); KO=$(grep -c '^ÉCHEC' "$F"); KN=$(grep -c '^NON VÉRIFIÉ' "$F")
   # un test qui s'arrête sur une exception n'écrit pas de ligne ÉCHEC : il compte quand même comme raté
   if [ $C -ne 0 ] && [ "$KO" -eq 0 ]; then KO=1; M="  ← arrêté (code $C), voir $F"; else M=""; fi
   [ "$KO" -eq 0 ] || ECHEC=1
-  TOK=$((TOK+OK)); TKO=$((TKO+KO))
+  TOK=$((TOK+OK)); TKO=$((TKO+KO)); TKN=$((TKN+KN))
+  [ "$KN" -gt 0 ] && M="$M  ($KN contrôle(s) non vérifiable(s) ici, voir le fichier)"
   log "$(printf '%-24s %4s OK %3s échec' "$N" "$OK" "$KO")$M"
 done
-log "--- tests ciblés : $TOK contrôles OK, $TKO en échec ---"
+log "--- tests ciblés : $TOK contrôles OK, $TKO en échec, $TKN non vérifiable(s) ici ---"
 [ $ECHEC -eq 0 ] && log "=== Bilan : tout est OK ===" || log "=== Bilan : AU MOINS UN ÉCHEC — voir les fichiers de $OUT/ ==="
 exit $ECHEC

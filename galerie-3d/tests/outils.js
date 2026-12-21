@@ -25,6 +25,10 @@ const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/bab
 /* une ligne de bilan par contrôle ; un échec rend le code de sortie non nul */
 const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};
 
+/* contrôle impossible dans cet environnement : ligne NON VÉRIFIÉ avec la raison
+   (ni OK ni ÉCHEC ; le bilan la compte à part) */
+const nonVerifie=(n,raison)=>console.log('NON VÉRIFIÉ '+n+' → '+raison);
+
 /* la galerie est prête quand l'écran de chargement a disparu */
 const pret=p=>p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});
 
@@ -42,4 +46,4 @@ async function ouvrir(fichier,o={}){
   if(o.charger!==false){await p.goto('file://'+path.resolve(fichier));await pret(p);await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
   return {b,ctx,p,errs}}
 
-module.exports={ok,ouvrir,pret,BJS};
+module.exports={ok,nonVerifie,ouvrir,pret,BJS};

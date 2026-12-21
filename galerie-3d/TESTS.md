@@ -237,6 +237,12 @@ rendu 3D logiciel, moins sur le Mac. `SANS_SUITE=1 bash lancer-tout.sh`
 lance seulement les tests ciblés. Un test ciblé ajouté au dossier est pris
 en compte tout seul.
 
+Une ligne **NON VÉRIFIÉ** signale un contrôle impossible dans
+l'environnement du test, avec la raison. Exemple : sous Linux sans carte
+graphique, le lecteur vidéo de Chromium met plus de 4 s à charger une
+vidéo, donc deux contrôles de `video.js` ne peuvent pas y être faits. Ce
+n'est ni une réussite ni un échec : à refaire sur le Mac.
+
 Les tests ciblés (`menu-plan.js`, `cube-enregistrement.js`, etc.) partagent
 leur démarrage dans `tests/outils.js` : la fonction `ouvrir()` lance
 Chromium, ouvre la galerie et attend la fin de l'ouverture. Un nouveau test

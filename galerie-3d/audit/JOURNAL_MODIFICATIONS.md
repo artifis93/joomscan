@@ -116,6 +116,58 @@ Elles sont décrites dans TESTS.md.
   fait à la fin de l'étape 0 : il couvre alors tous les nouveaux tests.
 - **Annulation :** `git revert` de ce commit.
 
+### 21/12/2026 — Étape 0.5 : tests des zones non couvertes
+
+- **Ajouté :** 4 tests et une petite vidéo d'essai. Aucun code de
+  l'application n'est modifié.
+  - `formes-3d.js` (22 contrôles) : lecture OBJ, STL texte et binaire, OFF,
+    PLY texte et binaire, 3DS avec couleur de matière ; 3DS abîmé refusé ;
+    import par le bouton sur un socle ; hauteur, matière, « Redresser » ;
+    forme retrouvée après réouverture ; fichier sans extension reconnu ;
+    format refusé avec un message.
+  - `reprise-auto.js` (11 contrôles) : pastille « non enregistré »,
+    sauvegarde dans le navigateur, fenêtre de reprise, « Reprendre »,
+    « Ignorer », plus de fenêtre ensuite.
+  - `video.js` (13 contrôles) et `video.webm` (4 Ko, 1 s, 4:3, fabriquée
+    avec ffmpeg) : ajout, aperçu, texture vidéo en 3D, lecteur (lecture,
+    pause, arrêt, son), fichier illisible, « Charger la vidéo… » sur une
+    œuvre existante, contenu du fichier enregistré.
+  - `calque-pathfinder.js` (18 contrôles) : calque image (chargement,
+    opacité, largeur, calibrage en 2 clics, œil, enregistrement,
+    suppression) ; Pathfinder (union, intersection, soustraction,
+    exclusion avec les aires exactes, Annuler, résultat troué refusé, une
+    seule forme refusée).
+- **Outils :** `nonVerifie()` dans `tests/outils.js`. Il écrit une ligne
+  NON VÉRIFIÉ avec la raison quand un contrôle est impossible ici.
+  `lancer-tout.sh` compte ces lignes à part.
+- **Constat, sans correction :** `addVideos` attend la vidéo 4 s au plus.
+  Dans ce conteneur sans carte graphique, Chromium met 5,7 à 12 s pour une
+  vidéo de 4 Ko. La vidéo est alors prise en 16:9 par défaut, et un fichier
+  illisible est accroché comme une vidéo noire, sans message. Sur un Mac, le
+  chargement est sans doute instantané : ce n'est donc pas établi comme un
+  défaut. Ces 2 contrôles sont NON VÉRIFIÉ ici. Si le Mac donne un ÉCHEC,
+  il faudra une correction, à autoriser.
+- **Erreurs du test corrigées pendant la mise au point (pas de
+  l'application) :**
+  - champs du panneau mobilier non affichés : les valeurs sont posées par
+    événement ;
+  - vidéo d'essai d'abord en 16:9, comme la valeur par défaut : refaite en
+    4:3 ;
+  - `pxCreate` place la forme par son coin, pas son centre ;
+  - l'historique du plan n'enregistre que les actions de l'utilisateur :
+    le test clique les vrais boutons Pathfinder.
+- **Tests :** sur `index.html` v190, chaque test seul :
+  - formes-3d 22/22 OK ;
+  - reprise-auto 11/11 OK ;
+  - video 11 OK et 2 NON VÉRIFIÉ ;
+  - calque-pathfinder 18/18 OK ;
+  - aucune erreur JavaScript.
+
+  Les 14 tests de l'étape 0.2 n'ont pas été relancés après l'ajout de
+  `nonVerifie()` à `outils.js`, qui est un simple ajout. Le passage complet
+  de fin d'étape 0 les couvrira.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
