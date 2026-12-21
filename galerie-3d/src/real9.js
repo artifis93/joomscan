@@ -80,12 +80,13 @@
     '#plx{top:0}#pxmb{flex:none;display:flex;align-items:center;height:30px;background:#f7f7f7;border-bottom:1px solid #cfcfcf;padding:0 6px;gap:1px;overflow-x:auto;overflow-y:hidden;font-size:13px}'+
     '#pxmb .lg{flex:none;width:22px;height:22px;border-radius:4px;background:#1d5fd8;color:#fff;font:700 11px/22px system-ui,sans-serif;text-align:center;margin:0 8px 0 2px;letter-spacing:-.3px}'+
     '#pxmb .mt{flex:none;border:0;background:none;font:inherit;color:#222;height:24px;padding:0 9px;border-radius:4px;cursor:default}#pxmb .mt:hover,#pxmb .mt.on{background:#dcdcdc}'+
-    '#pxmb .tg2{flex:none;height:22px;border:1px solid #c4c4c4;background:#fff;border-radius:4px;font:12px system-ui,sans-serif;padding:0 9px;margin-left:6px;cursor:pointer}#pxmb .tg2.on{background:#d5e2fb;border-color:#9db7ea}#pxmb #pxfmb{margin-left:auto}#pxmb #pxok{flex:none;height:22px;padding:0 11px;margin-left:6px;border:0;border-radius:4px;background:#1d5fd8;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}'+
+    '#pxmb .tg2{flex:none;height:22px;border:1px solid #c4c4c4;background:#fff;border-radius:4px;font:12px system-ui,sans-serif;padding:0 9px;margin-left:6px;cursor:pointer}#pxmb .tg2.on{background:#d5e2fb;border-color:#9db7ea}#pxmb #pxfmb{margin-left:auto}#pxmb #pxok{position:sticky;right:0;box-shadow:-8px 0 0 #f7f7f7;flex:none;height:22px;padding:0 11px;margin-left:6px;border:0;border-radius:4px;background:#1d5fd8;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}'+
     '#pxmb .dn{flex:none;color:#555;font-size:12px;padding:0 8px;white-space:nowrap}#pxmb .dn i{color:#d23;font-style:normal}'+
     '.pxdd{position:fixed;z-index:70;min-width:236px;background:#fff;border:1px solid #bdbdbd;border-radius:5px;box-shadow:0 6px 22px #0003;padding:4px 0;font:13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#222;user-select:none;-webkit-user-select:none}'+
     '.pxdd .mi{display:flex;align-items:center;height:24px;padding:0 14px 0 6px;cursor:default;white-space:nowrap}.pxdd .mi b{font-weight:400;flex:1;padding-right:24px}.pxdd .mi .ck{width:20px;text-align:center;flex:none}'+
     '.pxdd .mi kbd{font:inherit;color:#777;background:none;border:0;padding:0}.pxdd .mi .ar{color:#777;margin-left:6px}.pxdd .mi.hi{background:#2f6fe0;color:#fff}.pxdd .mi.hi kbd,.pxdd .mi.hi .ar{color:#fff}'+
     '.pxdd .mi.dis{color:#aaa}.pxdd .mi.dis.hi{background:#eef1f6;color:#aaa}.pxdd .sep{height:1px;background:#e2e2e2;margin:4px 0}.pxdd .mh{padding:6px 14px 4px 26px;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:.4px}'+
+    '@media (pointer:coarse){.pxdd .mi{height:38px;font-size:15px}#pxmb{height:38px}#pxmb .mt{height:32px;padding:0 11px}}'+
     '#pxmk{position:fixed;left:-60px;top:0;width:10px;height:10px;opacity:0}#pxtools.hid{display:none!important}#pxtop #pxsv,#pxtop #pxop,#pxtop #pxpan{display:none!important}';
   document.head.appendChild(css);
   const bar=document.createElement('div');bar.id='pxmb';bar.setAttribute('role','menubar');
@@ -275,6 +276,8 @@
   fm.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
   addEventListener('pointerup',()=>{if(!fm.hidden&&fmTab==='hole')setTimeout(()=>holes(true),80)},true);
   new MutationObserver(()=>btnFm.classList.toggle('on',!fm.hidden)).observe(fm,{attributes:true,attributeFilter:['hidden']});
-  new MutationObserver(()=>{if(plx.hidden){fm.hidden=true;close()}else name()}).observe(plx,{attributes:true,attributeFilter:['hidden']});
+  /* petit écran (téléphone) : à la première ouverture du plan, le panneau de droite est replié pour laisser la place au dessin (Fenêtre › Panneaux le rouvre) */
+  let narrowDone=false;const narrow=()=>{if(narrowDone||plx.hidden||innerWidth>=700)return;narrowDone=true;if(!side.classList.contains('hid'))clk('pxpan');try{pxSize();pxFit()}catch(_){}};
+  new MutationObserver(()=>{if(plx.hidden){fm.hidden=true;close()}else{name();narrow()}}).observe(plx,{attributes:true,attributeFilter:['hidden']});
   setTy('poly');
   window._PXM={M,open,close,pv,pvShow,pvBig,showForms,gen,save,saveNew,fh:()=>fh}}

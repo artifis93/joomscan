@@ -490,6 +490,24 @@ testée, faute de fichier enregistré.
 - Deux copies locales de la fonction d'échappement HTML sont retirées au
   profit de la fonction commune.
 
+- **Mémoire de l'historique du plan** : chaque étape gardait une copie
+  complète de l'état, textures importées des meubles comprises. Avec 8
+  meubles texturés, cela faisait 2,7 Mo par étape, soit environ 140 Mo pour
+  50 étapes. Chaque image n'est plus gardée qu'une fois : quelques Ko par
+  étape, et Annuler restaure toujours les textures.
+- **Ancienne pile d'annulation du plan retirée** : elle ne servait plus
+  depuis l'historique, mais copiait encore tout l'état à chaque clic dans le
+  plan (jusqu'à 80 copies).
+- **Téléphone** : à la première ouverture du plan, le panneau de droite est
+  replié. Avant, il ne laissait au dessin qu'une bande de quelques
+  centimètres (zoom 8 %). Fenêtre › Panneaux le rouvre. Sur écran tactile,
+  les lignes de menu sont plus hautes, et « Voir en 3D » reste visible au
+  bord droit de la barre de menus.
+- Test de robustesse des menus : les 97 commandes du plan, sous-menus
+  compris, s'exécutent sans erreur ni valeur invalide. Plein écran et
+  Publier sont exclus, car ils ouvrent une fenêtre du système.
+
+- Chargement des images choisies (calque du plan, effets, motifs du mobilier) : une seule fonction `fileImg` au lieu de trois copies ; l'optimisation des images de publication réutilise `imgOf`. Vérifié : image réduite en JPEG, fichier illisible signalé. Test `menu-plan.js` : délai d'attente du téléchargement Ctrl+S porté à 20 s (le moteur graphique logiciel dépassait parfois 5 s). Suite complète : 54/54.
 Nouveau test ciblé `tests/fichier-piege.js`. Il échoue sur la version
 précédente (code exécuté, texte perdu) et réussit sur celle-ci.
 

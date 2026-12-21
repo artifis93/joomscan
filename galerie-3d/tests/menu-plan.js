@@ -55,6 +55,6 @@ await p.keyboard.press('Shift+F3');await p.waitForTimeout(300);ok('Maj+F3 ferme 
 // Aide
 await p.keyboard.press('F1');await p.waitForTimeout(200);ok('F1 : raccourcis',await p.evaluate(()=>!!$('pxhelp')));await p.keyboard.press('Escape');ok('Échap ferme l’aide',await p.evaluate(()=>!$('pxhelp')));
 // Ctrl+S : enregistrement
-await p.evaluate(()=>{window.showSaveFilePicker=undefined});const dl=p.waitForEvent('download',{timeout:5000}).catch(()=>null);await p.keyboard.press('Control+s');const d=await dl;ok('Ctrl+S enregistre',!!d,d&&d.suggestedFilename());
+await p.evaluate(()=>{window.showSaveFilePicker=undefined});const dl=p.waitForEvent('download',{timeout:20000}).catch(()=>null);await p.keyboard.press('Control+s');const d=await dl;ok('Ctrl+S enregistre',!!d,d&&d.suggestedFilename());
 ok('« Voir en 3D » toujours visible dans la barre de menus',await p.evaluate(()=>$('pxok').closest('#pxmb')!==null));
 ok('aucune erreur',errs.length===0,errs);await b.close()})();
