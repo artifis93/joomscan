@@ -16,10 +16,13 @@
 
   /* ---------- Fichier : Enregistrer (réécrit le fichier ouvert ou déjà enregistré) / Enregistrer sous… ---------- */
   let fh=null,reuse=null;const sp0=window.showSaveFilePicker;
-  const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return r}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fh=r}catch(_){}return r}:null;
+  let wrote=false;
+  /* « Enregistrer » réutilise le fichier choisi ; wrote ne passe à vrai que si l'écriture dans ce fichier aboutit */
+  const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return {name:r.name,createWritable:async()=>{const w=await r.createWritable();return {write:t=>w.write(t),close:async()=>{await w.close();wrote=true}}}}}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fh=r}catch(_){}return r}:null;
   if(spW)window.showSaveFilePicker=spW;
   const fname=()=>fh?fh.name:((S.title||'Sans titre')+'.json');
-  async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;const r=saveAs(projectText(),S.title||'galerie','Galerie 3D');reuse=null;if(await r)notify('Enregistré dans « '+fh.name+' ».');return}
+  async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;wrote=false;const f=fh,r=saveAs(projectText(),S.title||'galerie','Galerie 3D');reuse=null;if(!await r)return;
+      if(wrote)notify('Enregistré dans « '+f.name+' ».');else{fh=null;notify('« '+f.name+' » n’est plus accessible : l’exposition a été téléchargée à la place.')}return}
     saveAs(projectText(),S.title||'galerie','Galerie 3D')}
   const saveNew=()=>{reuse=null;saveAs(projectText(),S.title||'galerie','Galerie 3D')};
   async function openFile(){if(!window.showOpenFilePicker){clk('op');return}let hd;try{[hd]=await window.showOpenFilePicker({types:[{description:'Galerie 3D',accept:{'application/json':['.json']}}]})}catch(_){return}
@@ -127,10 +130,10 @@
     else if(k==='Tab')close()});
   kb.addEventListener('blur',()=>setTimeout(()=>{if(cur>=0&&document.activeElement!==kb)close()},0));
   /* raccourcis du menu Fichier / Sélection / Aide (les autres existent déjà dans le plan) */
-  addEventListener('keydown',e=>{if(plx.hidden)return;const hp=$('pxhelp');if(hp){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();hp.remove()}return}if(inField(e))return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
-    if(mod&&k==='s'){e.preventDefault();e.shiftKey?saveNew():save()}
-    else if(mod&&k==='o'){e.preventDefault();openFile()}
-    else if(mod&&e.shiftKey&&k==='a'){e.preventDefault();selNone()}
+  /* Ctrl+S, Maj+Ctrl+S et Ctrl+O marchent partout dans l'éditeur, champs de saisie et vue 3D compris (pas dans l'exposition publiée), au lieu d'ouvrir « Enregistrer la page » du navigateur */
+  addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;if(mod&&!e.altKey&&(k==='s'||k==='o')&&!document.body.classList.contains('pub')){e.preventDefault();k==='o'?openFile():e.shiftKey?saveNew():save();return}if(plx.hidden)return;
+    const hp=$('pxhelp');if(hp){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();hp.remove()}return}if(inField(e))return;
+    if(mod&&e.shiftKey&&k==='a'){e.preventDefault();selNone()}
     else if(e.key==='F3'&&e.shiftKey){e.preventDefault();pvShow(!pv.on)}
     else if(e.key==='F1'){e.preventDefault();help()}
     else if(e.key==='F10'||(e.altKey&&!mod&&k==='f'&&!e.shiftKey)){e.preventDefault();open(0);hl(0,first(dd[0]))}},true);
@@ -260,6 +263,7 @@
     if(!q){paint($('pxfmh'),[]);if(only&&Date.now()-msgT<6000)return;n.classList.remove('bad');n.textContent='Sélectionnez une seule forme : la pièce (les trous deviennent des piliers) ou une autre forme (entaille sur son bord).';return}
     const H=holePolys(q);paint($('pxfmh'),[shapePoly(q),...H],true);if(only)return;
     if(shLk())return;
+    if(F('hg').checked&&((val('hc',1)>=1.5&&Math.abs(val('hx',2))<val('hw',.6))||(val('hr',1)>=1.5&&Math.abs(val('hz',2))<val('hd',.6)))){n.classList.add('bad');n.textContent='Les trous se chevauchent : l’entraxe doit être au moins égal à la taille du trou.';return}
     if(q.base){const B=shapePoly(q);if(H.some(P=>P.some(([x,z])=>!ptIn(x,z,B)))){n.classList.add('bad');n.textContent='Un trou dépasse de la pièce : réduisez-le ou déplacez-le (décalage).';return}
       pxSnap();const nw=H.map(P=>newPoly(P));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer : '+nw.length+' pilier'+(nw.length>1?'s':''));
       n.classList.remove('bad');n.textContent=nw.length+' pilier'+(nw.length>1?'s':'')+' ajouté'+(nw.length>1?'s':'')+' dans la pièce.';return}

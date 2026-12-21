@@ -34,6 +34,7 @@ await p.click('#pxmb [data-m="2"]');await p.waitForTimeout(300);await p.keyboard
 await p.click('#pxun');await p.waitForTimeout(900);ok('Annuler revient à 6 branches',await p.evaluate(()=>{const q=S.rects[S.rects.length-1];return q.P&&q.P.length})===12);
 // Percer la pièce
 await p.evaluate(()=>{const b=S.rects.find(q=>q.base);PX.ms=[b];PX.sel=b;pxFill();pxDraw()});await p.click('#pxfm [data-ft="hole"]');await p.check('#pxf_hg');await p.fill('#pxf_hc','2');await p.fill('#pxf_hw','.5');await p.fill('#pxf_hd','.5');
+await p.fill('#pxf_hx','.3');const nH=await p.evaluate(()=>S.rects.length);await p.click('#pxfmhgo');await p.waitForTimeout(800);ok('trous qui se chevauchent refusés',await p.evaluate(()=>S.rects.length)===nH&&/chevauchent/.test(await p.evaluate(()=>$('pxfmhn').textContent)),await p.evaluate(()=>$('pxfmhn').textContent));await p.fill('#pxf_hx','2');
 const n2=await p.evaluate(()=>S.rects.length);await p.click('#pxfmhgo');await p.waitForTimeout(1500);ok('percer la pièce : 2 piliers, message gardé',await p.evaluate(()=>S.rects.length)===n2+2&&/2 piliers/.test(await p.evaluate(()=>$('pxfmhn').textContent)),await p.evaluate(()=>$('pxfmhn').textContent));
 // Percer l'étoile au centre : refus (anneau)
 await p.evaluate(()=>{const q=S.rects.find(q=>q.P&&q.P.length===12);PX.ms=[q];PX.sel=q;pxFill();pxDraw()});await p.uncheck('#pxf_hg');await p.click('#pxfmhgo');await p.waitForTimeout(300);

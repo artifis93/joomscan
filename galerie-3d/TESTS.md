@@ -523,12 +523,31 @@ testée, faute de fichier enregistré.
   nulle) : contours valides, sans doublon.
 - Suite complète : 54/54. Tests ciblés fichier-piege, menu-plan,
   cube-enregistrement, fiche-meubles et fichier-incomplet : tous OK.
+- « Enregistrer » (Ctrl+S) : si le fichier choisi n'est plus accessible
+  (droit retiré, disque débranché), l'exposition est téléchargée à la
+  place. Avant, le message disait quand même « Enregistré dans … » et la
+  galerie gardait ce fichier en mémoire. Maintenant le message le dit,
+  et le prochain « Enregistrer » redemande où enregistrer.
+- Percer en grille : des trous qui se chevauchent (entraxe plus petit
+  que le trou) créaient des piliers empilés. C'est maintenant refusé
+  avec un message.
+- Ctrl+S, Maj+Ctrl+S et Ctrl+O marchent partout dans l'éditeur : vue 3D
+  et champs de saisie compris. Avant, hors du plan 2D, Ctrl+S ouvrait «
+  Enregistrer la page » du navigateur, qui n'enregistre pas
+  l'exposition. L'exposition publiée n'est pas concernée.
+- Après ces 3 corrections : suite complète 54/54 ; enregistrer-fichier
+  5/5, menu-plan 28/28, fichier-incomplet 8/8, fichier-piege 3/3.
 
 Nouveau test ciblé `tests/fichier-piege.js`. Il échoue sur la version
 précédente (code exécuté, texte perdu) et réussit sur celle-ci.
 
 Nouveau test ciblé `tests/fichier-incomplet.js` (8 cas). Il échoue sur
 la version précédente (2 cas plantent) et réussit sur celle-ci.
+
+Nouveau test ciblé `tests/enregistrer-fichier.js` (5 contrôles). Il
+échoue sur la version précédente (3 contrôles) et réussit sur celle-ci.
+`menu-plan.js` vérifie aussi le refus des trous qui se chevauchent
+(28 contrôles).
 
 ## v190 — plan 2D : barre de menus, aperçu 3D, panneau Formes
 
