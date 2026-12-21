@@ -120,7 +120,7 @@ Elles sont décrites dans TESTS.md.
 
 - **Ajouté :** 4 tests et une petite vidéo d'essai. Aucun code de
   l'application n'est modifié.
-  - `formes-3d.js` (22 contrôles) : lecture OBJ, STL texte et binaire, OFF,
+  - `formes-3d.js` (21 contrôles) : lecture OBJ, STL texte et binaire, OFF,
     PLY texte et binaire, 3DS avec couleur de matière ; 3DS abîmé refusé ;
     import par le bouton sur un socle ; hauteur, matière, « Redresser » ;
     forme retrouvée après réouverture ; fichier sans extension reconnu ;
@@ -157,7 +157,8 @@ Elles sont décrites dans TESTS.md.
   - l'historique du plan n'enregistre que les actions de l'utilisateur :
     le test clique les vrais boutons Pathfinder.
 - **Tests :** sur `index.html` v190, chaque test seul :
-  - formes-3d 22/22 OK ;
+  - formes-3d 21/21 OK (le message du commit e2c27b5 dit 22/22 par erreur de
+    compte) ;
   - reprise-auto 11/11 OK ;
   - video 11 OK et 2 NON VÉRIFIÉ ;
   - calque-pathfinder 18/18 OK ;
