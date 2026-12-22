@@ -68,7 +68,7 @@ async function ouvrir(fichier,o={}){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
   if(o.init)await ctx.addInitScript(o.init);
-  const p=await ctx.newPage();const errs=[];
+  const p=await ctx.newPage();/* sans carte graphique, un clic peut attendre plus de 20 s */p.setDefaultTimeout(90000);const errs=[];
   p.on('pageerror',e=>errs.push(o.pile?e.stack.slice(0,900):e.message));
   if(o.console==='avert')p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
   else if(o.console==='tout')p.on('console',m=>{if(/Galerie3D/.test(m.text()))errs.push(o.pile?m.text().slice(0,300):m.text())});

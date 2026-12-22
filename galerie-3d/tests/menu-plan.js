@@ -31,7 +31,12 @@ await p.click('#pxun');await p.waitForTimeout(900);ok('Annuler revient à 6 bran
 // Percer la pièce
 await p.evaluate(()=>{const b=S.rects.find(q=>q.base);PX.ms=[b];PX.sel=b;pxFill();pxDraw()});await p.click('#pxfm [data-ft="hole"]');await p.check('#pxf_hg');await p.fill('#pxf_hc','2');await p.fill('#pxf_hw','.5');await p.fill('#pxf_hd','.5');
 await p.fill('#pxf_hx','.3');const nH=await p.evaluate(()=>S.rects.length);await p.click('#pxfmhgo');await p.waitForTimeout(800);ok('trous qui se chevauchent refusés',await p.evaluate(()=>S.rects.length)===nH&&/chevauchent/.test(await p.evaluate(()=>$('pxfmhn').textContent)),await p.evaluate(()=>$('pxfmhn').textContent));await p.fill('#pxf_hx','2');
-const n2=await p.evaluate(()=>S.rects.length);await p.click('#pxfmhgo');await p.waitForTimeout(1500);ok('percer la pièce : 2 piliers, message gardé',await p.evaluate(()=>S.rects.length)===n2+2&&/2 piliers/.test(await p.evaluate(()=>$('pxfmhn').textContent)),await p.evaluate(()=>$('pxfmhn').textContent));
+const n2=await p.evaluate(()=>S.rects.length);
+// le message reste 6 s puis laisse la place à l'aide : on note l'heure de chaque texte, car la reconstruction peut durer plus longtemps sur une machine lente
+await p.evaluate(()=>{window.TXT=[];new MutationObserver(()=>TXT.push([$('pxfmhn').textContent,Date.now()])).observe($('pxfmhn'),{childList:true,characterData:true,subtree:true})});
+await p.click('#pxfmhgo');await attendre(p,()=>TXT.some(t=>/2 piliers/.test(t[0])),null,60000);await p.waitForTimeout(1500);
+const pc=await p.evaluate(()=>{const i=TXT.findIndex(t=>/2 piliers/.test(t[0])),s=i<0?null:TXT.slice(i+1).find(t=>t[0]!==TXT[i][0]);return {formes:S.rects.length,message:i<0?null:TXT[i][0],gardeMs:s?s[1]-TXT[i][1]:'encore affiché'}});
+ok('percer la pièce : 2 piliers, message gardé',pc.formes===n2+2&&!!pc.message&&(typeof pc.gardeMs==='string'||pc.gardeMs>=5500),pc);
 // Percer l'étoile au centre : refus (anneau)
 await p.evaluate(()=>{const q=S.rects.find(q=>q.P&&q.P.length===12);PX.ms=[q];PX.sel=q;pxFill();pxDraw()});await p.uncheck('#pxf_hg');await p.click('#pxfmhgo');await p.waitForTimeout(300);
 ok('trou fermé dans une forme : refusé avec message',await p.evaluate(()=>$('pxfmhn').classList.contains('bad')),await p.evaluate(()=>$('pxfmhn').textContent));

@@ -641,6 +641,18 @@ Elles sont décrites dans TESTS.md.
 - **État :** relances en cours au moment de cet enregistrement ; bilan à suivre.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Test `menu-plan` : contrôle « percer la pièce » et délais
+- **Origine :** le message « 2 piliers ajoutés » s'affiche 6 s ; sur cette
+  machine la reconstruction dure plus longtemps et le test le lisait trop tard.
+  Un clic peut aussi attendre 21 à 24 s (limite : 30 s). Mesuré deux fois avant
+  et deux fois après les corrections 1 à 4 : mêmes durées.
+- **Constat :** ici, sans carte graphique, la correction 4 ne donne pas de gain
+  de temps mesurable, malgré la baisse du nombre d'objets dessinés.
+- **Modifié (tests seulement) :** `menu-plan.js` contrôle la durée réelle
+  d'affichage ; `outils.js` porte la limite d'attente à 90 s.
+- **État :** relances en cours au moment de cet enregistrement.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
