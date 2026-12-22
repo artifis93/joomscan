@@ -680,9 +680,23 @@ Elles sont décrites dans TESTS.md.
   pendant l'écriture. `reprise-auto` 11 OK : un contrôle, qui échouait aussi
   avant selon le moment, vérifie maintenant « rien à reprendre ».
 - **Vérifié aussi :** enregistrer-fichier, fichier-incomplet, fichier-piege,
-  cube-enregistrement, import-images. Batterie complète : à suivre.
+  cube-enregistrement, import-images. Batterie complète : voir l'entrée suivante.
 - **Annulation :** `git revert` de ce commit (une sauvegarde automatique au
   nouveau format ne serait alors plus proposée).
+
+### 22/12/2026 — Bilan après la sauvegarde automatique ; test du miroir corrigé
+- **Résultat :** suite principale 54/54 ; 27 tests ciblés, 26 réussis du premier
+  coup. `miroir-sol` signalait 4 vues sur 128 différentes d'un niveau de couleur.
+- **Cause :** l'image de référence du test était prise avant que la caméra soit
+  tout à fait posée. Sur une vue analysée par toit, redessiner tout, sans tri,
+  donne le même écart d'un pixel. Même résultat sans la nouvelle sauvegarde :
+  ni elle ni le tri du miroir ne sont en cause.
+- **Modifié (test seulement) :** référence reprise jusqu'à ce qu'elle ne bouge
+  plus, témoin sur chaque vue au lieu d'une sur huit ; l'exigence reste zéro
+  pixel différent.
+- **Vérifié :** 128 vues sur 128 identiques (10 contrôles OK) ; un tri
+  volontairement faux est bien refusé.
+- **Annulation :** `git revert` de ce commit.
 
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre

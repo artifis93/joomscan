@@ -17,7 +17,7 @@ for(const toit of ['none','gable','glass','flat']){
     const lire=async f=>{mr.getCustomRenderList=f;scene.render();scene.render();return new Uint8Array((await mr.readPixels()).buffer.slice(0))};
     const compte=(l,L,k)=>{const r=tri?tri(l,L,k):null;n=r?r.length:k;o.tout+=k;return r};
     for(const [x,z] of [[0,0],[-1.5,1.2]])for(let a=0;a<8;a++)for(const rx of [0,.35]){/* viewPitch : inclinaison visée ; sans elle, la caméra glisse entre deux images */viewPitch=rx;viewY=1.7;cam.position.set(x,1.7,z);cam.rotation.set(rx,a*Math.PI/4,0);
-      const A=await lire(null),T0=o.tout,B=await lire(compte);o.tout=T0+(o.tout-T0)/2;o.tries+=n;o.vues++;if(o.vues%8===1){const C=await lire(null);if(C.some((v,i)=>v!==A[i]))o.temoin++}let d=0,cl=0;for(let i=0;i<A.length;i++){const e=Math.abs(A[i]-B[i]);if(e>d)d=e;if(A[i]<250&&i%4<3)cl++}if(d)o.differentes++;if(d>o.ecartMax)o.ecartMax=d;if(!cl)o.vide++}
+      /* référence : image complète reprise jusqu’à ce qu’elle ne bouge plus (la caméra finit de se poser) */let A=await lire(null);for(let i=0;i<8;i++){const Z=await lire(null),q=Z.every((v,i)=>v===A[i]);A=Z;if(q)break}const T0=o.tout,B=await lire(compte);o.tout=T0+(o.tout-T0)/2;o.tries+=n;o.vues++;{const C=await lire(null);if(C.some((v,i)=>v!==A[i]))o.temoin++}let d=0,cl=0;for(let i=0;i<A.length;i++){const e=Math.abs(A[i]-B[i]);if(e>d)d=e;if(A[i]<250&&i%4<3)cl++}if(d)o.differentes++;if(d>o.ecartMax)o.ecartMax=d;if(!cl)o.vide++}
     mr.getCustomRenderList=tri;return o},toit);
   ok('toit « '+toit+' » : prise de vue stable (deux fois la même image sans tri)',r.temoin===0,r.temoin);
   ok('toit « '+toit+' » : miroir identique au pixel près, moins d’objets dessinés',r.vues===32&&r.differentes===0&&r.vide<r.vues/2&&r.tries<r.tout*.8,r)}

@@ -99,3 +99,7 @@ Faits le 22/12/2026, détail dans `JOURNAL_MODIFICATIONS.md` : F4 (test), E1
 (import), M2 (textures supprimées), M1 (miroir). Pour M1, les 2 vues qui
 variaient d'elles-mêmes s'expliquent : la galerie ramenait l'inclinaison de la
 caméra entre deux images. Caméra fixée, 128 vues sur 128 sont identiques.
+
+M3 (sauvegarde automatique) fait aussi, avec essai de coupure et de navigateur tué.
+E2 (grandes photos) : essai avant / après réalisé hors de la galerie, en attente de
+votre avis.
