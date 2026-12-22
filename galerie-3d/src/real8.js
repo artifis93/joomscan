@@ -1538,6 +1538,21 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     scene.meshes.forEach(m=>{const t=m.material;if(t){keep.add(t);(t.subMaterials||[]).forEach(x=>keep.add(x))}const md=m.metadata;if(md&&typeof md==='object')Object.values(md).forEach(v=>{if(v instanceof BABYLON.Material)keep.add(v)})});
     scene.materials.filter(m=>!before.has(m)&&!keep.has(m)).forEach(m=>{try{m.dispose(false,true)}catch(_){}})}catch(e){console.warn('[Galerie3D] matières du toit',e)}
   return r}}
+/* Toits adaptés au plan : un toit en pente, une voûte ou des caissons demandent un plan simple (sans mur rentrant, 8 côtés au plus, assez proche d'un rectangle).
+   Plafonds plats, verrière et puits de lumière suivent toutes les formes. Renvoie '' si le toit convient, sinon la raison, en clair. */
+function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(Q.reduce((s,a,i)=>{const b=Q[(i+1)%Q.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2,
+    xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),A=aire(P);
+  if(t==='lantern'){const cx=(x0+x1)/2,cz=(z0+z1)/2;return P.every(p=>ptIn(cx+(p[0]-cx)*.52,cz+(p[1]-cz)*.52,P))?'':'le lanterneau central sortirait des murs'}
+  const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),Q=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),demi=L=>{const h=[];L.forEach(p=>{while(h.length>1&&cr(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)});h.pop();return h},env=[...demi(Q),...demi(Q.reverse())];
+  if(A<aire(env)*.98)return 'le plan a des murs rentrants';
+  const coins=P.filter((b,i)=>{const a=P[(i+n-1)%n],c=P[(i+1)%n],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];return Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]))>.05}).length;
+  if(coins>8)return 'le plan a trop de côtés ou des murs arrondis';
+  return A<(x1-x0)*(z1-z0)*(t==='coffer'?.97:.7)?'le plan est trop éloigné d’un rectangle':''}
+/* Menu « Forme du toit » : les toits inadaptés n'y sont plus. Un toit déjà choisi (ancien fichier, plan modifié ensuite) est gardé, avec un avertissement. */
+function limiterToits(){const e=document.getElementById('rft'),d=document.getElementById('rfdesc');if(!e||!GE)return;const t=(S.roof&&S.roof.t)||'none',abs=[];let pq='';
+  [...e.options].forEach(o=>{const r=toitRefuse(o.value),cache=!!r&&o.value!==t;if(o.disabled!==cache)o.disabled=o.hidden=cache;if(r&&!o.value.match(/^(pyr|dome|vaultp)$/)){abs.push(o.textContent.trim());pq=pq||r}});
+  let n=document.getElementById('rflim');if(!n&&d){n=document.createElement('p');n.id='rflim';n.style.cssText='margin:0 0 4px;font-size:12.5px;line-height:1.4;color:#8a5a00';d.after(n)}
+  if(!n)return;const ici=toitRefuse(t);n.hidden=!abs.length;n.textContent=ici?'Ce toit convient mal : '+ici+'. Un plafond plat, une verrière ou un puits de lumière suivra mieux les murs.':abs.length?'Non proposés, car '+pq+' : '+abs.filter((x,i)=>abs.indexOf(x)===i).join(', ')+'.':''}
 /* Raccord murs → toit : ce qui manque entre le haut des murs et la toiture. Une seule fonction pour toutes les formes de toit :
    1. pignons : le mur monte jusqu'à la pente (même matière, texture continue) ; au-dessus d'un bandeau vitré, le vitrage monte jusqu'à la pente ;
    2. rive : couvre l'épaisseur des murs et déborde de 6 cm dehors, bord de toit épais ;
@@ -1602,7 +1617,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   const wi=Math.max(0,GE.gapI-1),L=(GE.E[wi]||{}).wl||g.W,Hh=Math.max(.5,h-SKH()),v0=1-.1/Hh,face=new BABYLON.Vector4(0,v0,g.W/L,1),bout=new BABYLON.Vector4(0,v0,.2/L,1),plat=new BABYLON.Vector4(0,0,g.W/L,.2/Hh);
   const b=Box({width:g.W,height:.1,depth:.2,faceUV:[face,face,bout,bout,plat,plat]},'linteau'),n=g.e.n;b.position.set(g.e.m[0]+g.e.d[0]*g.a-n[0]*.1,h-.05,g.e.m[1]+g.e.d[1]*g.a-n[1]*.1);b.rotation.y=Math.atan2(-n[0],-n[1]);
   b.material=wmat(wi);b.isPickable=false;b.receiveShadows=true;room.push(b);lint.push(b)};
- const _br=buildRoof;buildRoof=function(){const r=_br.apply(this,arguments);if(!GE)return r;
+ const _br=buildRoof;buildRoof=function(){const r=_br.apply(this,arguments);if(!GE)return r;try{limiterToits()}catch(e){console.warn('[Galerie3D] toits proposés',e)}
   const on=!!(S.roof&&S.roof.t&&S.roof.t!=='none');
   if(GE.rOn!==on&&(GE.WIN||[]).length){rebuildAll();return r}/* toit mis ou enlevé : le haut des fenêtres change ; la salle refaite rappelle buildRoof */
   try{linteau(on);[...room,...roofN].forEach(figer)}catch(e){console.warn('[Galerie3D] figer la salle',e)}return r}}

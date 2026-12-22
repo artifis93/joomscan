@@ -400,6 +400,20 @@ Elles sont décrites dans TESTS.md.
   bandeau. La version d'avant échoue à 13 contrôles.
 - **Annulation :** `git revert` de ce commit (après celui des toits proposés).
 
+### 22/12/2026 — Toits complexes non proposés sur un plan compliqué
+- **Demandé par vous.** Règle retenue :
+  - deux pentes, une pente, fermes, voûte, halle et caissons : seulement si le
+    plan n'a pas de mur rentrant, a 8 côtés au plus et reste proche d'un
+    rectangle (caissons : quasi-rectangle) ;
+  - lanterneau : seulement s'il tombe à l'intérieur des murs ;
+  - plafonds plats, verrière plate et puits de lumière : toujours.
+- **Modifié :** `src/real8.js`, `toitRefuse()` et `limiterToits()`. Le menu
+  masque les toits refusés et écrit la raison dessous.
+- **Projets existants :** un toit déjà choisi est gardé tel quel, avec un
+  avertissement. Rien n'est changé dans vos fichiers.
+- **Tests :** nouveau `tests/toits-plan.js`, 19 OK.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
