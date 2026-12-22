@@ -435,6 +435,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** même comparaison que la simplification 1 : aucune différence.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Simplification 3 : ouverture d'un projet (plan, étape 4.3, sans changer le format)
+- **Avant :** `loadProject` était remplacée 5 fois.
+- **Modifié :** une seule fonction : vérifier, compléter, charger, puis les
+  étapes d'après ouverture (`OUVRIR.apres`). En cas d'échec, l'exposition
+  ouverte est toujours remise comme avant.
+- **Non fait :** le numéro de version du format, qui demande votre accord.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

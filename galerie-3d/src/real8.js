@@ -801,7 +801,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* enregistrement réussi dans un fichier : l'état devient « enregistré » */
   const _sa=saveAs;saveAs=async function(text,def,desc){const r=await _sa.apply(this,arguments);if(r&&desc==='Galerie 3D'){fileT=text;mark(text);tick(true,text)}return r};
   /* ouvrir un fichier : ce qui est ouvert est déjà sur le disque */
-  const _lp=loadProject;loadProject=function(){const r=_lp.apply(this,arguments);if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400);return r};
+  OUVRIR.apres.push(()=>{if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400)});
   /* au démarrage : proposer de reprendre une exposition non enregistrée */
   const restore=rec=>{window._autoRestoring=true;try{loadProject(JSON.parse(rec.t));try{fillUI()}catch(_){}try{spawn()}catch(_){}}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');console.warn('[Galerie3D] reprise',e)}finally{window._autoRestoring=false}
     fileT='';setTimeout(()=>{ready=true;tick(true)},600)};
@@ -1517,19 +1517,19 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 }
 /* ===== v190 : ouvrir un projet repart des réglages par défaut pour tout ce que le fichier ne précise pas
    (sinon titre, présentation, hauteur des murs, toit, mobilier… du projet précédent restaient) ===== */
-{const S_DEF=JSON.stringify(S),SF_DEF=JSON.stringify(SF);const _lp=loadProject;
+{const S_DEF=JSON.stringify(S),SF_DEF=JSON.stringify(SF);
   /* fichier qui n'est pas une exposition (liste de nombres, de textes…) : refusé avant de toucher à l'exposition ouverte */
   const objs=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&!Array.isArray(x));
-  loadProject=function(j){const nw=Array.isArray(j)?j:j&&j.works;if(Array.isArray(nw)&&(!objs(nw)||(!Array.isArray(j)&&['chairs','blocks','texts'].some(k=>j[k]!=null&&!objs(j[k])))))throw 0;
+  OUVRIR.verifier=j=>{const nw=Array.isArray(j)?j:j&&j.works;if(!Array.isArray(nw))return null;
+   if(!objs(nw)||(!Array.isArray(j)&&['chairs','blocks','texts'].some(k=>j[k]!=null&&!objs(j[k]))))throw 0;
    /* tout ou rien : si le chargement échoue en cours de route, l'exposition ouverte est remise comme avant */
    const bk={S:JSON.stringify(S),SF:JSON.stringify(SF),works,chairs,blocks,texts};
-   try{if(j&&!Array.isArray(j)&&Array.isArray(j.works)){const d=JSON.parse(S_DEF);
+   return ()=>{try{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(bk.S));Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(bk.SF));
+     works=bk.works;chairs=bk.chairs;blocks=bk.blocks;texts=bk.texts;sel=null;rebuildAll();buildWorks();syncPanel()}catch(e){console.warn('[Galerie3D] retour à l’exposition précédente',e)}}};
+  OUVRIR.completer=j=>{if(!j||Array.isArray(j)||!Array.isArray(j.works))return j;const d=JSON.parse(S_DEF);
     if(j.S)Object.keys(S).forEach(k=>{if(!(k in j.S)){if(k in d)S[k]=d[k];else delete S[k]}});
     if(!j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(SF_DEF))}
-    if(!Array.isArray(j.chairs))j=Object.assign({},j,{chairs:[]})}
-   return _lp.apply(this,[j].concat([].slice.call(arguments,1)))}
-   catch(e){if(Array.isArray(nw))try{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(bk.S));Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(bk.SF));
-     works=bk.works;chairs=bk.chairs;blocks=bk.blocks;texts=bk.texts;sel=null;rebuildAll();buildWorks();syncPanel()}catch(e2){console.warn('[Galerie3D] retour à l’exposition précédente',e2)}throw e}}}
+    return Array.isArray(j.chairs)?j:Object.assign({},j,{chairs:[]})}}
 /* v190 : toit — les matières créées à chaque reconstruction sans servir (lumière, verrière, ciel, ombre, joints : options désactivées) restaient en mémoire ; on libère celles qu'aucun objet n'utilise, sauf celles gardées en cache */
 TOIT.matieres=before=>{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.forEach(x=>keep.add(x));else if(o)Object.values(o).forEach(x=>keep.add(x))}catch(_){}};
     [typeof WM!=='undefined'&&WM,typeof WFMs!=='undefined'&&WFMs,typeof WGMs!=='undefined'&&WGMs,typeof WAM!=='undefined'&&WAM,typeof IM2!=='undefined'&&IM2,typeof CM!=='undefined'&&CM,typeof NM!=='undefined'&&NM,typeof RZM!=='undefined'&&RZM,typeof CTM!=='undefined'&&CTM,typeof TBM!=='undefined'&&TBM].forEach(add);

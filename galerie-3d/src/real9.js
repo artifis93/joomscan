@@ -29,7 +29,7 @@
     try{loadProject(JSON.parse(await (await hd.getFile()).text()));fh=hd}catch(_){notify('Fichier de projet invalide.')}}
   $('jf').addEventListener('change',()=>{fh=null});
   /* une exposition ouverte pendant que le plan est affiché : le plan est relu */
-  {const _lp=loadProject;loadProject=function(){const r=_lp.apply(this,arguments);if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0);return r}}
+  OUVRIR.apres.push(()=>{if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0)});
 
   /* ---------- contenu des menus ---------- */
   const al=(l,k,n)=>({l,en:()=>mine().length>=(n||1),f:()=>{const b=plx.querySelector('[data-al="'+k+'"]');b&&b.click()}});

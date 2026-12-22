@@ -1686,7 +1686,14 @@ $('sv').onclick=()=>{saveAs(projectText(),(S.title||'galerie'),'Galerie 3D')};
 $('op').onclick=()=>$('jf').click();
 $('jf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
   try{loadProject(JSON.parse(await f.text()))}catch(_){notify('Fichier de projet invalide.')}};
-function loadProject(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
+/* Ouvrir un projet : une seule fonction, étapes dans l'ordre (OUVRIR.x fournies par les sections suivantes).
+   verifier : refuse un fichier qui n'est pas une exposition, avant de toucher à celle qui est ouverte ; renvoie de quoi la remettre en cas d'échec.
+   completer : réglages par défaut pour ce que le fichier ne précise pas. apres : ce qui suit une ouverture réussie. */
+var OUVRIR={apres:[]};
+function loadProject(j){const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
+  try{if(OUVRIR.completer)j=OUVRIR.completer(j);chargerProjet(j)}catch(e){if(remettre)remettre();throw e}
+  OUVRIR.apres.forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] après ouverture',e)}})}
+function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
   if(j.S)Object.assign(S,j.S);if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
   [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});
@@ -2926,7 +2933,7 @@ function bkSel(){const c=selC,on=!!(c&&c.k==='bk'),g=$;if(!g('bkop'))return;['bk
 {const _as=applySurf;applySurf=function(k){const r=_as.apply(this,arguments);if(k==='f')try{rzFloor()}catch(_){}return r}}
 {const _bw=buildWorks;buildWorks=function(){const r=_bw.apply(this,arguments);rzCanvases();return r}}
 {const _sp=syncPanel;syncPanel=function(){const r=_sp.apply(this,arguments);try{rzSel()}catch(_){}return r}}
-{const _lp=loadProject;loadProject=function(){const r=_lp.apply(this,arguments);try{rzSet()}catch(_){}return r}}
+OUVRIR.apres.push(()=>rzSet());
 {const _rc=rzCove;rzCove=function(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(_){}});const n0=room.length;_rc();RZ.cv=room.slice(n0)}}
 try{rzSet();rzCove();buildChairs();setTimeout(rzEnv,400)}catch(e){console.warn('[Galerie3D] rendu photo',e)}
 {const st=document.createElement('style');st.textContent='#rzop{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;max-width:360px;margin:0 6px}#rzop label{display:flex;gap:6px;align-items:center;font-size:12px}#rzop label[hidden]{display:none}.rzamb .tile{min-height:0!important;padding:9px 4px!important;font-size:12px;line-height:1.2}';document.head.appendChild(st)}
@@ -4045,7 +4052,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* enregistrement réussi dans un fichier : l'état devient « enregistré » */
   const _sa=saveAs;saveAs=async function(text,def,desc){const r=await _sa.apply(this,arguments);if(r&&desc==='Galerie 3D'){fileT=text;mark(text);tick(true,text)}return r};
   /* ouvrir un fichier : ce qui est ouvert est déjà sur le disque */
-  const _lp=loadProject;loadProject=function(){const r=_lp.apply(this,arguments);if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400);return r};
+  OUVRIR.apres.push(()=>{if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400)});
   /* au démarrage : proposer de reprendre une exposition non enregistrée */
   const restore=rec=>{window._autoRestoring=true;try{loadProject(JSON.parse(rec.t));try{fillUI()}catch(_){}try{spawn()}catch(_){}}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');console.warn('[Galerie3D] reprise',e)}finally{window._autoRestoring=false}
     fileT='';setTimeout(()=>{ready=true;tick(true)},600)};
@@ -4761,19 +4768,19 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 }
 /* ===== v190 : ouvrir un projet repart des réglages par défaut pour tout ce que le fichier ne précise pas
    (sinon titre, présentation, hauteur des murs, toit, mobilier… du projet précédent restaient) ===== */
-{const S_DEF=JSON.stringify(S),SF_DEF=JSON.stringify(SF);const _lp=loadProject;
+{const S_DEF=JSON.stringify(S),SF_DEF=JSON.stringify(SF);
   /* fichier qui n'est pas une exposition (liste de nombres, de textes…) : refusé avant de toucher à l'exposition ouverte */
   const objs=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&!Array.isArray(x));
-  loadProject=function(j){const nw=Array.isArray(j)?j:j&&j.works;if(Array.isArray(nw)&&(!objs(nw)||(!Array.isArray(j)&&['chairs','blocks','texts'].some(k=>j[k]!=null&&!objs(j[k])))))throw 0;
+  OUVRIR.verifier=j=>{const nw=Array.isArray(j)?j:j&&j.works;if(!Array.isArray(nw))return null;
+   if(!objs(nw)||(!Array.isArray(j)&&['chairs','blocks','texts'].some(k=>j[k]!=null&&!objs(j[k]))))throw 0;
    /* tout ou rien : si le chargement échoue en cours de route, l'exposition ouverte est remise comme avant */
    const bk={S:JSON.stringify(S),SF:JSON.stringify(SF),works,chairs,blocks,texts};
-   try{if(j&&!Array.isArray(j)&&Array.isArray(j.works)){const d=JSON.parse(S_DEF);
+   return ()=>{try{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(bk.S));Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(bk.SF));
+     works=bk.works;chairs=bk.chairs;blocks=bk.blocks;texts=bk.texts;sel=null;rebuildAll();buildWorks();syncPanel()}catch(e){console.warn('[Galerie3D] retour à l’exposition précédente',e)}}};
+  OUVRIR.completer=j=>{if(!j||Array.isArray(j)||!Array.isArray(j.works))return j;const d=JSON.parse(S_DEF);
     if(j.S)Object.keys(S).forEach(k=>{if(!(k in j.S)){if(k in d)S[k]=d[k];else delete S[k]}});
     if(!j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(SF_DEF))}
-    if(!Array.isArray(j.chairs))j=Object.assign({},j,{chairs:[]})}
-   return _lp.apply(this,[j].concat([].slice.call(arguments,1)))}
-   catch(e){if(Array.isArray(nw))try{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(bk.S));Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(bk.SF));
-     works=bk.works;chairs=bk.chairs;blocks=bk.blocks;texts=bk.texts;sel=null;rebuildAll();buildWorks();syncPanel()}catch(e2){console.warn('[Galerie3D] retour à l’exposition précédente',e2)}throw e}}}
+    return Array.isArray(j.chairs)?j:Object.assign({},j,{chairs:[]})}}
 /* v190 : toit — les matières créées à chaque reconstruction sans servir (lumière, verrière, ciel, ombre, joints : options désactivées) restaient en mémoire ; on libère celles qu'aucun objet n'utilise, sauf celles gardées en cache */
 TOIT.matieres=before=>{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.forEach(x=>keep.add(x));else if(o)Object.values(o).forEach(x=>keep.add(x))}catch(_){}};
     [typeof WM!=='undefined'&&WM,typeof WFMs!=='undefined'&&WFMs,typeof WGMs!=='undefined'&&WGMs,typeof WAM!=='undefined'&&WAM,typeof IM2!=='undefined'&&IM2,typeof CM!=='undefined'&&CM,typeof NM!=='undefined'&&NM,typeof RZM!=='undefined'&&RZM,typeof CTM!=='undefined'&&CTM,typeof TBM!=='undefined'&&TBM].forEach(add);
@@ -4894,7 +4901,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
     try{loadProject(JSON.parse(await (await hd.getFile()).text()));fh=hd}catch(_){notify('Fichier de projet invalide.')}}
   $('jf').addEventListener('change',()=>{fh=null});
   /* une exposition ouverte pendant que le plan est affiché : le plan est relu */
-  {const _lp=loadProject;loadProject=function(){const r=_lp.apply(this,arguments);if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0);return r}}
+  OUVRIR.apres.push(()=>{if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0)});
 
   /* ---------- contenu des menus ---------- */
   const al=(l,k,n)=>({l,en:()=>mine().length>=(n||1),f:()=>{const b=plx.querySelector('[data-al="'+k+'"]');b&&b.click()}});
