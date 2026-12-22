@@ -653,6 +653,15 @@ Elles sont décrites dans TESTS.md.
 - **État :** relances en cours au moment de cet enregistrement.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Bilan des tests après les corrections 1 à 4 (Babylon 6.49.0)
+- **Suite principale : 54 contrôles sur 54.** Au premier passage 52 ; `E05` et
+  `T04` (tablette) passent après adaptation de leurs attentes, dans un nouveau
+  passage complet ordinateur (24) et tablette (12).
+- **26 tests ciblés : tous OK, 371 contrôles.** `menu-plan` (28) après
+  adaptation de ses attentes.
+- `T04` était irrégulier : un seul passage réussi depuis l'adaptation, à surveiller.
+- **Non vérifié ici :** Firefox, Safari, appareils réels, vraie carte graphique.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
