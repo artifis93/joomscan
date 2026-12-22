@@ -7,6 +7,7 @@
 // Même contrôle pour les écouteurs d'événements de window et document.
 // Les 2 derniers cycles se font gorges lumineuses allumées (correction R2).
 // Dernier contrôle : une ouverture construit les œuvres une seule fois (R3).
+// Puis : les objets fixes de la salle sont figés au bon endroit (R5).
 // La taille du tas JavaScript est seulement affichée : elle varie avec le
 // ramasse-miettes et ne prouve rien à elle seule.
 const {ok,ouvrir}=require('./outils');const fs=require('fs'),path=require('path');
@@ -46,5 +47,11 @@ for(const [nom,fn,n] of ops){
   try{loadProject(JSON.parse(projectText()));await new Promise(z=>setTimeout(z,2500))}finally{buildWorks=bw;scene.onNewTextureAddedObservable.remove(o1);scene.onTextureRemovedObservable.remove(o2)}
   return {constructionsDesOeuvres:n,imagesDesOeuvres:nt.size,detruitesAussitot:rt}});
  ok('1 ouverture = les œuvres construites une fois, aucune image d’œuvre jetée',r.constructionsDesOeuvres===1&&r.detruitesAussitot===0&&r.imagesDesOeuvres>0,r)}
+// R5 (audit Babylon) : murs, sol et toit figés au bon endroit ; œuvres et halos des lampes (tournés vers la caméra) libres
+{const r=await p.evaluate(async()=>{S.roof=Object.assign({},S.roof,{t:'gable',lt:'spot'});rebuildAll();await new Promise(z=>setTimeout(z,1200));cam.position.set(3,1.7,-2);scene.render();
+  const T=[...room,...roofN].flatMap(n=>[n,...(n.getChildMeshes?n.getChildMeshes(false):[])]).filter(n=>n.freezeWorldMatrix),F=T.filter(n=>n.isWorldMatrixFrozen);
+  const ecart=n=>{const a=n.getWorldMatrix().asArray().slice();n.unfreezeWorldMatrix();n.computeWorldMatrix(true);const c=n.getWorldMatrix().asArray();return Math.max(...a.map((v,i)=>Math.abs(v-c[i])))};
+  const o={figes:F.length,libres:T.length-F.length,halosFiges:F.filter(n=>n.billboardMode).length,oeuvresFigees:nodes.filter(n=>n.isWorldMatrixFrozen).length};o.malPlaces=F.filter(n=>ecart(n)>1e-5).length;rebuildAll();return o});
+ ok('murs et toit figés au bon endroit, œuvres et halos libres',r.figes>50&&!r.halosFiges&&!r.oeuvresFigees&&!r.malPlaces,r);await p.waitForTimeout(800)}
 const tas1=await tas();console.log('info tas JavaScript : '+tas0+' Mo au départ, '+tas1+' Mo à la fin');
 ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();

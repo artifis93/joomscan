@@ -4768,6 +4768,10 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     scene.meshes.forEach(m=>{const t=m.material;if(t){keep.add(t);(t.subMaterials||[]).forEach(x=>keep.add(x))}const md=m.metadata;if(md&&typeof md==='object')Object.values(md).forEach(v=>{if(v instanceof BABYLON.Material)keep.add(v)})});
     scene.materials.filter(m=>!before.has(m)&&!keep.has(m)).forEach(m=>{try{m.dispose(false,true)}catch(_){}})}catch(e){console.warn('[Galerie3D] matières du toit',e)}
   return r}}
+/* Finitions du toit : à garder après toutes les surcouches de buildRoof (appelé après chaque buildRoom et à chaque changement de toit).
+   R5 (audit Babylon) : murs, sol, plinthes, gorges et toit sont reconstruits, jamais déplacés ; leur position est figée et Babylon ne la recalcule plus à chaque image. */
+{const figer=n=>{if(!n.freezeWorldMatrix||n.isDisposed()||n.billboardMode)return;/* halos des lampes : ils se tournent vers la caméra, à ne pas figer */n.freezeWorldMatrix();n.getChildMeshes(false).forEach(figer)};
+ const _br=buildRoof;buildRoof=function(){const r=_br.apply(this,arguments);try{[...room,...roofN].forEach(figer)}catch(e){console.warn('[Galerie3D] figer la salle',e)}return r}}
 
 /* ===== 30. v190 : plan 2D — barre de menus façon Illustrator (Fichier, Édition, Objet, Sélection, Affichage, Galerie, Fenêtre, Aide),
    fenêtre d'aperçu 3D (orbite, coupe, agrandissable) et panneau « Formes » (formes paramétriques, percer) ===== */

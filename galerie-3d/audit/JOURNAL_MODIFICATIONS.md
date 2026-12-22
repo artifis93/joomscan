@@ -331,6 +331,24 @@ Elles sont décrites dans TESTS.md.
 - **Gain attendu :** nul pour la carte graphique, l'image y est déjà partagée
   (mesure de l'audit). Seulement 12 petits objets JavaScript de moins.
 
+### 22/12/2026 — R5 : murs, sol et toit figés une fois construits (audit Babylon)
+- **Autorisé par vous :** « J'autorise R3 à R6 ».
+- **Modifié :** `src/real8.js`, étape « Finitions du toit », après toutes
+  les surcouches de `buildRoof` : `freezeWorldMatrix()` sur les objets de la
+  salle et du toit. Ils sont reconstruits, jamais déplacés.
+  `index.html` reconstruit.
+- **Exclus :** les halos des lampes, qui se tournent vers la caméra. La
+  première version les figeait et changeait l'image (jusqu'à 1 300 valeurs) :
+  repéré par comparaison d'images, corrigé avant ce commit.
+- **Gain mesuré ici :** 0,05 → 0,02 ms de calcul par image (300 maillages).
+  Très faible : ne se verra pas à l'usage.
+- **Tests :**
+  - Image figée et image défigée **identiques au pixel près** (toits à deux
+    pentes, dôme, verrière ; 2 vues chacun ; grain coupé).
+  - `memoire-3d.js` + 1 contrôle : 14/14. `rotation-arrondis` 18/18,
+    `mobilier-2d` 11/11.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
