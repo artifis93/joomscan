@@ -288,8 +288,22 @@ Elles sont décrites dans TESTS.md.
   - Version corrigée : **12/12**, aucune erreur JavaScript.
   - Sonde : 4 couleurs successives depuis le panneau → toujours 1 matériau,
     couleur appliquée, 9 bandeaux sur ce matériau ; gorges éteintes → 0.
-  - Passage complet de tous les tests : lancé après ce commit, résultat
-    ajouté ici.
+  - Passage complet de tous les tests (chromium) : suite principale
+    **54/54** (T04 tablette réussi cette fois) ; tests ciblés 245 OK,
+    1 échec, 2 non vérifiables ici (vidéo).
+  - L'échec : `menu-plan.js` s'arrête après 15 contrôles, sur
+    `p.uncheck('#pxf_hg')` (délai Playwright de 30 s dépassé).
+    **Pas lié à R2**, vérifié par une sonde :
+    - Dans ce test, les gorges sont éteintes : `rzCove()` s'arrête avant la
+      ligne modifiée (0 matériau `rzcv`).
+    - Le décochage prend 27 s sur R2 et 24 s sur la version d'avant R2,
+      dans les deux cas tout près de la limite de 30 s (page très lente en
+      rendu logiciel).
+    - Relances isolées : version d'avant R2 28/28 ; version R2 une fois
+      bloquée au même endroit, une fois passée au-delà (arrêtée par mon
+      propre délai de 600 s).
+  - Conclusion : `menu-plan.js` est instable sur cette machine, comme T04
+    tablette. À fiabiliser plus tard (étape tests seule, à autoriser).
 - **Annulation :** `git revert` de ce commit (indépendant de R1).
 
 <!-- Modèle d'entrée :
