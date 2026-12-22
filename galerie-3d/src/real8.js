@@ -502,7 +502,6 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     let pts=GE.pts;if(S.solid&&GE.H){const a=[].concat(...GE.H),xs=a.map(p=>p[0]),zs=a.map(p=>p[1]);pts=[[Math.min(...xs),Math.min(...zs)],[Math.max(...xs),Math.min(...zs)],[Math.max(...xs),Math.max(...zs)],[Math.min(...xs),Math.max(...zs)]]}
     const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=h+band;
     const along=(x1-x0)>=(z1-z0),W=(u,v)=>along?[u,v]:[v,u],Pu=pts.map(p=>along?[p[0],p[1]]:[p[1],p[0]]),Pv=Pu.map(p=>[p[1],p[0]]),us=Pu.map(p=>p[0]),vs=Pu.map(p=>p[1]),umin=Math.min(...us),umax=Math.max(...us),vmin=Math.min(...vs),vmax=Math.max(...vs),vc=(vmin+vmax)/2,T=(vmax-vmin)/2||1;
-    const scan=(P,val)=>{const q=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[0]<=val&&b[0]>val)||(b[0]<=val&&a[0]>val))q.push(a[1]+(b[1]-a[1])*(val-a[0])/(b[0]-a[0]))}q.sort((p,r)=>p-r);const o=[];for(let i=0;i+1<q.length;i+=2)o.push([q[i],q[i+1]]);return o};
     const inP=(x,z)=>ptIn(x,z,pts);
     const Yg=v=>y0+rise*(1-Math.abs(v-vc)/T),Ys=v=>y0+rise*(v-vmin)/(vmax-vmin||1),bay=Math.max(.6,+R.by||2.6),u0=umin+(((umax-umin)%bay)||bay)/2,ub=[];for(let u=u0;u<umax-.2;u+=bay)ub.push(u);
     const P3=(u,v,y)=>{const w=W(u,v);return V(w[0],y,w[1])},bw=Math.max(.03,(+R.bw||11)/100),add=m=>{m.isPickable=false;roofN.push(m);return m};
@@ -516,15 +515,15 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     if(R.tx==='bac')roofN.forEach(m=>{if(m.name!=='roof'||!m.material)return;const mt=m.material;try{const t=mt.albedoTexture||mt.diffuseTexture;if(t&&!t._bac){t._bac=1;t.uScale=t.vScale=1;if(!along)t.wAng=Math.PI/2}
       if(!mt.bumpTexture&&PRE.bac){const q=PC.bac||(PC.bac=PRE.bac());const n=TT(nrm(q[1],2.2));n.level=.9;if(!along)n.wAng=Math.PI/2;mt.bumpTexture=n}}catch(_){}});
     /* 2. deux pentes : tirants d'acier entre les pieds de ferme + suspente au faîtage + platines boulonnées au faîtage et aux appuis */
-    if((R.t==='gable'||R.t==='gablegl')&&R.st!=='none'){for(const u of ub)scan(Pu,u).forEach(([a,b])=>{if(!(a<vc&&b>vc))return;const yt=y0+.16,A=P3(u,a+.15,yt),B=P3(u,b-.15,yt);rod(A,B,.012);rod(P3(u,vc,yt),P3(u,vc,Yg(vc)-.2),.009);box(P3(u,vc,yt),.06,.06,.06,blk);
+    if((R.t==='gable'||R.t==='gablegl')&&R.st!=='none'){for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{if(!(a<vc&&b>vc))return;const yt=y0+.16,A=P3(u,a+.15,yt),B=P3(u,b-.15,yt);rod(A,B,.012);rod(P3(u,vc,yt),P3(u,vc,Yg(vc)-.2),.009);box(P3(u,vc,yt),.06,.06,.06,blk);
         const pl=(v,y)=>{const c=P3(u,v,y);box(c,along?.014:.3,.3,along?.3:.014,blk)};pl(vc,Yg(vc)-.14);pl(a+.08,Yg(a+.08)-.12);pl(b-.08,Yg(b-.08)-.12);bolts(P3(u,vc,Yg(vc)-.14),.3)})}
-    if(R.t==='shed'&&R.st!=='none'){for(const u of ub)scan(Pu,u).forEach(([a,b])=>{box(P3(u,a+.08,Ys(a+.08)-.12),along?.014:.28,.28,along?.28:.014,blk);box(P3(u,b-.08,Ys(b-.08)-.12),along?.014:.28,.28,along?.28:.014,blk)})}
+    if(R.t==='shed'&&R.st!=='none'){for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{box(P3(u,a+.08,Ys(a+.08)-.12),along?.014:.28,.28,along?.28:.014,blk);box(P3(u,b-.08,Ys(b-.08)-.12),along?.014:.28,.28,along?.28:.014,blk)})}
     /* 3. fermes bois blanches : platines d'acier noir boulonnées à chaque nœud (faîtage, entrait, pieds) */
-    if(R.t==='truss'){const yt=.42,ty=y0+rise*yt-.1;for(const u of ub)scan(Pu,u).forEach(([a,b])=>{if(!(a<vc&&b>vc))return;const t1=Math.max(a,vc-T*(1-yt)),t2=Math.min(b,vc+T*(1-yt));
+    if(R.t==='truss'){const yt=.42,ty=y0+rise*yt-.1;for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{if(!(a<vc&&b>vc))return;const t1=Math.max(a,vc-T*(1-yt)),t2=Math.min(b,vc+T*(1-yt));
         [[vc,Yg(vc)-.16,.36],[vc,ty,.3],[t1+.06,ty,.28],[t2-.06,ty,.28],[a+.1,Yg(a+.1)-.1,.3],[b-.1,Yg(b-.1)-.1,.3]].forEach(([v,y,s])=>{const c=P3(u,v,y);box(c,along?bw+.03:s,s,along?s:bw+.03,blk);bolts(c,s)})})}
     /* 4. voûte : tirants aux naissances des arcs, avec ridoir, et longrines de rive */
-    if(R.t==='vault'){for(const u of ub)scan(Pu,u).forEach(([a,b])=>{const y=y0+.06,A=P3(u,a+.12,y),B=P3(u,b-.12,y);rod(A,B,.011);box(P3(u,(a+b)/2,y),along?.05:.22,.05,along?.22:.05,blk);box(P3(u,a+.1,y0+.05),.16,.16,.16,steel);box(P3(u,b-.1,y0+.05),.16,.16,.16,steel)});
-      [vmin+.12,vmax-.12].forEach(v=>scan(Pv,v).forEach(([a,b])=>{const A=P3(a,v,y0+.05),B=P3(b,v,y0+.05),L=BABYLON.Vector3.Distance(A,B),bx=box(A.add(B).scale(.5),along?L:.14,.14,along?.14:L,steel)}))}
+    if(R.t==='vault'){for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{const y=y0+.06,A=P3(u,a+.12,y),B=P3(u,b-.12,y);rod(A,B,.011);box(P3(u,(a+b)/2,y),along?.05:.22,.05,along?.22:.05,blk);box(P3(u,a+.1,y0+.05),.16,.16,.16,steel);box(P3(u,b-.1,y0+.05),.16,.16,.16,steel)});
+      [vmin+.12,vmax-.12].forEach(v=>coupeP(Pv,v).forEach(([a,b])=>{const A=P3(a,v,y0+.05),B=P3(b,v,y0+.05),L=BABYLON.Vector3.Distance(A,B),bx=box(A.add(B).scale(.5),along?L:.14,.14,along?.14:L,steel)}))}
     /* 6. caissons : lèvre biseautée autour de chaque puits de lumière et diffuseur dépoli */
     if(R.t==='coffer'){const cs=Math.max(1.2,+R.by||2.4),rb=Math.max(.2,bw*3),dp=Math.max(.25,rise),yt=y0+dp,nU=Math.ceil((umax-umin)/cs),nV=Math.ceil((vmax-vmin)/cs),uA=umin+((umax-umin)-nU*cs)/2,vA=vmin+((vmax-vmin)-nV*cs)/2,
         lip=mat('dlip',()=>{const q=pbr('#bfc2bd',.85,0);q.maxSimultaneousLights=12;return q});
@@ -1540,7 +1539,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   return r}}
 /* Toits adaptés au plan : un toit en pente, une voûte ou des caissons demandent un plan simple (sans mur rentrant, 8 côtés au plus, assez proche d'un rectangle).
    Plafonds plats, verrière et puits de lumière suivent toutes les formes. Renvoie '' si le toit convient, sinon la raison, en clair. */
-function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(Q.reduce((s,a,i)=>{const b=Q[(i+1)%Q.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2,
+function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(aireP(Q)),
     xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),A=aire(P);
   if(t==='lantern'){const cx=(x0+x1)/2,cz=(z0+z1)/2;return P.every(p=>ptIn(cx+(p[0]-cx)*.52,cz+(p[1]-cz)*.52,P))?'':'le lanterneau central sortirait des murs'}
   const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),Q=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),demi=L=>{const h=[];L.forEach(p=>{while(h.length>1&&cr(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)});h.pop();return h},env=[...demi(Q),...demi(Q.reverse())];
@@ -1571,7 +1570,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   /* contours décalés vers l'extérieur, angles en onglet */
   const N=pts.map((p,i)=>{const q=pts[(i+1)%n],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;let a=(q[1]-p[1])/L,b=-(q[0]-p[0])/L;if(ptIn((p[0]+q[0])/2+a*.05,(p[1]+q[1])/2+b*.05,pts)){a=-a;b=-b}return [a,b]}),
     dec=o=>pts.map((p,i)=>{const a=N[(i+n-1)%n],b=N[i],d=1+a[0]*b[0]+a[1]*b[1],k=d>.2?o/d:o;return [p[0]+(a[0]+b[0])*k,p[1]+(a[1]+b[1])*k]}),
-    O1=dec(.2),O2=dec(.26),mix=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k],at=(q,y)=>[q[0],y,q[1]];
+    O1=dec(.2),O2=dec(.26),mix=mixP,at=(q,y)=>[q[0],y,q[1]];
   /* petit constructeur de surfaces : chaque face est tournée vers la direction D */
   const F=()=>{const ps=[],ix=[],nm=[],uv=[];return {f(P,D,U){const u=P[1].map((x,i)=>x-P[0][i]),w=P[2].map((x,i)=>x-P[0][i]);let c=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]],l=Math.hypot(...c);
       if(l<1e-7){const w2=P[3].map((x,i)=>x-P[0][i]);c=[w[1]*w2[2]-w[2]*w2[1],w[2]*w2[0]-w[0]*w2[2],w[0]*w2[1]-w[1]*w2[0]];l=Math.hypot(...c);if(l<1e-7)return}

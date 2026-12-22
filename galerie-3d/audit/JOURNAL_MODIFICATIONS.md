@@ -414,6 +414,18 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** nouveau `tests/toits-plan.js`, 19 OK.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Simplification 1 : doublons de géométrie et code mort (plan, étapes 1.1, 1.3, 1.4)
+- **Demandé par vous :** « simplifier et réorganiser le code ».
+- **Modifié :** `src/base.html`, `src/real5.js`, `src/real8.js`. Une seule
+  écriture de l'aire d'un contour (`aireP`), du point entre deux points
+  (`mixP`), de la coupe d'un contour (`coupeP`) et de son décalage
+  (`decaleP`) : 10 copies retirées. Code mort retiré : `art`, `mul` et leur
+  palette (œuvres d'exemple, jamais appelées, dépendances vérifiées).
+- **Vérifié :** 102 combinaisons (17 toits × 3 plans × avec et sans poutres),
+  13 198 objets 3D comparés un par un avant / après : aucune différence.
+  Batterie complète : voir l'entrée « Bilan des simplifications ».
+- **Annulation :** `git revert` de ce commit (après les simplifications 2 à 4).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

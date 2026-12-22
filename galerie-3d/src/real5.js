@@ -17,14 +17,13 @@ function ctMesh(name,faces,mat,uvs){/* faces : [{P:[[x,y,z]...],T:[i,j,k,...],N:
     for(let k=0;k<f.T.length;k+=3){const A=f.P[f.T[k]],B=f.P[f.T[k+1]],C=f.P[f.T[k+2]],e1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],e2=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],d=cv*(cr[0]*f.N[0]+cr[1]*f.N[1]+cr[2]*f.N[2]);
       ind.push(...(d>=0?[o+f.T[k],o+f.T[k+1],o+f.T[k+2]]:[o+f.T[k],o+f.T[k+2],o+f.T[k+1]]))}});
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;vd.normals=nor;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
-const ctArea=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i][0]*q[1]-q[0]*p[i][1]}return a/2};
-function ctOff(p,d){const s=ctArea(p)>0?1:-1;return p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],n=(u,v)=>{const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz)||1;return [s*dz/L,-s*dx/L]},n1=n(pa,a),n2=n(a,pb),den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*d,a[1]+(n1[1]+n2[1])*k*d]})}
+function ctOff(p,d){const s=aireP(p)>0?1:-1;return p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],n=(u,v)=>{const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz)||1;return [s*dz/L,-s*dx/L]},n1=n(pa,a),n2=n(a,pb),den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*d,a[1]+(n1[1]+n2[1])*k*d]})}
 
 /* dalle horizontale percée (dessous, dessus, chants extérieurs et parois des trémies) */
 function ctSlab(outer,holes,y0,y1,mat,wmat){const flat=[],hi=[];outer.forEach(p=>flat.push(p[0],p[1]));holes.forEach(h=>{hi.push(flat.length/2);h.forEach(p=>flat.push(p[0],p[1]))});
   const T=earcut(flat,hi,2),pts=[];for(let i=0;i<flat.length;i+=2)pts.push([flat[i],flat[i+1]]);const F=[];
   F.push({P:pts.map(p=>[p[0],y0,p[1]]),T,N:[0,-1,0]});F.push({P:pts.map(p=>[p[0],y1,p[1]]),T,N:[0,1,0]});
-  const side=(P,inward)=>{const s=ctArea(P)>0?1:-1;P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;let n=[s*dz/L,0,-s*dx/L];if(inward)n=[-n[0],0,-n[2]];F.push({P:[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],T:[0,1,2,0,2,3],N:n})})};
+  const side=(P,inward)=>{const s=aireP(P)>0?1:-1;P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;let n=[s*dz/L,0,-s*dx/L];if(inward)n=[-n[0],0,-n[2]];F.push({P:[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],T:[0,1,2,0,2,3],N:n})})};
   side(outer,false);const n0=F.length;holes.forEach(h=>side(h,true));if(!wmat)return ctMesh('roof',F,mat,.5);const W=F.splice(n0);return [ctMesh('roof',F,mat,.5),ctMesh('well',W,wmat,.5)]}
 function ctBeam(a,b,w,hh,mat,I){const d=b.subtract(a),L=d.length();if(L<.02)return null;let m;if(I){m=BABYLON.MeshBuilder.ExtrudeShape('ib',{shape:ish(w,hh),path:[a,b],closeShape:true,cap:BABYLON.Mesh.CAP_ALL},scene)}else{m=Box({width:w,height:hh,depth:L},'rfb');m.position=a.add(b).scale(.5);m.lookAt(b)}m.material=mat;return m}
 const CTM={};const ctMat=(k,f)=>CTM[k]&&CTM[k].getScene&&CTM[k].getScene()?CTM[k]:(CTM[k]=f());
@@ -75,7 +74,7 @@ function ctLights(P,y,add,o,ry,sk){o=o||{};const lt=CTL.lt||'rail';if(lt==='none
   M(blk,ctSpotBlack());M(lens,ctLens());M(wh,ctMat('lwh',()=>pbr('#f4f3f0',.6,0)));const hm=M(hal,ctHaloM());if(hm)hm.receiveShadows=false}
 
 /* rails en segments (pas en continu) : un tronçon par cimaise, alimentation au plafond, 2 ou 3 projecteurs, et leur lumière sur le mur */
-function ctRails(P,y,add,o){o=o||{};const s=ctArea(P)>0?1:-1,parts=[],glow=[],sc=[],off=o.off||1.3,hang=o.hang||0;P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<2.6)return;const d=[dx/L,dz/L],nin=[-s*dz/L,s*dx/L];
+function ctRails(P,y,add,o){o=o||{};const s=aireP(P)>0?1:-1,parts=[],glow=[],sc=[],off=o.off||1.3,hang=o.hang||0;P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<2.6)return;const d=[dx/L,dz/L],nin=[-s*dz/L,s*dx/L];
     const avail=L-2*off+.6,SL=Math.min(2.4,Math.max(1.2,avail*.8)),GP=1.1,ns=Math.max(1,Math.floor((avail+GP)/(SL+GP))),tot=ns*SL+(ns-1)*GP,st=(L-tot)/2,ry=Math.atan2(d[0],d[1]);
     for(let k=0;k<ns;k++){const t0=st+k*(SL+GP),c0=[a[0]+d[0]*(t0+SL/2)+nin[0]*off,a[1]+d[1]*(t0+SL/2)+nin[1]*off];if(!ptIn(c0[0],c0[1],P))continue;
       const r=Box({width:.034,height:.036,depth:SL},'rail');r.position.set(c0[0],y-.018-hang,c0[1]);r.rotation.y=ry;parts.push(r);
@@ -116,7 +115,7 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
     st=ctMat('steel'+sc,()=>{const lt=col(sc).r+col(sc).g+col(sc).b>1.6,m=pbr(sc,lt?.5:.55,lt?.1:.55);m.maxSimultaneousLights=12;const B=rzN(256,4,6);m.bumpTexture=TT(nrm(gry(256,B,0,255),.6),2,2);m.bumpTexture.level=.2;return m}),
     gl=ctMat('cg',()=>{const m=new BABYLON.StandardMaterial('cg',scene);m.diffuseColor=new BABYLON.Color3(.8,.86,.92);m.emissiveColor=new BABYLON.Color3(1.25,1.3,1.38);m.specularColor=new BABYLON.Color3(.6,.6,.6);m.backFaceCulling=false;return m});
   /* bandeau vitré au-dessus des murs (hauteur réglable, 0 = aucun), meneaux fins */
-  const s=ctArea(P)>0?1:-1,mul=[];if(CL>.05)P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.1)return;const nout=[s*dz/L,-s*dx/L],c=[(a[0]+b[0])/2+nout[0]*.08,(a[1]+b[1])/2+nout[1]*.08],ry=Math.atan2(dx,dz);
+  const s=aireP(P)>0?1:-1,mul=[];if(CL>.05)P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.1)return;const nout=[s*dz/L,-s*dx/L],c=[(a[0]+b[0])/2+nout[0]*.08,(a[1]+b[1])/2+nout[1]*.08],ry=Math.atan2(dx,dz);
     const g=BABYLON.MeshBuilder.CreatePlane('cl',{width:L,height:CL},scene);g.position.set(c[0],h+CL/2,c[1]);g.rotation.y=ry+Math.PI/2;g.material=gl;g.isPickable=false;add(g);
     const sill=Box({width:.16,height:.035,depth:L+.1},'sill');sill.position.set(c[0],h+.018,c[1]);sill.rotation.y=ry;mul.push(sill);const hd=Box({width:.09,height:.05,depth:L+.1},'sill');hd.position.set(c[0],E-.025,c[1]);hd.rotation.y=ry;mul.push(hd);
     const nm=Math.max(1,Math.round(L/1.25));for(let j=0;j<=nm;j++){const t=j/nm,m=Box({width:.03,height:CL,depth:.05},'mu');m.position.set(a[0]+dx*t+nout[0]*.08,h+CL/2,a[1]+dz*t+nout[1]*.08);m.rotation.y=ry;mul.push(m)}});
@@ -162,4 +161,4 @@ window.rzSpaceApply=function(s,ix){try{const FL=['polished','oak','polished','oa
   if(s.neutral){S.roof={t:'none'};buildRoof();return}
   S.roof={t:s.beams?'cathall':s.roof==='lantern'?'catoct':'cat',bs:Math.max(4.5,s.beams||4.5),lt:'rail',lc:'#fff0d6'};buildRoof();
   const f=FL[ix%FL.length],ff=sf('f');if(!ff.img){ff.t=f;ff.c=f==='polished'?'#dadada':'#ffffff';ff.z=RZZ[f]||ff.z;applySurf('f')}
-  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),A=Math.abs(ctArea(GE.pts));if(A>90&&!chairs.some(c=>/^(bn|bm|bk)$/.test(c.k))){const C=rzCenter();if(rzFree(C.cx,C.cz,1.2)){chairs.push({id:'c'+Date.now(),k:'bm',v:'blanc',L:1.9,x:C.cx,z:C.cz,ry:C.ry});buildChairs()}}}catch(e){console.warn('[Galerie3D] espace',e)}};
+  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),A=Math.abs(aireP(GE.pts));if(A>90&&!chairs.some(c=>/^(bn|bm|bk)$/.test(c.k))){const C=rzCenter();if(rzFree(C.cx,C.cz,1.2)){chairs.push({id:'c'+Date.now(),k:'bm',v:'blanc',L:1.9,x:C.cx,z:C.cz,ry:C.ry});buildChairs()}}}catch(e){console.warn('[Galerie3D] espace',e)}};
