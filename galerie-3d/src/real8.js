@@ -1544,4 +1544,14 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 /* Finitions du toit : à garder après toutes les surcouches de buildRoof (appelé après chaque buildRoom et à chaque changement de toit).
    R5 (audit Babylon) : murs, sol, plinthes, gorges et toit sont reconstruits, jamais déplacés ; leur position est figée et Babylon ne la recalcule plus à chaque image. */
 {const figer=n=>{if(!n.freezeWorldMatrix||n.isDisposed()||n.billboardMode)return;/* halos des lampes : ils se tournent vers la caméra, à ne pas figer */n.freezeWorldMatrix();n.getChildMeshes(false).forEach(figer)};
- const _br=buildRoof;buildRoof=function(){const r=_br.apply(this,arguments);try{[...room,...roofN].forEach(figer)}catch(e){console.warn('[Galerie3D] figer la salle',e)}return r}}
+ /* Avec un toit, chaque ouverture garde 10 cm de mur au-dessus : linteau sur l'ouverture de la pièce ; les fenêtres s'arrêtent 10 cm sous le haut du mur (buildRoom).
+    Le linteau a la matière du mur voisin, texture à la même échelle ; rangé dans room, il est reconstruit avec la salle. */
+ let lint=[];
+ const linteau=on=>{lint.forEach(m=>{if(!m.isDisposed())m.dispose()});room=room.filter(m=>!lint.includes(m));lint=[];const g=GE.gap;if(!on||!g||S.solid)return;
+  const wi=Math.max(0,GE.gapI-1),L=(GE.E[wi]||{}).wl||g.W,Hh=Math.max(.5,h-SKH()),v0=1-.1/Hh,face=new BABYLON.Vector4(0,v0,g.W/L,1),bout=new BABYLON.Vector4(0,v0,.2/L,1),plat=new BABYLON.Vector4(0,0,g.W/L,.2/Hh);
+  const b=Box({width:g.W,height:.1,depth:.2,faceUV:[face,face,bout,bout,plat,plat]},'linteau'),n=g.e.n;b.position.set(g.e.m[0]+g.e.d[0]*g.a-n[0]*.1,h-.05,g.e.m[1]+g.e.d[1]*g.a-n[1]*.1);b.rotation.y=Math.atan2(-n[0],-n[1]);
+  b.material=wmat(wi);b.isPickable=false;b.receiveShadows=true;room.push(b);lint=[b]};
+ const _br=buildRoof;buildRoof=function(){const r=_br.apply(this,arguments);if(!GE)return r;
+  const on=!!(S.roof&&S.roof.t&&S.roof.t!=='none');
+  if(GE.rOn!==on&&(GE.WIN||[]).length){rebuildAll();return r}/* toit mis ou enlevé : le haut des fenêtres change ; la salle refaite rappelle buildRoof */
+  try{linteau(on);[...room,...roofN].forEach(figer)}catch(e){console.warn('[Galerie3D] figer la salle',e)}return r}}

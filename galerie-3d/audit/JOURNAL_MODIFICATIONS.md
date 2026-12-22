@@ -374,6 +374,16 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (après celui des linteaux et des
   raccords, qui utilisent la hauteur de plinthe).
 
+### 22/12/2026 — 10 cm de mur au-dessus des ouvertures quand il y a un toit
+- **Demandé par vous.** Compris ainsi : dès qu'il y a un toit, 10 cm de mur
+  restent au-dessus de l'ouverture de la pièce et des fenêtres.
+- **Modifié :** `src/real8.js` (« Finitions du toit » : linteau dans la matière
+  du mur voisin) et `src/base.html` (haut des fenêtres à 10 cm au lieu de 5).
+  Sans toit : comme avant.
+- **Tests :** nouveau `tests/linteaux.js`, 15 OK (toits plat, à pentes,
+  vitré, voûte, lanterneau et modèles détaillés ; réouverture ; toit enlevé).
+- **Annulation :** `git revert` de ce commit (après celui des raccords).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

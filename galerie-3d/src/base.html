@@ -685,7 +685,7 @@ function buildRoom(){const kh=SKH();/* hauteur des plinthes : le mur commence au
       if(A1.len>.2&&A2.len>.2){E.splice(di,1,A1,A2);gap={e:e0,a:ag,W:W0};gapI=di+1;const cnt=pts.length+1;for(let k=0;k<cnt;k++){E[k].o=0;E[k].c=cnt;E[k].i=k}for(let k=cnt;k<E.length;k++)E[k].o+=1;for(let li=1;li<loopStart.length;li++)loopStart[li]+=1}}}
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
   GE={pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap};const A=m=>{room.push(m);return m};
-  GE.WIN=[];GE.WLc=0;const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0;if(gapI>=0){const di=gapI-1;if(k===di)return;if(k>di)k+=1}if(k!==i)return;const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
+  GE.WIN=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0;if(gapI>=0){const di=gapI-1;if(k===di)return;if(k>di)k+=1}if(k!==i)return;const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
   /* Chaque arête = dalle de 3 m d'épaisseur 20 cm, onglets droits ; plinthe grise de 10 cm en léger relief */
   E.forEach((e,i)=>{const R=A(new BABYLON.TransformNode('e'+i,scene));R.position.set(e.m[0],0,e.m[1]);R.rotation.y=Math.atan2(-e.n[0],-e.n[1]);
     const P=(m,w,hh,d,x,y,z,fuv)=>{const b=Box(fuv?{width:w,height:hh,depth:d,faceUV:fuv}:{width:w,height:hh,depth:d});b.parent=R;b.position.set(x,y,z);b.material=m;return b};
@@ -693,7 +693,7 @@ function buildRoom(){const kh=SKH();/* hauteur des plinthes : le mur commence au
     const sx=(ea-eb)/2,L0=sx-e.wl/2,L1=sx+e.wl/2,W=Math.min(S.door.w||3.5,e.len-.6);let segs=[[L0,L1]],ps=[[-e.len/2,e.len/2]];
     /* v99 : fenêtre = le mur est coupé de part et d'autre, avec une allège dessous, un linteau dessus, un cadre et un vitrage */
     winsFor(i,e).forEach(wd=>{const c=-wd.a,ha=wd.w/2;segs=segs.flatMap(([s0,s1])=>{if(c+ha<=s0||c-ha>=s1)return[[s0,s1]];const o=[];if(c-ha-s0>.01)o.push([s0,c-ha]);if(s1-(c+ha)>.01)o.push([c+ha,s1]);return o});
-      const sy=Math.max(kh,wd.y),top=Math.min(h-.05,sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b};if(gh<.1)return;
+      const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b};if(gh<.1)return;
       GE.WIN.push({wall:i,a:wd.a,hw:ha,y:gy,hh:gh/2});
       if(sy>kh)T2(P(wmat(i),wd.w,sy-kh,.2,c,kh+(sy-kh)/2,.1));if(h-top>.005)T2(P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1));
       T2(P(fm,wd.w,fw,.12,c,sy+fw/2,.1));T2(P(fm,wd.w,fw,.12,c,top-fw/2,.1));T2(P(fm,fw,gh,.12,c-ha+fw/2,gy,.1));T2(P(fm,fw,gh,.12,c+ha-fw/2,gy,.1));if(wd.w>1.4)T2(P(fm,Math.max(.03,fw*.8),gh-2*fw,.07,c,gy,.1));
