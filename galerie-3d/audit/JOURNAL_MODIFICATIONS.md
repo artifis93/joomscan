@@ -594,6 +594,20 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** 15 contrôles OK avec Babylon 6.49.0.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Correction 2 : un fichier illisible ne bloque plus l'import (E1)
+- **Origine :** les lectures de fichier n'avaient pas de cas d'erreur ; l'attente
+  ne finissait jamais, sans message, et les images déjà lues n'apparaissaient pas.
+- **Modifié :** `lireFic` et `lireImg` (base.html) remplacent six lectures
+  recopiées (œuvres, mur, plinthe, affiche, toit, `fileImg`) ; `m3Import`
+  (real8.js) s'en sert aussi. Message avec le nom du fichier ; si plusieurs
+  fichiers sont en cause, un seul message les nomme tous.
+- **Change aussi :** un fichier qui n'est pas une image est désormais refusé avec
+  un message pour le mur et la plinthe (avant : texture cassée).
+- **Test ajouté :** `import-images.js`, 12 contrôles OK ; 7 échouent sur la
+  version d'avant.
+- **Non testé :** l'échec de lecture d'un modèle 3D importé.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

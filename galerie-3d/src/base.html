@@ -380,8 +380,12 @@ const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(_){}};
 const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000;
 /* image importée : null si le fichier n'est pas une image lisible (HEIC, PDF, fichier abîmé…), avec un message */
 const imgOf=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}),badImg=f=>notify('« '+(f&&f.name||'Fichier')+' » n’est pas une image lisible (JPEG, PNG, WebP ou GIF).');
+/* lecture d'un fichier : null si le navigateur n'arrive pas à le lire (déplacé, supprimé, pas encore téléchargé…) */
+const lireFic=f=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=()=>r(null);x.readAsDataURL(f)});
+/* image choisie → {u: adresse data, im: image décodée} ; null, avec un message, si elle est illisible */
+const lireImg=async f=>{const u=await lireFic(f);if(!u){notify('« '+(f.name||'Fichier')+' » n’a pas pu être lu. Vérifiez que le fichier existe toujours et qu’il est bien téléchargé sur cet appareil.');return null}const im=await imgOf(u);if(!im){badImg(f);return null}return {u,im}};
 /* fichier image choisi → JPEG réduit (côté max px) ; l'original si le canvas est refusé */
-const fileImg=(f,max,q,cb)=>{if(!f)return;const fr=new FileReader();fr.onload=async()=>{const im=await imgOf(fr.result);if(!im)return badImg(f);let src;try{src=fitCv(im,max).toDataURL('image/jpeg',q)}catch(_){src=fr.result}cb(src)};fr.readAsDataURL(f)};
+const fileImg=async(f,max,q,cb)=>{const l=f&&await lireImg(f);if(!l)return;let src;try{src=fitCv(l.im,max).toDataURL('image/jpeg',q)}catch(_){src=l.u}cb(src)};
 /* copie de l'image dans un canevas d'au plus max pixels de côté */
 const fitCv=(im,max)=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
 const pbr=(h,r=.9,m=0)=>{const x=new BABYLON.PBRMaterial('m',scene);x.albedoColor=col(h);x.roughness=r;x.metallic=m;return x};
@@ -1107,7 +1111,7 @@ let weT=0;const weRe=()=>{clearTimeout(weT);weT=setTimeout(()=>{buildRoom();buil
 const weSet=c=>{const k=$('sfs').value;if(k==='f'||k==='d'){if(c)S.we=c;else delete S.we}else ks().forEach(i=>{const e=GE.E[i];if(!e)return;const L=e.ol?[i]:[...Array(e.c).keys()].map(j=>e.o+j);S.weW=S.weW||{};L.forEach(j=>{if(c)S.weW[j]=c;else delete S.weW[j]})});weRe()};
 $('wec').oninput=e=>weSet(e.target.value);
 $('wer').onclick=()=>{weSet(null);setTimeout(loadSurf,200)};
-$('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)});
+$('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const u=l.u;
   ks().forEach(k=>{const q=sf(k);q.img=u;q.z=0;q.c='#ffffff';$('sfc').value=q.c;$('sfz').value=0;$('sft').value='';applySurf(k)})};
 [['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.round(v))-1;if(k==='w')v=Math.max(1,v);S.door[k]=v;rebuildAll()});
 $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWorks();syncPanel()};
@@ -1124,7 +1128,7 @@ $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
 $('pbc').oninput=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.c=e.target.value;applyPlinth()};
 $('pbt').onchange=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
 $('pbi').onclick=()=>$('pbf').click();
-$('pbf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)});S.pb=S.pb||{c:'#ffffff',t:''};S.pb.img=u;S.pb.t='';S.pb.c='#ffffff';$('pbc').value='#ffffff';$('pbt').value='';applyPlinth()};
+$('pbf').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;S.pb=S.pb||{c:'#ffffff',t:''};S.pb.img=l.u;S.pb.t='';S.pb.c='#ffffff';$('pbc').value='#ffffff';$('pbt').value='';applyPlinth()};
 $('stb').onclick=()=>{S.start={x:cam.position.x,z:cam.position.z,ry:cam.rotation.y};buildStartMarker()};$('str').onclick=()=>{S.start=null;buildStartMarker()};
 $('sfxb').onclick=()=>{const k=works.filter(x=>x.wall>=0)[Math.max(1,+$('sfx').value||1)-1];if(!k){notify('Aucun tableau ne porte ce numéro.');return}const q=SL().find(z=>slotMatch(z,k));if(!q){notify('Ce tableau n’est pas sur une croix : placez-le sur une croix puis réessayez.');return}S.off=(S.off||SL.ao)+q.n-1;S.ordAuto=true;buildWorks();syncPanel()};$('sfxr').onclick=()=>{S.off=0;S.ordAuto=true;buildWorks();syncPanel()};
 $('pbr').onclick=()=>{S.pb=null;$('pbc').value='#d2d2d2';$('pbt').value='none';applyPlinth();if(SKH()!==.1){delete S.pbh;$('pbh').value=10;rebuildAll()}};
@@ -1591,8 +1595,7 @@ function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.rando
 [['et_bo','bo'],['et_it','it'],['et_nb','nb']].forEach(([id,k])=>$(id).onchange=e=>{if(selT){selT[k]=e.target.checked;buildTexts()}});
 $('et_al').onchange=e=>{if(selT){selT.al=e.target.value;buildTexts()}};
 $('et_im').onclick=()=>$('et_if').click();
-$('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)}),
-  im=await imgOf(u);if(!im)return badImg(f);const c=fitCv(im,1400);
+$('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const c=fitCv(l.im,1400);
   const png=/png/i.test(f.type),nw=!selT;if(nw)newText('poster');const t=selT;if(nw)t.text='';t.kind='poster';t.img=c.toDataURL(png?'image/png':'image/jpeg',.9);t.nb=png;t.h=t.w*c.height/c.width;t._ar=1;buildTexts();fillText()};
 $('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=v;t.h=v*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
 $('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=v;t.w=v*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
@@ -1666,7 +1669,7 @@ $('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{o
   $('rtx').addEventListener('change',()=>{if($('rtx').value==='img'&&!cur().ti){tgt='ti';$('rtf').click();return}up()});
   $('rsx').addEventListener('change',()=>{if($('rsx').value==='img'&&!cur().si){tgt='si';$('rtf').click();return}S.roof=Object.assign({},cur(),{sx:$('rsx').value});if($('rsx').value!=='none'&&!cur().sc)S.roof.sc='#ffffff';if($('rsx').value==='none')S.roof.sc='';buildRoof()});
   $('rtxi').onclick=()=>{tgt='ti';$('rtf').click()};$('rsxi').onclick=()=>{tgt='si';$('rtf').click()};
-  $('rtf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=await new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)}),im=await imgOf(u);if(!im)return badImg(f);const c=fitCv(im,1024);
+  $('rtf').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const c=fitCv(l.im,1024);
     const d=c.toDataURL('image/jpeg',.88),o=cur();S.roof=Object.assign({},o,{t:o.t&&o.t!=='none'?o.t:'flat'},tgt==='ti'?{ti:d,tx:'img'}:{si:d,sx:'img',sc:o.sc||'#ffffff'});buildRoof()}}
 $('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){sel=null;selC=null;selB=null;buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&selT){selT=null;buildTexts()}
   $('hint').textContent=mode==='edit'?'Cliquez un tableau pour le sélectionner · glissez-le pour le déplacer · Suppr pour l’effacer':HINT0;buildWorks();syncPanel()};
@@ -1690,13 +1693,14 @@ function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;
 $('add').onclick=()=>{pend=null;$('f').click()};
-$('f').onchange=async e=>{const files=[...e.target.files];e.target.value='';
-  for(const f of files){const u=await new Promise(r=>{const fr=new FileReader;fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}),
-    im=await imgOf(u);if(!im){badImg(f);continue}const c=fitCv(im,3200);
+$('f').onchange=async e=>{const files=[...e.target.files],rates=[];e.target.value='';
+  for(const f of files){const l=await lireImg(f);if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
     
     const n=works.length,ct=contour(c),pl=pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'',w:60,h:Math.round(60*im.height/im.width),
       wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const e=GE.E[k.wall],fa=e?freeA(k,k.wall,k.a,k.y,e.len/2-.2-hx(k).w):null;if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
-  if(!$('plx').hidden){try{slotAdopt()}catch(_){console.warn('[Galerie3D]',_)}}buildWorks();if(!$('plx').hidden){try{pxFill();pxDraw()}catch(_){console.warn('[Galerie3D]',_)}}};
+  if(!$('plx').hidden){try{slotAdopt()}catch(_){console.warn('[Galerie3D]',_)}}buildWorks();if(!$('plx').hidden){try{pxFill();pxDraw()}catch(_){console.warn('[Galerie3D]',_)}}
+  /* un message remplace le précédent : s'il y a plusieurs fichiers en cause, un seul message les nomme tous */
+  if(rates.length>1)notify(rates.length+' fichiers sur '+files.length+' n’ont pas pu être ajoutés : '+rates.join(', '))};
 /* ===== Pathfinder : opérations booléennes sur polygones simples (plan x,z ; z vers le haut) ===== */
 const PF=(()=>{
 const reg=[];

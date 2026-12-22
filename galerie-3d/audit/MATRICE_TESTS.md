@@ -43,6 +43,7 @@ Commande : `node X.js ../index.html`.
 | Fichier | Contrôles | Domaine |
 |---|---|---|
 | couleurs-barre.js | 15 | Nuancier TSL, couleur courante, barre du haut (meuble, forme, fenêtre), verrous |
+| import-images.js | 12 | Fichiers illisibles : l'import continue, message avec le nom ; œuvres, mur, plinthe, affiche, toit |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
 | fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |
