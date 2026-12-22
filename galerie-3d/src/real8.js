@@ -170,7 +170,7 @@ const PLF={cube:'Cube',cyl:'Cylindre',cylf:'Colonne fine',cyll:'Cylindre large'}
   const set=(k,v)=>{S.roof=Object.assign({},S.roof,{[k]:v});buildRoof();};
   g('hlw').onchange=e=>set('hw',e.target.value);g('hlbs').onchange=e=>set('bs',num(e.target.value,2,12,4.5));g('hlnp').onchange=e=>set('np',Math.round(num(e.target.value,0,8,2)));g('hlcl').onchange=e=>set('cl',num(e.target.value,0,3,1.2));
   g('hlhr').onchange=e=>set('hr',num(e.target.value,0,40,12)/100);g('hlc').onchange=e=>set('hc',e.target.value);g('hlhj').onchange=e=>set('hj',e.target.checked);g('hlti').onchange=e=>set('ti',e.target.checked);
-  const _b=buildRoof;buildRoof=function(){const r=_b.apply(this,arguments);try{sync()}catch(_){}return r};sync()}}
+  TOIT.reglagesHalle=sync;sync()}}
 /* -- 9. Fiche d'une œuvre ouverte : la barre de boutons (menu ☰ et ses icônes) disparaît, elle revient à la fermeture de la fiche -- */
 {const cd=document.getElementById('card');if(cd){const st=document.createElement('style');st.textContent='body.cardon #vm,body.cardon #vui,body.cardon #vl,body.cardon #hp{display:none!important}';document.head.appendChild(st);
   const sync=()=>{const on=!cd.hidden&&getComputedStyle(cd).display!=='none';document.body.classList.toggle('cardon',on);if(on){const vm=document.getElementById('vm');if(vm&&!vm.hidden)vm.hidden=true}};
@@ -485,7 +485,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     /* éclairage */
     const lt=g('rlt')&&g('rlt').closest('.cd2');DS(lt,t!=='none');const lv=R.lt==null?(/^cat/.test(t)?'rail':'none'):R.lt;
     show('rlc',lv!=='none');show('rrc',cl&&(lv==='rail'||lv==='galerie'));show('rlx',lv!=='none')};
-  const _b=buildRoof;buildRoof=function(){const R=S.roof;if(R&&OLD[R.t])S.roof=Object.assign({},R,{t:OLD[R.t]},ROOFPRE[OLD[R.t]]||{});const r=_b.apply(this,arguments);try{rfVis()}catch(e){console.warn('[Galerie3D] réglages toit',e)}return r};
+  TOIT.ancienneForme=()=>{const R=S.roof;if(R&&OLD[R.t])S.roof=Object.assign({},R,{t:OLD[R.t]},ROOFPRE[OLD[R.t]]||{})};TOIT.reglages=()=>rfVis();
   ['rtx','rsx','rlt','rfs','rpm','rfk','rfb'].forEach(id=>{const e=g(id);if(e){e.addEventListener('change',()=>setTimeout(rfVis,0));e.addEventListener('input',()=>setTimeout(rfVis,0))}});
   try{rfVis()}catch(_){}}}
 
@@ -496,7 +496,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   {const o=document.getElementById('rtx');if(o&&!o.querySelector('option[value=bac]')){const q=document.createElement('option');q.value='bac';q.textContent='Bac acier nervuré';o.insertBefore(q,o.options[1]||null)}}
   ROOFPRE.gable=Object.assign({},ROOFPRE.gable,{tx:'bac'});ROOFPRE.shed=Object.assign({},ROOFPRE.shed,{tx:'bac'});
   const DET=['flat','light','glass','gable','shed','truss','gablegl','vault','coffer','lantern'];
-  const _b=buildRoof;buildRoof=function(){const r=_b.apply(this,arguments);try{roofDetails()}catch(e){console.warn('[Galerie3D] détails du toit',e)}return r};
+  TOIT.details=()=>roofDetails();
   let MC={};const mat=(k,f)=>MC[k]||(MC[k]=f());
   function roofDetails(){MC={};const R=Object.assign({t:'none',r:1.5,st:'none',bd:0,by:2.6,bw:11,pm:'solid',rg:0},S.roof||{});if(!GE||!DET.includes(R.t))return;
     let pts=GE.pts;if(S.solid&&GE.H){const a=[].concat(...GE.H),xs=a.map(p=>p[0]),zs=a.map(p=>p[1]);pts=[[Math.min(...xs),Math.min(...zs)],[Math.max(...xs),Math.min(...zs)],[Math.max(...xs),Math.max(...zs)],[Math.min(...xs),Math.max(...zs)]]}
@@ -1531,12 +1531,10 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
    catch(e){if(Array.isArray(nw))try{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(bk.S));Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(bk.SF));
      works=bk.works;chairs=bk.chairs;blocks=bk.blocks;texts=bk.texts;sel=null;rebuildAll();buildWorks();syncPanel()}catch(e2){console.warn('[Galerie3D] retour à l’exposition précédente',e2)}throw e}}}
 /* v190 : toit — les matières créées à chaque reconstruction sans servir (lumière, verrière, ciel, ombre, joints : options désactivées) restaient en mémoire ; on libère celles qu'aucun objet n'utilise, sauf celles gardées en cache */
-{const _br=buildRoof;buildRoof=function(){const before=new Set(scene.materials);const r=_br.apply(this,arguments);
-  try{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.forEach(x=>keep.add(x));else if(o)Object.values(o).forEach(x=>keep.add(x))}catch(_){}};
+TOIT.matieres=before=>{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.forEach(x=>keep.add(x));else if(o)Object.values(o).forEach(x=>keep.add(x))}catch(_){}};
     [typeof WM!=='undefined'&&WM,typeof WFMs!=='undefined'&&WFMs,typeof WGMs!=='undefined'&&WGMs,typeof WAM!=='undefined'&&WAM,typeof IM2!=='undefined'&&IM2,typeof CM!=='undefined'&&CM,typeof NM!=='undefined'&&NM,typeof RZM!=='undefined'&&RZM,typeof CTM!=='undefined'&&CTM,typeof TBM!=='undefined'&&TBM].forEach(add);
     scene.meshes.forEach(m=>{const t=m.material;if(t){keep.add(t);(t.subMaterials||[]).forEach(x=>keep.add(x))}const md=m.metadata;if(md&&typeof md==='object')Object.values(md).forEach(v=>{if(v instanceof BABYLON.Material)keep.add(v)})});
-    scene.materials.filter(m=>!before.has(m)&&!keep.has(m)).forEach(m=>{try{m.dispose(false,true)}catch(_){}})}catch(e){console.warn('[Galerie3D] matières du toit',e)}
-  return r}}
+    scene.materials.filter(m=>!before.has(m)&&!keep.has(m)).forEach(m=>{try{m.dispose(false,true)}catch(_){}})};
 /* Toits adaptés au plan : un toit en pente, une voûte ou des caissons demandent un plan simple (sans mur rentrant, 8 côtés au plus, assez proche d'un rectangle).
    Plafonds plats, verrière et puits de lumière suivent toutes les formes. Renvoie '' si le toit convient, sinon la raison, en clair. */
 function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(aireP(Q)),
@@ -1606,7 +1604,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
     cum+=L});
   function dec1(o){return DC[o]||(DC[o]=dec(o))}
   rive.fin('rive',peint(stC),true);trait.fin('cornière',peint(plat?'#4a4a4c':stC));shade.fin('ombre-haut',ombre);vit.fin('pignon-vitre',verre);men.fin('meneaux',peint(stC));return out}
-/* Finitions du toit : à garder après toutes les surcouches de buildRoof (appelé après chaque buildRoom et à chaque changement de toit).
+/* Finitions du toit : dernière étape de buildRoof (après chaque buildRoom et à chaque changement de toit).
    R5 (audit Babylon) : murs, sol, plinthes, gorges et toit sont reconstruits, jamais déplacés ; leur position est figée et Babylon ne la recalcule plus à chaque image. */
 {const figer=n=>{if(!n.freezeWorldMatrix||n.isDisposed()||n.billboardMode)return;/* halos des lampes : ils se tournent vers la caméra, à ne pas figer */n.freezeWorldMatrix();n.getChildMeshes(false).forEach(figer)};
  /* Avec un toit, chaque ouverture garde 10 cm de mur au-dessus : linteau sur l'ouverture de la pièce ; les fenêtres s'arrêtent 10 cm sous le haut du mur (buildRoom).
@@ -1616,7 +1614,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   const wi=Math.max(0,GE.gapI-1),L=(GE.E[wi]||{}).wl||g.W,Hh=Math.max(.5,h-SKH()),v0=1-.1/Hh,face=new BABYLON.Vector4(0,v0,g.W/L,1),bout=new BABYLON.Vector4(0,v0,.2/L,1),plat=new BABYLON.Vector4(0,0,g.W/L,.2/Hh);
   const b=Box({width:g.W,height:.1,depth:.2,faceUV:[face,face,bout,bout,plat,plat]},'linteau'),n=g.e.n;b.position.set(g.e.m[0]+g.e.d[0]*g.a-n[0]*.1,h-.05,g.e.m[1]+g.e.d[1]*g.a-n[1]*.1);b.rotation.y=Math.atan2(-n[0],-n[1]);
   b.material=wmat(wi);b.isPickable=false;b.receiveShadows=true;room.push(b);lint.push(b)};
- const _br=buildRoof;buildRoof=function(){const r=_br.apply(this,arguments);if(!GE)return r;try{limiterToits()}catch(e){console.warn('[Galerie3D] toits proposés',e)}
+ TOIT.finitions=()=>{if(!GE)return;try{limiterToits()}catch(e){console.warn('[Galerie3D] toits proposés',e)}
   const on=!!(S.roof&&S.roof.t&&S.roof.t!=='none');
-  if(GE.rOn!==on&&(GE.WIN||[]).length){rebuildAll();return r}/* toit mis ou enlevé : le haut des fenêtres change ; la salle refaite rappelle buildRoof */
-  try{linteau(on);[...room,...roofN].forEach(figer)}catch(e){console.warn('[Galerie3D] figer la salle',e)}return r}}
+  if(GE.rOn!==on&&(GE.WIN||[]).length){rebuildAll();return}/* toit mis ou enlevé : le haut des fenêtres change ; la salle refaite rappelle buildRoof */
+  try{linteau(on);[...room,...roofN].forEach(figer)}catch(e){console.warn('[Galerie3D] raccord du toit',e)}}}

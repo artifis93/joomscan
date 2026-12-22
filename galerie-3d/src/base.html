@@ -506,7 +506,18 @@ const ROOFPRE={flat:{r:1.5,c:'#f2f2f0',st:'none',sk:0,lu:0,bd:0},light:{r:1.5,c:
   vault:{r:2.6,c:'#e8e8e6',st:'wood',sc:'#b8893f',by:2.4,bw:10,pm:'glass'},vaultp:{r:2.6,c:'#f0ece4',st:'steel',tx:'wood',by:1.6,bw:9},
   coffer:{r:.6,c:'#c6c9c4',st:'none',tx:'concrete',by:2.4,bw:11,bd:.3,lt:'rail',lc:'#fff0d6'},lantern:{r:2.2,c:'#f6f6f4',st:'white',by:2.6,bw:10}};
 const defStC=R=>R.st==='wood'?'#8a6a49':R.st==='white'?R.c:'#1b1d20';
-function buildRoof(){roofN.forEach(m=>m.dispose(false,true));roofN=[];const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',sk:0,lu:0,bd:0,tx:'plaster',sx:'none',lt:'none',lc:'#f4f8ff',by:2.6,bw:11,pm:'solid',rg:0},S.roof||{});
+/* Toit : une seule fonction, toujours appelée par ce nom ; ses étapes sont ci-dessous, dans l'ordre.
+   Chaque section du logiciel fournit la sienne (TOIT.x = …). Une étape absente est sautée ; une étape en panne est signalée et n'arrête pas les suivantes. */
+var TOIT;
+function buildRoof(){const T=TOIT||{},avant=new Set(scene.materials),etape=(n,...a)=>{try{return T[n]&&T[n](...a)}catch(e){console.warn('[Galerie3D] toit, étape « '+n+' »',e)}};
+  etape('ancienneForme');            /* formes retirées du menu → leur équivalent */
+  if(!etape('detaille'))toitDeBase();/* modèles détaillés (cat*), sinon formes simples */
+  etape('reglagesHalle');            /* panneau : réglages de la halle */
+  etape('reglages');                 /* panneau : réglages utiles à la forme choisie */
+  etape('details');                  /* boulons, tirants, caissons */
+  etape('matieres',avant);           /* libère les matières créées pour rien */
+  etape('finitions')}                /* toits proposés, raccord des murs, linteau, positions figées */
+function toitDeBase(){roofN.forEach(m=>m.dispose(false,true));roofN=[];const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',sk:0,lu:0,bd:0,tx:'plaster',sx:'none',lt:'none',lc:'#f4f8ff',by:2.6,bw:11,pm:'solid',rg:0},S.roof||{});
   /* v96 : le champ en cours de saisie n'est plus réécrit pendant qu'on tape (taper « 0, » effaçait la virgule avant le « 1 ») */
   if($('rft')){const _ae=document.activeElement,$=id=>{const e=document.getElementById(id);return e&&e===_ae?{}:e};$('rft').value=R.t;$('rfr').value=R.r;$('rfc').value=R.c;$('rfs').value=R.st;$('rfk').checked=!!R.sk;$('rfl').checked=!!R.lu;$('rfb').value=R.bd;$('rfsc').value=R.sc||defStC(R);$('rtx').value=R.tx;$('rsx').value=R.sx;$('rlt').value=R.lt;$('rlc').value=R.lc;$('rby').value=R.by;$('rbw').value=R.bw;$('rpm').value=R.pm;$('rrg').value=R.rg;if($('rlo'))$('rlo').checked=R.lt!=='none';if($('rrc'))$('rrc').value=R.rc||window._railC||'#1c1d20';if($('rep'))$('rep').value=R.ep??.3;if(R.lt&&R.lt!=='none')window._lastLt=R.lt}
   if(!GE||R.t==='none')return;

@@ -426,6 +426,15 @@ Elles sont décrites dans TESTS.md.
   Batterie complète : voir l'entrée « Bilan des simplifications ».
 - **Annulation :** `git revert` de ce commit (après les simplifications 2 à 4).
 
+### 22/12/2026 — Simplification 2 : toit, une seule fonction à étapes (plan, étape 4.7)
+- **Avant :** `buildRoof` était remplacée 6 fois par des couches successives,
+  dans 3 fichiers.
+- **Modifié :** une seule `buildRoof` dans `src/base.html`, avec ses 7 étapes
+  écrites dans l'ordre. Chaque section fournit la sienne (`TOIT.x = …`).
+  Une étape en panne est signalée et n'arrête plus les suivantes.
+- **Vérifié :** même comparaison que la simplification 1 : aucune différence.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

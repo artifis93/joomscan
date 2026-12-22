@@ -147,13 +147,14 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
   const yo=rd*.5+.04*k+(.08*k+.02)/2+.03;[[c0-.15,mid],[mid,c1+.15]].forEach(([ca,cb])=>{const ya=rz(ca)+yo,yb=rz(cb)+yo,q=[P3(a0-.15,ca,ya),P3(a1+.15,ca,ya),P3(a1+.15,cb,yb),P3(a0-.15,cb,yb)];const m=ctMesh('roof',[{P:q.map(v=>[v.x,v.y,v.z]),T:[0,1,2,0,2,3],N:[0,-1,0]}],pm,.35);m.isPickable=false;add(m)});
   /* rails de projecteurs le long des cimaises (suspendus sous le bandeau vitré) */
   ctLights(P,E-.3,add,{hang:Math.max(0,CL-.05),off:1.4,pend:1},(x,z)=>rz(sx?z:x),null)}
-{const _brf=buildRoof;buildRoof=function(){if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(false,false)}catch(_){}});roofN=[]}
-  const R=S.roof||{};if(!R.t||!/^cat/.test(R.t))return _brf.apply(this,arguments);
-  S.roof=Object.assign({},R,{t:'none'});try{_brf.apply(this,arguments)}catch(_){}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(_){}
-  roofN.forEach(m=>{try{m.dispose(false,false)}catch(_){}});roofN=[];if(!GE)return;
+TOIT=TOIT||{};
+TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(false,false)}catch(_){}});roofN=[]}
+  const R=S.roof||{};if(!R.t||!/^cat/.test(R.t))return false;
+  S.roof=Object.assign({},R,{t:'none'});try{toitDeBase()}catch(_){}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(_){}
+  roofN.forEach(m=>{try{m.dispose(false,false)}catch(_){}});roofN=[];if(!GE)return true;
   const add=m=>{m.isPickable=false;m.receiveShadows=true;m._ct=1;roofN.push(m);return m};CTL={lt:R.lt==null?'rail':R.lt,lc:/^#[0-9a-f]{6}$/i.test(R.lc||'')?R.lc:'#fff0d6'};
   try{if(R.t==='cathall')ctHalle(R,add);else ctPlafond(R.t==='catoct'?'oct':'sky',add)}catch(e){console.warn('[Galerie3D] toit détaillé',e)}
-  try{sunList()}catch(_){}}}
+  try{sunList()}catch(_){}return true};
 {const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
 ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.cathall={};
 /* application d'un espace du catalogue : toit, sol et banc assortis à l'image */
