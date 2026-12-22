@@ -1162,7 +1162,8 @@ SPC.forEach((s,i)=>{s.no=i+1;s.p=sccw(s.p);s.h=(s.h||[]).map(scw);const per=q=>q
   const xs=s.p.map(q=>q[0]),zs=s.p.map(q=>q[1]);s.dim=Math.round(Math.max(...xs)-Math.min(...xs))+' × '+Math.round(Math.max(...zs)-Math.min(...zs))+' m'});
 const SWC=['#ffffff','#f4f4f2','#e2e2e2','#cfd2d6','#e6dccb','#d9cdb4','#c9d3c3','#b9c4d0','#d8b9b0','#c7a96b','#8e2b25','#5a1e24','#2f4858','#1f3d2b','#6b6f75','#2b2d31'];
 const hx=c=>{const v=parseInt((c||'#eeeeee').slice(1),16);return [v>>16&255,v>>8&255,v&255]};
-function spDraw(cv,s,tint){const W=cv.width,H=cv.height,x=cv.getContext('2d'),C=Math.cos(Math.PI/6),SN=Math.sin(Math.PI/6),WH=s.hh||3,CUT=Math.min(.9,WH*.18),TW=.3,T3=hx(tint||'#f3f3f1'),U=W/480;
+function spDraw(cv,s,tint){vignette(cv,s,tint);spPhoto(cv,s,tint)}/* dessin immédiat, puis image photoréaliste dès qu'elle est prête */
+function vignette(cv,s,tint){const W=cv.width,H=cv.height,x=cv.getContext('2d'),C=Math.cos(Math.PI/6),SN=Math.sin(Math.PI/6),WH=s.hh||3,CUT=Math.min(.9,WH*.18),TW=.3,T3=hx(tint||'#f3f3f1'),U=W/480;
   x.clearRect(0,0,W,H);const pr=(px,pz,py)=>[(px-pz)*C,(px+pz)*SN-py];
   const O=decaleP(s.p,TW);
   const all=[];O.forEach(q=>{all.push(pr(q[0],q[1],0),pr(q[0],q[1],WH))});const X=all.map(q=>q[0]),Y=all.map(q=>q[1]),x0=Math.min(...X),y0=Math.min(...Y),bw=Math.max(...X)-x0,bh=Math.max(...Y)-y0,k=Math.min((W*.88)/bw,(H*.86)/bh),ox=(W-bw*k)/2,oy=(H-bh*k)/2+H*.01;
@@ -1255,11 +1256,13 @@ const card=s=>{const d=document.createElement('div');d.className='cd';d.tabIndex
   d.onclick=()=>sp3Pick(s);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sp3Pick(s)}};d.ondblclick=()=>{sp3Pick(s);sp3Apply()};cards.push({d,cv,s});return d};
 SPC.forEach(s=>$('sp3g').append(card(s)));
 const redraw=()=>{cards.forEach(c=>spDraw(c.cv,c.s,col));const v=$('sp3v');if(v&&cur)spDraw(v,cur,col)};
-function sp3Pick(s){cur=s;cards.forEach(c=>c.d.classList.toggle('on',c.s===s));$('sp3o').disabled=false;const hi=$('sp3h');hi.disabled=false;hi.value=String(s.hh||3).replace('.',',');
+function sp3Pick(s){choisir(s);maquette(s)}
+function choisir(s){cur=s;cards.forEach(c=>c.d.classList.toggle('on',c.s===s));$('sp3o').disabled=false;const hi=$('sp3h');hi.disabled=false;hi.value=String(s.hh||3).replace('.',',');
   $('sp3s').innerHTML='<canvas id="sp3v" width="660" height="412"></canvas><div class="tx"><b>'+esc(s.n)+'</b><span>'+esc(s.d)+'</span><small>≈ '+s.pos+' emplacements pour vos œuvres<br>'+s.m2+' m² au sol · '+s.ml+' m de murs · '+s.dim+'<br>'+(s.win&&s.win.length?s.win.length+' fenêtre(s) · ':'')+(s.roof?'toit '+(s.roof==='lantern'?'à lanterneau':'en verrière')+' · ':'')+'entrée : point bleu</small></div>';spDraw($('sp3v'),s,col)}
 const sw=$('sp3w');{const k=document.createElement('span');k.className='kp on';k.textContent='actuel';k.title='Garder la couleur actuelle des murs';k.onclick=()=>{col=null;[...sw.children].forEach(x=>x.classList.toggle('on',x===k));redraw()};sw.append(k)}
 SWC.slice(0,15).forEach(c=>{const k=document.createElement('span');k.style.background=c;k.title=c;k.onclick=()=>{col=c;[...sw.children].forEach(x=>x.classList.toggle('on',x===k));redraw()};sw.append(k)});
-function sp3Apply(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=s.p.map(q=>q[0]);
+function sp3Apply(){const s=cur;poserEspace();if(s)etapes('espace',s,SPC.indexOf(s))}
+function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=s.p.map(q=>q[0]);
   S.plan=s.p.map(q=>q.slice());S.holes=s.h.length?s.h.map(q=>q.map(v=>v.slice())):null;S.planW=Math.max(...xs)-Math.min(...xs);S.solid=false;S.rm=false;S.rects=null;
   S.door=Object.assign({c:'#d2d5da'},S.door||{},{e:s.door||0,a:0,w:3});S.wh=s.hh||3;S.win=(s.win||[]).filter(w=>w[4]+w[3]<S.wh-.15).map(w=>({e:w[0],a:w[1],w:w[2],hh:w[3],y:w[4],c:'#2a2c30',f:5,li:60}));
   if(!keep)works.forEach(w=>w.wall=-1);else works.forEach(w=>{if(w.wall>=0)w.wall=0});
@@ -1358,11 +1361,10 @@ async function sprOne(s,tint){const eng=sprEngine(),scene=new BABYLON.Scene(eng)
 SPC.forEach(s=>{if(s.hh0===undefined)s.hh0=s.hh||3});
 function spPhoto(cv,s,tint){if(!cv)return;{const ix=SPC.indexOf(s);if(ix>=0&&!tint&&(s.hh||3)===s.hh0&&!SPR.bad){const k2='img|'+ix;cv.__k=k2;const im=new Image();im.onload=()=>{if(cv.__k===k2)cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height)};im.onerror=()=>{SPR.bad=1;if(cv.__k===k2)spPhoto(cv,s,tint)};im.src='sp/sp'+ix+'.jpg';return}}if(typeof BABYLON==='undefined')return;const key=s.n+'|'+(s.hh||3)+'|'+(tint||'');cv.__k=key;cv.classList.add('ld');
   sprRender(s,tint,cv.width>500).then(url=>{if(!url||cv.__k!==key)return;const im=new Image();im.onload=()=>{if(cv.__k!==key)return;const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);cv.classList.remove('ld')};im.src=url})}
-{const _d=spDraw;spDraw=function(cv,s,tint){_d(cv,s,tint);spPhoto(cv,s,tint)}}
 /* v139 : bouton Retour = se placer face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, retour au centre de la salle */
 {const c0=$('ctr');if(c0)c0.onclick=()=>{try{tour(0)}catch(_){}let L=[];try{L=works.filter(k=>k.wall>=0)}catch(_){}if(L.length){try{toWork(L[0]);return}catch(e){console.warn('[Galerie3D] retour',e)}}try{c0.__v134&&c0.__v134()}catch(e){console.warn('[Galerie3D] retour',e)}}}
 /* v138 : maquette 3D raytracée dans « Votre sélection » */
-{const _p=sp3Pick;sp3Pick=function(s){_p(s);const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .tx');if(ix<0||!tx||SPR.bad||s.neutral)return;const im=document.createElement('img');im.alt='Maquette de '+s.n;im.style.cssText='display:block;width:100%;border-radius:6px;margin:10px 0 0;background:#eee';im.onerror=()=>im.remove();im.src='sp/iso'+ix+'.jpg';tx.before(im)}}
+function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .tx');if(ix<0||!tx||SPR.bad||s.neutral)return;const im=document.createElement('img');im.alt='Maquette de '+s.n;im.style.cssText='display:block;width:100%;border-radius:6px;margin:10px 0 0;background:#eee';im.onerror=()=>im.remove();im.src='sp/iso'+ix+'.jpg';tx.before(im)}
 /* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
 {const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll()}catch(e){console.warn('[Galerie3D]',e)}})}}
 }

@@ -552,6 +552,16 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
   si vous annulez plusieurs étapes 7).
 
+### 22/12/2026 — Simplification 7c : espaces, import 3D, socles
+- **Modifié :** `spDraw`, `sp3Pick`, `sp3Apply`, `m3Parse` et la
+  construction du socle (`RZK.pl`) n'ont plus qu'une version chacune.
+- **Vérifié :** 101 états comparés avant / après (rotations et cadre de
+  sélection du plan, titre, panneaux, visite, salle, surfaces, images de mur,
+  socles, import 3D, enregistrement, espaces) : identiques. Meubles
+  (638 cas) et images du rendu (24) identiques aussi sur la version finale.
+- **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
+  si vous annulez plusieurs étapes 7).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
