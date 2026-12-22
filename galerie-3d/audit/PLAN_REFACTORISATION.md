@@ -9,10 +9,12 @@ Audit fait le 21/12/2026.
 | 0 | Faite |
 | 1.1, 1.3, 1.4 | Faites (simplification 1) |
 | 4.3 | Faite, sans le numéro de version du format (à valider avec vous) |
-| 4.5 | Faite pour `pxDraw`, `pxFill`, `setTool`, `pxApply` ; restent `pxRot` et `pxMarquee` |
+| 4.4 | Faite : `saveAs` en une seule version |
+| 4.5 | Faite |
 | 4.7 | Faite : `buildRoof` en une seule fonction à étapes |
-| 4.6 | Faite : tailles, réglages, construction, déplacement, plantes, gorges , rendu général |
-| Autres | À faire |
+| 4.6 | Faite : tailles, réglages, construction, déplacement, plantes, gorges, rendu général |
+| Hors plan | Plus aucune fonction empilée : compléments par `APRES`, `OUVRIR`, `TOIT`, `PXC`, `RZF`, `RZT` |
+| Autres | À faire (1.2, 1.5, 1.6, 2, 3, 4.1, 4.2, 4.8, 4.9, 5 à 7) |
 
 ## Règles communes à toutes les étapes
 
