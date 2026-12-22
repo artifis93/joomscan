@@ -36,7 +36,7 @@ await rouvrir();
 ok('réouverture suivante : la fenêtre revient (toujours pas de fichier)',await fenetre());
 const d0=await p.evaluate(()=>({titre:S.title||'',blocs:blocks.length}));
 await p.click('#g3drn');await pretAuto();await p.waitForTimeout(600);
-const s3=await p.evaluate(async()=>({titre:S.title||'',blocs:blocks.length,fenetre:!!$('g3drec'),sauve:!!(await _autoSave.get())}));
+const s3=await p.evaluate(async()=>({titre:S.title||'',blocs:blocks.length,fenetre:!!$('g3drec'),sauve:((await _autoSave.get())||{dirty:false}).dirty}));/* une sauvegarde périodique a pu suivre : elle doit être marquée « rien à reprendre » */
 ok('« Ignorer » garde l’exposition de départ et efface la sauvegarde',s3.titre===d0.titre&&s3.titre===t0&&s3.blocs===d0.blocs&&!s3.fenetre&&!s3.sauve,{d0,s3});
 await rouvrir();await pretAuto();
 ok('ouverture suivante : plus de fenêtre de reprise',!(await p.$('#g3drec')));

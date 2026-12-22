@@ -662,6 +662,28 @@ Elles sont décrites dans TESTS.md.
 - `T04` était irrégulier : un seul passage réussi depuis l'adaptation, à surveiller.
 - **Non vérifié ici :** Firefox, Safari, appareils réels, vraie carte graphique.
 
+### 22/12/2026 — Sauvegarde automatique : seulement ce qui change (M3)
+- **Origine :** toute l'exposition, images comprises, était réécrite en un seul
+  texte 2,5 s après chaque clic.
+- **Modifié :** `projet()` séparé de `projectText()` (base.html, fichier
+  enregistré inchangé) ; section 29 (real8.js) : chaque image est rangée une
+  seule fois à part, le texte n'en garde que la référence. Images, texte et
+  ménage passent dans une seule transaction.
+- **Défauts trouvés et corrigés en plus :** une sauvegarde demandée pendant une
+  autre était ignorée ; la pastille ne s'allumait qu'après l'écriture.
+- **Compatibilité :** l'ancien format est relu puis converti. À l'inverse, une
+  version plus ancienne de la galerie ne voit pas les nouvelles sauvegardes
+  automatiques. Les fichiers enregistrés ne changent pas.
+- **Mesuré (60 œuvres, 97 Mo) :** blocage de la page 290-350 ms avant, 1 ms
+  après (87 ms la première fois).
+- **Test ajouté :** `sauvegarde-images.js`, 14 contrôles OK, dont navigateur tué
+  pendant l'écriture. `reprise-auto` 11 OK : un contrôle, qui échouait aussi
+  avant selon le moment, vérifie maintenant « rien à reprendre ».
+- **Vérifié aussi :** enregistrer-fichier, fichier-incomplet, fichier-piege,
+  cube-enregistrement, import-images. Batterie complète : à suivre.
+- **Annulation :** `git revert` de ce commit (une sauvegarde automatique au
+  nouveau format ne serait alors plus proposée).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

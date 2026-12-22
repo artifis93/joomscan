@@ -45,6 +45,7 @@ Commande : `node X.js ../index.html`.
 | couleurs-barre.js | 15 | Nuancier TSL, couleur courante, barre du haut (meuble, forme, fenêtre), verrous |
 | import-images.js | 12 | Fichiers illisibles : l'import continue, message avec le nom ; œuvres, mur, plinthe, affiche, toit |
 | miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
+| sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
 | fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |
