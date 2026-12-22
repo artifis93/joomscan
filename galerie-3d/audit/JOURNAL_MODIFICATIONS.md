@@ -529,6 +529,16 @@ Elles sont décrites dans TESTS.md.
   les réglages identiques (effets, ombres, trame, filtrage).
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Simplification 7a : rotation et cadre de sélection du plan (fin de 4.5)
+- **Modifié :** `pxRot` et `pxMarquee` n'ont plus qu'une version ;
+  l'orientation (`pxOri`, `pxNorm`) est écrite une seule fois.
+- **Vérifié :** 101 états comparés avant / après (rotations et cadre de
+  sélection du plan, titre, panneaux, visite, salle, surfaces, images de mur,
+  socles, import 3D, enregistrement, espaces) : identiques. Meubles
+  (638 cas) et images du rendu (24) identiques aussi sur la version finale.
+- **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
+  si vous annulez plusieurs étapes 7).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

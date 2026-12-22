@@ -959,12 +959,10 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     if(c){tip.textContent=(onR?'Tourner : '+nameOf(c)+' (Maj : par 15°)':nameOf(c))+(lk()?' — verrouillé':'');tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+16)+'px';tip.style.display='block';if(PX.tool==='sel')pxc.style.cursor=lk()?'not-allowed':onR?'grab':'move'}else hideTip()});
   pxc.addEventListener('pointerleave',()=>{hideTip();if(F.hov){F.hov=null;pxDraw()}});
   /* rectangle de sélection : formes (inchangé) + meubles dont le centre est dedans + emplacements de tableaux */
-  const _mq=pxMarquee;pxMarquee=function(add,zoomIt){const s=PX.st?{...PX.st}:null,res=_mq.apply(this,arguments);if(zoomIt||!s)return res;
-    const a=wx(Math.min(s.X0,s.X1)),b=wx(Math.max(s.X0,s.X1)),z0=wz(Math.max(s.Y0,s.Y1)),z1=wz(Math.min(s.Y0,s.Y1)),inB=(x,z)=>x>=a&&x<=b&&z>=z0&&z<=z1;
+  PXC.cadre.push((add,inB)=>{
     if(vis()&&typeof chairs!=='undefined'){const inn=chairs.filter(c=>inB(c.x,c.z));F.ms=add?[...new Set([...F.ms,...inn])]:inn}
     if(PX.lv.sl)try{const ss=slotsNow().filter(t=>{const E=GE.E[t.wall];return E&&inB(E.m[0]+E.d[0]*t.a,E.m[1]+E.d[1]*t.a)}).map(t=>({wall:t.wall,a:t.a,y:t.y}));
-      PX.ss=add?[...PX.ss,...ss.filter(z=>!PX.ss.some(q=>skm(q,z)))]:ss}catch(_){}
-    return res};
+      PX.ss=add?[...PX.ss,...ss.filter(z=>!PX.ss.some(q=>skm(q,z)))]:ss}catch(_){}});
   /* clavier : flèches, Suppr, Échap sur les meubles choisis (les formes choisies en même temps sont traitées par le plan) */
   addEventListener('keydown',e=>{F.ms=F.ms.filter(live);if(!F.ms.length||plx().hidden||inField(e)||e.ctrlKey||e.metaKey)return;const k=e.key;
     if(k.startsWith('Arrow')){if(lk()){lkMsg()}else{const s=e.shiftKey?.25:.05;F.ms.forEach(c=>{c.x=rnd(c.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0));c.z=rnd(c.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0));move(c)})}}
@@ -997,7 +995,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     else if((nF&&(nS||nT||nF>1))||(nT&&nS)){const p=[];if(nS)p.push(nS+' forme'+(nS>1?'s':''));if(nF)p.push(nF+' meuble'+(nF>1?'s':''));if(nT)p.push(nT+' emplacement'+(nT>1?'s':''));s=(nF+nS+nT)+' objets choisis';key='m';parts=[p.join(' · ')]}
     else if(nS===1){const q=PX.ms[0],P=shapePoly(q),d=!!(PX.lk.sh||(PX.lk.or&&q.base));s=shName(q);key='s'+S.rects.indexOf(q);
       parts=[{l:'L',v:v2(q.w),u:'m',dis:d,t:'Largeur',set:v=>fire('pxw',v)},{l:'P',v:v2(q.d),u:'m',dis:d,t:'Profondeur',set:v=>fire('pxd',v)},
-        {l:'Orientation',v:String(Math.round(window.pxOri(q)*10)/10).replace('.',','),u:'°',dis:d||q.t==='circle'&&Math.abs(q.w-q.d)<1e-6,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>window.pxSetOri(q,v)},
+        {l:'Orientation',v:String(Math.round(pxOri(q)*10)/10).replace('.',','),u:'°',dis:d||q.t==='circle'&&Math.abs(q.w-q.d)<1e-6,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>window.pxSetOri(q,v)},
         {l:'X',v:v2(q.x),u:'m',dis:d,t:'X du coin bas-gauche',set:v=>fire('pxx',v)},{l:'Z',v:v2(q.z),u:'m',dis:d,t:'Z du coin bas-gauche',set:v=>fire('pxz',v)},
         fmN(polyArea(P))+' m² · '+P.length+' points'+(d?' · verrouillée':'')]}
     else if(nT&&!nS){if(nT===1){const t=PX.ss[0];s='Emplacement de tableau';key='t';parts=['mur '+((t.wall|0)+1)+' · à '+fmN(+t.a||0)+' m du milieu du mur'+(t.y!=null?' · hauteur '+fmN(+t.y)+' m':'')]}else{s=nT+' emplacements de tableaux';key='t';parts=[]}}
@@ -1083,9 +1081,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
    « Options d'arrondi » dans les propriétés (un réglage par coin, chaîne pour les lier) ===== */
 {
   const RAD=Math.PI/180;
-  /* orientation : degrés dans le sens des aiguilles d'une montre sur le plan (comme les meubles) ; un quart de tour q.r+1 = −90° */
-  const ori=q=>q.ang!=null?q.ang:(((4-((q.r|0)%4))%4)*90);window.pxOri=ori;
-  const norm=a=>{a=Math.round(a*10)/10%360;return a<0?a+360:a};
+  const ori=pxOri,norm=pxNorm;
   const ctr=P=>{const b=bboxOf(P);return [(b.x0+b.x1)/2,(b.z0+b.z1)/2]};
   const rotPt=(p,C,cw)=>{const f=-cw*RAD,co=Math.cos(f),si=Math.sin(f),x=p[0]-C[0],z=p[1]-C[1];return [C[0]+x*co-z*si,C[1]+x*si+z*co]};
   
@@ -1095,7 +1091,6 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     else{toPoly(q);setPts(q,shapePoly(q).map(p=>rotPt(p,C,cw)))}
     q.ang=norm(a0+cw)}
   window.pxSetOri=(q,v)=>{if(!q||orLk([q])){orMsg();return}const d=norm(v)-ori(q);if(Math.abs(d)<.05)return;pxSnap();rotQ(q,d);pxApply();try{pxFill()}catch(_){}pxDraw()};
-  const _pr=pxRot;pxRot=function(n){const L=PX.ms.slice(),a=L.map(q=>[ori(q),q.r|0]);const res=_pr.apply(this,arguments);L.forEach((q,i)=>{if((q.r|0)!==a[i][1])q.ang=norm(a[i][0]-90*n)});try{pxFill()}catch(_){}return res};
 
   /* ---------- arrondis : q.cr = rayon par coin (m), q.ck = type par coin ('a' arrondi, 'i' inversé, 'c' chanfrein) ---------- */
   const canRound=q=>q&&!q.base&&q.t!=='circle';

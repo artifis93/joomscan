@@ -1908,8 +1908,8 @@ function pxOrigDraw(c){const O=S.orig;if(!O)return;c.save();
 /* Plan 2D : chaque fonction centrale fait son travail, puis lance les étapes ajoutées par les outils, dans l'ordre du code.
    avant : remet les fenêtres sur leur mur quand le plan a changé. dessin : par-dessus le plan. fiche : panneau de droite. outil : après un changement d'outil.
    Pour ajouter un outil : PXC.dessin.push(()=>{…}), sans remplacer pxDraw. */
-var PXC={avant:[],dessin:[],fiche:[],outil:[]};
-function pxEtapes(n){PXC[n].forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] plan 2D, étape « '+n+' »',e)}})}
+var PXC={avant:[],dessin:[],fiche:[],outil:[],cadre:[]};
+function pxEtapes(n,...a){PXC[n].forEach(f=>{try{f(...a)}catch(e){console.warn('[Galerie3D] plan 2D, étape « '+n+' »',e)}})}
 function pxDraw(){pxEtapes('avant');pxDessin();pxEtapes('dessin')}
 function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!W||!H)return;c.setTransform(d,0,0,d,0,0);c.fillStyle='#a6a6a6';c.fillRect(0,0,W,H);
   /* plan de travail blanc (étend la zone de dessin autour de la pièce) */
@@ -2105,7 +2105,9 @@ function pxAlign(m){if(shLk())return;const L=PX.ms.filter(q=>!q.base),A=S.rects.
     else{const a0=hz?K[0].x:K[0].z,a1=hz?la.x+la.w:la.z+la.d,tot=K.reduce((t,q)=>t+(hz?q.w:q.d),0),gap=(a1-a0-tot)/(K.length-1);let p=a0;K.forEach(q=>{if(hz){q.x=p;p+=q.w+gap}else{q.z=p;p+=q.d+gap}})}}
   else L.forEach(q=>{if(m==='l')q.x=x0;else if(m==='r')q.x=x1-q.w;else if(m==='c')q.x=(x0+x1)/2-q.w/2;else if(m==='t')q.z=z1-q.d;else if(m==='b')q.z=z0;else if(m==='m')q.z=(z0+z1)/2-q.d/2});
   L.forEach(q=>{q.x=rd2(q.x);q.z=rd2(q.z)});pxApply();pxFill();pxDraw()}
-function pxRot(n){if(!PX.ms.length)return;if(orLk(PX.ms)){orMsg();return}pxSnap();PX.ms.forEach(q=>{for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}});pxApply();pxFill();pxDraw()}
+/* orientation d'une forme : degrés dans le sens des aiguilles d'une montre sur le plan (comme les meubles) ; un quart de tour q.r+1 = −90° */
+const pxOri=q=>q.ang!=null?q.ang:(((4-((q.r|0)%4))%4)*90),pxNorm=a=>{a=Math.round(a*10)/10%360;return a<0?a+360:a};
+function pxRot(n){if(!PX.ms.length)return;if(orLk(PX.ms)){orMsg();return}pxSnap();PX.ms.forEach(q=>{const a=pxOri(q);for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}if(n%4)q.ang=pxNorm(a-90*n)});pxApply();pxFill();pxDraw()}
 function pxFlip(ax){if(shLk())return;const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}pxSnap();L.forEach(q=>{if(q.t==='rect'||q.t==='circle')return;toPoly(q);const c=q.P.length;
     q.P=q.P.map(([u,v])=>ax==='h'?[1-u,v]:[u,1-v]).reverse();
     const rm=p=>{const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,s)=>t+pxN(s),0);if(p.wall>=o&&p.wall<o+c){p.wall=o+((c-2-(p.wall-o))%c+c)%c;p.a=-p.a}};wallHolders().forEach(rm)});pxApply();pxFill();pxDraw()}
@@ -2126,7 +2128,7 @@ function doorFromPoint(X,Y){const b=S.rects[0],P=shapePoly(b),n=P.length,gx=wx(X
 function pxMarquee(add,zoomIt){const s=PX.st,X0=Math.min(s.X0,s.X1),X1=Math.max(s.X0,s.X1),Y0=Math.min(s.Y0,s.Y1),Y1=Math.max(s.Y0,s.Y1);
   if(zoomIt){if(X1-X0<6||Y1-Y0<6){zoomAt(1.6,s.X0,s.Y0);return}const w=(X1-X0)/PX.v.ps,h=(Y1-Y0)/PX.v.ps,cx=wx((X0+X1)/2),cz=wz((Y0+Y1)/2);PX.v.ps=Math.max(3,Math.min(400,Math.min(W_()/w,H_()/h)));PX.v.x=cx;PX.v.z=cz;return}
   const a=wx(X0),b=wx(X1),c=wz(Y1),d=wz(Y0),hit=(S.rects||[]).filter(q=>{if(!(q.x<=b&&q.x+q.w>=a&&q.z<=d&&q.z+q.d>=c))return false;if(!q.base)return true;const P=shapePoly(q);return P.some((p,i)=>{const o=P[(i+1)%P.length];for(let k=0;k<=20;k++){const x=p[0]+(o[0]-p[0])*k/20,z=p[1]+(o[1]-p[1])*k/20;if(x>=a&&x<=b&&z>=c&&z<=d)return true}return false})});
-  PX.ms=add?[...new Set([...PX.ms,...hit])]:hit;PX.sel=PX.ms[PX.ms.length-1]||null}
+  PX.ms=add?[...new Set([...PX.ms,...hit])]:hit;PX.sel=PX.ms[PX.ms.length-1]||null;pxEtapes('cadre',add,(x,z)=>x>=a&&x<=b&&z>=c&&z<=d)}
 pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.offsetY;PX.dirty=0;
   if(e.button===1||e.button===2||PX.tool==='hand'||PX.space){PX.mode='pan';PX.st={X,Y,vx:PX.v.x,vz:PX.v.z};pxc.style.cursor='grabbing';return}
   if(e.button!==0)return;
@@ -4233,12 +4235,10 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     if(c){tip.textContent=(onR?'Tourner : '+nameOf(c)+' (Maj : par 15°)':nameOf(c))+(lk()?' — verrouillé':'');tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+16)+'px';tip.style.display='block';if(PX.tool==='sel')pxc.style.cursor=lk()?'not-allowed':onR?'grab':'move'}else hideTip()});
   pxc.addEventListener('pointerleave',()=>{hideTip();if(F.hov){F.hov=null;pxDraw()}});
   /* rectangle de sélection : formes (inchangé) + meubles dont le centre est dedans + emplacements de tableaux */
-  const _mq=pxMarquee;pxMarquee=function(add,zoomIt){const s=PX.st?{...PX.st}:null,res=_mq.apply(this,arguments);if(zoomIt||!s)return res;
-    const a=wx(Math.min(s.X0,s.X1)),b=wx(Math.max(s.X0,s.X1)),z0=wz(Math.max(s.Y0,s.Y1)),z1=wz(Math.min(s.Y0,s.Y1)),inB=(x,z)=>x>=a&&x<=b&&z>=z0&&z<=z1;
+  PXC.cadre.push((add,inB)=>{
     if(vis()&&typeof chairs!=='undefined'){const inn=chairs.filter(c=>inB(c.x,c.z));F.ms=add?[...new Set([...F.ms,...inn])]:inn}
     if(PX.lv.sl)try{const ss=slotsNow().filter(t=>{const E=GE.E[t.wall];return E&&inB(E.m[0]+E.d[0]*t.a,E.m[1]+E.d[1]*t.a)}).map(t=>({wall:t.wall,a:t.a,y:t.y}));
-      PX.ss=add?[...PX.ss,...ss.filter(z=>!PX.ss.some(q=>skm(q,z)))]:ss}catch(_){}
-    return res};
+      PX.ss=add?[...PX.ss,...ss.filter(z=>!PX.ss.some(q=>skm(q,z)))]:ss}catch(_){}});
   /* clavier : flèches, Suppr, Échap sur les meubles choisis (les formes choisies en même temps sont traitées par le plan) */
   addEventListener('keydown',e=>{F.ms=F.ms.filter(live);if(!F.ms.length||plx().hidden||inField(e)||e.ctrlKey||e.metaKey)return;const k=e.key;
     if(k.startsWith('Arrow')){if(lk()){lkMsg()}else{const s=e.shiftKey?.25:.05;F.ms.forEach(c=>{c.x=rnd(c.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0));c.z=rnd(c.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0));move(c)})}}
@@ -4271,7 +4271,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     else if((nF&&(nS||nT||nF>1))||(nT&&nS)){const p=[];if(nS)p.push(nS+' forme'+(nS>1?'s':''));if(nF)p.push(nF+' meuble'+(nF>1?'s':''));if(nT)p.push(nT+' emplacement'+(nT>1?'s':''));s=(nF+nS+nT)+' objets choisis';key='m';parts=[p.join(' · ')]}
     else if(nS===1){const q=PX.ms[0],P=shapePoly(q),d=!!(PX.lk.sh||(PX.lk.or&&q.base));s=shName(q);key='s'+S.rects.indexOf(q);
       parts=[{l:'L',v:v2(q.w),u:'m',dis:d,t:'Largeur',set:v=>fire('pxw',v)},{l:'P',v:v2(q.d),u:'m',dis:d,t:'Profondeur',set:v=>fire('pxd',v)},
-        {l:'Orientation',v:String(Math.round(window.pxOri(q)*10)/10).replace('.',','),u:'°',dis:d||q.t==='circle'&&Math.abs(q.w-q.d)<1e-6,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>window.pxSetOri(q,v)},
+        {l:'Orientation',v:String(Math.round(pxOri(q)*10)/10).replace('.',','),u:'°',dis:d||q.t==='circle'&&Math.abs(q.w-q.d)<1e-6,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>window.pxSetOri(q,v)},
         {l:'X',v:v2(q.x),u:'m',dis:d,t:'X du coin bas-gauche',set:v=>fire('pxx',v)},{l:'Z',v:v2(q.z),u:'m',dis:d,t:'Z du coin bas-gauche',set:v=>fire('pxz',v)},
         fmN(polyArea(P))+' m² · '+P.length+' points'+(d?' · verrouillée':'')]}
     else if(nT&&!nS){if(nT===1){const t=PX.ss[0];s='Emplacement de tableau';key='t';parts=['mur '+((t.wall|0)+1)+' · à '+fmN(+t.a||0)+' m du milieu du mur'+(t.y!=null?' · hauteur '+fmN(+t.y)+' m':'')]}else{s=nT+' emplacements de tableaux';key='t';parts=[]}}
@@ -4357,9 +4357,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
    « Options d'arrondi » dans les propriétés (un réglage par coin, chaîne pour les lier) ===== */
 {
   const RAD=Math.PI/180;
-  /* orientation : degrés dans le sens des aiguilles d'une montre sur le plan (comme les meubles) ; un quart de tour q.r+1 = −90° */
-  const ori=q=>q.ang!=null?q.ang:(((4-((q.r|0)%4))%4)*90);window.pxOri=ori;
-  const norm=a=>{a=Math.round(a*10)/10%360;return a<0?a+360:a};
+  const ori=pxOri,norm=pxNorm;
   const ctr=P=>{const b=bboxOf(P);return [(b.x0+b.x1)/2,(b.z0+b.z1)/2]};
   const rotPt=(p,C,cw)=>{const f=-cw*RAD,co=Math.cos(f),si=Math.sin(f),x=p[0]-C[0],z=p[1]-C[1];return [C[0]+x*co-z*si,C[1]+x*si+z*co]};
   
@@ -4369,7 +4367,6 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     else{toPoly(q);setPts(q,shapePoly(q).map(p=>rotPt(p,C,cw)))}
     q.ang=norm(a0+cw)}
   window.pxSetOri=(q,v)=>{if(!q||orLk([q])){orMsg();return}const d=norm(v)-ori(q);if(Math.abs(d)<.05)return;pxSnap();rotQ(q,d);pxApply();try{pxFill()}catch(_){}pxDraw()};
-  const _pr=pxRot;pxRot=function(n){const L=PX.ms.slice(),a=L.map(q=>[ori(q),q.r|0]);const res=_pr.apply(this,arguments);L.forEach((q,i)=>{if((q.r|0)!==a[i][1])q.ang=norm(a[i][0]-90*n)});try{pxFill()}catch(_){}return res};
 
   /* ---------- arrondis : q.cr = rayon par coin (m), q.ck = type par coin ('a' arrondi, 'i' inversé, 'c' chanfrein) ---------- */
   const canRound=q=>q&&!q.base&&q.t!=='circle';
