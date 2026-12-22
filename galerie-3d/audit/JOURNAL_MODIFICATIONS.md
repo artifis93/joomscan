@@ -501,6 +501,13 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
   si vous annulez plusieurs étapes 4.6).
 
+### 22/12/2026 — Étape 4.6d : déplacement des meubles
+- **Modifié :** `moveChair` ne remplace plus une version précédente ; les
+  meubles à fiche passent par `glisserMeuble`.
+- **Vérifié :** 7 227 déplacements (tous les types, une grille de positions
+  dans et hors de la salle, cubes compris) : positions identiques.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

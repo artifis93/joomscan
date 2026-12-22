@@ -1363,12 +1363,16 @@ function spPhoto(cv,s,tint){if(!cv)return;{const ix=SPC.indexOf(s);if(ix>=0&&!ti
 function selChair(c){selC=c;selB=null;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
 /* Point du sol (y = 0) sous le pointeur : intersection du rayon de la caméra avec le plan du sol */
 function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY,BABYLON.Matrix.Identity(),cam);if(r.direction.y>=-1e-4)return null;const t=-r.origin.y/r.direction.y;if(t>40)return null;return {x:r.origin.x+r.direction.x*t,z:r.origin.z+r.direction.z*t}}
-function moveChair(){const g=groundPt();if(!g||!dragC)return;moved++;/* v145 : un objet est un cube seulement s'il est dans la liste des cubes (le banc cuir a aussi un champ w = liseré chêne, il était pris pour un cube et disparaissait) */const isB=blocks.includes(dragC);
+/* Déplacer l'objet saisi : les meubles à fiche (RZK) glissent par pas de 5 cm sans sortir de la salle ; chaises, tables simples et cubes suivent la règle d'origine */
+function moveChair(){const g=groundPt();if(!g||!dragC)return;moved++;if(RZK&&RZK[dragC.k]&&!blocks.includes(dragC))return glisserMeuble(dragC,g);/* v145 : un objet est un cube seulement s'il est dans la liste des cubes (le banc cuir a aussi un champ w = liseré chêne, il était pris pour un cube et disparaissait) */const isB=blocks.includes(dragC);
   let x=Math.round((g.x+dragOff.x)*10)/10,z=Math.round((g.z+dragOff.z)*10)/10,best=null;
   GE.E.forEach(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(dn>=-.1&&dn<.7&&Math.abs(da)<e.len/2&&(!best||dn<best.dn))best={e,dn,da}});
   if(isB){dragC.x=x;dragC.z=z;dragC._n.position.set(x,dragC.h/200,z);if(dragC._s)dragC._s.position.set(x,.004,z);$('eb_x').value=x;$('eb_z').value=z;return}
   if(best){const e=best.e;x=e.m[0]+e.d[0]*best.da+e.n[0]*.4;z=e.m[1]+e.d[1]*best.da+e.n[1]*.4;dragC.ry=Math.atan2(-e.n[0],-e.n[1])}
   dragC.x=x;dragC.z=z;placeChair(dragC)}
+function glisserMeuble(c,g){const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
+  const D=RZD(c),hw=D[0]/2,hd=D[1]/2,cs=Math.cos(c.ry),sn=Math.sin(c.ry),ok=[[0,0],[hw,hd],[-hw,hd],[hw,-hd],[-hw,-hd]].every(([u,v])=>{try{return inRoom(x+u*cs+v*sn,z-u*sn+v*cs)}catch(_){return true}});
+  if(!ok)return;c.x=x;c.z=z;placeChair(c)}
 const rot=d=>{if(selC){selC.ry+=d;placeChair(selC)}};
 $('rl').onclick=()=>rot(-Math.PI/12);$('rr').onclick=()=>rot(Math.PI/12);
 $('cd').onclick=()=>{chairs=chairs.filter(c=>c!==selC);selC=null;buildChairs();syncPanel()};
@@ -2892,10 +2896,6 @@ function rzBenchK(r,c){const L=c.L||RZC.bk.L,D=c.D||BKD.D,H=c.H||BKD.H,T=c.T||BK
     const st=Box({width:ln,height:.0012,depth:.0013},'rzst');st.parent=r;st.material=bkThread(hex);st.isPickable=false;try{Object.defineProperty(st,'renderOutline',{get:()=>false,set:()=>{}})}catch(_){}st.thinInstanceSetBuffer('matrix',new Float32Array(M),16)}}
 RZK.bk=rzBenchK;
 /* v145 : déplacement des nouveaux objets : suit la souris sans aimantation contre un mur et reste toujours dans la salle */
-{const _mc=moveChair;moveChair=function(){const c=dragC;if(!c||blocks.includes(c)||!(RZK&&RZK[c.k]))return _mc.apply(this,arguments);const g=groundPt();if(!g)return;moved++;
-  const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
-  const D=RZD(c),hw=D[0]/2,hd=D[1]/2,cs=Math.cos(c.ry),sn=Math.sin(c.ry),ok=[[0,0],[hw,hd],[-hw,hd],[hw,-hd],[-hw,-hd]].every(([u,v])=>{try{return inRoom(x+u*cs+v*sn,z-u*sn+v*cs)}catch(_){return true}});
-  if(!ok)return;c.x=x;c.z=z;placeChair(c)}}
 RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
 /* réglages du banc dans la barre de l'objet sélectionné */
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('bkt')){const w=document.createElement('span');w.id='bkop';w.style.cssText='display:contents';
