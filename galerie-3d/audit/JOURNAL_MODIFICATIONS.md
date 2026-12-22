@@ -362,6 +362,18 @@ Elles sont décrites dans TESTS.md.
   `menu-plan` 28, `reprise-auto` 11, `fiche-meubles` 16 : 0 échec.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Hauteur des plinthes réglable
+- **Demandé par vous :** « pouvoir régler manuellement la hauteur des plinthes
+  avec des limites réalistes ».
+- **Modifié :** `src/base.html`. Champ « Hauteur (cm) » dans Murs > Plinthes,
+  de 5 à 30 cm, 10 cm par défaut. Une valeur hors limites est refusée avec un
+  message. Le bas des murs, l'allège des fenêtres et les murs ronds suivent.
+  Enregistré dans le projet (`S.pbh`) ; anciens fichiers : 10 cm, inchangés.
+- **Tests :** nouveau `tests/plinthes.js` 13 OK ; `formes-3d` 21,
+  `rotation-arrondis` 18 : 0 échec.
+- **Annulation :** `git revert` de ce commit (après celui des linteaux et des
+  raccords, qui utilisent la hauteur de plinthe).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
