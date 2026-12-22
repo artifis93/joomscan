@@ -762,12 +762,9 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* la caméra intégrée ne tourne plus « dans le vide » au doigt : la marche ci-dessus la remplace */
   try{const ti=cam.inputs.attached.touch;if(ti){ti.touchAngularSensibility=1e9;ti.touchMoveSensibility=1e9}}catch(_){}
   /* --- scintillement --- */
-  const low=()=>{try{return DEVQ()==='low'||DEV!=='desktop'}catch(_){return false}};
-  if(typeof rzPipe==='function'){const _rp=rzPipe;rzPipe=function(){const r=_rp.apply(this,arguments);try{const p=window._PP;if(p&&low()){const w2=eng.webGLVersion>=2;p.samples=w2?4:1;p.fxaaEnabled=!w2;p.sharpenEnabled=false}}catch(e){console.warn('[Galerie3D] mobile AA',e)}return r};try{rzPipe()}catch(_){}}
-  if(typeof rzCanvases==='function'){const _rc=rzCanvases;rzCanvases=function(){if(low()){try{works.forEach(k=>{const r=k._r;if(r)r.getChildMeshes(true).forEach(m=>{if(/^c\d/.test(m.name)&&m.material&&m.material.bumpTexture){m.material.bumpTexture.dispose();m.material.bumpTexture=null}})})}catch(_){}return}return _rc.apply(this,arguments)}}
   /* textures des tableaux : filtrage anisotrope (bords nets sans fourmillement quand on les voit de biais) */
   const aniso=()=>{try{scene.meshes.forEach(m=>{if(/^c\d/.test(m.name)&&m.material){const t=m.material.albedoTexture;if(t&&t.anisotropicFilteringLevel<8)t.anisotropicFilteringLevel=8}})}catch(_){}};
-  if(typeof buildWorks==='function'){const _bw=buildWorks;buildWorks=function(){const r=_bw.apply(this,arguments);aniso();try{if(low())rzCanvases()}catch(_){}return r};aniso()}
+  OEUV.push(aniso);aniso();
   /* résolution : plus de va-et-vient chaque seconde (source de clignotement) ; on ne change qu'après une baisse ou une hausse durable */
   {const set=eng.setHardwareScalingLevel.bind(eng);let last=performance.now(),cur=eng.getHardwareScalingLevel(),lo=0,hi=0;
     eng.setHardwareScalingLevel=function(v){if(!touchDev())return set(v);const now=performance.now();if(Math.abs(v-cur)<1e-3)return;
@@ -1333,10 +1330,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 /* ===== 37. v187 : lignes fines nettes en 3D (pieds de chaises, cadres, plinthes) — lissage MSAA ×4 + FXAA, sans le filtre
    « netteté » qui accentuait les marches d'escalier ; pleine résolution dès que la caméra s'arrête (la baisse automatique de
    résolution ne joue plus qu'en mouvement) ===== */
-{const fixPP=()=>{try{const p=window._PP;if(!p)return;const w2=eng.webGLVersion>=2;p.samples=w2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false}catch(e){console.warn('[Galerie3D] lissage',e)}};
-  if(typeof rzPipe==='function'){const _rp=rzPipe;rzPipe=function(){const r=_rp.apply(this,arguments);fixPP();return r}}
-  fixPP();setTimeout(fixPP,1500);
-  const FULL=()=>{try{return BASE}catch(_){return 1}};
+{const FULL=()=>{try{return BASE}catch(_){return 1}};
   let lastMv=performance.now(),px=null;
   scene.onBeforeRenderObservable.add(()=>{const c=cam.position,r=cam.rotation,k=[c.x,c.y,c.z,r.x,r.y].map(v=>Math.round(v*1000)).join();if(k!==px){px=k;lastMv=performance.now()}});
   const moving=()=>performance.now()-lastMv<700;window._g3dMoving=moving;

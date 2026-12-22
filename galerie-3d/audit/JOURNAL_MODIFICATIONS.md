@@ -517,6 +517,18 @@ Elles sont décrites dans TESTS.md.
 - **Non comparé avant / après :** modèles 3D importés et textures importées
   dans la fiche d'un meuble.
 
+### 22/12/2026 — Étape 4.6e : réglage général du rendu
+- **Modifié :** `rzPipe` (lissage, 3 versions), `rzCanvases` (trame des
+  tableaux, 2 versions) et `buildWorks` (3 versions) n'ont plus qu'une version
+  chacune. Après l'accrochage des œuvres, les étapes `OEUV` s'exécutent dans
+  l'ordre : trame de toile, puis textures nettes de biais.
+- **Retiré :** réglages de netteté aussitôt annulés par la couche suivante, et
+  une reconstruction du rendu en trop au chargement.
+- **Vérifié :** ordinateur, tablette, téléphone × mode photo oui / non ×
+  4 qualités : 24 images identiques au pixel (sans le grain animé), et tous
+  les réglages identiques (effets, ombres, trame, filtrage).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

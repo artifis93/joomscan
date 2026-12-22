@@ -11,7 +11,7 @@ Audit fait le 21/12/2026.
 | 4.3 | Faite, sans le numéro de version du format (à valider avec vous) |
 | 4.5 | Faite pour `pxDraw`, `pxFill`, `setTool`, `pxApply` ; restent `pxRot` et `pxMarquee` |
 | 4.7 | Faite : `buildRoof` en une seule fonction à étapes |
-| 4.6 | Faite : tailles, réglages, construction, déplacement, plantes, gorges ; reste `rzPipe` (rendu général), à traiter à part |
+| 4.6 | Faite : tailles, réglages, construction, déplacement, plantes, gorges , rendu général |
 | Autres | À faire |
 
 ## Règles communes à toutes les étapes

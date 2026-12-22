@@ -1017,7 +1017,10 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
   for(let i=0;i<n;i++){const a=i*2,b=((i+1)%n)*2;idx.push(a,a+1,b,b,a+1,b+1)}
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();BABYLON.VertexData.ComputeNormals(pos,idx,nm);vd.positions=pos;vd.indices=idx;vd.normals=nm;vd.applyToMesh(m);return m}
 
-function buildWorks(){if(S.ordAuto!==false)autoOrder();
+/* Accrocher toutes les œuvres, puis lancer les étapes ajoutées dans l'ordre : OEUV.push(() => …) */
+var OEUV=[];
+function buildWorks(){accrocher();(OEUV||[]).forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] œuvres',e)}})}
+function accrocher(){if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
   try{Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){console.warn('[Galerie3D] vidéo',e)}delete VT[id];delete VTS[id]}})}catch(_){}
@@ -2694,7 +2697,7 @@ function DEVQ(){let d='desktop';try{d=DEV}catch(_){}return S.q||(d==='phone'?'lo
 function rzPipe(){try{const q=DEVQ(),cams=[cam];
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(_){}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(_){}
   if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;RZ.ao=ao}catch(e){console.warn('[Galerie3D] occlusion',e)}}
-  const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,cams);window._PP=p;p.samples=q==='low'?1:4;p.fxaaEnabled=q==='low';p.sharpenEnabled=true;p.sharpen.edgeAmount=.2;p.sharpen.colorAmount=1;
+  const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,cams);window._PP=p;/* lignes fines nettes : MSAA ×4 (WebGL 2) + FXAA ; pas de filtre de netteté, il accentuait les marches d'escalier */p.samples=eng.webGLVersion>=2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false;
   const ip=p.imageProcessing;
   if(RZ.on){ip.toneMappingEnabled=true;ip.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=S.ex??1.35;ip.contrast=1.18;
     p.bloomEnabled=q!=='low';p.bloomThreshold=1.6;p.bloomWeight=.35;p.bloomKernel=72;p.bloomScale=.5;
@@ -2727,7 +2730,10 @@ function rzGorge(){try{const C=S.cove;if(!C||!C.on||!GE)return;const c=BABYLON.C
 let RZW=null;function rzWeave(){if(RZW)return RZW;const N=128,c=cnv(N,N),x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,N,N);
   for(let i=0;i<N;i+=4){for(let j=0;j<N;j+=4){const o=((i+j)/4)%2;x.fillStyle=o?'#a8a8a8':'#5c5c5c';x.fillRect(i,j,4,2);x.fillStyle=o?'#5c5c5c':'#a8a8a8';x.fillRect(i,j+2,4,2)}}
   RZW=TT(nrm(c,2.2));return RZW}
-function rzCanvases(){try{if(!RZ.on)return;works.forEach(k=>{const r=k._r;if(!r||k.video||k.cont)return;r.getChildMeshes(true).forEach(m=>{if(!/^c\d/.test(m.name)||!m.material||m.material.bumpTexture)return;const t=rzWeave().clone(),aw=k.w/100,ah=k.h/100;t.uScale=aw/.03;t.vScale=ah/.03;m.material.bumpTexture=t;t.level=.22;m.material.onDisposeObservable.addOnce(()=>{try{t.dispose()}catch(_){}})})})}catch(e){console.warn('[Galerie3D] toile',e)}}
+/* trame de toile sur les tableaux ; retirée sur téléphone, tablette et en qualité « low », où elle scintillait */
+const rzLeger=()=>{try{return DEVQ()==='low'||DEV!=='desktop'}catch(_){return false}};
+function rzCanvases(){if(rzLeger()){try{works.forEach(k=>{const r=k._r;if(r)r.getChildMeshes(true).forEach(m=>{if(/^c\d/.test(m.name)&&m.material&&m.material.bumpTexture){m.material.bumpTexture.dispose();m.material.bumpTexture=null}})})}catch(_){}return}
+ try{if(!RZ.on)return;works.forEach(k=>{const r=k._r;if(!r||k.video||k.cont)return;r.getChildMeshes(true).forEach(m=>{if(!/^c\d/.test(m.name)||!m.material||m.material.bumpTexture)return;const t=rzWeave().clone(),aw=k.w/100,ah=k.h/100;t.uScale=aw/.03;t.vScale=ah/.03;m.material.bumpTexture=t;t.level=.22;m.material.onDisposeObservable.addOnce(()=>{try{t.dispose()}catch(_){}})})})}catch(e){console.warn('[Galerie3D] toile',e)}}
 
 /* -- 7. Mobilier et scénographie réalistes : banc capitonné, banc monolithe, socle + sculpture, olivier en pot, potelets à cordon, banque d'accueil, vitrine -- */
 const RZM={};const rzMat=(k,f)=>RZM[k]||(RZM[k]=f());
@@ -2948,7 +2954,7 @@ RZF.push(bkSel);
 /* -- 10. Branchements : chaque reconstruction de la salle, des surfaces, des œuvres ou du projet réapplique le rendu -- */
 {const _br=buildRoom;buildRoom=function(){const r=_br.apply(this,arguments);try{rzCove();rzFloor();setTimeout(rzEnv,80)}catch(e){console.warn('[Galerie3D]',e)}return r}}
 {const _as=applySurf;applySurf=function(k){const r=_as.apply(this,arguments);if(k==='f')try{rzFloor()}catch(_){}return r}}
-{const _bw=buildWorks;buildWorks=function(){const r=_bw.apply(this,arguments);rzCanvases();return r}}
+OEUV.push(rzCanvases);
 {const _sp=syncPanel;syncPanel=function(){const r=_sp.apply(this,arguments);try{rzSel()}catch(_){}return r}}
 OUVRIR.apres.push(()=>rzSet());
 try{rzSet();rzCove();buildChairs();setTimeout(rzEnv,400)}catch(e){console.warn('[Galerie3D] rendu photo',e)}
@@ -4030,12 +4036,9 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* la caméra intégrée ne tourne plus « dans le vide » au doigt : la marche ci-dessus la remplace */
   try{const ti=cam.inputs.attached.touch;if(ti){ti.touchAngularSensibility=1e9;ti.touchMoveSensibility=1e9}}catch(_){}
   /* --- scintillement --- */
-  const low=()=>{try{return DEVQ()==='low'||DEV!=='desktop'}catch(_){return false}};
-  if(typeof rzPipe==='function'){const _rp=rzPipe;rzPipe=function(){const r=_rp.apply(this,arguments);try{const p=window._PP;if(p&&low()){const w2=eng.webGLVersion>=2;p.samples=w2?4:1;p.fxaaEnabled=!w2;p.sharpenEnabled=false}}catch(e){console.warn('[Galerie3D] mobile AA',e)}return r};try{rzPipe()}catch(_){}}
-  if(typeof rzCanvases==='function'){const _rc=rzCanvases;rzCanvases=function(){if(low()){try{works.forEach(k=>{const r=k._r;if(r)r.getChildMeshes(true).forEach(m=>{if(/^c\d/.test(m.name)&&m.material&&m.material.bumpTexture){m.material.bumpTexture.dispose();m.material.bumpTexture=null}})})}catch(_){}return}return _rc.apply(this,arguments)}}
   /* textures des tableaux : filtrage anisotrope (bords nets sans fourmillement quand on les voit de biais) */
   const aniso=()=>{try{scene.meshes.forEach(m=>{if(/^c\d/.test(m.name)&&m.material){const t=m.material.albedoTexture;if(t&&t.anisotropicFilteringLevel<8)t.anisotropicFilteringLevel=8}})}catch(_){}};
-  if(typeof buildWorks==='function'){const _bw=buildWorks;buildWorks=function(){const r=_bw.apply(this,arguments);aniso();try{if(low())rzCanvases()}catch(_){}return r};aniso()}
+  OEUV.push(aniso);aniso();
   /* résolution : plus de va-et-vient chaque seconde (source de clignotement) ; on ne change qu'après une baisse ou une hausse durable */
   {const set=eng.setHardwareScalingLevel.bind(eng);let last=performance.now(),cur=eng.getHardwareScalingLevel(),lo=0,hi=0;
     eng.setHardwareScalingLevel=function(v){if(!touchDev())return set(v);const now=performance.now();if(Math.abs(v-cur)<1e-3)return;
@@ -4601,10 +4604,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 /* ===== 37. v187 : lignes fines nettes en 3D (pieds de chaises, cadres, plinthes) — lissage MSAA ×4 + FXAA, sans le filtre
    « netteté » qui accentuait les marches d'escalier ; pleine résolution dès que la caméra s'arrête (la baisse automatique de
    résolution ne joue plus qu'en mouvement) ===== */
-{const fixPP=()=>{try{const p=window._PP;if(!p)return;const w2=eng.webGLVersion>=2;p.samples=w2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false}catch(e){console.warn('[Galerie3D] lissage',e)}};
-  if(typeof rzPipe==='function'){const _rp=rzPipe;rzPipe=function(){const r=_rp.apply(this,arguments);fixPP();return r}}
-  fixPP();setTimeout(fixPP,1500);
-  const FULL=()=>{try{return BASE}catch(_){return 1}};
+{const FULL=()=>{try{return BASE}catch(_){return 1}};
   let lastMv=performance.now(),px=null;
   scene.onBeforeRenderObservable.add(()=>{const c=cam.position,r=cam.rotation,k=[c.x,c.y,c.z,r.x,r.y].map(v=>Math.round(v*1000)).join();if(k!==px){px=k;lastMv=performance.now()}});
   const moving=()=>performance.now()-lastMv<700;window._g3dMoving=moving;
