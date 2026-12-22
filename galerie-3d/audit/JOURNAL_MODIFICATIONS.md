@@ -632,6 +632,15 @@ Elles sont décrites dans TESTS.md.
 - **Non mesuré :** le gain en images par seconde sur une vraie carte graphique.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Tests `E05` et `T04` : attendre le résultat, pas une durée fixe
+- **Origine :** `E05` (image perso sur un mur) n'attendait que 1,5 s. Mesuré avec
+  la machine chargée : environ 10 s, avant comme après la correction 2. `T04`
+  (tablette) dépend aussi de la vitesse ; il affiche maintenant l'état de la
+  caméra s'il échoue.
+- **Modifié (test seulement) :** `suite.js`.
+- **État :** relances en cours au moment de cet enregistrement ; bilan à suivre.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
