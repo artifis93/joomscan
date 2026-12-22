@@ -63,13 +63,15 @@ Aucun trouvé.
 | 24 tests ciblés | 22 verts du premier coup ; `menu-plan` coupé par surcharge puis vert seul (28 contrôles) ; `couleurs-barre` vert après correction du test sur une copie (F4). Total : 348 contrôles |
 
 **`T04` tablette (viser un tableau) n'est pas fiable ici.** Échecs : 2 sur 6 passages
-complets avec la version actuelle, et 1 sur 1 avec une version d'avant les
+avec la version actuelle, et 1 sur 1 avec une version d'avant les
 simplifications du rendu : celles-ci ne sont donc pas en cause. Le rendu
 logiciel ne donne que 0,5 image par seconde dans cette définition. Dans un des
 passages réussis, la caméra s'est arrêtée avant la fin de son trajet et n'a fini
-de se tourner qu'environ 10 s plus tard. L'état lors d'un échec n'a pas pu être
-relevé : la lenteur est l'explication **probable**, pas prouvée. À contrôler sur
-une vraie tablette.
+de se tourner qu'environ 10 s plus tard. Le code l'explique : un garde-fou
+abandonne la rotation après 5 s et le trajet après 7 s (l. 2027-2028), trop court
+à cette vitesse. L'état lors d'un échec n'a pas pu être relevé : c'est donc
+l'explication **probable** de l'échec, pas une preuve. À contrôler sur une vraie
+tablette.
 
 ## 4. Non vérifié ici
 
