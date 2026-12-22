@@ -586,6 +586,14 @@ Elles sont décrites dans TESTS.md.
   suivante.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Phase 5 : sauvegarde, puis correction 1 (test `couleurs-barre`)
+- **Sauvegarde :** la version de référence est le commit `ebe12a8`, en ligne.
+  L'étiquette Git n'a pas pu être envoyée (refusée par le serveur, erreur 403).
+- **Corrigé (test seulement) :** le test cherchait `window.pxOri`, devenue une
+  constante à l'étape 7a ; il l'appelle maintenant par son nom.
+- **Vérifié :** 15 contrôles OK avec Babylon 6.49.0.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
