@@ -384,6 +384,22 @@ Elles sont décrites dans TESTS.md.
   vitré, voûte, lanterneau et modèles détaillés ; réouverture ; toit enlevé).
 - **Annulation :** `git revert` de ce commit (après celui des raccords).
 
+### 22/12/2026 — Raccord entre les murs et le toit
+- **Demandé par vous :** « une attention particulière au passage des murs vers
+  le toit pour accentuer le réalisme ».
+- **Avant :** sous les toits en pente et la voûte, rien ne fermait l'espace
+  entre le haut du mur et la pente ; le dessus des murs restait nu ; un gros
+  trait noir marquait les plafonds plats.
+- **Modifié :** `src/real8.js`, une fonction `raccord()` pour tous les toits :
+  pignons montés jusqu'à la pente dans la matière du mur, ou vitrés au-dessus
+  d'un bandeau vitré ; rive qui couvre l'épaisseur du mur et déborde de 6 cm ;
+  cornière ou joint fin avec ombre douce à l'intérieur ; poteaux d'angle de la
+  halle. Les deux anciens traits noirs (`real5.js`, `real8.js`) sont retirés.
+- **Tests :** nouveau `tests/raccord-toit.js`, 33 OK : des rayons partis de
+  l'intérieur vérifient qu'aucun jour ne reste, pour 13 toits avec et sans
+  bandeau. La version d'avant échoue à 13 contrôles.
+- **Annulation :** `git revert` de ce commit (après celui des toits proposés).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

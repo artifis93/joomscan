@@ -100,8 +100,6 @@ function ctLantern(q,top,add){const bk=ctBlack(),n=q.P.length,cx=q.cx,cz=q.cz,R0
   const mb=BABYLON.Mesh.MergeMeshes(bars,true,true);if(mb){mb.material=bk;add(mb)}}
 function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode==='oct'?1.1:.75,sk=ctSkies(P,holes,mode),y=h,pl=ctPlaster(),bk=ctBlack(),wm=ctMat('well',()=>{const m=pbr('#f3f2ef',.95);m.environmentIntensity=.6;m.maxSimultaneousLights=12;m.backFaceCulling=false;return m});
   const sl=ctSlab(O,sk.map(s=>s.P),y,y+Tk,pl,wm);sl.forEach(m=>{m.receiveShadows=true;add(m)});
-  /* joint creux noir au raccord mur / plafond */
-  const s=ctArea(P)>0?1:-1;P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)return;const g=Box({width:.022,height:.025,depth:L},'gap');g.position.set((a[0]+b[0])/2-s*dz/L*.006,y-.012,(a[1]+b[1])/2+s*dx/L*.006);g.rotation.y=Math.atan2(dx,dz);g.material=bk;add(g)});
   const gw=ctGlowM();sk.forEach(q=>{const top=y+Tk;ctLantern(q,top,add);
     /* lumière du jour qui descend le long des parois du puits */const n=q.P.length,PP=[],C=[],I=[];q.P.forEach((a,i)=>{const b=q.P[(i+1)%n],cx=q.cx,cz=q.cz,ia=[a[0]+(cx-a[0])*.004,a[1]+(cz-a[1])*.004],ib=[b[0]+(cx-b[0])*.004,b[1]+(cz-b[1])*.004],o=PP.length/3;
       [[ia,top,.5],[ib,top,.5],[ib,y,.04],[ia,y,.04]].forEach(([p,yy,al])=>{PP.push(p[0],yy,p[1]);C.push(1,.99,.97,al)});I.push(o,o+1,o+2,o,o+2,o+3)});
