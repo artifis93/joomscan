@@ -2677,6 +2677,8 @@ function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1),on=RZ.o
   if(!on){if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}fm.environmentIntensity=0;fm.roughness=.4;return}
   if(!RZ.mir){const mr=new BABYLON.MirrorTexture('rzm',{ratio:DEVQ()==='high'?.6:.4},scene,true);mr.mirrorPlane=new BABYLON.Plane(0,-1,0,0);
     mr.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&m!==floor&&m.name!=='gnd'&&m.name!=='dome'&&m.name!=='floor'&&!(m.material&&m.material.alpha<.05)&&!/^(cs|ds|sel|gd|gl[0-9])/.test(m.name);
+    /* seulement ce qui est dans le champ du miroir (le reste serait dessiné hors de l'image) : à ce moment, scene.frustumPlanes est celui de la vue réfléchie */
+    const vus=[];mr.getCustomRenderList=(_,L,n)=>{const F=scene.frustumPlanes;vus.length=0;for(let i=0;i<n;i++){const m=L[i];if(m.alwaysSelectAsActiveMesh||m.isInFrustum(F))vus.push(m)}return vus};
     mr.clearColor=new BABYLON.Color4(1,1,1,1);RZ.mir=mr;fm.reflectionTexture=mr}
   RZ.mir.adaptiveBlurKernel=Math.round(6+(1-Math.min(1,g))*30);RZ.mir.level=1;fm.environmentIntensity=1;fm.roughness=.18;
   const k=.7+g*2.4;fm.reflectionColor=new BABYLON.Color3(k,k,k);fm.useRadianceOverAlpha=false}catch(e){console.warn('[Galerie3D] reflets',e)}}

@@ -620,6 +620,18 @@ Elles sont décrites dans TESTS.md.
   `memoire-3d.js` complété : 15 contrôles OK.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Correction 4 : le miroir du sol ne dessine que son champ (M1)
+- **Origine :** Babylon ne trie pas les objets d'un miroir selon ce qu'il voit.
+- **Modifié :** `rzFloor` (base.html) : `getCustomRenderList` garde les objets
+  présents dans le champ de la vue réfléchie.
+- **Vérifié :** 128 vues (4 toits, 13 modèles de meubles, volumes, œuvres) :
+  miroir **identique au pixel près**, environ 75 % d'objets en moins à y
+  dessiner ; 27 images finales identiques à celles d'avant.
+- **Test ajouté :** `miroir-sol.js`, 10 contrôles ; un mauvais tri volontaire le
+  fait échouer.
+- **Non mesuré :** le gain en images par seconde sur une vraie carte graphique.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

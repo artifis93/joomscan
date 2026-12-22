@@ -92,3 +92,10 @@ seconde ; modèles 3D importés, comparés avant / après.
 
 La phase 4 (sauvegarde) sera une étiquette Git sur la version actuelle, avant le
 premier changement.
+
+## 6. Suivi (phase 5)
+
+Faits le 22/12/2026, détail dans `JOURNAL_MODIFICATIONS.md` : F4 (test), E1
+(import), M2 (textures supprimées), M1 (miroir). Pour M1, les 2 vues qui
+variaient d'elles-mêmes s'expliquent : la galerie ramenait l'inclinaison de la
+caméra entre deux images. Caméra fixée, 128 vues sur 128 sont identiques.
