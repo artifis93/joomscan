@@ -2501,7 +2501,9 @@ const dlNS=()=>DLNS||(DLNS=(async()=>{try{return inViewer()?await window.claude.
 async function dlSave(name,data){const d=await dlNS();if(!d){notify('Enregistrement indisponible dans cet aperçu : ouvrez la galerie dans votre navigateur.');return}
   try{await d.save({filename:name,data});notify('Fichier enregistré : '+name);return true}catch(e){const c=e&&e.code;if(c==='declined')return;notify(c==='rate_limited'?'Une demande d’enregistrement est déjà ouverte, réessayez dans un instant.':c==='host_unavailable'?'Cette application ne peut pas enregistrer de fichier : ouvrez la galerie dans un navigateur.':'Enregistrement impossible ('+(c||'erreur')+').')}}
 setTimeout(()=>{if(inViewer())dlNS()},0);
-async function saveAs(text,def,desc){def=cleanName(lastSaveName&&desc==='Galerie 3D'?lastSaveName:def);
+/* rend vrai si le fichier est écrit ; les étapes « enregistre » ne suivent qu'un enregistrement réussi */
+async function saveAs(text,def,desc){const r=await ecrire(text,def,desc);if(r)etapes('enregistre',text,desc);return r}
+async function ecrire(text,def,desc){def=cleanName(lastSaveName&&desc==='Galerie 3D'?lastSaveName:def);
   if(inViewer()){const v=await askName(def,desc);if(v===null)return;const nm=cleanName(v);if(desc==='Galerie 3D')lastSaveName=nm;return dlSave(nm+'.json',text)}
   if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:def+'.json',types:[{description:desc,accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(text);await w.close();if(desc==='Galerie 3D')lastSaveName=h.name.replace(/\.json$/i,'');return true}catch(e){if(e&&e.name==='AbortError')return}}
   /* v128 : une seule étape : plus de fenêtre « Nom du fichier », le téléchargement part directement */const nm=cleanName(def);if(desc==='Galerie 3D')lastSaveName=nm;

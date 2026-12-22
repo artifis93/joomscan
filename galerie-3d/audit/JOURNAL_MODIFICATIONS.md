@@ -562,6 +562,18 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
   si vous annulez plusieurs étapes 7).
 
+### 22/12/2026 — Simplification 7d : enregistrement (étape 4.4)
+- **Modifié :** `saveAs` n'est plus remplacée ; la pastille « non
+  enregistré » se met à jour par l'étape `APRES.enregistre`, seulement si le
+  fichier a été écrit.
+- **Contrôlé en plus :** enregistrement annulé, réussi, et d'un autre type.
+- **Vérifié :** 101 états comparés avant / après (rotations et cadre de
+  sélection du plan, titre, panneaux, visite, salle, surfaces, images de mur,
+  socles, import 3D, enregistrement, espaces) : identiques. Meubles
+  (638 cas) et images du rendu (24) identiques aussi sur la version finale.
+- **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
+  si vous annulez plusieurs étapes 7).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

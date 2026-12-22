@@ -795,7 +795,7 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tick()});addEventListener('pagehide',()=>tick());
   addEventListener('beforeunload',e=>{if(!ready)return;const t=now();if(t!=null&&fileT!=null&&t!==fileT){tick(false,t);e.preventDefault();e.returnValue='';return ''}});
   /* enregistrement réussi dans un fichier : l'état devient « enregistré » */
-  const _sa=saveAs;saveAs=async function(text,def,desc){const r=await _sa.apply(this,arguments);if(r&&desc==='Galerie 3D'){fileT=text;mark(text);tick(true,text)}return r};
+  APRES.enregistre.push((text,desc)=>{if(desc==='Galerie 3D'){fileT=text;mark(text);tick(true,text)}});
   /* ouvrir un fichier : ce qui est ouvert est déjà sur le disque */
   OUVRIR.apres.push(()=>{if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400)});
   /* au démarrage : proposer de reprendre une exposition non enregistrée */
