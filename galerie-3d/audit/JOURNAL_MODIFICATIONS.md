@@ -454,6 +454,18 @@ Elles sont décrites dans TESTS.md.
   identiques.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Bilan des simplifications : batterie complète sur la version finale
+- **Version testée :** commit `3dc69de` (R3 à R6, plinthes, linteaux, raccords,
+  toits proposés, simplifications 1 à 4).
+- **Résultat :** suite principale 54 / 54 (ordinateur, téléphone, tablette,
+  site publié) ; 24 tests ciblés, 348 contrôles OK, 0 échec.
+- **Non vérifiable ici :** 2 contrôles vidéo (lecteur trop lent sur cette
+  machine). À lancer sur votre Mac : `node video.js ../index.html`.
+- **Non testé :** Firefox et Safari, absents ici : `bash lancer-tests.sh` sur
+  votre Mac.
+- **Méthode :** 2 à 3 tests en parallèle au lieu d'un seul, sans aucun
+  échec dû aux délais.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
