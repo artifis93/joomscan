@@ -508,6 +508,15 @@ Elles sont décrites dans TESTS.md.
   dans et hors de la salle, cubes compris) : positions identiques.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Étape 4.6 : batterie complète sur la version finale
+- **Version testée :** commit `306ae06`.
+- **Résultat :** suite principale 54 / 54 ; 24 tests ciblés, 348 contrôles OK,
+  0 échec.
+- **Non vérifiable ici :** 2 contrôles vidéo (lecteur trop lent sur cette
+  machine), Firefox et Safari. À lancer sur votre Mac.
+- **Non comparé avant / après :** modèles 3D importés et textures importées
+  dans la fiche d'un meuble.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
