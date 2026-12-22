@@ -539,6 +539,19 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
   si vous annulez plusieurs étapes 7).
 
+### 22/12/2026 — Simplification 7b : un seul mécanisme d'étapes
+- **Modifié :** `applySurf`, `buildRoom`, `updTitle`, `syncPanel` et `tour`
+  ne sont plus remplacées par des versions empilées. Les compléments
+  s'ajoutent à la table `APRES` (ex. `APRES.salle.push(…)`). Les tables
+  `MEUB` et `OEUV` y sont réunies. Une étape en erreur est signalée et
+  n'arrête pas les autres.
+- **Vérifié :** 101 états comparés avant / après (rotations et cadre de
+  sélection du plan, titre, panneaux, visite, salle, surfaces, images de mur,
+  socles, import 3D, enregistrement, espaces) : identiques. Meubles
+  (638 cas) et images du rendu (24) identiques aussi sur la version finale.
+- **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
+  si vous annulez plusieurs étapes 7).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

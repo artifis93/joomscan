@@ -471,7 +471,12 @@ function tri(p){const idx=[],V2=p.map((_,i)=>i),cr=(a,b,c)=>(p[b][0]-p[a][0])*(p
 function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>{ps.push(p[0],y,p[1]);uv.push(p[0],p[1])});let idx=T;
   BABYLON.VertexData.ComputeNormals(ps,idx,nm);if(nm[1]<0){idx=[];for(let i=0;i<T.length;i+=3)idx.push(T[i],T[i+2],T[i+1]);BABYLON.VertexData.ComputeNormals(ps,idx,nm)}
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
-function applySurf(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:GE.E[key];if(!isF&&!isD&&!e)return;
+/* Étapes ajoutées après une fonction centrale : une section complète une fonction avec APRES.<nom>.push(…) au lieu de la remplacer.
+   Elles s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. (var : les premiers appels, pendant le chargement, précèdent cette ligne) */
+var APRES={surface:[],salle:[],meubles:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
+function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){console.warn('[Galerie3D] étape « '+n+' »',e)}})}
+function applySurf(key){habiller(key);etapes('surface',key)}
+function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:GE.E[key];if(!isF&&!isD&&!e)return;
   const L=(isF||isD)?0:(e.wl||e.len+.2),sc=isD?(s.z?[.97/s.z,2.1/s.z]:[1,1]):isF?(s.z?[1/s.z,1/s.z]:[1/GE.bw,1/GE.bh]):(s.z?[L/s.z,h/s.z]:[1,1]);
   const T=c=>{const t=typeof c==='string'?new BABYLON.Texture(c,scene):TT(c);t.uScale=sc[0];t.vScale=sc[1];return t};
   m.albedoColor=(isF||isD)?col(s.c):col(s.c).scale(1.27);[m.albedoTexture,m.bumpTexture].forEach(t=>t&&t.dispose());m.albedoTexture=null;m.bumpTexture=null;if(isD){m.metallic=s.t==='metal'?.5:s.t==='none'?.15:0;m.roughness=s.t==='wood'?.55:.4}
@@ -688,7 +693,8 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
 setTimeout(()=>{try{winUI()}catch(e){console.warn('[Galerie3D]',e)}},0);
 /* v100 : un tableau qui chevauche une fenêtre ou un autre tableau est déplacé automatiquement vers la place libre la plus proche */
 function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;works.forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;const e=GE.E[k.wall],lim=e?e.len/2-.2-hx(k).w:-1,fa=e&&lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);mv++});if(mv)buildWorks()}
-function buildRoom(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
+function buildRoom(){salle();etapes('salle')}
+function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;H=h+B;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
   room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(_){}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
   const pts=PL(),n=pts.length,E=[];
@@ -956,9 +962,7 @@ function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,
     if(rd)[0,1,2,3].forEach(k=>{const a=Math.PI/4+k*Math.PI/2;L(Math.cos(a)*W*.32,Math.sin(a)*W*.32)});else[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>L(a*(W/2-.09),b*(D/2-.09)))}
   else{const R=Math.max(.16,Math.min(.32,Math.min(W,D)*.27)),hc=H-T,P=[[0,0],[R,0],[R,.008],[R*.98,.016],[R*.84,.028],[R*.6,.045],[R*.38,.075],[.14,.13],[.065,.21],[.047,.32],[.045,Math.max(.4,hc*.6)],[.045,hc],[0,hc]].map(([x,y])=>V(x,y,0));
     put(MB.CreateLathe('tb',{shape:P,tessellation:56},scene),bM,0,0,0)}}
-/* Construire tous les meubles, puis lancer les étapes ajoutées dans l'ordre : MEUB.push(() => …) */
-var MEUB=[];
-function buildChairs(){meubles();(MEUB||[]).forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] mobilier',e)}})}
+function buildChairs(){meubles();etapes('meubles')}
 function meubles(){chN.forEach(n=>n.dispose());chN=[];
   chairs.forEach(c=>{const r=new BABYLON.TransformNode('ch',scene);c._n=r;chN.push(r);const sg0=BABYLON.MeshBuilder.CreateGround('cs',{width:1.3,height:1.3},scene);sg0.parent=r;sg0.position.y=.004;sg0.isPickable=false;sg0.material=chSh2;if(c.k==='t')sg0.scaling.set((c.tw+.6)/1.3,1,((c.sh==='round'?c.tw:c.td)+.6)/1.3);
     const add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
@@ -988,16 +992,15 @@ function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveText
   if(src){const x=src.getContext('2d');x.globalCompositeOperation='multiply';x.fillStyle=p.c||'#ffffff';x.fillRect(0,0,src.width,src.height);m.emissiveColor=BABYLON.Color3.Black();m.emissiveTexture=TT(src)}
   else m.emissiveColor=BABYLON.Color3.FromHexString(p.c||'#d2d2d2')}
 function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
-function updTitle(){const t=$('ttl');t.innerHTML='<b>'+esc(S.title||'Sans titre')+'</b><span>'+esc([S.artist,S.year].filter(Boolean).join(' · '))+'</span>';document.title=S.title||'Galerie 3D'}
+function updTitle(){titre();etapes('titre')}
+function titre(){const t=$('ttl');t.innerHTML='<b>'+esc(S.title||'Sans titre')+'</b><span>'+esc([S.artist,S.year].filter(Boolean).join(' · '))+'</span>';document.title=S.title||'Galerie 3D'}
 const TX={},mkTex=u=>{const t=new BABYLON.Texture(u,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.anisotropicFilteringLevel=16;return t};
 function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
   c.forEach(([x,y])=>pos.push(x*aw,y*ah,0,x*aw,y*ah,-t));
   for(let i=0;i<n;i++){const a=i*2,b=((i+1)%n)*2;idx.push(a,a+1,b,b,a+1,b+1)}
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();BABYLON.VertexData.ComputeNormals(pos,idx,nm);vd.positions=pos;vd.indices=idx;vd.normals=nm;vd.applyToMesh(m);return m}
 
-/* Accrocher toutes les œuvres, puis lancer les étapes ajoutées dans l'ordre : OEUV.push(() => …) */
-var OEUV=[];
-function buildWorks(){accrocher();(OEUV||[]).forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] œuvres',e)}})}
+function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
@@ -1452,7 +1455,8 @@ function toWork(k,cl){TWs++;curW=k;curCl=!!cl;SETTLE=1;updNav();const E=GE.E[k.w
   /* si la pièce empêche de reculer assez, on élargit le champ de vision pour que l'œuvre tienne entière à l'écran */
   try{const du=d+.3,nt=Math.max(f.H/(2*mg*du),f.W/(2*mg*du*asp));FOVB=(DEV!=='desktop'&&isFinite(nt))?Math.max(1,Math.min(1.45,2*Math.atan(nt))):1;if(!PIN.on)FOVT=FOVB}catch(_){FOVB=1}const vy=isFinite(f.cy)?Math.max(1,Math.min(2.2,f.cy)):1.5,dd=Math.hypot(x-px,z-pz)||1;viewY=vy;viewPitch=isFinite(f.cy)?-Math.atan2(f.cy-vy,dd):0}
 /* v70 : la visite guidée attend que la caméra soit arrivée devant l'œuvre, puis laisse 4 s pour la regarder */
-function tour(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const L=works.filter(k=>k.wall>=0);
+function tour(on){visite(on);etapes('visite')}
+function visite(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const L=works.filter(k=>k.wall>=0);
   if(on&&L.length){tourI=0;const step=()=>{toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((goal||goalYaw!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
 const fsT=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
   try{if(on){ex&&ex.call(d);return}
@@ -1608,7 +1612,8 @@ function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metada
   if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
   const lim=E.len/2-.2-drag.w/200;a=Math.max(-lim,Math.min(lim,a));y=Math.max(.6,Math.min(h-.4,y));
   if(drag.slotc){const c=drag.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}if(works.includes(drag)){const fa=freeA(drag,wi,a,y,lim);if(fa===null)return;a=fa}if(works.includes(drag)&&DX.w!==drag)dxBind(drag);if(DX.c&&DX.w===drag){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}drag.wall=wi;drag.a=a;drag.y=y;place(drag);placeLbl(drag);if(drag.id===sel)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(drag.id===sel)$('e_y').value=Math.round(y*100)}
-function syncPanel(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
+function syncPanel(){panneau();etapes('panneau')}
+function panneau(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
   $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_f').value=k.f;$('e_m').value=k.m;$('e_g').value=k.genre||'';$('e_tr').value=k.tr||0;$('e_sc').value=k.sc||1;$('e_np').checked=!!k.np;$('e_ch').value=k.fc||S.fc;$('e_mh').value=k.mc||'#f5f0e1';$('e_y').value=Math.round(k.y*100);$('e_c').value=k.fc||S.fc;$('e_mc').value=k.mc||'#f5f0e1';$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
 function select(k){if(selT){selT=null;buildTexts()}if(sel!==k.id){sel=k.id;buildWorks()}syncPanel()}
 function del(){const k=cur();if(!k)return;works=works.filter(x=>x!==k);sel=null;buildWorks();syncPanel()}
@@ -2926,10 +2931,10 @@ RZF.push(bkSel);
   b.onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,dd=2.2;const c={id:'c'+Date.now(),k:'bk',x:e.m[0]+e.d[0]*a+e.n[0]*dd,z:e.m[1]+e.d[1]*a+e.n[1]*dd,ry:Math.atan2(-e.n[0],-e.n[1]),v:'noir',f:'noir',t:'grain',w:1,L:1.6,D:BKD.D,H:BKD.H,T:BKD.T};chairs.push(c);buildChairs();try{selChair(c)}catch(_){}};tl.appendChild(b)}}
 
 /* -- 10. Branchements : chaque reconstruction de la salle, des surfaces, des œuvres ou du projet réapplique le rendu -- */
-{const _br=buildRoom;buildRoom=function(){const r=_br.apply(this,arguments);try{rzCove();rzFloor();setTimeout(rzEnv,80)}catch(e){console.warn('[Galerie3D]',e)}return r}}
-{const _as=applySurf;applySurf=function(k){const r=_as.apply(this,arguments);if(k==='f')try{rzFloor()}catch(_){}return r}}
-OEUV.push(rzCanvases);
-{const _sp=syncPanel;syncPanel=function(){const r=_sp.apply(this,arguments);try{rzSel()}catch(_){}return r}}
+APRES.salle.push(()=>{rzCove();rzFloor();setTimeout(rzEnv,80)});
+APRES.surface.push(k=>{if(k==='f')rzFloor()});
+APRES.oeuvres.push(rzCanvases);
+APRES.panneau.push(rzSel);
 OUVRIR.apres.push(()=>rzSet());
 try{rzSet();rzCove();buildChairs();setTimeout(rzEnv,400)}catch(e){console.warn('[Galerie3D] rendu photo',e)}
 {const st=document.createElement('style');st.textContent='#rzop{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;max-width:360px;margin:0 6px}#rzop label{display:flex;gap:6px;align-items:center;font-size:12px}#rzop label[hidden]{display:none}.rzamb .tile{min-height:0!important;padding:9px 4px!important;font-size:12px;line-height:1.2}';document.head.appendChild(st)}

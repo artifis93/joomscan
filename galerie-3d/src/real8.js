@@ -32,7 +32,7 @@ function pgArbre(r,c){const P=PGS[c.v],sz=Math.max(.6,Math.min(4.5,c.sz||P.sz)),
   if(!S.chW||S.chW==='#8a5a45')S.chW='#ffffff';chW.albedoColor=col(S.chW);chM.roughness=.35;chM.albedoColor=col('#141416')}catch(e){console.warn('[Galerie3D] chaise',e)}}
 /* sélection d'un meuble : liseré bleu au sol au lieu du contour 3D (qui produisait des ellipses et des étoiles sous les pots) */
 {const OFF=m=>{try{if(!m._noOL){Object.defineProperty(m,'renderOutline',{get:()=>false,set:()=>{},configurable:true});m._noOL=1}}catch(_){}};
-  const SR={c:undefined,m:null};MEUB.push(()=>{SR.c=undefined;chN.forEach(n=>n.getChildMeshes().forEach(OFF))});const ringM=()=>rzMat('selring',()=>{const m=new BABYLON.StandardMaterial('sr',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.2,.45,1);m.alpha=.9;return m});
+  const SR={c:undefined,m:null};APRES.meubles.push(()=>{SR.c=undefined;chN.forEach(n=>n.getChildMeshes().forEach(OFF))});const ringM=()=>rzMat('selring',()=>{const m=new BABYLON.StandardMaterial('sr',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.2,.45,1);m.alpha=.9;return m});
   scene.onBeforeRenderObservable.add(()=>{const c=(typeof selC!=='undefined')?selC:null;if(c===SR.c&&(!SR.m||!SR.m.isDisposed()))return;SR.c=c;if(SR.m){SR.m.dispose();SR.m=null}if(!c||!c._n||c._n.isDisposed())return;
     let w=.55,d=.55;try{if(RZK&&RZK[c.k]){const D=RZD(c);w=D[0];d=D[1]}else if(c.k==='t'){w=c.tw;d=c.sh==='round'?c.tw:c.td}else if(c.k==='f'){w=.72;d=.8}}catch(_){}w+=.14;d+=.14;const t=.025,P=[];
     [[0,-d/2,w,t],[0,d/2,w,t],[-w/2,0,t,d],[w/2,0,t,d]].forEach(([x,z,a,b])=>{const k=Box({width:a,height:.004,depth:b},'selr');k.position.set(x,.006,z);P.push(k)});const m=BABYLON.Mesh.MergeMeshes(P,true,true);m.parent=c._n;m.material=ringM();m.isPickable=false;SR.m=m})}
@@ -189,7 +189,7 @@ RZF.push(c=>{const l=$('plfl');if(!l)return;const t=c&&c.k==='pl';l.hidden=!t;if
 {const st=document.createElement('style');st.textContent='body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touron #ctr,body.touron #rcb{display:none!important}#vm [data-a=tour].on i{color:#c0392b}';document.head.appendChild(st);
   const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',STOP='<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.8" style="fill:currentColor"/></svg>';
   const sync=()=>{const on=!!tourT;document.body.classList.toggle('touron',on);const b=document.querySelector('#vm [data-a=tour]');if(b){const i=b.querySelector('i');if(i&&i.dataset.s!==String(on)){i.innerHTML=on?STOP:PLAY;i.dataset.s=String(on)}b.classList.toggle('on',on);b.setAttribute('aria-label',tr(on?'stop':'tour'));b.title=tr(on?'stop':'tour')}};
-  const _t=tour;tour=function(){const r=_t.apply(this,arguments);sync();return r};setInterval(sync,500);sync()}
+  APRES.visite.push(sync);setInterval(sync,500);sync()}
 /* -- 13. Positions de caméra interverties : « Retour » (menu) ⇄ bouton de centrage du plan -- */
 {let done=false;const swap=()=>{const c=document.getElementById('ctr');if(!c||typeof c.onclick!=='function'||done&&c.onclick.__sw)return;
   const ctrFn=c.__orig||c.onclick,backFn=menuAct.__orig||menuAct.back;c.__orig=ctrFn;menuAct.__orig=backFn;
@@ -217,7 +217,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   '#paw{display:flex;gap:6px;align-items:center}#paw #pa{flex:1;min-width:0;cursor:pointer}#pae{height:34px;padding:0 10px;border-radius:8px;border:1px solid #cfd3dc;background:#fff;cursor:pointer;white-space:nowrap}';document.head.appendChild(st)}
 /* icône ⓘ à côté du titre : ouvre la présentation */
 {const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
-  const _u=updTitle;updTitle=function(){const r=_u.apply(this,arguments);const b=document.querySelector('#ttl b');if(b&&(S.about||S.aboutH)&&!b.querySelector('.tti')){const x=document.createElement('button');x.type='button';x.className='tti';x.title=tr('about');x.setAttribute('aria-label',tr('about'));x.innerHTML=IC;x.onclick=e=>{e.stopPropagation();menuAct.about()};b.appendChild(x)}return r};
+  APRES.titre.push(()=>{const b=document.querySelector('#ttl b');if(b&&(S.about||S.aboutH)&&!b.querySelector('.tti')){const x=document.createElement('button');x.type='button';x.className='tti';x.title=tr('about');x.setAttribute('aria-label',tr('about'));x.innerHTML=IC;x.onclick=e=>{e.stopPropagation();menuAct.about()};b.appendChild(x)}});
   const _a=menuAct.about;menuAct.about=function(){_a.apply(this,arguments);const p=document.getElementById('ab2p');if(p)p.innerHTML=(S.artist?'<b>'+esc(S.artist)+'</b>'+(S.year?' · '+esc(S.year):'')+'<br>':'')+'<div style="margin-top:.6em">'+aboutHTML()+'</div><small style="color:#777">'+works.filter(k=>k.wall>=0).length+' '+tr('works')+'</small>'};
   try{updTitle()}catch(_){}}
 /* mini traitement de texte */
@@ -740,11 +740,11 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     addEventListener('focus',()=>setTimeout(()=>{if(!fi.files||!fi.files.length)setTimeout(back,600)},300),{once:true});
     fi.click()},true);
   /* proportions de l'image : sans échelle donnée, l'image couvre la hauteur du mur et se répète en largeur sans être déformée */
-  const _as=applySurf;applySurf=function(key){_as.apply(this,arguments);try{const s=sf(key);if(!s||!s.img||s.z||key==='f'||key==='d')return;const e=GE.E[key];if(!e)return;const m=wmat(key),t=m&&m.albedoTexture;if(!t)return;
+  APRES.surface.push(key=>{const s=sf(key);if(!s||!s.img||s.z||key==='f'||key==='d')return;const e=GE.E[key];if(!e)return;const m=wmat(key),t=m&&m.albedoTexture;if(!t)return;
       const L=e.wl||e.len+.2,H=typeof h!=='undefined'?h:3,fit=()=>{const z=t.getSize&&t.getSize();if(!z||!z.width||!z.height)return;const ar=z.width/z.height;t.uScale=Math.max(.05,(L/H)/ar);t.vScale=1;t.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE};
-      if(t.isReady())fit();else t.onLoadObservable.addOnce(fit)}catch(err){console.warn('[Galerie3D] image perso',err)}}}}
+      if(t.isReady())fit();else t.onLoadObservable.addOnce(fit)})}}
 /* ===== 27. v171 : animation d'ouverture — titre de l'exposition à la place de « Galerie 3D » (s'il y en a un) ===== */
-{if(typeof updTitle==='function'){const _ut=updTitle;updTitle=function(){const r=_ut.apply(this,arguments);try{const l=document.getElementById('ldr');if(l&&!l.classList.contains('out')&&window.__ldrTitle)window.__ldrTitle(S.title||'')}catch(_){}return r};try{if(S.title)window.__ldrTitle&&window.__ldrTitle(S.title)}catch(_){}}}
+APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&window.__ldrTitle)window.__ldrTitle(S.title||'')});try{if(S.title)window.__ldrTitle&&window.__ldrTitle(S.title)}catch(_){}
 /* ===== 28. v172 : téléphone / tablette — se déplacer en glissant le doigt n'importe où (haut/bas = avancer/reculer, gauche/droite = tourner),
      et fin du scintillement des cadres (anticrénelage réel, pas de renforcement de netteté, résolution stable, toile sans micro-relief) ===== */
 {const cv=document.getElementById('c');if(cv&&typeof scene!=='undefined'&&!window._tw){window._tw=1;
@@ -764,7 +764,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* --- scintillement --- */
   /* textures des tableaux : filtrage anisotrope (bords nets sans fourmillement quand on les voit de biais) */
   const aniso=()=>{try{scene.meshes.forEach(m=>{if(/^c\d/.test(m.name)&&m.material){const t=m.material.albedoTexture;if(t&&t.anisotropicFilteringLevel<8)t.anisotropicFilteringLevel=8}})}catch(_){}};
-  OEUV.push(aniso);aniso();
+  APRES.oeuvres.push(aniso);aniso();
   /* résolution : plus de va-et-vient chaque seconde (source de clignotement) ; on ne change qu'après une baisse ou une hausse durable */
   {const set=eng.setHardwareScalingLevel.bind(eng);let last=performance.now(),cur=eng.getHardwareScalingLevel(),lo=0,hi=0;
     eng.setHardwareScalingLevel=function(v){if(!touchDev())return set(v);const now=performance.now();if(Math.abs(v-cur)<1e-3)return;
@@ -1423,12 +1423,12 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const applyMo=c=>{const ms=parts(c);ms.forEach(m=>{if(!m.metadata.origMat)m.metadata.origMat=m.material});if(!c.mo)return;
     ['p','s'].forEach(x=>{const o=c.mo[x];if(!o)return;ms.filter(m=>roleOf(m,c)===x).forEach(m=>{const om=m.metadata.origMat;
       if(!o.t||o.t==='orig'){if(o.c)m.material=tint(om,o.c)}else m.material=fmMat(o.c||hexOf(om),o.t,false,o.i,o.s)})})};
-  MEUB.push(()=>chairs.forEach(c=>{try{applyMo(c)}catch(e){console.warn('[Galerie3D] matières meuble',e)}}));
+  APRES.meubles.push(()=>chairs.forEach(c=>{try{applyMo(c)}catch(e){console.warn('[Galerie3D] matières meuble',e)}}));
   /* chaque couleur essayée (glisser le sélecteur) créait une matière et ses textures, gardées pour toujours en cache : après une pause, libérer celles qu'aucun objet n'utilise plus */
   {let pg=0;const purge=()=>{const used=new Set();scene.meshes.forEach(m=>{if(m.material){used.add(m.material);(m.material.subMaterials||[]).forEach(x=>used.add(x))}const o=m.metadata&&m.metadata.origMat;if(o)used.add(o)});
       try{Object.values(RZM).forEach(x=>used.add(x))}catch(_){}
       [TC,TBM].forEach(M=>M.forEach((mt,k)=>{if(used.has(mt))return;M.delete(k);try{if(!mt.isDisposed?.())mt.dispose(false,true)}catch(_){}}))};
-    MEUB.push(()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500)})}
+    APRES.meubles.push(()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500)})}
   /* -- d. la fiche -- */
   const cur=()=>{try{return mode==='edit'&&selC&&selC.k!=='t'&&selC.k!=='f'?selC:null}catch(_){return null}};
   const tabs=()=>[...document.querySelectorAll('#erz>.ptabs>button')];
@@ -1442,7 +1442,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
       const t=o.t||'orig';$e('erz_'+x+'t').value=t;if(document.activeElement!==$e('erz_'+x+'c'))$e('erz_'+x+'c').value=o.c||(om?hexOf(om):'#cccccc');
       $e('erz_'+x+'s').value=o.s||(t==='img'?2:t==='leather'?2.5:6);$e('erz_'+x+'sl').hidden=t==='orig'||t==='none';$e('erz_'+x+'r').hidden=!c.mo||!c.mo[x]})};
   window.pxFicheFill=fill;
-  {const _sp=syncPanel;syncPanel=function(){const r=_sp.apply(this,arguments);try{fill()}catch(e){console.warn('[Galerie3D] fiche meuble',e)}return r}}
+  APRES.panneau.push(fill);
   const upd=(x,fn)=>{const c=cur();if(!c)return;c.mo=c.mo||{};c.mo[x]=c.mo[x]||{};fn(c.mo[x]);buildChairs();try{selChair(c)}catch(_){}};
   ['p','s'].forEach(x=>{const ci=$e('erz_'+x+'c'),ti=$e('erz_'+x+'t'),si=$e('erz_'+x+'s'),fi=$e('erz_'+x+'if');
     ci.addEventListener('input',()=>upd(x,o=>{o.c=ci.value;if(!o.t)o.t='orig'}));
