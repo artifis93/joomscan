@@ -74,7 +74,7 @@ RZK.sf=rzSofa;
   b.onclick=()=>{try{const VT=viewTarget(),e=VT.e,a=VT.a,c={id:'c'+Date.now(),k:'sf',v:'noir',f:'chrome',L:2.2,x:e.m[0]+e.d[0]*a+e.n[0]*2.4,z:e.m[1]+e.d[1]*a+e.n[1]*2.4,ry:Math.atan2(-e.n[0],-e.n[1])};chairs.push(c);buildChairs();try{selChair(c)}catch(_){}}catch(e){console.warn('[Galerie3D] canapé',e)}};if(ref)tl.insertBefore(b,ref);else tl.appendChild(b)}}
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('sfcl')){const w=document.createElement('label');w.id='sfcl';w.innerHTML='Couleur<input id="sfcc" type="color" style="width:2.4em;height:1.6em;padding:0">';s.appendChild(w);
   document.getElementById('sfcc').onchange=e=>{if(selC&&selC.k==='sf'){selC.cc=e.target.value;buildChairs()}};document.getElementById('rzv').addEventListener('change',()=>{if(selC&&selC.k==='sf'){delete selC.cc;buildChairs();rzSel()}})}}
-{const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const c=selC,g=$;if(!g('sfcl'))return;const t=c&&c.k==='sf';g('sfcl').hidden=!t;if(t){g('rzll').hidden=false;g('rzl').value=c.L||RZC.sf.L;g('sfcc').value=c.cc||(RZC.sf.vs[c.v||'noir']||RZC.sf.vs.noir)[0];if(!c.f)g('rzf').value='chrome'}}}
+RZF.push(c=>{const g=$;if(!g('sfcl'))return;const t=c&&c.k==='sf';g('sfcl').hidden=!t;if(t){g('rzll').hidden=false;g('rzl').value=c.L||RZC.sf.L;g('sfcc').value=c.cc||(RZC.sf.vs[c.v||'noir']||RZC.sf.vs.noir)[0];if(!c.f)g('rzf').value='chrome'}});
 /* -- 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, OFF, .babylon — format reconnu automatiquement) -- */
 RZC.pl.vs.import=['#cfcfcf','Forme 3D importée'];
 const M3={},M3L={p:null};
@@ -123,7 +123,7 @@ async function m3Import(files){const c=selC;if(!c||c.k!=='pl')return;files=[...f
    '<label id="m3ml">Matière<select id="m3m">'+Object.entries(M3MAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="m3hl">Hauteur de la forme (m)<input id="m3h" type="number" min="0.1" max="3" step="0.05" style="width:4.5em"></label><label id="m3rl"><button type="button" id="m3r" title="Pivoter la forme de 90° (si elle arrive couchée)">Redresser ⟳</button></label>';s.appendChild(w);
   const g=$;g('m3b').onclick=()=>g('m3f').click();g('m3f').onchange=e=>{const f=e.target.files;if(f&&f.length)m3Import(f).catch(err=>notify('Import impossible : '+err.message));e.target.value=''};
   g('m3m').onchange=e=>{if(selC){selC.mm=e.target.value;buildChairs()}};g('m3h').onchange=e=>{if(selC){selC.mh=Math.max(.1,Math.min(3,+String(e.target.value).replace(',','.')||.6));buildChairs()}};g('m3r').onclick=()=>{if(selC){selC.mrx=((selC.mrx||0)+1)%4;buildChairs()}}}}
-{const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const c=selC,g=$;if(!g('m3bl'))return;const t=c&&c.k==='pl',im=t&&c.v==='import'&&c.mdl;g('m3bl').hidden=!t;['m3ml','m3hl','m3rl'].forEach(i=>g(i).hidden=!im);if(im){g('m3m').value=c.mm||'orig';g('m3h').value=c.mh||.6}}}
+RZF.push(c=>{const g=$;if(!g('m3bl'))return;const t=c&&c.k==='pl',im=t&&c.v==='import'&&c.mdl;g('m3bl').hidden=!t;['m3ml','m3hl','m3rl'].forEach(i=>g(i).hidden=!im);if(im){g('m3m').value=c.mm||'orig';g('m3h').value=c.mh||.6}});
 /* -- 6. Format .3ds (3ds Max / 3D Studio) : objets, couleurs des matières, groupes de lissage -- */
 function m3Parse3ds(buf){const dv=new DataView(buf),N=buf.byteLength,mats={},objs=[];if(N<6||dv.getUint16(0,true)!==0x4D4D)return null;
   const str=o=>{let s='';while(o<N&&dv.getUint8(o)){s+=String.fromCharCode(dv.getUint8(o));o++}return [s,o+1]};
@@ -151,7 +151,7 @@ const PLF={cube:'Cube',cyl:'Cylindre',cylf:'Colonne fine',cyll:'Cylindre large'}
   try{sunList()}catch(_){}}}
 {const h=document.getElementById('rzhl');if(h&&!document.getElementById('plfl')){const l=document.createElement('label');l.id='plfl';l.hidden=true;l.innerHTML='Forme du socle<select id="plf">'+Object.entries(PLF).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select>';h.after(l);
   document.getElementById('plf').onchange=e=>{if(selC&&selC.k==='pl'){selC.pf=e.target.value;buildChairs();try{selChair(selC)}catch(_){}}}}}
-{const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const l=document.getElementById('plfl');if(!l)return;const t=selC&&selC.k==='pl';l.hidden=!t;if(t)document.getElementById('plf').value=selC.pf||'cube'}}
+RZF.push(c=>{const l=$('plfl');if(!l)return;const t=c&&c.k==='pl';l.hidden=!t;if(t)$('plf').value=c.pf||'cube'});
 /* -- 8. Grande halle : structure métallique paramétrable (profilés, portiques, pannes, goussets, bandeau vitré, couleur) -- */
 {const sel=document.getElementById('rft'),lb=sel&&sel.closest('label');if(lb&&!document.getElementById('hlop')){const d=document.createElement('div');d.id='hlop';d.hidden=true;d.style.cssText='display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0;padding:8px;border:1px solid rgba(0,0,0,.1);border-radius:8px';
   d.innerHTML='<b style="width:100%;font-size:12px">Structure de la halle</b>'+
@@ -383,7 +383,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   /* réglage « Style » dans la barre de l'objet */
   {const s=document.getElementById('rzop');if(s&&!document.getElementById('sfstl')){const w=document.createElement('label');w.id='sfstl';w.hidden=true;w.innerHTML='Style<select id="sfst">'+Object.entries(SFS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>';s.insertBefore(w,s.firstChild);
     document.getElementById('sfst').onchange=e=>{if(selC&&selC.k==='sf'){selC.st=e.target.value;buildChairs();try{selChair(selC)}catch(_){}}}}}
-  {const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const g=document.getElementById('sfstl'),t=selC&&selC.k==='sf';if(g){g.hidden=!t;if(t)document.getElementById('sfst').value=selC.st||'box'}}}
+  RZF.push(c=>{const g=$('sfstl'),t=c&&c.k==='sf';if(g){g.hidden=!t;if(t)$('sfst').value=c.st||'box'}});
   /* une tuile par style */
   window.SF_TILES=[['box','noir','chrome','<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v6H3zM5 17v2M19 17v2"/>'],['lounge','beige','noir','<path d="M3 15h18v3H3zM5 15v-4h14v4M3 18v-5h2M21 18v-5h-2M7 13l2-1"/>'],['scandi','gris','chene','<path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6H4zM6 12h12M6 15l-1 4M18 15l1 4"/>'],
     ['modu','beige','noir','<path d="M3 12h6v6H3zM9 12h6v6H9zM15 12h6v6h-6zM4 12V8h4v4M10 12V8h4v4M16 12V8h4v4"/>'],['angle','gris','noir','<path d="M3 7h18v5H3zM3 12h12v4H3zM15 12h6v8h-6zM3 16v2"/>'],['cube','noir','chrome','<path d="M5 10h14v6H5zM3 9h2v7H3zM19 9h2v7h-2zM3 18h18M4 18v2M20 18v2"/>']];
@@ -1403,8 +1403,6 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     box(r,c,L,.03,D,0,H-.015,0,tp);box(r,c,L-.5,.06,.03,0,H-.06,D/2-.16,fm);box(r,c,L-.5,.06,.03,0,H-.06,-(D/2-.16),fm);
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>leg(r,c,V(a*(L/2-.26),H-.03,b*(D/2-.17)),V(a*(L/2-.1),.006,b*(D/2-.07)),.045,.026,fm))}
   RZK.lf=lounge;RZK.ct=shellChair;RZK.tv=canteen;RZK.tb=woodTable;
-  /* longueur réglable pour les deux tables */
-  if(typeof rzSel==='function'){const _s=rzSel;rzSel=function(){const r=_s.apply(this,arguments);try{const c=selC;if(c&&(c.k==='tv'||c.k==='tb')){document.getElementById('rzll').hidden=false}}catch(_){}return r}}
   /* tuiles d'ajout dans l'onglet Mobilier (familles « assises » et « tables ») */
   const ICO={lf:'<path d="M4 20V8h16v12M4 14h16M7 14l2-6h7l1 6M4 20h16"/>',ct:'<path d="M8 4h8l-1 7H9zM7 11h10M8 11l-2 9M16 11l2 9M10 11l-1 9M14 11l1 9"/>',tv:'<path d="M2 9h20M4 9v11M20 9v11M4 12h16"/>',tb:'<path d="M2 9h20M5 9l-2 11M19 9l2 11M7 9l1 3h8l1-3"/>'};
   const NMT={lf:'Fauteuil lounge',ct:'Chaise coque',tv:'Table réfectoire',tb:'Table bois'};

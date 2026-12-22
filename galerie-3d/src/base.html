@@ -2823,10 +2823,13 @@ function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
   ec.insertBefore(s,document.getElementById('cd'));const g=$,rb=()=>{buildChairs();try{selC&&selC._n&&selC._n.getChildMeshes().forEach(m=>{m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01})}catch(_){}};
   g('rzv').onchange=e=>{if(selC){selC.v=e.target.value;rb()}};g('rzf').onchange=e=>{if(selC){selC.f=e.target.value;rb()}};
   g('rzl').onchange=e=>{if(selC){selC.L=Math.max(.8,Math.min(4,+String(e.target.value).replace(',','.')||1.6));rb()}};g('rzh').onchange=e=>{if(selC){selC.ph=Math.max(.3,Math.min(1.4,+String(e.target.value).replace(',','.')||1));rb()}}}}
-function rzSel(){const s=document.getElementById('rzop');if(!s)return;const c=selC,K=c&&RZC[c.k];s.hidden=!K;if(!K)return;const g=$;
+/* Réglages du meuble sélectionné : champs communs, puis ceux de chaque type (RZF.push(c => …)) */
+const RZF=[];
+function rzSel(){rzChamps();RZF.forEach(f=>{try{f(selC)}catch(e){console.warn('[Galerie3D] réglages du meuble',e)}})}
+function rzChamps(){const s=document.getElementById('rzop');if(!s)return;const c=selC,K=c&&RZC[c.k];s.hidden=!K;if(!K)return;const g=$;
   g('rzv').innerHTML=Object.entries(K.vs).map(([k,v])=>`<option value="${k}">${v[1]}</option>`).join('');g('rzv').value=c.v||K.v;
   g('rzfl').hidden=!K.fr;if(K.fr){g('rzf').innerHTML=Object.entries(K.fr).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');g('rzf').value=c.f||(c.k==='po'?'laiton':'chrome')}
-  g('rzll').hidden=!['bn','bm','po','dk'].includes(c.k);g('rzl').value=c.L||K.L;g('rzhl').hidden=c.k!=='pl';g('rzh').value=c.ph||1}
+  g('rzll').hidden=!['bn','bm','po','dk','tv','tb'].includes(c.k);g('rzl').value=c.L||K.L;g('rzhl').hidden=c.k!=='pl';g('rzh').value=c.ph||1}
 /* tuiles d'ajout dans l'onglet Mobilier */
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('rzab')){const ico={bn:'<rect x="3" y="9" width="18" height="5" rx="2"/><path d="M5 14v5M19 14v5M8 11.5h.01M12 11.5h.01M16 11.5h.01"/>',bm:'<path d="M3 9h18v4H3zM5 13v6M19 13v6"/>',pl:'<path d="M8 21V11h8v10M7 21h10"/><circle cx="12" cy="7" r="3"/>',tr:'<path d="M8 21h8l1-6H7zM12 15V9"/><circle cx="12" cy="6" r="4"/>',po:'<path d="M5 21V7M19 21V7M3 21h4M17 21h4M5 8q7 6 14 0"/>',dk:'<path d="M3 9h18v11H3zM3 12h18M15 4h4v5"/>',vt:'<path d="M6 11h12v10H6zM7 3h10v8H7z"/>'},
   nm={bn:'Banc capitonné',bm:'Banc design',pl:'Socle + sculpture',tr:'Plante en pot',po:'Potelets à cordon',dk:'Banque d\'accueil',vt:'Vitrine'};
@@ -2904,7 +2907,7 @@ RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
   const _v=g('rzv').onchange;g('rzv').onchange=e=>{const c=K();if(c)delete c.cc;_v&&_v(e);bkSel()}}}
 function bkSel(){const c=selC,on=!!(c&&c.k==='bk'),g=$;if(!g('bkop'))return;['bkdl','bkhl','bkel','bktl','bkcl','bkwl'].forEach(id=>g(id).hidden=!on);if(!on)return;
   g('rzll').hidden=false;g('rzl').value=c.L||RZC.bk.L;g('bkd').value=c.D||BKD.D;g('bkh').value=c.H||BKD.H;g('bke').value=Math.round((c.T||BKD.T)*100);g('bkt').value=c.t||'grain';const hx=bkHex(c);g('bkc').value=hx;g('bkcx').textContent=hx;g('bkw').checked=c.w!==0;if(!c.f)g('rzf').value='noir'}
-{const _s=rzSel;rzSel=function(){_s.apply(this,arguments);try{bkSel()}catch(e){console.warn('[Galerie3D] banc',e)}}}
+RZF.push(bkSel);
 /* tuile d'ajout */
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('bkab')){const b=document.createElement('button');b.className='tile';b.id='bkab';b.title='Ajouter : Banc cuir contemporain';
   b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="4" rx="1.6"/><path d="M3 12h18M3.5 13v7M20.5 13v7M3.5 19h0M3.5 13h0"/></svg><span>Banc cuir</span>';
