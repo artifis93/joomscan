@@ -1,6 +1,6 @@
 // Batterie de tests complète de la Galerie 3D — usage : node suite.js <chemin new.html> <profil: desktop|tablet|phone|visitor> [urlVisiteur]
 const PW=require('playwright'),{devices}=PW;const NAV=process.env.NAVIGATEUR||'chromium';const fs=require('fs'),path=require('path');
-const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
+const {BJS}=require('./outils');/* vérifie aussi la version du moteur */
 const QA=__dirname,HTML=path.resolve(process.argv[2]),PROF=process.argv[3]||'desktop',VURL=process.argv[4];
 const R=[];let errs=[];
 const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';try{const r=await fn();det=r===undefined?'':String(r);if(/^ECHEC/.test(det))st='ECHEC'}catch(e){st='ECHEC';det=String(e.message||e).split('\n')[0].slice(0,220)}

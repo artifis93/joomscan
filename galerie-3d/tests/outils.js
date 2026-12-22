@@ -21,6 +21,9 @@
 //   charger         false : ne pas ouvrir la galerie (le test appelle p.goto lui-même)
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
+/* les tests n'ont de valeur qu'avec le moteur que charge la galerie */
+const VERSION='6.49.0';
+if(!BJS.includes('"'+VERSION+'"')){console.error('ÉCHEC version de Babylon.js : les tests exigent la '+VERSION+', celle de la galerie. Lancer : npm install babylonjs@'+VERSION);process.exit(1)}
 
 /* une ligne de bilan par contrôle ; un échec rend le code de sortie non nul */
 const ok=(n,c,x)=>{if(!c)process.exitCode=1;console.log((c?'OK  ':'ÉCHEC ')+n+(x!==undefined?' → '+JSON.stringify(x):''))};

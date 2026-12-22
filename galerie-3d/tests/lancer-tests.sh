@@ -14,7 +14,7 @@ log "Système : $(uname -sm) · Node $(node -v)"
 if [ -z "$SANS_INSTALL" ]; then
   [ -f package.json ] || npm init -y >/dev/null
   log "--- Installation de Playwright et du moteur 3D (une seule fois, quelques minutes) ---"
-  npm install --no-audit --no-fund playwright babylonjs 2>&1 | tail -2
+  npm install --no-audit --no-fund playwright babylonjs@6.49.0 2>&1 | tail -2
   npx playwright install chromium firefox webkit 2>&1 | tail -3
 fi
 NAVS="${NAVS:-chromium firefox webkit}"

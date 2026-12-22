@@ -574,6 +574,18 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
   si vous annulez plusieurs étapes 7).
 
+### 22/12/2026 — Outillage de test : Babylon 6.49.0 exigé
+- **Problème trouvé :** les tests installaient la dernière version de Babylon
+  (9.40), pas la 6.49.0 que charge la galerie. **Tous les bilans de tests et
+  mesures antérieurs à cette entrée ont été obtenus avec la 9.40.** La galerie
+  elle-même n'est pas concernée.
+- **Modifié (tests seulement) :** `lancer-tests.sh` installe `babylonjs@6.49.0` ;
+  `outils.js` et `suite.js` refusent de tourner avec une autre version.
+- **Vérifié avec la 6.49.0, avant / après simplifications :** 101 états, 638 cas
+  de meubles et 24 images : identiques. Batterie complète : voir l'entrée
+  suivante.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
