@@ -6,6 +6,7 @@
 // l'opération plusieurs fois et on recompte : les nombres doivent être égaux.
 // Même contrôle pour les écouteurs d'événements de window et document.
 // Les 2 derniers cycles se font gorges lumineuses allumées (correction R2).
+// Dernier contrôle : une ouverture construit les œuvres une seule fois (R3).
 // La taille du tas JavaScript est seulement affichée : elle varie avec le
 // ramasse-miettes et ne prouve rien à elle seule.
 const {ok,ouvrir}=require('./outils');const fs=require('fs'),path=require('path');
@@ -38,5 +39,12 @@ for(const [nom,fn,n] of ops){
   for(let i=0;i<n;i++){await p.evaluate(fn);await p.waitForTimeout(400)}
   await p.waitForTimeout(1500);const c=await compter();const e=ecart(a,c);
   ok(nom+' ×'+n+' : mêmes nombres d’objets 3D et d’écouteurs',e.length===0,e.length?e:a)}
+// R3 (audit Babylon F3) : une ouverture d'exposition construit les œuvres une seule fois
+// (avant : deux fois ; les images des œuvres étaient créées puis détruites aussitôt)
+{const r=await p.evaluate(async()=>{const nt=new Set();let rt=0,n=0;const bw=buildWorks;buildWorks=function(){n++;return bw.apply(this,arguments)};
+  const o1=scene.onNewTextureAddedObservable.add(t=>{if(/buildWorks/.test(new Error().stack))nt.add(t)}),o2=scene.onTextureRemovedObservable.add(t=>{if(nt.has(t))rt++});
+  try{loadProject(JSON.parse(projectText()));await new Promise(z=>setTimeout(z,2500))}finally{buildWorks=bw;scene.onNewTextureAddedObservable.remove(o1);scene.onTextureRemovedObservable.remove(o2)}
+  return {constructionsDesOeuvres:n,imagesDesOeuvres:nt.size,detruitesAussitot:rt}});
+ ok('1 ouverture = les œuvres construites une fois, aucune image d’œuvre jetée',r.constructionsDesOeuvres===1&&r.detruitesAussitot===0&&r.imagesDesOeuvres>0,r)}
 const tas1=await tas();console.log('info tas JavaScript : '+tas0+' Mo au départ, '+tas1+' Mo à la fin');
 ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();

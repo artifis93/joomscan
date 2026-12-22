@@ -306,6 +306,22 @@ Elles sont décrites dans TESTS.md.
     tablette. À fiabiliser plus tard (étape tests seule, à autoriser).
 - **Annulation :** `git revert` de ce commit (indépendant de R1).
 
+### 22/12/2026 — R3 : une ouverture construit les œuvres une seule fois (audit Babylon F3)
+- **Autorisé par vous :** « J'autorise R3 à R6 ».
+- **Modifié :** `src/base.html`, `loadProject()` : la sélection est vidée
+  avant `rebuildAll()`, qui construit déjà les œuvres. Le second vidage des
+  textures et le second `buildWorks()` sont retirés. `index.html` reconstruit.
+- **Tests :** `tests/memoire-3d.js` + 1 contrôle (nombre de constructions des
+  œuvres et images jetées pendant une ouverture).
+  - Version d'avant : échec (2 constructions, 12 images dont 6 jetées).
+  - Version corrigée : 1 construction, 6 images, 0 jetée ; reste du test OK.
+  - Ouverture et enregistrement : `fichier-incomplet`, `fichier-piege`,
+    `reprise-auto`, `cube-enregistrement`, `enregistrer-fichier`, `video` :
+    0 échec (2 contrôles vidéo non vérifiables ici, inchangé).
+- **Vu en passant, non corrigé :** le toit est lui aussi construit deux fois
+  à l'ouverture (2 textures jetées). Coût faible, hors de F3.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
