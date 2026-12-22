@@ -349,6 +349,19 @@ Elles sont décrites dans TESTS.md.
     `mobilier-2d` 11/11.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — R6 : rendu ralenti quand rien ne bouge (audit Babylon)
+- **Autorisé par vous :** « J'autorise R3 à R6 ».
+- **Modifié :** `src/base.html`, boucle de rendu. Après 2 s sans geste, sans
+  déplacement, sans animation ni vidéo en lecture, l'image n'est refaite que
+  4 fois par seconde et le grain est figé. Le moindre geste relance tout de
+  suite le rendu normal. `index.html` reconstruit.
+- **But :** moins de batterie et de chaleur sur téléphone et tablette.
+- **Tests :** nouveau `tests/rendu-repos.js`, 8 contrôles OK (17,4 → 4 images
+  par seconde au repos ici). La version d'avant échoue à 3 contrôles.
+  Régression : `video` 13, `lissage-3d` 6, `formes-3d` 21, `memoire-3d` 14,
+  `menu-plan` 28, `reprise-auto` 11, `fiche-meubles` 16 : 0 échec.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
