@@ -115,7 +115,8 @@ function pgPot(r,c,k,ps){const A=pgAcc(),B=pgAcc(),add=(acc,mat)=>{const m=pgMes
   const pb=BABYLON.MeshBuilder.CreateSphere('rzb',{diameter:.022,segments:5},scene);pb.parent=r;pb.material=rzMat('pebble',()=>rzP('#9c968c',.65,0));pb.metadata={chair:c};const R=rzRand((c.seed||1)+7),M=[],q=new BABYLON.Quaternion();
   for(let i=0;i<Math.round(ri*ri*900);i++){const a=R()*6.283,rr=Math.sqrt(R())*ri*.95,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(k==='cube'||k==='corten'){if(Math.abs(x)>ri||Math.abs(z)>ri)continue}const s=.6+R()*.9;BABYLON.Quaternion.FromEulerAnglesToRef(R()*3,R()*3,R()*3,q);M.push(...BABYLON.Matrix.Compose(V(s*1.3,s*.6,s),q,V(x,top+.006,z)).m)}
   pb.thinInstanceSetBuffer('matrix',new Float32Array(M),16);return {top,ri,H}}
-function rzPlant(r,c){const sp=PGS[c.v]?c.v:'olivier',P=PGS[sp],sz=Math.max(.4,Math.min(4.5,c.sz||P.sz)),pk=c.pot||P.pot;
+/* olivier et ficus : arbre détaillé (pgArbre) ; les autres : pgPlant. Un ancien fichier sans modèle garde l'olivier d'origine (rzTree). */
+function rzPlant(r,c){if(c.v==='olivier'||c.v==='ficus')return pgArbre(r,c);const sp=PGS[c.v]?c.v:'olivier',P=PGS[sp],sz=Math.max(.4,Math.min(4.5,c.sz||P.sz)),pk=c.pot||P.pot;
   if(sp==='olivier'||sp==='ficus'){const t=new BABYLON.TransformNode('pg',scene);t.parent=r;const f=sz/P.sz;t.scaling.set(f,f,f);rzTree(t,c);if(pk!=='beton0'){t.getChildMeshes().slice(0,2).forEach(m=>m.dispose());const pot=new BABYLON.TransformNode('pg',scene);pot.parent=r;const q=pgPot(pot,c,pk,1);pot.scaling.y=.58*f/q.top}t.getChildMeshes().forEach(m=>m.metadata={chair:c});return}
   const ps=Math.max(.7,Math.min(1.35,.55+sz*.2)),q=pgPot(r,c,pk,ps),H=Math.max(.3,sz-q.top);pgPlant(r,c,q.top,q.ri,H)}
 RZC.tr.vs=Object.fromEntries(Object.entries(PGS).map(([k,v])=>[k,[k==='elastica'?'#3a1420':'#4f7d44',v.n]]));RZC.tr.v='strelitzia';RZK.tr=rzPlant;
@@ -123,7 +124,7 @@ RZT.tr=c=>{const P=PGS[c.v]||PGS.olivier,sz=c.sz||P.sz,w=Math.max(.6,P.w*sz*(c.v
 /* réglages : pot et taille de la plante sélectionnée */
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('pgpot')){const w=document.createElement('span');w.id='pgop';w.style.cssText='display:contents';
   w.innerHTML='<label id="pgpl">Pot<select id="pgpot">'+Object.entries(PGP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="pgsl">Hauteur (m)<input id="pgsz" type="range" min="0.5" max="4" step="0.05" style="width:7em"><output id="pgso" style="min-width:3em"></output></label>';s.appendChild(w);
-  const g=$,rb=()=>{buildChairs();try{selC&&selC._n&&selC._n.getChildMeshes().forEach(m=>{m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01})}catch(_){}};
+  const g=$,rb=buildChairs;
   g('pgpot').onchange=e=>{if(selC&&selC.k==='tr'){selC.pot=e.target.value;rb()}};g('pgsz').oninput=e=>{g('pgso').textContent=(+e.target.value).toFixed(2).replace('.',',')+' m'};g('pgsz').onchange=e=>{if(selC&&selC.k==='tr'){selC.sz=+e.target.value;rb()}};
   g('rzv').addEventListener('change',()=>{if(selC&&selC.k==='tr'){const P=PGS[selC.v];if(P){selC.sz=P.sz;selC.pot=P.pot;rb();rzSel()}}})}}
 RZF.push(c=>{const t=c&&c.k==='tr',g=$;if(!g('pgpl'))return;g('pgpl').hidden=!t;g('pgsl').hidden=!t;if(t){const P=PGS[c.v]||PGS.olivier;g('pgpot').value=c.pot||P.pot;g('pgsz').value=c.sz||P.sz;g('pgso').textContent=(+(c.sz||P.sz)).toFixed(2).replace('.',',')+' m';

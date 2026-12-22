@@ -956,7 +956,10 @@ function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,
     if(rd)[0,1,2,3].forEach(k=>{const a=Math.PI/4+k*Math.PI/2;L(Math.cos(a)*W*.32,Math.sin(a)*W*.32)});else[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b])=>L(a*(W/2-.09),b*(D/2-.09)))}
   else{const R=Math.max(.16,Math.min(.32,Math.min(W,D)*.27)),hc=H-T,P=[[0,0],[R,0],[R,.008],[R*.98,.016],[R*.84,.028],[R*.6,.045],[R*.38,.075],[.14,.13],[.065,.21],[.047,.32],[.045,Math.max(.4,hc*.6)],[.045,hc],[0,hc]].map(([x,y])=>V(x,y,0));
     put(MB.CreateLathe('tb',{shape:P,tessellation:56},scene),bM,0,0,0)}}
-function buildChairs(){chN.forEach(n=>n.dispose());chN=[];
+/* Construire tous les meubles, puis lancer les étapes ajoutées dans l'ordre : MEUB.push(() => …) */
+var MEUB=[];
+function buildChairs(){meubles();(MEUB||[]).forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] mobilier',e)}})}
+function meubles(){chN.forEach(n=>n.dispose());chN=[];
   chairs.forEach(c=>{const r=new BABYLON.TransformNode('ch',scene);c._n=r;chN.push(r);const sg0=BABYLON.MeshBuilder.CreateGround('cs',{width:1.3,height:1.3},scene);sg0.parent=r;sg0.position.y=.004;sg0.isPickable=false;sg0.material=chSh2;if(c.k==='t')sg0.scaling.set((c.tw+.6)/1.3,1,((c.sh==='round'?c.tw:c.td)+.6)/1.3);
     const add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
     if(RZK&&RZK[c.k])RZK[c.k](r,c);else if(c.k==='t')table(r,c);else if(c.k==='f')fauteuil(r,c);else{add(plate(.44,.40,.025,.08),chW,0,.43,0);const b=add(plate(.38,.22,.016,.05),chW,0,0,0);{const p0=V(0,.4,.215),p1=V(0,.8,.255),u=p1.subtract(p0).normalize(),f=BABYLON.Vector3.Cross(u,V(1,0,0));b.rotationQuaternion=BABYLON.Quaternion.RotationQuaternionFromAxis(V(1,0,0),f,u);b.position=p0.add(p1.subtract(p0).scale(.8)).add(f.scale(.013))}
@@ -2674,7 +2677,8 @@ function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe)
   const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);RZ.probe.position.set((Math.min(...xs)+Math.max(...xs))/2,Math.min(1.7,h*.55),(Math.min(...zs)+Math.max(...zs))/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){console.warn('[Galerie3D] environnement',e)}}
 
 /* -- 5. Gorges lumineuses : bandeau LED caché au plafond qui lave le haut des murs -- */
-function rzCove(){try{const C=S.cove;if(!C||!C.on||!GE)return;const c=BABYLON.Color3.FromHexString(C.c||'#ffd6a0'),I=Math.max(.1,Math.min(1.5,C.i??.9)),dh=Math.min(1.6,h*.45);
+function rzCove(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(_){}});const n0=room.length;rzGorge();RZ.cv=room.slice(n0)}/* libère l'ancienne gorge lumineuse avant de la refaire */
+function rzGorge(){try{const C=S.cove;if(!C||!C.on||!GE)return;const c=BABYLON.Color3.FromHexString(C.c||'#ffd6a0'),I=Math.max(.1,Math.min(1.5,C.i??.9)),dh=Math.min(1.6,h*.45);
   /* R2 : un seul matériau des gorges, réutilisé (avant : un de plus perdu à chaque reconstruction) */const mat=RZ.cvM&&scene.materials.includes(RZ.cvM)?RZ.cvM:(RZ.cvM=new BABYLON.StandardMaterial('rzcv',scene));mat.diffuseColor=mat.specularColor=BABYLON.Color3.Black();mat.emissiveColor=c;mat.disableLighting=true;mat.backFaceCulling=false;mat.zOffset=-3;mat.alphaMode=BABYLON.Engine.ALPHA_ADD;
   const led=new BABYLON.StandardMaterial('rzled',scene);led.disableLighting=true;led.emissiveColor=new BABYLON.Color3(c.r*3+1.5,c.g*3+1.5,c.b*3+1.5);
   const slot=pbr('#e9e7e3',.9);slot.environmentIntensity=0;
@@ -2820,7 +2824,7 @@ function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
   const cv=()=>{S.cove={on:g('rzcv').checked?1:0,c:g('rzcc').value,i:+g('rzci').value/100};rzCove()};g('rzcv').onchange=cv;g('rzcc').oninput=cv;g('rzci').onchange=cv}}
 /* réglages de l'objet sélectionné : variante, structure, longueur */
 {const ec=document.getElementById('ec');if(ec&&!document.getElementById('rzv')){const s=document.createElement('span');s.id='rzop';s.hidden=true;s.innerHTML='<label>Modèle<select id="rzv"></select></label><label id="rzfl">Structure<select id="rzf"></select></label><label id="rzll">Longueur (m)<input id="rzl" type="number" min="0.8" max="4" step="0.1" style="width:4.5em"></label><label id="rzhl">Hauteur du socle (m)<input id="rzh" type="number" min="0.3" max="1.4" step="0.05" style="width:4.5em"></label>';
-  ec.insertBefore(s,document.getElementById('cd'));const g=$,rb=()=>{buildChairs();try{selC&&selC._n&&selC._n.getChildMeshes().forEach(m=>{m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01})}catch(_){}};
+  ec.insertBefore(s,document.getElementById('cd'));const g=$,rb=buildChairs;
   g('rzv').onchange=e=>{if(selC){selC.v=e.target.value;rb()}};g('rzf').onchange=e=>{if(selC){selC.f=e.target.value;rb()}};
   g('rzl').onchange=e=>{if(selC){selC.L=Math.max(.8,Math.min(4,+String(e.target.value).replace(',','.')||1.6));rb()}};g('rzh').onchange=e=>{if(selC){selC.ph=Math.max(.3,Math.min(1.4,+String(e.target.value).replace(',','.')||1));rb()}}}}
 /* Réglages du meuble sélectionné : champs communs, puis ceux de chaque type (RZF.push(c => …)) */
@@ -2897,7 +2901,7 @@ RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('bkt')){const w=document.createElement('span');w.id='bkop';w.style.cssText='display:contents';
   w.innerHTML='<label id="bkdl">Profondeur (m)<input id="bkd" type="number" min="0.3" max="0.8" step="0.01" style="width:4.5em"></label><label id="bkhl">Hauteur d\'assise (m)<input id="bkh" type="number" min="0.35" max="0.65" step="0.01" style="width:4.5em"></label><label id="bkel">Épaisseur du coussin (cm)<input id="bke" type="number" min="3" max="15" step="1" style="width:4em"></label>'+
    '<label id="bktl">Revêtement<select id="bkt">'+Object.entries(BK_T).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="bkcl">Couleur libre<input id="bkc" type="color"><code id="bkcx" style="font-size:11px"></code></label><label id="bkwl">Liseré chêne<input id="bkw" type="checkbox"></label>';
-  s.appendChild(w);const g=$,rb=()=>{buildChairs();try{selC&&selC._n&&selC._n.getChildMeshes().forEach(m=>{m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01})}catch(_){}},K=()=>selC&&selC.k==='bk'?selC:null,num=(v,a,b,d)=>{const x=+String(v).replace(',','.');return isFinite(x)&&x>0?Math.max(a,Math.min(b,x)):d};
+  s.appendChild(w);const g=$,rb=buildChairs,K=()=>selC&&selC.k==='bk'?selC:null,num=(v,a,b,d)=>{const x=+String(v).replace(',','.');return isFinite(x)&&x>0?Math.max(a,Math.min(b,x)):d};
   g('bkd').onchange=e=>{const c=K();if(c){c.D=num(e.target.value,.3,.8,BKD.D);rb()}};
   g('bkh').onchange=e=>{const c=K();if(c){c.H=num(e.target.value,.35,.65,BKD.H);rb()}};
   g('bke').onchange=e=>{const c=K();if(c){c.T=num(e.target.value,3,15,9)/100;rb()}};
@@ -2919,7 +2923,6 @@ RZF.push(bkSel);
 {const _bw=buildWorks;buildWorks=function(){const r=_bw.apply(this,arguments);rzCanvases();return r}}
 {const _sp=syncPanel;syncPanel=function(){const r=_sp.apply(this,arguments);try{rzSel()}catch(_){}return r}}
 OUVRIR.apres.push(()=>rzSet());
-{const _rc=rzCove;rzCove=function(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(_){}});const n0=room.length;_rc();RZ.cv=room.slice(n0)}}
 try{rzSet();rzCove();buildChairs();setTimeout(rzEnv,400)}catch(e){console.warn('[Galerie3D] rendu photo',e)}
 {const st=document.createElement('style');st.textContent='#rzop{display:inline-flex;flex-wrap:wrap;gap:4px 12px;align-items:center;max-width:360px;margin:0 6px}#rzop label{display:flex;gap:6px;align-items:center;font-size:12px}#rzop label[hidden]{display:none}.rzamb .tile{min-height:0!important;padding:9px 4px!important;font-size:12px;line-height:1.2}';document.head.appendChild(st)}
 </script>

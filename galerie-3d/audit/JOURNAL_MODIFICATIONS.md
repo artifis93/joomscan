@@ -488,6 +488,19 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
   si vous annulez plusieurs étapes 4.6).
 
+### 22/12/2026 — Étape 4.6c : construction des meubles
+- **Modifié :** `buildChairs` (4 versions) construit, puis lance les étapes
+  `MEUB` : liseré de sélection, matières de la fiche, nettoyage des matières
+  inutilisées. `rzPlant` et `rzCove` : une seule version chacune.
+- **Retiré :** 3 copies d'un contour bleu en 3D déjà neutralisé (remplacé
+  depuis longtemps par le liseré au sol).
+- **Vérifié :** 638 cas de meubles (modèles, structures, longueurs, pots,
+  tailles, socles, revêtements, matières de la fiche) soit 5 949 pièces
+  comparées avant / après : formes, matières, textures complètes et champs de
+  la fiche identiques. Le contrôle détecte un écart de rugosité de 0,01.
+- **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
+  si vous annulez plusieurs étapes 4.6).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

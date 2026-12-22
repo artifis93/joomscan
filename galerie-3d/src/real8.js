@@ -25,15 +25,14 @@ function pgTree(r,c,top,rIn,H){const R=rzRand(c.seed||(c.seed=(Math.random()*1e9
   pgMesh(S,r,c,rzMat(O?'oBark':'fBark',()=>{const q=rzP(O?'#8a8072':'#9a8d7a',.92,0);const B=rzN(256,5,4,1,O?10:30);q.albedoTexture=TT(gry(256,B,O?95:140,O?205:215),1,1);q.albedoColor=col(O?'#b8ad9c':'#c2b8a6');q.bumpTexture=TT(nrm(gry(256,B,0,255),O?3:1.2),1,1);q.bumpTexture.level=O?1:.5;q.maxSimultaneousLights=12;return q}));
   pgMesh(TW,r,c,rzMat(O?'oTwig':'fTwig',()=>rzP(O?'#6f6a5a':'#6e6a50',.8,0)));
   const lm=pgTreeLeafMesh(r,c,O?'olivier':'ficus');if(lm&&M.length){lm.thinInstanceSetBuffer('matrix',new Float32Array(M),16);lm.thinInstanceSetBuffer('color',new Float32Array(COL),4);lm.thinInstanceRefreshBoundingInfo&&lm.thinInstanceRefreshBoundingInfo()}}
-{const _rp=rzPlant;rzPlant=function(r,c){const sp=c.v==='olivier'||c.v==='ficus';if(!sp)return _rp(r,c);const P=PGS[c.v],sz=Math.max(.6,Math.min(4.5,c.sz||P.sz)),pk=c.pot||P.pot,ps=Math.max(.7,Math.min(1.35,.55+sz*.2)),q=pgPot(r,c,pk,ps);pgTree(r,c,q.top,q.ri,Math.max(.4,sz-q.top))};RZK.tr=rzPlant}
+function pgArbre(r,c){const P=PGS[c.v],sz=Math.max(.6,Math.min(4.5,c.sz||P.sz)),pk=c.pot||P.pot,ps=Math.max(.7,Math.min(1.35,.55+sz*.2)),q=pgPot(r,c,pk,ps);pgTree(r,c,q.top,q.ri,Math.max(.4,sz-q.top))}
 /* -- 2. Chaises : contreplaqué de chêne naturel (veinage marqué, cernes, finition mate satinée) -- */
 {try{const S2=1024,G=rzN(S2,5,2,1,30),N=rzN(S2,3,10),F=rzN(S2,2,3,1,4),cv=toC(S2,i=>{const x=i%S2,ring=.5+.5*Math.sin((x/S2)*90+G[i]*22+F[i]*10),f=.8+.22*G[i]+.06*N[i]-.1*Math.pow(ring,6);return [rzClamp(206*f),rzClamp(170*f),rzClamp(124*f)]});
   chW.albedoTexture=TT(cv,1,1);chW.bumpTexture=TT(nrm(toC(S2,i=>{const x=i%S2,v=128+60*Math.sin((x/S2)*90+G[i]*22+F[i]*10)+30*N[i];return [v,v,v]}),.8),1,1);chW.bumpTexture.level=.25;chW.roughness=.58;chW.metallic=0;chW.environmentIntensity=.6;chW.clearCoat.isEnabled=false;chW.specularIntensity=.6;
   if(!S.chW||S.chW==='#8a5a45')S.chW='#ffffff';chW.albedoColor=col(S.chW);chM.roughness=.35;chM.albedoColor=col('#141416')}catch(e){console.warn('[Galerie3D] chaise',e)}}
 /* sélection d'un meuble : liseré bleu au sol au lieu du contour 3D (qui produisait des ellipses et des étoiles sous les pots) */
 {const OFF=m=>{try{if(!m._noOL){Object.defineProperty(m,'renderOutline',{get:()=>false,set:()=>{},configurable:true});m._noOL=1}}catch(_){}};
-  const _bc=buildChairs;buildChairs=function(){const r=_bc.apply(this,arguments);try{chN.forEach(n=>n.getChildMeshes().forEach(OFF))}catch(_){}SR.c=undefined;return r};
-  const SR={c:undefined,m:null};const ringM=()=>rzMat('selring',()=>{const m=new BABYLON.StandardMaterial('sr',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.2,.45,1);m.alpha=.9;return m});
+  const SR={c:undefined,m:null};MEUB.push(()=>{SR.c=undefined;chN.forEach(n=>n.getChildMeshes().forEach(OFF))});const ringM=()=>rzMat('selring',()=>{const m=new BABYLON.StandardMaterial('sr',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.2,.45,1);m.alpha=.9;return m});
   scene.onBeforeRenderObservable.add(()=>{const c=(typeof selC!=='undefined')?selC:null;if(c===SR.c&&(!SR.m||!SR.m.isDisposed()))return;SR.c=c;if(SR.m){SR.m.dispose();SR.m=null}if(!c||!c._n||c._n.isDisposed())return;
     let w=.55,d=.55;try{if(RZK&&RZK[c.k]){const D=RZD(c);w=D[0];d=D[1]}else if(c.k==='t'){w=c.tw;d=c.sh==='round'?c.tw:c.td}else if(c.k==='f'){w=.72;d=.8}}catch(_){}w+=.14;d+=.14;const t=.025,P=[];
     [[0,-d/2,w,t],[0,d/2,w,t],[-w/2,0,t,d],[w/2,0,t,d]].forEach(([x,z,a,b])=>{const k=Box({width:a,height:.004,depth:b},'selr');k.position.set(x,.006,z);P.push(k)});const m=BABYLON.Mesh.MergeMeshes(P,true,true);m.parent=c._n;m.material=ringM();m.isPickable=false;SR.m=m})}
@@ -1435,12 +1434,12 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const applyMo=c=>{const ms=parts(c);ms.forEach(m=>{if(!m.metadata.origMat)m.metadata.origMat=m.material});if(!c.mo)return;
     ['p','s'].forEach(x=>{const o=c.mo[x];if(!o)return;ms.filter(m=>roleOf(m,c)===x).forEach(m=>{const om=m.metadata.origMat;
       if(!o.t||o.t==='orig'){if(o.c)m.material=tint(om,o.c)}else m.material=fmMat(o.c||hexOf(om),o.t,false,o.i,o.s)})})};
-  {const _bc=buildChairs;buildChairs=function(){const r=_bc.apply(this,arguments);try{chairs.forEach(c=>{try{applyMo(c)}catch(e){console.warn('[Galerie3D] matières meuble',e)}})}catch(_){}return r}}
+  MEUB.push(()=>chairs.forEach(c=>{try{applyMo(c)}catch(e){console.warn('[Galerie3D] matières meuble',e)}}));
   /* chaque couleur essayée (glisser le sélecteur) créait une matière et ses textures, gardées pour toujours en cache : après une pause, libérer celles qu'aucun objet n'utilise plus */
   {let pg=0;const purge=()=>{const used=new Set();scene.meshes.forEach(m=>{if(m.material){used.add(m.material);(m.material.subMaterials||[]).forEach(x=>used.add(x))}const o=m.metadata&&m.metadata.origMat;if(o)used.add(o)});
       try{Object.values(RZM).forEach(x=>used.add(x))}catch(_){}
       [TC,TBM].forEach(M=>M.forEach((mt,k)=>{if(used.has(mt))return;M.delete(k);try{if(!mt.isDisposed?.())mt.dispose(false,true)}catch(_){}}))};
-    const _bc2=buildChairs;buildChairs=function(){const r=_bc2.apply(this,arguments);clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500);return r}}
+    MEUB.push(()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500)})}
   /* -- d. la fiche -- */
   const cur=()=>{try{return mode==='edit'&&selC&&selC.k!=='t'&&selC.k!=='f'?selC:null}catch(_){return null}};
   const tabs=()=>[...document.querySelectorAll('#erz>.ptabs>button')];
