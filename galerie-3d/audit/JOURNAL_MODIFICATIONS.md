@@ -443,6 +443,17 @@ Elles sont décrites dans TESTS.md.
 - **Non fait :** le numéro de version du format, qui demande votre accord.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Simplification 4 : plan 2D (plan, étape 4.5)
+- **Avant :** `pxDraw` était remplacée 9 fois, `pxFill` et `setTool` 4 fois,
+  `pxApply` 2 fois.
+- **Modifié :** `src/base.html`, `src/real8.js` : 15 couches retirées. Les
+  outils ajoutent leur étape à une liste (`PXC.dessin`, `PXC.fiche`,
+  `PXC.outil`) au lieu de remplacer la fonction.
+- **Vérifié :** 25 états du plan (outils, sélections, fenêtres, tracé,
+  calques) comparés avant / après : dessins identiques au pixel, textes
+  identiques.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
