@@ -278,7 +278,7 @@ sera suivie des tests ciblés et de `memoire-3d.js`.
 | R1 | **F1** : à la suppression d'une œuvre vidéo et à l'ouverture d'un projet, mettre la vidéo en pause, libérer sa `VideoTexture` et la retirer de `VT` | faible | `video.js` : 0 vidéo en lecture après suppression et après ouverture |
 | R2 | **F2** : dans `rzCove`, réutiliser un seul matériau `rzcv` (mettre à jour sa couleur) au lieu d'en créer un | très faible | `memoire-3d.js` : ajouter un passage gorges allumées |
 | R3 | **F3** : dans `loadProject`, ne construire les œuvres qu'une fois | moyen : l'ordre des reconstructions compte | tous les tests d'ouverture et d'enregistrement, et le contrôle « 1 ouverture = N textures » |
-| R4 | Créer une seule `Texture(MURB)` par mur, pour la couleur et le relief | faible | mesure du nombre d'objets texture |
+| R4 (**écarté**, voir le journal) | Créer une seule `Texture(MURB)` par mur, pour la couleur et le relief | faible | mesure du nombre d'objets texture |
 | R5 | `freezeWorldMatrix()` sur les murs, le sol, le toit et les gorges après construction ; dégel lors d'un déplacement | moyen | tests de déplacement et de rotation |
 | R6 | Rendu à la demande à l'arrêt complet (caméra fixe, pas de vidéo, pas d'animation, pas d'interaction) | moyen : à mesurer, plus sensible | tests de navigation et de vidéo, mesure de consommation sur votre machine |
 

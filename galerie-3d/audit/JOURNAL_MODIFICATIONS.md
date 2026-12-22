@@ -322,6 +322,15 @@ Elles sont décrites dans TESTS.md.
   à l'ouverture (2 textures jetées). Coût faible, hors de F3.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — R4 : étudié, non appliqué (une seule texture de mur pour la couleur et le relief)
+- **Autorisé par vous**, mais écarté après vérification. Aucun code modifié.
+- **Pourquoi :** le réglage `level` appartient à l'objet texture. Le relief a
+  besoin de 0,5 et la couleur de 1 ; or Babylon multiplie la couleur du mur
+  par `level` (vérifié dans le code de la 6.49). Un seul objet pour les deux
+  assombrirait les murs de moitié.
+- **Gain attendu :** nul pour la carte graphique, l'image y est déjà partagée
+  (mesure de l'audit). Seulement 12 petits objets JavaScript de moins.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
