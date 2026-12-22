@@ -25,6 +25,10 @@ const ops=[
   ['reconstruire le toit',()=>buildRoof(),5],
   ['reconstruire les sièges',()=>buildChairs(),5],
   ['reconstruire les œuvres',()=>buildWorks(),5],
+  /* correction 3 : l'image d'une œuvre supprimée est libérée, y compris la copie sur le chant d'une œuvre ronde */
+  ['ajouter puis supprimer 2 œuvres (dont une ronde)',()=>{const im=()=>{const c=document.createElement('canvas');c.width=c.height=64;c.getContext('2d').fillText(String(Math.random()),2,20);return c.toDataURL()},
+    rond=Array.from({length:36},(_,q)=>[.499*Math.cos(q/18*Math.PI),.499*Math.sin(q/18*Math.PI)]);
+    for(const x of [{},{cont:rond,t:1.5}]){const id='mem'+Math.random();works.push({id,title:'x',w:50,h:50,f:0,m:0,fc:'#000000',mc:'#ffffff',a:1,y:1.5,wall:2,img:im(),...x});buildWorks();buildWorks();sel=id;del()}},5],
   ['changer de toit (4 formes)',()=>{for(const t of ['flat','glass','gable','mono']){S.roof=Object.assign({},S.roof,{t});buildRoof()}},3],
   ['rouvrir l’exposition',()=>loadProject(JSON.parse(projectText())),3],
   ['ouvrir et fermer le plan 2D',async()=>{$('plb').click();await new Promise(z=>setTimeout(z,600));$('pxok').click()},3],

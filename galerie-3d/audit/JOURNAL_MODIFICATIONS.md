@@ -608,6 +608,18 @@ Elles sont décrites dans TESTS.md.
 - **Non testé :** l'échec de lecture d'un modèle 3D importé.
 - **Annulation :** `git revert` de ce commit.
 
+### 22/12/2026 — Correction 3 : textures des œuvres supprimées libérées (M2)
+- **Origine :** la texture d'une œuvre restait dans le cache `TX` jusqu'à
+  l'ouverture d'un autre fichier. Trouvé en plus : le chant d'une œuvre ronde
+  créait une copie de texture à chaque reconstruction, jamais libérée, qui
+  retenait l'image.
+- **Modifié :** `accrocher` (base.html). Une œuvre décrochée mais non supprimée
+  garde son image.
+- **Vérifié :** 8 ajouts puis suppressions : 64 → 64 textures (avant : 72) ;
+  œuvre ronde reconstruite 5 fois : aucune copie en trop (avant : 5).
+  `memoire-3d.js` complété : 15 contrôles OK.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

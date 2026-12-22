@@ -1031,12 +1031,14 @@ function accrocher(){if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
   try{Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){console.warn('[Galerie3D] vidéo',e)}delete VT[id];delete VTS[id]}})}catch(_){}
+  /* de même, l'image d'une œuvre supprimée est libérée (une œuvre seulement décrochée garde la sienne) */
+  Object.keys(TX).forEach(id=>{if(!works.some(k=>k.id===id)){TX[id].dispose();delete TX[id]}});
   works.forEach((k,i)=>{if(k.wall<0)return;
     const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall),th=Math.atan2(-n[0],-n[1]);
     const aw=k.w/100,ah=k.h/100,f=k.f/100,m=k.m/100,d=(k.t||((k.f>0||k.m>0)?2.5:2))/100;
     const root=new BABYLON.TransformNode('w'+i,scene);root.position.set(px+n[0]*.01,py,pz+n[1]*.01);root.rotation.y=th;
     const sh=!!k.cont,tk=(k.t||1.5)/100,rd=sh&&k.cont.every(p=>Math.hypot(p[0],p[1])>.44),fr=rd?BABYLON.MeshBuilder.CreateCylinder('f'+i,{diameter:1,height:1,tessellation:72},scene):sh?side(k,aw,ah,tk,'f'+i):Box({width:aw+2*(m+f),height:ah+2*(m+f),depth:d},'f'+i);fr.parent=root;if(rd){fr.rotation.x=Math.PI/2;fr.scaling.set(aw,tk,ah);fr.position.z=-tk/2}else if(!sh)fr.position.z=-d/2;
-    fr.material=pbr(k.fc||S.fc,.45,.2);if(rd){const st=(TX[k.id]||(TX[k.id]=mkTex(k.img))).clone();st.uScale=3;st.vScale=.03;st.vOffset=.5;fr.material.albedoTexture=st;fr.material.albedoColor=new BABYLON.Color3(1,1,1)}if(sh){fr.material.backFaceCulling=false;fr.material.twoSidedLighting=true}
+    fr.material=pbr(k.fc||S.fc,.45,.2);if(rd){const st=(TX[k.id]||(TX[k.id]=mkTex(k.img))).clone();st.uScale=3;st.vScale=.03;st.vOffset=.5;fr.onDisposeObservable.add(()=>st.dispose());fr.material.albedoTexture=st;fr.material.albedoColor=new BABYLON.Color3(1,1,1)}if(sh){fr.material.backFaceCulling=false;fr.material.twoSidedLighting=true}
     if(mode==='edit'){fr.material.alpha=.6;fr.material.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
     if(m>0&&!sh){const mt=BABYLON.MeshBuilder.CreatePlane('mt',{width:aw+2*m,height:ah+2*m},scene);mt.parent=root;mt.position.z=-d-.002;mt.material=pbr(k.mc||'#f5f0e1',.95);mt.material.zOffset=-1}
     const cv=BABYLON.MeshBuilder.CreatePlane('c'+i,{width:aw,height:ah},scene),cm=pbr('#ffffff',.6);
