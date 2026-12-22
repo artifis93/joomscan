@@ -2733,7 +2733,10 @@ const RZC={bn:{v:'noir',vs:{noir:['#18181a','Cuir noir'],cognac:['#7a3f1d','Cuir
   dk:{v:'blanc',vs:{blanc:['#f0efec','Blanc + chêne'],noir:['#202022','Noir + laiton']},L:2.2},
   vt:{v:'blanc',vs:{blanc:['#f0efec','Socle blanc'],noir:['#1f1f21','Socle noir']},L:.6}};
 var RZK=null;
-function RZD(c){const L=c.L||(RZC[c.k]||{}).L||1;return ({bn:[L,.56,.45],bm:[L,.5,.44],pl:[.5,.5,1.5],tr:[1.1,1.1,2.3],po:[L+.3,.36,1],dk:[L,.75,1.08],vt:[.6,.6,1.6]})[c.k]||[.5,.5,.9]}
+/* Encombrement [largeur, profondeur, hauteur] : une règle par type de meuble (RZT.x = c => […]), à côté de la construction de ce meuble */
+const rzL=c=>c.L||(RZC[c.k]||{}).L||1,RZT={bn:c=>[rzL(c),.56,.45],bm:c=>[rzL(c),.5,.44],po:c=>[rzL(c)+.3,.36,1],dk:c=>[rzL(c),.75,1.08],vt:()=>[.6,.6,1.6],
+  pl:c=>{const d=c.pf==='cylf'?.34:c.pf==='cyll'?.66:.5;return [d,d,1.5]}};
+function RZD(c){const f=RZT[c.k];return f?f(c):[.5,.5,.9]}
 const rzFrame=f=>rzMat('fr'+f,()=>f==='laiton'?rzP('#c9a45c',.28,1):f==='noir'?rzP('#202124',.4,.8):rzP('#e4e6e9',.12,1));
 function rzTube(r,c,a,b,s,m){const d=b.subtract(a),L=d.length(),bx=Box({width:s,height:L,depth:s},'rzt');bx.parent=r;bx.position=a.add(b).scale(.5);const u=d.normalize(),ax=BABYLON.Vector3.Cross(V(0,1,0),u);
   bx.rotationQuaternion=ax.length()<1e-6?BABYLON.Quaternion.Identity():BABYLON.Quaternion.RotationAxis(ax.normalize(),Math.acos(Math.max(-1,Math.min(1,u.y))));bx.material=m;bx.metadata={chair:c};return bx}
@@ -2914,7 +2917,7 @@ RZK.bk=rzBenchK;
   const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
   const D=RZD(c),hw=D[0]/2,hd=D[1]/2,cs=Math.cos(c.ry),sn=Math.sin(c.ry),ok=[[0,0],[hw,hd],[-hw,hd],[hw,-hd],[-hw,-hd]].every(([u,v])=>{try{return inRoom(x+u*cs+v*sn,z-u*sn+v*cs)}catch(_){return true}});
   if(!ok)return;c.x=x;c.z=z;placeChair(c)}}
-{const _d=RZD;RZD=function(c){if(c&&c.k==='bk')return [c.L||RZC.bk.L,c.D||BKD.D,c.H||BKD.H];return _d(c)}}
+RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
 /* réglages du banc dans la barre de l'objet sélectionné */
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('bkt')){const w=document.createElement('span');w.id='bkop';w.style.cssText='display:contents';
   w.innerHTML='<label id="bkdl">Profondeur (m)<input id="bkd" type="number" min="0.3" max="0.8" step="0.01" style="width:4.5em"></label><label id="bkhl">Hauteur d\'assise (m)<input id="bkh" type="number" min="0.35" max="0.65" step="0.01" style="width:4.5em"></label><label id="bkel">Épaisseur du coussin (cm)<input id="bke" type="number" min="3" max="15" step="1" style="width:4em"></label>'+
@@ -3232,7 +3235,7 @@ function rzPlant(r,c){const sp=PGS[c.v]?c.v:'olivier',P=PGS[sp],sz=Math.max(.4,M
   if(sp==='olivier'||sp==='ficus'){const t=new BABYLON.TransformNode('pg',scene);t.parent=r;const f=sz/P.sz;t.scaling.set(f,f,f);rzTree(t,c);if(pk!=='beton0'){t.getChildMeshes().slice(0,2).forEach(m=>m.dispose());const pot=new BABYLON.TransformNode('pg',scene);pot.parent=r;const q=pgPot(pot,c,pk,1);pot.scaling.y=.58*f/q.top}t.getChildMeshes().forEach(m=>m.metadata={chair:c});return}
   const ps=Math.max(.7,Math.min(1.35,.55+sz*.2)),q=pgPot(r,c,pk,ps),H=Math.max(.3,sz-q.top);pgPlant(r,c,q.top,q.ri,H)}
 RZC.tr.vs=Object.fromEntries(Object.entries(PGS).map(([k,v])=>[k,[k==='elastica'?'#3a1420':'#4f7d44',v.n]]));RZC.tr.v='strelitzia';RZK.tr=rzPlant;
-{const _d=RZD;RZD=function(c){if(c&&c.k==='tr'){const P=PGS[c.v]||PGS.olivier,sz=c.sz||P.sz,w=Math.max(.6,P.w*sz*(c.v==='strelitzia'||c.v==='kentia'?1:.9));return [w,w,sz]}return _d(c)}}
+RZT.tr=c=>{const P=PGS[c.v]||PGS.olivier,sz=c.sz||P.sz,w=Math.max(.6,P.w*sz*(c.v==='strelitzia'||c.v==='kentia'?1:.9));return [w,w,sz]};
 /* réglages : pot et taille de la plante sélectionnée */
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('pgpot')){const w=document.createElement('span');w.id='pgop';w.style.cssText='display:contents';
   w.innerHTML='<label id="pgpl">Pot<select id="pgpot">'+Object.entries(PGP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="pgsl">Hauteur (m)<input id="pgsz" type="range" min="0.5" max="4" step="0.05" style="width:7em"><output id="pgso" style="min-width:3em"></output></label>';s.appendChild(w);
@@ -3326,7 +3329,6 @@ function rzSofa(r,c){const L=Math.max(1.3,Math.min(3.6,c.L||RZC.sf.L)),D=.88,AW=
   const fm=f==='chene'?rzMat('sfoak',()=>{const q=rzP('#b08a5a',.55,0);const t=PC.wood||(PC.wood=PRE.wood());q.albedoTexture=TT(t[0],.3,1);return q}):rzFrame(f==='laiton'?'laiton':f==='noir'?'noir':'chrome'),LG=pgAcc(),lx=L/2-.075,lz=D/2-.09,xs=n===3?[-lx,0,lx]:[-lx,lx];
   xs.forEach(x=>[-lz,lz].forEach(z=>{const sg=Math.sign(x)||0;pgTube(LG,[V(x,leg+.004,z),V(x+sg*.014,.004,z+Math.sign(z)*.012)],t=>(f==='chene'?.02:.011)*(1-.4*t),12)}));add(pgMesh(LG,r,c,fm))}
 RZK.sf=rzSofa;
-{const _d=RZD;RZD=function(c){if(c&&c.k==='sf')return [Math.max(1.3,Math.min(3.6,c.L||RZC.sf.L)),.88,.82];return _d(c)}}
 /* tuile Mobilier + réglages (couleur libre) */
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles'),ref=document.getElementById('pgtl');if(tl&&!document.getElementById('sfab')){const b=document.createElement('button');b.className='tile';b.type='button';b.id='sfab';b.title='Ajouter : Canapé (cuir, tissu, velours, longueur réglable)';
   b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v6H3zM5 17v2M19 17v2"/></svg><span>Canapé</span>';
@@ -3408,7 +3410,6 @@ const PLF={cube:'Cube',cyl:'Cylindre',cylf:'Colonne fine',cyll:'Cylindre large'}
   const b=BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:d,height:ph-.02,tessellation:72},scene);b.parent=r;b.position.y=.02+(ph-.02)/2;b.material=mat||rzMat('plw',()=>rzP('#efeeeb',.85,0));b.metadata={chair:c};b.receiveShadows=true;
   /* joint creux en pied, comme sur le cube */const g=BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:d-.03,height:.02,tessellation:72},scene);g.parent=r;g.position.y=.01;g.material=rzMat('gap',()=>rzP('#2a2a2c',.8,0));g.metadata={chair:c};
   try{sunList()}catch(_){}}}
-{const _d=RZD;RZD=function(c){const r=_d(c);if(c&&c.k==='pl'&&c.pf&&c.pf!=='cube'){const d=c.pf==='cylf'?.34:c.pf==='cyll'?.66:.5;return [d,d,r[2]]}return r}}
 {const h=document.getElementById('rzhl');if(h&&!document.getElementById('plfl')){const l=document.createElement('label');l.id='plfl';l.hidden=true;l.innerHTML='Forme du socle<select id="plf">'+Object.entries(PLF).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select>';h.after(l);
   document.getElementById('plf').onchange=e=>{if(selC&&selC.k==='pl'){selC.pf=e.target.value;buildChairs();try{selChair(selC)}catch(_){}}}}}
 {const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const l=document.getElementById('plfl');if(!l)return;const t=selC&&selC.k==='pl';l.hidden=!t;if(t)document.getElementById('plf').value=selC.pf||'cube'}}
@@ -3639,7 +3640,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
     fin(r,c,A,mt);fin(r,c,TB,fMat(c.f||'chrome'))};
   const ST={lounge,scandi,modu,angle,cube};const _box=RZK.sf;
   RZK.sf=function(r,c){const f=ST[c.st];if(f){try{return f(r,c)}catch(e){console.warn('[Galerie3D] canapé',c.st,e)}}return _box(r,c)};
-  {const _d=RZD;RZD=function(c){if(c&&c.k==='sf'){const d=SFD[c.st]||SFD.box,L=c.st==='angle'?Math.max(2,sL(c)):sL(c);return [L,d[0],d[1]]}return _d(c)}}
+  RZT.sf=c=>{const d=SFD[c.st]||SFD.box;return [c.st==='angle'?Math.max(2,sL(c)):sL(c),d[0],d[1]]};
   /* réglage « Style » dans la barre de l'objet */
   {const s=document.getElementById('rzop');if(s&&!document.getElementById('sfstl')){const w=document.createElement('label');w.id='sfstl';w.hidden=true;w.innerHTML='Style<select id="sfst">'+Object.entries(SFS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>';s.insertBefore(w,s.firstChild);
     document.getElementById('sfst').onchange=e=>{if(selC&&selC.k==='sf'){selC.st=e.target.value;buildChairs();try{selChair(selC)}catch(_){}}}}}
@@ -4613,7 +4614,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   RZC.ct={v:'moutarde',vs:{moutarde:['#c9971c','Tissu moutarde'],cognac:['#8a5a2e','Tissu cognac'],gris:['#7a7b7e','Tissu gris'],jaune:['#dca83d','Laqué jaune'],rouge:['#c32f3a','Laqué rouge'],anthra:['#45474b','Laqué anthracite'],blanc:['#efede8','Laqué blanc']},fr:{hetre:'Hêtre naturel',assorti:'Assortis à la coque',noir:'Noir'},L:.555};
   RZC.tv={v:'blanc',vs:{blanc:['#f3f2ef','Plateau blanc'],gris:['#d9d8d4','Plateau gris clair'],chene:['#c8a27a','Plateau chêne']},fr:{blanc:'Pieds blancs',noir:'Pieds noirs',alu:'Pieds alu'},L:1.8};
   RZC.tb={v:'chene',vs:{chene:['#c8a27a','Chêne clair'],fonce:['#6b4a32','Chêne foncé'],blanc:['#f1efea','Blanc'],noir:['#2a2a2c','Noir']},fr:{anthra:'Acier anthracite',noir:'Acier noir',blanc:'Acier blanc'},L:1.8};
-  const _RZD=RZD;RZD=function(c){const L=c.L||(RZC[c.k]||{}).L||1;return c.k==='lf'?[.74,.82,.76]:c.k==='ct'?[.555,.53,.79]:c.k==='tv'?[L,.8,.74]:c.k==='tb'?[L,.9,.75]:_RZD(c)};
+  RZT.lf=()=>[.74,.82,.76];RZT.ct=()=>[.555,.53,.79];RZT.tv=c=>[rzL(c),.8,.74];RZT.tb=c=>[rzL(c),.9,.75];
   const WOOD={chene:'#d9b285',fonce:'#6e4a30',noyer:'#4d3324',noir:'#1f1d1c',hetre:'#e6cfa8'};
   const wood=k=>rzMat('wd'+k,()=>{const q=rzP('#ffffff',.62,0);const t=PC.wood||(PC.wood=PRE.wood());q.albedoTexture=TT(t[0],1,4);q.albedoColor=col(WOOD[k]||WOOD.chene);return q});
   const boucle=hex=>rzMat('bcl'+hex,()=>{const q=rzP(hex,.97,0);q.bumpTexture=TT(nrm(grain('#808080',9000,.95,1.4),5),5,5);q.bumpTexture.level=.9;q.sheen.isEnabled=true;q.sheen.intensity=.35;q.sheen.color=new BABYLON.Color3(1,1,1);return q});

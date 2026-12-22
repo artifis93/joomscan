@@ -466,6 +466,17 @@ Elles sont décrites dans TESTS.md.
 - **Méthode :** 2 à 3 tests en parallèle au lieu d'un seul, sans aucun
   échec dû aux délais.
 
+### 22/12/2026 — Étape 4.6a : tailles des meubles
+- **Modifié :** `RZD` (7 versions empilées) devient une fonction et une table
+  `RZT`, une règle par type de meuble. La taille du canapé écrite deux fois
+  (la première ne servait plus) n'existe plus qu'une fois.
+- **Vérifié :** 638 cas de meubles (modèles, structures, longueurs, pots,
+  tailles, socles, revêtements, matières de la fiche) soit 5 949 pièces
+  comparées avant / après : formes, matières, textures complètes et champs de
+  la fiche identiques. Le contrôle détecte un écart de rugosité de 0,01.
+- **Annulation :** `git revert` de ce commit (du plus récent au plus ancien
+  si vous annulez plusieurs étapes 4.6).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

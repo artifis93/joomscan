@@ -2705,7 +2705,10 @@ const RZC={bn:{v:'noir',vs:{noir:['#18181a','Cuir noir'],cognac:['#7a3f1d','Cuir
   dk:{v:'blanc',vs:{blanc:['#f0efec','Blanc + chêne'],noir:['#202022','Noir + laiton']},L:2.2},
   vt:{v:'blanc',vs:{blanc:['#f0efec','Socle blanc'],noir:['#1f1f21','Socle noir']},L:.6}};
 var RZK=null;
-function RZD(c){const L=c.L||(RZC[c.k]||{}).L||1;return ({bn:[L,.56,.45],bm:[L,.5,.44],pl:[.5,.5,1.5],tr:[1.1,1.1,2.3],po:[L+.3,.36,1],dk:[L,.75,1.08],vt:[.6,.6,1.6]})[c.k]||[.5,.5,.9]}
+/* Encombrement [largeur, profondeur, hauteur] : une règle par type de meuble (RZT.x = c => […]), à côté de la construction de ce meuble */
+const rzL=c=>c.L||(RZC[c.k]||{}).L||1,RZT={bn:c=>[rzL(c),.56,.45],bm:c=>[rzL(c),.5,.44],po:c=>[rzL(c)+.3,.36,1],dk:c=>[rzL(c),.75,1.08],vt:()=>[.6,.6,1.6],
+  pl:c=>{const d=c.pf==='cylf'?.34:c.pf==='cyll'?.66:.5;return [d,d,1.5]}};
+function RZD(c){const f=RZT[c.k];return f?f(c):[.5,.5,.9]}
 const rzFrame=f=>rzMat('fr'+f,()=>f==='laiton'?rzP('#c9a45c',.28,1):f==='noir'?rzP('#202124',.4,.8):rzP('#e4e6e9',.12,1));
 function rzTube(r,c,a,b,s,m){const d=b.subtract(a),L=d.length(),bx=Box({width:s,height:L,depth:s},'rzt');bx.parent=r;bx.position=a.add(b).scale(.5);const u=d.normalize(),ax=BABYLON.Vector3.Cross(V(0,1,0),u);
   bx.rotationQuaternion=ax.length()<1e-6?BABYLON.Quaternion.Identity():BABYLON.Quaternion.RotationAxis(ax.normalize(),Math.acos(Math.max(-1,Math.min(1,u.y))));bx.material=m;bx.metadata={chair:c};return bx}
@@ -2886,7 +2889,7 @@ RZK.bk=rzBenchK;
   const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
   const D=RZD(c),hw=D[0]/2,hd=D[1]/2,cs=Math.cos(c.ry),sn=Math.sin(c.ry),ok=[[0,0],[hw,hd],[-hw,hd],[hw,-hd],[-hw,-hd]].every(([u,v])=>{try{return inRoom(x+u*cs+v*sn,z-u*sn+v*cs)}catch(_){return true}});
   if(!ok)return;c.x=x;c.z=z;placeChair(c)}}
-{const _d=RZD;RZD=function(c){if(c&&c.k==='bk')return [c.L||RZC.bk.L,c.D||BKD.D,c.H||BKD.H];return _d(c)}}
+RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
 /* réglages du banc dans la barre de l'objet sélectionné */
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('bkt')){const w=document.createElement('span');w.id='bkop';w.style.cssText='display:contents';
   w.innerHTML='<label id="bkdl">Profondeur (m)<input id="bkd" type="number" min="0.3" max="0.8" step="0.01" style="width:4.5em"></label><label id="bkhl">Hauteur d\'assise (m)<input id="bkh" type="number" min="0.35" max="0.65" step="0.01" style="width:4.5em"></label><label id="bkel">Épaisseur du coussin (cm)<input id="bke" type="number" min="3" max="15" step="1" style="width:4em"></label>'+

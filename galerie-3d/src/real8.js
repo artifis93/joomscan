@@ -68,7 +68,6 @@ function rzSofa(r,c){const L=Math.max(1.3,Math.min(3.6,c.L||RZC.sf.L)),D=.88,AW=
   const fm=f==='chene'?rzMat('sfoak',()=>{const q=rzP('#b08a5a',.55,0);const t=PC.wood||(PC.wood=PRE.wood());q.albedoTexture=TT(t[0],.3,1);return q}):rzFrame(f==='laiton'?'laiton':f==='noir'?'noir':'chrome'),LG=pgAcc(),lx=L/2-.075,lz=D/2-.09,xs=n===3?[-lx,0,lx]:[-lx,lx];
   xs.forEach(x=>[-lz,lz].forEach(z=>{const sg=Math.sign(x)||0;pgTube(LG,[V(x,leg+.004,z),V(x+sg*.014,.004,z+Math.sign(z)*.012)],t=>(f==='chene'?.02:.011)*(1-.4*t),12)}));add(pgMesh(LG,r,c,fm))}
 RZK.sf=rzSofa;
-{const _d=RZD;RZD=function(c){if(c&&c.k==='sf')return [Math.max(1.3,Math.min(3.6,c.L||RZC.sf.L)),.88,.82];return _d(c)}}
 /* tuile Mobilier + réglages (couleur libre) */
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles'),ref=document.getElementById('pgtl');if(tl&&!document.getElementById('sfab')){const b=document.createElement('button');b.className='tile';b.type='button';b.id='sfab';b.title='Ajouter : Canapé (cuir, tissu, velours, longueur réglable)';
   b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v6H3zM5 17v2M19 17v2"/></svg><span>Canapé</span>';
@@ -150,7 +149,6 @@ const PLF={cube:'Cube',cyl:'Cylindre',cylf:'Colonne fine',cyll:'Cylindre large'}
   const b=BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:d,height:ph-.02,tessellation:72},scene);b.parent=r;b.position.y=.02+(ph-.02)/2;b.material=mat||rzMat('plw',()=>rzP('#efeeeb',.85,0));b.metadata={chair:c};b.receiveShadows=true;
   /* joint creux en pied, comme sur le cube */const g=BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:d-.03,height:.02,tessellation:72},scene);g.parent=r;g.position.y=.01;g.material=rzMat('gap',()=>rzP('#2a2a2c',.8,0));g.metadata={chair:c};
   try{sunList()}catch(_){}}}
-{const _d=RZD;RZD=function(c){const r=_d(c);if(c&&c.k==='pl'&&c.pf&&c.pf!=='cube'){const d=c.pf==='cylf'?.34:c.pf==='cyll'?.66:.5;return [d,d,r[2]]}return r}}
 {const h=document.getElementById('rzhl');if(h&&!document.getElementById('plfl')){const l=document.createElement('label');l.id='plfl';l.hidden=true;l.innerHTML='Forme du socle<select id="plf">'+Object.entries(PLF).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select>';h.after(l);
   document.getElementById('plf').onchange=e=>{if(selC&&selC.k==='pl'){selC.pf=e.target.value;buildChairs();try{selChair(selC)}catch(_){}}}}}
 {const _s=rzSel;rzSel=function(){_s.apply(this,arguments);const l=document.getElementById('plfl');if(!l)return;const t=selC&&selC.k==='pl';l.hidden=!t;if(t)document.getElementById('plf').value=selC.pf||'cube'}}
@@ -381,7 +379,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
     fin(r,c,A,mt);fin(r,c,TB,fMat(c.f||'chrome'))};
   const ST={lounge,scandi,modu,angle,cube};const _box=RZK.sf;
   RZK.sf=function(r,c){const f=ST[c.st];if(f){try{return f(r,c)}catch(e){console.warn('[Galerie3D] canapé',c.st,e)}}return _box(r,c)};
-  {const _d=RZD;RZD=function(c){if(c&&c.k==='sf'){const d=SFD[c.st]||SFD.box,L=c.st==='angle'?Math.max(2,sL(c)):sL(c);return [L,d[0],d[1]]}return _d(c)}}
+  RZT.sf=c=>{const d=SFD[c.st]||SFD.box;return [c.st==='angle'?Math.max(2,sL(c)):sL(c),d[0],d[1]]};
   /* réglage « Style » dans la barre de l'objet */
   {const s=document.getElementById('rzop');if(s&&!document.getElementById('sfstl')){const w=document.createElement('label');w.id='sfstl';w.hidden=true;w.innerHTML='Style<select id="sfst">'+Object.entries(SFS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>';s.insertBefore(w,s.firstChild);
     document.getElementById('sfst').onchange=e=>{if(selC&&selC.k==='sf'){selC.st=e.target.value;buildChairs();try{selChair(selC)}catch(_){}}}}}
@@ -1355,7 +1353,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   RZC.ct={v:'moutarde',vs:{moutarde:['#c9971c','Tissu moutarde'],cognac:['#8a5a2e','Tissu cognac'],gris:['#7a7b7e','Tissu gris'],jaune:['#dca83d','Laqué jaune'],rouge:['#c32f3a','Laqué rouge'],anthra:['#45474b','Laqué anthracite'],blanc:['#efede8','Laqué blanc']},fr:{hetre:'Hêtre naturel',assorti:'Assortis à la coque',noir:'Noir'},L:.555};
   RZC.tv={v:'blanc',vs:{blanc:['#f3f2ef','Plateau blanc'],gris:['#d9d8d4','Plateau gris clair'],chene:['#c8a27a','Plateau chêne']},fr:{blanc:'Pieds blancs',noir:'Pieds noirs',alu:'Pieds alu'},L:1.8};
   RZC.tb={v:'chene',vs:{chene:['#c8a27a','Chêne clair'],fonce:['#6b4a32','Chêne foncé'],blanc:['#f1efea','Blanc'],noir:['#2a2a2c','Noir']},fr:{anthra:'Acier anthracite',noir:'Acier noir',blanc:'Acier blanc'},L:1.8};
-  const _RZD=RZD;RZD=function(c){const L=c.L||(RZC[c.k]||{}).L||1;return c.k==='lf'?[.74,.82,.76]:c.k==='ct'?[.555,.53,.79]:c.k==='tv'?[L,.8,.74]:c.k==='tb'?[L,.9,.75]:_RZD(c)};
+  RZT.lf=()=>[.74,.82,.76];RZT.ct=()=>[.555,.53,.79];RZT.tv=c=>[rzL(c),.8,.74];RZT.tb=c=>[rzL(c),.9,.75];
   const WOOD={chene:'#d9b285',fonce:'#6e4a30',noyer:'#4d3324',noir:'#1f1d1c',hetre:'#e6cfa8'};
   const wood=k=>rzMat('wd'+k,()=>{const q=rzP('#ffffff',.62,0);const t=PC.wood||(PC.wood=PRE.wood());q.albedoTexture=TT(t[0],1,4);q.albedoColor=col(WOOD[k]||WOOD.chene);return q});
   const boucle=hex=>rzMat('bcl'+hex,()=>{const q=rzP(hex,.97,0);q.bumpTexture=TT(nrm(grain('#808080',9000,.95,1.4),5),5,5);q.bumpTexture.level=.9;q.sheen.isEnabled=true;q.sheen.intensity=.35;q.sheen.color=new BABYLON.Color3(1,1,1);return q});

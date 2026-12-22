@@ -119,7 +119,7 @@ function rzPlant(r,c){const sp=PGS[c.v]?c.v:'olivier',P=PGS[sp],sz=Math.max(.4,M
   if(sp==='olivier'||sp==='ficus'){const t=new BABYLON.TransformNode('pg',scene);t.parent=r;const f=sz/P.sz;t.scaling.set(f,f,f);rzTree(t,c);if(pk!=='beton0'){t.getChildMeshes().slice(0,2).forEach(m=>m.dispose());const pot=new BABYLON.TransformNode('pg',scene);pot.parent=r;const q=pgPot(pot,c,pk,1);pot.scaling.y=.58*f/q.top}t.getChildMeshes().forEach(m=>m.metadata={chair:c});return}
   const ps=Math.max(.7,Math.min(1.35,.55+sz*.2)),q=pgPot(r,c,pk,ps),H=Math.max(.3,sz-q.top);pgPlant(r,c,q.top,q.ri,H)}
 RZC.tr.vs=Object.fromEntries(Object.entries(PGS).map(([k,v])=>[k,[k==='elastica'?'#3a1420':'#4f7d44',v.n]]));RZC.tr.v='strelitzia';RZK.tr=rzPlant;
-{const _d=RZD;RZD=function(c){if(c&&c.k==='tr'){const P=PGS[c.v]||PGS.olivier,sz=c.sz||P.sz,w=Math.max(.6,P.w*sz*(c.v==='strelitzia'||c.v==='kentia'?1:.9));return [w,w,sz]}return _d(c)}}
+RZT.tr=c=>{const P=PGS[c.v]||PGS.olivier,sz=c.sz||P.sz,w=Math.max(.6,P.w*sz*(c.v==='strelitzia'||c.v==='kentia'?1:.9));return [w,w,sz]};
 /* réglages : pot et taille de la plante sélectionnée */
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('pgpot')){const w=document.createElement('span');w.id='pgop';w.style.cssText='display:contents';
   w.innerHTML='<label id="pgpl">Pot<select id="pgpot">'+Object.entries(PGP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="pgsl">Hauteur (m)<input id="pgsz" type="range" min="0.5" max="4" step="0.05" style="width:7em"><output id="pgso" style="min-width:3em"></output></label>';s.appendChild(w);
