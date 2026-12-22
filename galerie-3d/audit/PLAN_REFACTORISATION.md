@@ -1,7 +1,17 @@
 # Plan de refactorisation — Galerie 3D
 
-Audit fait le 21/12/2026. **Rien n'est appliqué : ce plan attend votre
-autorisation.**
+Audit fait le 21/12/2026.
+
+**Avancement au 22/12/2026**
+
+| Étape | État |
+|---|---|
+| 0 | Faite |
+| 1.1, 1.3, 1.4 | Faites (simplification 1) |
+| 4.3 | Faite, sans le numéro de version du format (à valider avec vous) |
+| 4.5 | Faite pour `pxDraw`, `pxFill`, `setTool`, `pxApply` ; restent `pxRot` et `pxMarquee` |
+| 4.7 | Faite : `buildRoof` en une seule fonction à étapes |
+| Autres | À faire. Prochaine proposée : 4.6 (mobilier) |
 
 ## Règles communes à toutes les étapes
 
