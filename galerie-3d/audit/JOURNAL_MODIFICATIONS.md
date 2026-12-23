@@ -735,6 +735,21 @@ Elles sont décrites dans TESTS.md.
   erreurs-muettes ont été repassés avec elle, tous réussis.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Trois tests qui échouaient quand la machine est chargée
+- **Constat :** pendant les tests du point 2, `calque-pathfinder`,
+  `rotation-arrondis` et `video` ont chacun eu un contrôle en échec.
+- **Cause (historique du plan) :** le test attendait une durée fixe, puis enchaînait
+  alors que l'étape précédente n'était pas encore dans l'historique. Le même échec
+  se reproduit sur la version d'avant le point 2 en enchaînant trop tôt. Un vrai
+  clic n'est pas concerné : il enregistre d'abord l'étape en attente.
+- **Cause (vidéo), probable :** la vidéo remise au mur n'était pas encore prête à
+  être lue ; le contrôle suppose qu'une vidéo joue avant de changer d'exposition.
+- **Modifié (tests seulement) :** ils attendent l'état voulu, pas une durée. Les
+  exigences sont les mêmes.
+- **Vérifié :** deux passages complets des trois tests sur la version du point 2,
+  machine chargée : 6 sur 6 réussis.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

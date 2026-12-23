@@ -38,7 +38,9 @@ ok('« Supprimer le calque » : plus de calque, réglages désactivés',await p.
 // B. Pathfinder
 // pxCreate(type, x, z, largeur, profondeur) : x, z = coin de la forme. Un relâchement de souris simulé
 // fait enregistrer l'état dans l'historique, comme après un tracé à la main.
-const deux=async()=>{await p.evaluate(()=>{S.rects=S.rects.filter(q=>q.base);const a=pxCreate('rect',0,0,2,2),b=pxCreate('rect',1,0,2,2);pxApply();PX.ms=[a,b];PX.sel=b;pxFill();pxDraw();dispatchEvent(new PointerEvent('pointerup'))});await p.waitForTimeout(300)};
+const deux=async()=>{await p.evaluate(()=>{S.rects=S.rects.filter(q=>q.base);const a=pxCreate('rect',0,0,2,2),b=pxCreate('rect',1,0,2,2);pxApply();PX.ms=[a,b];PX.sel=b;pxFill();pxDraw();dispatchEvent(new PointerEvent('pointerup'))});await p.waitForTimeout(300);
+  // l'étape doit être dans l'historique avant l'action suivante, même si la machine est chargée
+  await p.waitForFunction(()=>JSON.parse(_PXH.L[_PXH.cur].s).p===pxState(),null,{timeout:20000})};
 // les boutons du panneau Pathfinder, comme un clic de l'utilisateur
 const pf=op=>p.evaluate(o=>document.querySelector('#plx [data-pf="'+o+'"]').click(),op);
 const formes=()=>p.evaluate(()=>{const L=S.rects.filter(q=>!q.base);return {n:L.length,aire:Math.round(L.reduce((s,q)=>s+polyArea(shapePoly(q)),0)*1000)/1000,msg:$('pxht').textContent}});

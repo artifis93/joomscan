@@ -29,6 +29,7 @@ const R=Math.hypot(cor.x-cor.cx,cor.y-cor.cy),a0=Math.atan2(cor.y-cor.cy,cor.x-c
 await p.mouse.down();for(let k=1;k<=6;k++){const a=a0+(Math.PI/4)*k/6;await p.mouse.move(cor.cx+R*Math.cos(a),cor.cy+R*Math.sin(a))}
 await p.keyboard.down('Shift');await p.mouse.move(cor.cx+R*Math.cos(a0+Math.PI/4)+1,cor.cy+R*Math.sin(a0+Math.PI/4));await p.mouse.up();await p.keyboard.up('Shift');await p.waitForTimeout(1500);
 q=await Q(i2);ok('glisser depuis le coin : rotation horaire 45° (Maj : pas de 15°)',q.ang===45,q.ang);
+await p.waitForFunction(()=>_PXH.L.some(e=>e.l==='Pivoter'),null,{timeout:20000}).catch(()=>{});
 const hl=await p.evaluate(()=>_PXH.L.map(e=>e.l));ok('historique « Pivoter »',hl.includes('Pivoter'),hl);
 // 3. ronds d'arrondi — flèche noire = tous les coins
 let i3=await mk(-4,1,3,2);

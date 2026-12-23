@@ -76,7 +76,8 @@ const s7=await etat();
 ok('œuvres vidéo décrochées du mur : leurs vidéos sont arrêtées et libérées',s7.VT===0&&s7.enLecture===0&&s7.texturesVideo===0,s7);
 // remise au mur, lecture, puis ouverture d'une autre exposition
 await p.evaluate(()=>{works.filter(k=>k.video).forEach(k=>placeFree(k));buildWorks()});
-await p.waitForFunction(()=>Object.keys(VT).length>=1,null,{timeout:10000}).catch(()=>{});const j8=await joue();
+await p.waitForFunction(()=>Object.keys(VT).length>=1,null,{timeout:10000}).catch(()=>{});let j8=await joue();
+for(let i=0;i<20&&j8<1;i++){await p.waitForTimeout(500);j8=await joue()}// machine chargée : laisser la vidéo se préparer
 await p.evaluate(async j=>{loadProject(j);await new Promise(z=>setTimeout(z,2000))},JSON.parse(fs.readFileSync(path.join(__dirname,'expo_desktop.json'),'utf8')));
 const s8=await etat();
 ok('autre exposition ouverte : plus aucune vidéo en lecture ni en mémoire',j8>=1&&s8.VT===0&&s8.enLecture===0&&s8.texturesVideo===0,{avantEnLecture:j8,apres:s8});
