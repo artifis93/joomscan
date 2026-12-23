@@ -908,6 +908,18 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de deux commits : 10d5a52 (journal et tests) et le suivant
   (code, oublié dans le premier).
 
+### 23/12/2026 — Plan 2D : espacement des emplacements et départ de la visite
+- **Problème 1 :** l'espacement automatique comptait la largeur de l'image seule. Avec un
+  cadre, une marge ou une échelle, les tableaux se chevauchaient (32 cm mesurés), puis
+  bougeaient à la réouverture.
+- **Problème 2 :** choisir comme départ un emplacement disparu donnait un numéro invalide.
+- **Modifié :** `slotSpread` et `slotStart` dans `src/plan2d/plan.js`. L'emplacement
+  disparu est refusé, avec un message.
+- **Vérifié :** nouveau test `emplacements-plan.js` (9 contrôles, 5 en échec sur
+  l'ancienne version). Suite principale
+  54/54 et 11 tests ciblés du plan et des murs.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

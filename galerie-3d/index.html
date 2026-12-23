@@ -1964,7 +1964,7 @@ function wallAt(X,Y,maxPx){if(!GE||!GE.E)return null;const gx=wx(X),gz=wz(Y);let
 const SPR={over:0};
 function slotSpread(){SPR.over=0;SPR.moved=0;if(!S.crosses||!S.crosses.length)return false;const cs=S.crosses,own=new Map();
   const used=new Set();[...works.filter(k=>k.wall>=0),...texts.filter(t=>t.wall>=0)].forEach(o=>{let b=null,bd=9;cs.forEach(c=>{if(!used.has(c)&&slotMatch(c,o)){const d=Math.abs(c.a-o.a)+Math.abs((c.y||1.5)-(o.y||1.5));if(d<bd){bd=d;b=c}}});if(b){own.set(o,b);used.add(b)}});
-  const wd=c=>{let m=60;own.forEach((v,o)=>{if(v===c)m=Math.max(m,+o.w||60)});return m/100};let ch=false;
+  const wd=c=>{let m=60;own.forEach((v,o)=>{if(v===c)m=Math.max(m,works.includes(o)?hx(o).w*200:+o.w||60)});/* cadre, marge et échelle compris */return m/100};let ch=false;
   const byW={};cs.forEach(c=>{(byW[c.wall]=byW[c.wall]||[]).push(c)});
   Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),rows=[];
     byW[wk].slice().sort((p,q)=>(p.y||1.5)-(q.y||1.5)).forEach(c=>{const r=rows.find(r=>Math.abs(r[0].y-c.y)<.4);r?r.push(c):rows.push([c])});
@@ -1983,7 +1983,8 @@ function slotSpread(){SPR.over=0;SPR.moved=0;if(!S.crosses||!S.crosses.length)re
 function slotCommit(){S.crossN=GE.E.length;slotSpread();if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur.');else if(SPR.over)pxMsg('Mur trop court : certains tableaux se touchent. Agrandissez le mur ou déplacez-en un sur un autre mur.',true);buildWorks();pxFill();pxDraw()}
 function slotAdd(wall,a,y){xmat();const e=GE.E[wall];if(!e)return null;const lim=Math.max(0,e.len/2-.4),c={wall,a:rd2(Math.max(-lim,Math.min(lim,a))),y:y||1.5};S.crosses.push(c);PX.ss=[{...c}];PX.sw=wall;slotCommit();return c}
 function slotDel(list){if(!list.length)return;pxSnap();xmat();S.crosses=S.crosses.filter(c=>!list.some(s=>skm(s,c)));PX.ss=[];slotCommit();pxMsg('Emplacement supprimé : les autres sont renumérotés.')}
-function slotStart(s){const all=slotsNow(),N=all.length;if(!N)return;pxSnap();const cur=all.find(z=>skm(s,z))||s,off=(((S.off||SL.ao)%N)+N)%N,ir=(cur.n-1+off)%N;S.off=ir===0?N:ir;PX.ss=[{wall:cur.wall,a:cur.a,y:cur.y}];slotCommit();pxMsg('Le carré de début est maintenant l’emplacement n° 1.')}
+function slotStart(s){const all=slotsNow(),N=all.length;if(!N)return;const cur=all.find(z=>skm(s,z));if(!cur){PX.ss=[];pxFill();pxDraw();pxMsg('Cet emplacement n’existe plus : cliquez-en un autre.',true);return}
+  pxSnap();const off=(((S.off||SL.ao)%N)+N)%N,ir=(cur.n-1+off)%N;S.off=ir===0?N:ir;PX.ss=[{wall:cur.wall,a:cur.a,y:cur.y}];slotCommit();pxMsg('Le carré de début est maintenant l’emplacement n° 1.')}
 const slotG=()=>Math.max(.3,Math.min(10,+(S.slotGap||4)||4));
 function slotRows(wl,G){const e=GE.E[wl];if(!e)return [];let c=Math.max(1,Math.min(80,Math.floor(e.len/G)));while(c>1&&(c-1)*G/2+.5>e.len/2)c--;return [...Array(c).keys()].map(k=>rd2((k-(c-1)/2)*G))}
 function slotApplyWall(wl,G){const old=slotsNow(),os=old.filter(s=>s.wall===wl).sort((p,q)=>p.n-q.n),ws=os.map(s=>slotMatches(s).w[0]||null),y0=os.length?os[0].y:1.5;xmat();
