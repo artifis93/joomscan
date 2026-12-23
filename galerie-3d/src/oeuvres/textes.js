@@ -29,14 +29,17 @@ function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metad
 function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};texts.push(o);selText(o)}
 function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.random(),a:selT.a+.3};delete o._r;texts.push(o);selText(o)}
 [['et_f','font'],['et_s','size'],['et_c','color'],['et_b','bg'],['et_w','w'],['et_hh','h'],['et_y','y']].forEach(([id,k])=>$(id).oninput=e=>{const t=selT;if(!t)return;const v=e.target.value;
-  t[k]=(k==='text'||k==='font'||k==='color'||k==='bg')?v:(+v||1)/(k==='y'?100:1);buildTexts()});
+  t[k]=(k==='text'||k==='font'||k==='color'||k==='bg')?v:k==='y'?bornerY((+v||0)/100,(t.h||0)/200):+v||1;buildTexts()});
+$('et_y').onchange=()=>fillText();
 [['et_bo','bo'],['et_it','it'],['et_nb','nb']].forEach(([id,k])=>$(id).onchange=e=>{if(selT){selT[k]=e.target.checked;buildTexts()}});
 $('et_al').onchange=e=>{if(selT){selT.al=e.target.value;buildTexts()}};
 $('et_im').onclick=()=>$('et_if').click();
 $('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const c=fitCv(l.im,1400);
   const png=/png/i.test(f.type),nw=!selT;if(nw)newText('poster');const t=selT;if(nw)t.text='';t.kind='poster';t.img=c.toDataURL(png?'image/png':'image/jpeg',.9);t.nb=png;t.h=t.w*c.height/c.width;t._ar=1;buildTexts();fillText()};
-$('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=v;t.h=v*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
-$('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=v;t.w=v*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
+$('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=Math.min(v,1200/r);t.h=t.w*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
+$('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=Math.min(v,1200/r);t.w=t.h*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
+/* les proportions d'une affiche limitent aussi l'autre côté à 12 m : le champ montre la valeur gardée */
+$('et_w').onchange=$('et_hh').onchange=()=>fillText();
 /* Éditeur de lignes : chaque ligne a son texte, sa police, sa taille, son gras / italique */
 function renderLines(){} /* remplacée par la version de l'éditeur de texte (plus bas) */
 function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=GE.E[t.wall%GE.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;

@@ -34,7 +34,7 @@ $('tab1').onclick=()=>{$('p1').hidden=false;$('p2').hidden=true;$('tab1').classN
 $('tab2').onclick=()=>{$('p1').hidden=true;$('p2').hidden=false;$('tab2').className='on';$('tab1').className=''};
 $('e_un').onchange=()=>syncPanel();
 document.querySelectorAll('#ed .chips button').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;retailler(k,k=>{k.f=+b.dataset.f});buildWorks();syncPanel()});
-[['e_c','e_ch','fc'],['e_mc','e_mh','mc']].forEach(([c,h,key])=>{$(h).oninput=e=>{const v=e.target.value.trim(),k=cur();if(k&&/^#[0-9a-fA-F]{6}$/.test(v)){k[key]=v;$(c).value=v;buildWorks()}};$(c).addEventListener('input',e=>{$(h).value=e.target.value})});
+[['e_c','e_ch','fc'],['e_mc','e_mh','mc']].forEach(([c,h,key])=>{$(h).oninput=e=>{const v=e.target.value.trim(),k=cur();if(k&&/^#[0-9a-fA-F]{6}$/.test(v)){k[key]=v;$(c).value=v;buildWorks()}};$(h).onchange=()=>{$(h).value=$(c).value};$(c).addEventListener('input',e=>{$(h).value=e.target.value})});
 $('e_g').oninput=e=>{const w=cur();if(w)w.genre=e.target.value};
 [['e_tr','tr'],['e_sc','sc']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;k[key]=+e.target.value||0;buildWorks()});
 $('e_np').onchange=e=>{const k=cur();if(!k)return;k.np=e.target.checked;buildWorks()};

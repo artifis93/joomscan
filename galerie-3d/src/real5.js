@@ -137,7 +137,7 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
       if(R.hj){const hn=ctBeam(P3(al,ac,E-.7),P3(al,ac+sg*1.1,rz(ac+sg*1.1)-rd*.6),.035,.035,st);hn&&steel.push(hn)}
       /* platine de pied + tiges d'ancrage */bx(cw*1.6,.018,cd*1.5,P3(al,ac,.009));[-1,1].forEach(e=>[-1,1].forEach(f=>bolt(P3(al+e*cw*.62,ac+f*cd*.58,.03),'y')))});
     /* clé de faîtage : double platine boulonnée */bx(rw*1.25,rd*1.5,.024,P3(al,mid,E+RISE-rd*.15));[rd*.3,-rd*.5].forEach(dy=>[-1,1].forEach(e=>bolt(P3(al+e*rw*.36,mid,E+RISE+dy),'c')));
-    if(R.ti){const t=ctBeam(P3(al,c0+ins,E-.02),P3(al,c1-ins,E-.02),.025,.025,st);t&&steel.push(t)}});
+    if(R.tir){const t=ctBeam(P3(al,c0+ins,E-.02),P3(al,c1-ins,E-.02),.025,.025,st);t&&steel.push(t)}});
   const np=Math.max(0,Math.min(8,R.np==null?2:Math.round(+R.np)));for(let j=1;j<=np;j++)[0,1].forEach(sd=>{const f=j/(np+1),ac=sd?mid+(c1-ins-mid)*f:mid-(mid-c0-ins)*f,y=rz(ac)+rd*.5+.04*k,m=ctBeam(P3(a0,ac,y),P3(a1,ac,y),.05*k+.015,.08*k+.02,st);m&&steel.push(m)});
   {const m=ctBeam(P3(a0,mid,E+RISE+rd*.5+.04),P3(a1,mid,E+RISE+rd*.5+.04),.08*k+.02,.1*k+.02,st);m&&steel.push(m)}
   const sm=BABYLON.Mesh.MergeMeshes(steel.filter(m=>m&&m.getTotalVertices()>0),true,true);if(sm){sm.material=st;sm.receiveShadows=true;sm.material._cs=1;add(sm)}const mm=mul.length?BABYLON.Mesh.MergeMeshes(mul,true,true):null;if(mm){mm.material=st;add(mm)}

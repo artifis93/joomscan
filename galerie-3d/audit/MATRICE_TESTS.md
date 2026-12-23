@@ -50,7 +50,7 @@ Commande : `node X.js ../index.html`.
 || emplacements-plan.js | 24 || Ouvrir le plan 2D ne déplace aucun tableau ni le départ de la visite ; espacement des emplacements avec cadre, marge et échelle ; rien ne bouge à la réouverture ; départ de visite sur un emplacement disparu refusé |
 | murs-suivis.js | 29 | Ouverture déplacée, salle rétrécie, murs abaissés : tableaux, textes, croix, couleurs et noms suivent leur mur ; champs d'un tableau limités au mur |
 | tableaux-ecartes.js | 27 | Tableau agrandi : il reste en place, les voisins s'écartent, message si la place manque, rien ne bouge à la réouverture |
-| champs-limites.js | 20 | Champs chiffrés : limites appliquées (plan, toit, œuvre, plan 2D), frappe au clavier, règle propre de la plinthe gardée |
+|| champs-limites.js | 61 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |
 | erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |

@@ -35,7 +35,10 @@ $('wec').oninput=e=>weSet(e.target.value);
 $('wer').onclick=()=>{weSet(null);setTimeout(loadSurf,200)};
 $('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const u=l.u;
   ks().forEach(k=>{const q=sf(k);q.img=u;q.z=0;q.c='#ffffff';$('sfc').value=q.c;$('sfz').value=0;$('sft').value='';applySurf(k)})};
-[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);const av=aretes().E;S.door[k]=v;suivreMurs(av,aretes().E);rebuildAll()});
+[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);const av=aretes().E;S.door[k]=v;
+  /* largeur et décalage tapés : ce qui tient vraiment dans le mur (avant : 99999 accepté et affiché) */
+  if(k!=='e'){const p=PL(),i=Math.min(S.door.e,p.length-1),q=p[(i+1)%p.length],L=Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),lar=()=>Math.min(S.door.w||3.5,L-.6);if(k==='w')S.door.w=Math.max(1,rd2(lar()));const lim=Math.max(0,L/2-lar()/2-.2);S.door.a=rd2(Math.max(-lim,Math.min(lim,S.door.a||0)))}
+  suivreMurs(av,aretes().E);rebuildAll()});
 $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWorks();syncPanel()};
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
@@ -59,11 +62,16 @@ $('pbr').onclick=()=>{S.pb=null;$('pbc').value='#d2d2d2';$('pbt').value='none';a
 $('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>=5&&v<=30)){e.target.value=Math.round(SKH()*100);if(typeof notify==='function')notify('Hauteur des plinthes : entre 5 et 30 cm.');return}S.pbh=Math.round(v)/100;try{rebuildAll()}catch(err){console.warn('[Galerie3D]',err)}});
 /* Champs chiffrés sans contrôle propre : la limite annoncée (min, max) est appliquée avant les réglages (avant : « 1200 » tapé en cm dans la largeur du plan donnait une salle de 1,2 km).
    Les autres champs ont déjà leur règle (valeur refusée, arrondie, angle qui reboucle…) : ne pas les ajouter ici.
-   En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ». */
-const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','e_f','e_m','pxx','pxz','pxw','pxd'];
-const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id)||i.value==='')return;const v=+i.value;
-  if(i.max!==''&&v>+i.max)i.value=i.max;else if(e.type==='change'&&i.min!==''&&v<+i.min){i.value=i.min;i.dispatchEvent(new Event('input',{bubbles:true}))}};
-['input','change'].forEach(t=>addEventListener(t,borner,true));
+   En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ».
+   Un champ quitté vide reprend la valeur qu'il avait (avant : 1 cm, 5 cm ou 0 selon le champ). */
+const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','e_f','e_m','pxx','pxz','pxw','pxd','et_s','et_w','et_hh','et_y','eb_w','eb_h','eb_d','eb_x','eb_z','eb_r',
+  'tb_w','tb_d','tb_h','rzl','rzh','bkd','bkh','bke','m3h','dw','dwa','sfz','hlbs','hlnp','hlcl','hlhr'],AVANT={};
+const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id))return;if(e.type==='beforeinput'){/* juste avant la première frappe */AVANT[i.id]=AVANT[i.id]||i.value;return}
+  const av=AVANT[i.id];if(e.type==='change')delete AVANT[i.id];
+  const refaire=v=>{i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
+  if(i.value===''){if(e.type==='change'&&av)refaire(av);return}
+  if(i.max!==''&&+i.value>+i.max)i.value=i.max;else if(e.type==='change'&&i.min!==''&&+i.value<+i.min)refaire(i.min)};
+['beforeinput','input','change'].forEach(t=>addEventListener(t,borner,true));
 $('pw').onchange=e=>{S.planW=+e.target.value||12;if(S.plan)planChanged()};
 $('shp').onchange=e=>{const v=e.target.value,arc=(n,a0,a1)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*6,Math.sin(a)*6]});
   const P={rect:null,sq:[[-4,-4],[4,-4],[4,4],[-4,4]],round:arc(36,0,2*Math.PI).slice(0,36),half:arc(18,0,Math.PI),

@@ -948,6 +948,23 @@ Elles sont décrites dans TESTS.md.
   réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Champs : limites, champ vidé, tirants de la halle
+- **Problèmes :** un cube acceptait 1 km, un texte une taille de 99999 ou de -7, l'ouverture
+  99999 m ; pour les meubles et la halle, la valeur était limitée mais le champ affichait la
+  valeur fausse ; un champ vidé donnait 1 cm, 5 cm ou 0. Cocher « Tirants » (halle) effaçait
+  l'image de plafond choisie, et une image cochait « Tirants » : même nom `ti` dans le projet.
+  Une couleur mal écrite restait affichée. La fiche d'un texte restait ouverte après
+  l'ouverture d'un autre projet. L'éclairage du toit s'affichait mal après un changement de toit.
+- **Modifié :** `borner` (`src/salle/reglages.js`) couvre ces champs et rend l'ancienne valeur
+  à un champ quitté vide ; ouverture limitée à son mur ; affiche limitée à 12 m ; tirants
+  enregistrés sous `tir` (les anciens projets sont convertis à l'ouverture) ; `selT` remis à
+  zéro à l'ouverture.
+- **Vérifié :** `champs-limites.js` passe de 20 à 61 contrôles. Sur la version qui
+  réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
+- **Attention :** un projet enregistré maintenant et rouvert dans une ancienne version y perd
+  les tirants de la halle (rien d'autre).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

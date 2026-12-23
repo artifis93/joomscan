@@ -31,4 +31,32 @@ const {ok,ouvrir}=require('./outils');
   await p.evaluate(()=>{PX.lk.or=false;PX.lk.sh=false;const q=S.rects[0];PX.ms=[q];PX.sel=q;pxFill()});
   v=await saisir('pxw','1e9',['change']);s=await p.evaluate(()=>S.rects[0].w);ok('plan 2D : largeur d’une forme limitée à 500 m',s===500,{v,s});
   v=await saisir('pxw','9.4',['change']);s=await p.evaluate(()=>S.rects[0].w);ok('plan 2D : une largeur normale passe',s===9.4,{v,s});
+  /* textes, cubes et meubles : mêmes règles, et un champ vidé reprend sa valeur */
+  await p.evaluate(()=>{$('plx').hidden=true;newText('text')});
+  const clavier=async(id,v)=>{await p.evaluate(id=>$(id).dispatchEvent(new Event('beforeinput',{bubbles:true})),id);return +await saisir(id,v)};
+  for(const [id,k,trop,max,bas,min] of [['et_s','size','99999',200,'-7',1],['et_w','w','99999',1200,'-7',10]]){
+    for(const [x,att] of [[trop,max],['40',40],['',40],[bas,min]]){v=await clavier(id,x);s=await p.evaluate(k=>selT[k],k);ok('texte, '+id+' : « '+x+' » donne '+att,v===att&&s===att,{v,s})}}
+  await saisir('et_w','120');v=+await saisir('et_y','9999');s=await p.evaluate(()=>[selT.y+selT.h/200,h]);ok('texte : hauteur du centre limitée au mur',s[0]<=s[1]+.001&&v<=300,{v,s});
+  await p.evaluate(()=>{newText('poster');selT.w=60;selT.h=300;buildTexts();fillText()});v=+await saisir('et_w','1200');s=await p.evaluate(()=>[selT.w,selT.h]);ok('affiche : en gardant ses proportions, aucun côté ne dépasse 12 m',v===240&&Math.abs(s[0]-240)<.01&&Math.abs(s[1]-1200)<.01,{v,s});
+  await p.evaluate(()=>{selT=null;buildTexts();$('ab').click()});
+  for(const [id,k,max] of [['eb_w','w',2000],['eb_h','h',1200],['eb_d','d',2000]])for(const [x,att] of [['99999',max],['60',60],['',60],['-7',5]]){v=await clavier(id,x);s=await p.evaluate(k=>selB[k],k);ok('cube, '+id+' : « '+x+' » donne '+att,v===att&&s===att,{v,s})}
+  /* vrai clavier : vider puis quitter ; et la valeur d'un cube ne passe pas à un autre */
+  s=await p.evaluate(()=>{const e=$('eb_h');return !!e.getClientRects().length});
+  if(s){await p.focus('#eb_h');await p.keyboard.press('Control+A');await p.keyboard.type('75');await p.keyboard.press('Tab');await p.focus('#eb_h');await p.keyboard.press('Control+A');await p.keyboard.press('Delete');await p.keyboard.press('Tab')}
+  v=await p.evaluate(()=>[selB.h,+$('eb_h').value]);ok('au clavier : cube, hauteur vidée, l’ancienne revient',s&&v[0]===75&&v[1]===75,{s,v});
+  await p.focus('#eb_h');await p.evaluate(()=>{$('ab').click();selB.h=33;buildBlocks();fillBlock();$('eb_h').focus()});await p.keyboard.press('Control+A');await p.keyboard.press('Delete');await p.keyboard.press('Tab');v=await p.evaluate(()=>[selB.h,+$('eb_h').value]);ok('autre cube choisi, champ vidé : c’est bien sa valeur à lui qui revient',v[0]===33&&v[1]===33,v);
+  await clavier('eb_x','1.5');v=await clavier('eb_x','');s=await p.evaluate(()=>selB.x);ok('cube : position vidée, l’ancienne revient',v===1.5&&s===1.5,{v,s});
+  await p.evaluate(()=>{const c={id:'cbk',k:'bk',x:0,z:0,ry:0,v:RZC.bk.v,f:'noir',L:1.6};chairs.push(c);buildChairs();selChair(c)});
+  for(const [id,k,trop,max,n] of [['rzl','L','99',4,1],['bkd','D','9',.8,1],['bkh','H','9',.65,1],['bke','T','90',15,100]]){v=await clavier(id,trop);s=await p.evaluate(k=>selC[k],k);ok('banc, '+id+' : le champ montre la valeur gardée',v===max&&Math.abs(s*n-max)<1e-9,{v,s});const w=await clavier(id,'');ok('banc, '+id+' vidé : l’ancienne valeur revient',w===max,{w})}
+  /* couleur mal écrite, type de toit, projet suivant */
+  v=await p.evaluate(()=>{sel='q0';syncPanel();const e=$('e_ch');e.value='#22zz';['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})));return e.value});ok('couleur mal écrite : le champ reprend la vraie couleur',v==='#222222',v);
+  s=await p.evaluate(()=>{delete S.roof;const e=$('rft');e.value='flat';e.dispatchEvent(new Event('change',{bubbles:true}));const a=[$('rlo').checked,$('rlt').value,$('rlc').value];loadProject(JSON.parse(projectText()));return [a,[$('rlo').checked,$('rlt').value,$('rlc').value]]});ok('type de toit changé : l’éclairage affiché est le vrai',JSON.stringify(s[0])===JSON.stringify(s[1])&&s[0][1]==='none',s);
+  /* halle : tirants et image de plafond ne se mélangent plus ; ouverture limitée à son mur */
+  s=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=8;const u=c.toDataURL();S.roof={t:'cathall',ti:u,tx:'img'};buildRoof();const a=$('hlti').checked;$('hlti').click();const garde=S.roof.ti===u&&S.roof.tir===true;const o=JSON.parse(projectText());o.S.roof={t:'cathall',ti:true};loadProject(o);const vieux=[S.roof.tir,S.roof.ti,$('hlti').checked];S.roof={t:'none'};buildRoof();return {a,garde,vieux}});
+  ok('halle : l’image du plafond ne coche pas « Tirants », et la case ne l’efface pas',!s.a&&s.garde,s);ok('ancien projet : ses tirants sont gardés',s.vieux[0]===true&&s.vieux[1]===undefined&&s.vieux[2],s);
+  await p.evaluate(()=>{S.roof={t:'cathall'};buildRoof()});v=+await saisir('hlbs','99');s=await p.evaluate(()=>S.roof.bs);ok('halle : le champ montre la valeur gardée',v===12&&s===12,{v,s});
+  await p.evaluate(()=>{S.roof={t:'none'};S.plan=null;S.planW=12;S.door={e:1,a:0,w:3.5,c:'#d2d5da'};rebuildAll()});
+  v=+await saisir('dw','99999');s=await p.evaluate(()=>{const p=PL(),a=p[1],b=p[2];return [S.door.w,+(Math.hypot(b[0]-a[0],b[1]-a[1])-.6).toFixed(2),GE.gapI]});ok('ouverture : largeur limitée au mur',v===s[0]&&s[0]===s[1]&&s[2]>0,{v,s});
+  await saisir('dw','2');v=+await saisir('dwa','-99999');s=await p.evaluate(()=>{const e=aretes();return [S.door.a,e.gap&&+e.gap.a.toFixed(2)]});ok('ouverture : décalage limité au mur',v===s[0]&&s[0]===s[1],{v,s});
+  s=await p.evaluate(()=>{newText('text');const a=!!selT;loadProject(JSON.parse(projectText()));const e=$('et_s');return [a,selT===null,e.getClientRects().length]});ok('projet ouvert : la fiche du texte d’avant se ferme',s[0]&&s[1]&&!s[2],s);
   ok('aucune erreur JavaScript',!errs.length,errs.slice(0,2));await b.close()})();
