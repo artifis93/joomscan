@@ -842,6 +842,21 @@ Elles sont décrites dans TESTS.md.
   retour au rectangle. Suite principale 54/54 et 30 tests ciblés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Sources rangées par thème
+- **Modifié :** `base.html` (785 Ko) et `real8.js` (269 Ko) sont découpés en 68
+  fichiers de script et 2 de page, dans 11 dossiers : page, commun, rendu, salle,
+  toit, œuvres, mobilier, visite, plan2d, projet, interface. `ins_block.js` est
+  rentré dans `salle/choisir-espace.js`, où il était inséré. Aucune ligne de code
+  changée.
+- **Assemblage :** `build.sh` contient la liste des fichiers dans leur ordre
+  d'exécution. Un fichier absent, oublié ou écrit deux fois arrête l'assemblage.
+- **Vérifié :** `index.html` identique à l'octet près avant et après ; chaque fichier
+  est un script complet (aucune fonction coupée en deux).
+- **Test adapté :** `erreurs-muettes.js` ne lisait pas les sous-dossiers ; il lit
+  maintenant tout le code et échoue s'il en manque.
+- **Pas changé :** les fichiers partagent toujours les mêmes noms (pas de modules).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

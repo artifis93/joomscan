@@ -1,0 +1,32 @@
+function selChair(c){selC=c;selB=null;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
+/* Point du sol (y = 0) sous le pointeur : intersection du rayon de la caméra avec le plan du sol */
+function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY,BABYLON.Matrix.Identity(),cam);if(r.direction.y>=-1e-4)return null;const t=-r.origin.y/r.direction.y;if(t>40)return null;return {x:r.origin.x+r.direction.x*t,z:r.origin.z+r.direction.z*t}}
+/* Déplacer l'objet saisi : les meubles à fiche (RZK) glissent par pas de 5 cm sans sortir de la salle ; chaises, tables simples et cubes suivent la règle d'origine */
+function moveChair(){const g=groundPt();if(!g||!dragC)return;moved++;if(RZK&&RZK[dragC.k]&&!blocks.includes(dragC))return glisserMeuble(dragC,g);/* v145 : un objet est un cube seulement s'il est dans la liste des cubes (le banc cuir a aussi un champ w = liseré chêne, il était pris pour un cube et disparaissait) */const isB=blocks.includes(dragC);
+  let x=Math.round((g.x+dragOff.x)*10)/10,z=Math.round((g.z+dragOff.z)*10)/10,best=null;
+  GE.E.forEach(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(dn>=-.1&&dn<.7&&Math.abs(da)<e.len/2&&(!best||dn<best.dn))best={e,dn,da}});
+  if(isB){dragC.x=x;dragC.z=z;dragC._n.position.set(x,dragC.h/200,z);if(dragC._s)dragC._s.position.set(x,.004,z);$('eb_x').value=x;$('eb_z').value=z;return}
+  if(best){const e=best.e;x=e.m[0]+e.d[0]*best.da+e.n[0]*.4;z=e.m[1]+e.d[1]*best.da+e.n[1]*.4;dragC.ry=Math.atan2(-e.n[0],-e.n[1])}
+  dragC.x=x;dragC.z=z;placeChair(dragC)}
+function glisserMeuble(c,g){const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
+  const D=RZD(c),hw=D[0]/2,hd=D[1]/2,cs=Math.cos(c.ry),sn=Math.sin(c.ry),ok=[[0,0],[hw,hd],[-hw,hd],[hw,-hd],[-hw,-hd]].every(([u,v])=>{try{return inRoom(x+u*cs+v*sn,z-u*sn+v*cs)}catch(_){return true}});
+  if(!ok)return;c.x=x;c.z=z;placeChair(c)}
+const rot=d=>{if(selC){selC.ry+=d;placeChair(selC)}};
+$('rl').onclick=()=>rot(-Math.PI/12);$('rr').onclick=()=>rot(Math.PI/12);
+$('cd').onclick=()=>{chairs=chairs.filter(c=>c!==selC);selC=null;buildChairs();syncPanel()};
+$('ac').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;
+  chairs.push({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
+$('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;chairs.push({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
+addEventListener('keydown',e=>{if(mode==='edit'&&selC&&!inField(e)){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
+function buildBlocks(){bN.forEach(m=>m.dispose(false,true));bN=[];bS.forEach(m=>m.dispose(false,true));bS=[];
+  blocks.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;m.material=pbr(b.c,.8);
+    m.checkCollisions=true;m.receiveShadows=true;m.metadata={block:b};b._n=m;bN.push(m);
+    const W=b.w/100+1,D2=b.d/100+1,g=BABYLON.MeshBuilder.CreateGround('bs',{width:W,height:D2},scene);g.position.set(b.x,.004,b.z);g.rotation.y=b.ry||0;g.isPickable=false;
+    g.material=shMat(softCv(Math.round(W*48),Math.round(D2*48),24,28));b._s=g;bS.push(g);
+    if(b===selB){m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01}});sunList()}
+function fillBlock(){const b=selB;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c}
+function selBlock(b){selB=b;selC=null;chairs.forEach(x=>x._n.getChildMeshes().forEach(m=>m.renderOutline=false));buildBlocks();syncPanel();fillBlock()}
+[['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=selB;if(!b)return;
+  b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
+$('eb_del').onclick=()=>{blocks=blocks.filter(b=>b!==selB);selB=null;buildBlocks();syncPanel()};
+$('ab').onclick=()=>{const f=cam.getForwardRay(1).direction,b={id:'b'+Date.now(),x:Math.round((cam.position.x+f.x*2.5)*10)/10,z:Math.round((cam.position.z+f.z*2.5)*10)/10,w:80,h:80,d:80,ry:0,c:'#d9d9d6'};blocks.push(b);selBlock(b)};

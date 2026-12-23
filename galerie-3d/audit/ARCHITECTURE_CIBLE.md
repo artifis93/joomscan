@@ -1,7 +1,9 @@
 # Architecture cible — Galerie 3D
 
-Audit fait le 21/12/2026. Ceci est une **proposition** : rien n'est encore
-appliqué.
+Audit fait le 21/12/2026. **Appliqué le 23/12/2026 :** le rangement des sources par
+thème (§ 2), en dossiers plutôt qu'en numéros ; l'ordre est la liste de
+`src/build.sh`. Dans les autres documents d'audit, les numéros de ligne de
+`base.html` et `real8.js` désignent les fichiers d'avant ce découpage.
 
 ## 1. Contraintes à respecter
 

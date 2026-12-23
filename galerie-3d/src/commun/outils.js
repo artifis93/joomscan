@@ -1,0 +1,48 @@
+const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true);d.querySelectorAll('head script[src]').forEach(n=>n.remove());const mt=document.getElementById('main').textContent;d.querySelectorAll('body script:not([id])').forEach(n=>{if(!n.src&&n.textContent===mt)n.remove()});const e=d.querySelector('#errb');if(e)e.remove();return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
+
+const $=id=>document.getElementById(id),notify=(t)=>{try{let b=document.getElementById('g3dnote');if(!b){b=document.createElement('div');b.id='g3dnote';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1f2430;color:#fff;padding:12px 18px;border-radius:10px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px #0006;z-index:99999;cursor:pointer;white-space:pre-wrap';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent=t;clearTimeout(notify.t);notify.t=setTimeout(()=>b.remove(),8000)}catch(e){console.warn('[Galerie3D]',e)}},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* une erreur rattrapée n'arrête pas la galerie, mais laisse une trace dans la console : une seule fois par problème, même si elle se répète à chaque image */
+function signale(ou,e){const v=signale.vus||(signale.vus=new Set()),k=ou+'|'+(e&&e.message||e);if(v.has(k))return;v.add(k);console.warn('[Galerie3D] '+ou,e)}
+/* le navigateur peut refuser de lancer une vidéo sans geste, ou être interrompu par une pause : ce n'est pas une panne */
+function refusLecture(e){if(e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')signale('lecture de la vidéo',e)}
+const BASE=1/Math.min(window.devicePixelRatio||1,2),eng=new BABYLON.Engine($('c'),true,{antialias:true},false),scene=new BABYLON.Scene(eng);
+scene.clearColor=new BABYLON.Color4(1,1,1,1);scene.fogMode=BABYLON.Scene.FOGMODE_LINEAR;scene.fogColor=new BABYLON.Color3(1,1,1);scene.fogStart=12;scene.fogEnd=50;scene.collisionsEnabled=true;
+const V=(x,y,z)=>new BABYLON.Vector3(x,y,z),col=h=>BABYLON.Color3.FromHexString(h).toLinearSpace();
+/* point (x,z) dans le polygone P = [[x,z],…] (parité des croisements) */
+const ptIn=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+/* Géométrie du plan, commune à tout le logiciel : aire signée, point entre a et b, tranches d'un contour coupé par la droite x=val, contour décalé de o (angles en onglet) */
+const aireP=P=>{let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++)s+=P[j][0]*P[i][1]-P[i][0]*P[j][1];return s/2},
+ mixP=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],
+ coupeP=(P,val)=>{const q=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[0]<=val&&b[0]>val)||(b[0]<=val&&a[0]>val))q.push(a[1]+(b[1]-a[1])*(val-a[0])/(b[0]-a[0]))}q.sort((p,r)=>p-r);const o=[];for(let i=0;i+1<q.length;i+=2)o.push([q[i],q[i+1]]);return o},
+ decaleP=(p,o)=>p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],d1=[a[0]-pa[0],a[1]-pa[1]],d2=[pb[0]-a[0],pb[1]-a[1]],l1=Math.hypot(...d1)||1,l2=Math.hypot(...d2)||1,n1=[d1[1]/l1,-d1[0]/l1],n2=[d2[1]/l2,-d2[0]/l2],den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*o,a[1]+(n1[1]+n2[1])*k*o]});
+/* l'événement clavier vient d'un champ de saisie (les raccourcis l'ignorent) */
+const inField=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable;
+/* libellé de la prochaine étape de l'historique du plan 2D (défini par l'historique, plus bas) */
+const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(e){signale('historique',e)}};
+/* nombre saisi (virgule décimale acceptée) ; arrondi au millimètre */
+const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000;
+/* image importée : null si le fichier n'est pas une image lisible (HEIC, PDF, fichier abîmé…), avec un message */
+const imgOf=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}),badImg=f=>notify('« '+(f&&f.name||'Fichier')+' » n’est pas une image lisible (JPEG, PNG, WebP ou GIF).');
+/* lecture d'un fichier : null si le navigateur n'arrive pas à le lire (déplacé, supprimé, pas encore téléchargé…) */
+const lireFic=f=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=()=>r(null);x.readAsDataURL(f)});
+/* image choisie → {u: adresse data, im: image décodée} ; null, avec un message, si elle est illisible */
+const lireImg=async f=>{const u=await lireFic(f);if(!u){notify('« '+(f.name||'Fichier')+' » n’a pas pu être lu. Vérifiez que le fichier existe toujours et qu’il est bien téléchargé sur cet appareil.');return null}const im=await imgOf(u);if(!im){badImg(f);return null}return {u,im}};
+/* fichier image choisi → JPEG réduit (côté max px) ; l'original si le canvas est refusé */
+const fileImg=async(f,max,q,cb)=>{const l=f&&await lireImg(f);if(!l)return;let src;try{src=fitCv(l.im,max).toDataURL('image/jpeg',q)}catch(_){src=l.u}cb(src)};
+/* copie de l'image dans un canevas d'au plus max pixels de côté */
+const fitCv=(im,max)=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
+const pbr=(h,r=.9,m=0)=>{const x=new BABYLON.PBRMaterial('m',scene);x.albedoColor=col(h);x.roughness=r;x.metallic=m;return x};
+const Box=(o,n='b')=>BABYLON.MeshBuilder.CreateBox(n,o,scene);
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function nrm(c,st){const w=c.width,h=c.height,x=c.getContext('2d'),d=x.getImageData(0,0,w,h).data,o=x.createImageData(w,h),g=(i,j)=>d[(((j+h)%h)*w+((i+w)%w))*4];
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=(g(i+1,j)-g(i-1,j))*st/255,dy=(g(i,j+1)-g(i,j-1))*st/255,l=Math.hypot(dx,dy,1),k=(j*w+i)*4;
+    o.data[k]=(.5-dx/l*.5)*255;o.data[k+1]=(.5+dy/l*.5)*255;o.data[k+2]=(.5+.5/l)*255;o.data[k+3]=255}
+  x.putImageData(o,0,0);return c}
+const URLC=new WeakMap(),TT=(c,u=1,v=1)=>{let d=URLC.get(c);if(!d)URLC.set(c,d=c.toDataURL());const t=new BABYLON.Texture(d,scene);t.uScale=u;t.vScale=v;return t};
+function grain(base,n,a,sz){const c=cnv(256,256),x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
+  for(let i=0;i<n;i++){const v=Math.random()<.5?0:255;x.fillStyle=`rgba(${v},${v},${v},${Math.random()*a})`;x.fillRect(Math.random()*256,Math.random()*256,sz*(1+Math.random()*3),sz*(1+Math.random()*3))}return c}
+function contour(c){const N=96,s=cnv(N,N),x=s.getContext('2d');x.drawImage(c,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let a=0;
+  for(let i=3;i<d.length;i+=4)if(d[i]<250)a++;if(a<N*N*.01)return null;
+  const out=[];for(let q=0;q<72;q++){const th=q/72*2*Math.PI;let r=N/2-1;
+    for(;r>0;r--){const px=Math.round(N/2+r*Math.cos(th)),py=Math.round(N/2+r*Math.sin(th));if(d[(py*N+px)*4+3]>128)break}
+    out.push([(N/2+r*Math.cos(th))/N-.5,-((N/2+r*Math.sin(th))/N-.5)])}return out}

@@ -12,8 +12,8 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 |---|---|
 | `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 1 Mo. |
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
-| `src/` | Les morceaux de code séparés, pour les modifier plus facilement. `base.html` est le cœur du programme. `overlay.html` est l'animation d'ouverture. `ins_block.js` et `real5.js` à `real9.js` sont les ajouts successifs (`real9.js` : menus du plan 2D, aperçu 3D, panneau Formes). |
-| `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. |
+| `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'animation d'ouverture. `real5.js`, `real6.js`, `real7.js` et `real9.js` sont des ajouts : toits du catalogue, plantes d'intérieur, écran de chargement, menus du plan 2D. |
+| `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. |
 | `TESTS.md` | Le rapport du test complet. |
 | `tests/` | La batterie de tests automatiques (`suite.js`, Playwright) et ses images d'essai. Mode d'emploi dans `TESTS.md`. |
 

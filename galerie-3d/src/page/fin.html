@@ -1,0 +1,13 @@
+</script>
+<script>
+(function(){
+  window.addEventListener('error',function(e){var m=(e.message||'')+(e.lineno?' (ligne '+e.lineno+')':'');if(!m||/ResizeObserver/.test(m))return;var d=document.getElementById('errb');if(!d){d=document.createElement('div');d.id='errb';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b3322b;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;max-height:30vh;overflow:auto';document.body.append(d)}d.textContent='Erreur : '+m+' — envoyez-moi ce message.'});
+  const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://cdn.babylonjs.com/v6.49.0/babylon.js'];
+  let i=0;
+  function run(){const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.append(s)}
+  function fail(){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#f4f3ef;padding:24px;text-align:center"><p><b>Impossible de charger Babylon.js.</b><br>Vérifiez votre connexion, désactivez le bloqueur de publicités, et ouvrez ce fichier directement dans Chrome ou Safari (pas dans un aperçu intégré).</p></div>')}
+  function next(){if(window.BABYLON)return run();if(i>=urls.length)return fail();
+    const s=document.createElement('script');s.src=urls[i++];s.onload=()=>window.BABYLON?run():next();s.onerror=next;document.head.append(s)}
+  next();
+})();
+</script></body></html>

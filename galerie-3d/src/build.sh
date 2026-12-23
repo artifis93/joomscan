@@ -1,11 +1,37 @@
 #!/bin/sh
 # Recolle les morceaux en ../index.html  (usage : sh build.sh)
+# Les fichiers sont rangés par thème. L'ordre de la liste ci-dessous est l'ordre d'exécution :
+# un fichier peut utiliser tout de suite ce que définissent les fichiers placés avant lui.
+# Pour en ajouter un : le ranger dans son dossier et écrire son nom ici (un oubli arrête l'assemblage).
 cd "$(dirname "$0")" && python3 - <<'P'
-s=open('base.html',encoding='utf-8').read()
-o=open('overlay.html',encoding='utf-8').read();s=s.replace('<body>','<body>'+o,1)
-k='/* v136 : hauteur des murs réglable dans Salle';s=s.replace(k,open('ins_block.js',encoding='utf-8').read()+k,1)
-i=s.find('<script id="main"');j=s.find('</script>',i)
-s=s[:j]+'\n'+'\n'.join(open(f,encoding='utf-8').read() for f in ['real5.js','real6.js','real7.js','real8.js','real9.js'])+'\n'+s[j:]
+import glob,sys
+A='''
+commun/outils rendu/scene salle/geometrie toit/toit salle/fenetres salle/murs-sol mobilier/depart
+oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commun/souris-3d salle/reglages
+salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche salle/formes
+toit/reglages projet/projet plan2d/pathfinder plan2d/plan plan2d/panneaux plan2d/modele
+plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interface/onglets-couleurs
+mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/publier rendu/photo mobilier/objets
+rendu/ambiances mobilier/banc rendu/branchements
+'''.split()
+B=['real5','real6','real7']
+C='''
+mobilier/plantes mobilier/chaises-bois mobilier/canapes mobilier/formes-importees toit/halle
+visite/boutons interface/editeur-texte mobilier/canapes-design mobilier/familles interface/a-propos
+toit/formes-realistes plan2d/fenetres plan2d/historique plan2d/renfoncements salle/texture-perso
+visite/tactile projet/sauvegarde-auto plan2d/cotes plan2d/mobilier plan2d/couleurs
+plan2d/orientation plan2d/onglets plan2d/outils-familles rendu/lissage
+mobilier/fauteuils-chaises-v188 mobilier/fiche projet/ouvrir toit/raccord rendu/grandes-photos
+'''.split()
+D=['real9']
+lire=lambda f:open(f,encoding='utf-8',newline='').read()
+liste=[n+'.js' for n in A+B+C+D];presents=[f.replace('\\','/') for f in glob.glob('**/*.js',recursive=True)]
+ecarts=sorted(set(presents)^set(liste))
+if ecarts:sys.exit('Assemblage arrêté : fichier absent, ou oublié dans la liste de build.sh : '+', '.join(ecarts))
+if len(set(liste))!=len(liste):sys.exit('Assemblage arrêté : un fichier est écrit deux fois dans la liste de build.sh')
+js=lambda L:''.join(lire(n+'.js') for n in L)
+s=lire('page/page.html').replace('<body>','<body>'+lire('overlay.html'),1)
 s=s.replace('<title>Galerie 3D v145 (test Babylon)</title>','<title>Galerie 3D v190 (test Babylon)</title>')
-open('../index.html','w',encoding='utf-8').write(s)
+s+=js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'+lire('page/fin.html')
+open('../index.html','w',encoding='utf-8',newline='').write(s)
 P
