@@ -1013,6 +1013,13 @@ Elles sont décrites dans TESTS.md.
   ancienne version du logiciel, les tableaux restent bien placés mais ne sont plus liés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — « Charger la vidéo… » seulement pour une vidéo
+- **Problème :** le bouton s'affichait aussi dans la fiche d'un simple tableau.
+- **Cause :** une règle de style des boutons l'emportait sur l'attribut `hidden`.
+- **Modifié :** `src/page/page.html`. **Vérifié :** un contrôle de plus dans `piles.js` (44). Sur la version qui
+  réunit les piles et le bouton vidéo : suite principale 54/54, 34 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
