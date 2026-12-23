@@ -101,5 +101,6 @@ variaient d'elles-mêmes s'expliquent : la galerie ramenait l'inclinaison de la
 caméra entre deux images. Caméra fixée, 128 vues sur 128 sont identiques.
 
 M3 (sauvegarde automatique) fait aussi, avec essai de coupure et de navigateur tué.
-E2 (grandes photos) : essai avant / après réalisé hors de la galerie, en attente de
-votre avis.
+E2 (grandes photos) fait le 23/12/2026, après votre accord « sans perte de qualité ».
+Batterie complète ensuite : suite principale 54/54, 28 tests ciblés réussis
+(404 contrôles). Reste la ligne 7 : F1, F2, F3 puis M5, M4, M6.
