@@ -74,13 +74,8 @@ function fillVL(){const L=$('vll');L.innerHTML='';works.filter(k=>k.wall>=0).for
   r.innerHTML=`<img src="${esc(k.img)}" alt=""><div><b>${i+1}. ${esc(k.title||'')}</b><br><small>${esc(k.h)} x ${esc(k.w)} cm</small></div><span class="go">⌖</span>`;r.onclick=()=>{tour(0);toWork(k);$('vl').hidden=true};L.append(r)})}
 function pickVisible(){const f=cam.getDirection(V(0,0,1));let best=null,bd=.75;works.forEach(k=>{if(k.wall<0)return;const [px,py,pz]=pos(k.wall,k.a,k.y),d=V(px-cam.position.x,py-cam.position.y,pz-cam.position.z),L=d.length();
   if(L>9)return;const c=BABYLON.Vector3.Dot(d.scale(1/L),f);if(c>bd){bd=c;best=k}});return best}
-const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},back:()=>{tour(0);const sl=SL();let done=false;
-  const cand=works.filter(k=>k.wall>=0);if(!cand.length)sl.forEach(q=>cand.push({wall:q.wall,a:q.a,y:q.y,w:100,h:130,m:0,f:0}));
-  for(const k of cand){toWork(k);if(!curFrame||!inRoom(curFrame.x,curFrame.z))continue;
-    const E=GE.E[k.wall%GE.E.length],n=E.n,[px,,pz]=pos(k.wall,k.a,1.5),d1=Math.hypot(curFrame.x-px,curFrame.z-pz);
-    for(let d=d1+2.4;d>=d1;d-=.2){const x=px+n[0]*d,z=pz+n[1]*d;if(inRoom(x,z)){goal={x,z};curFrame={x,z};break}}
-    done=true;break}
-  if(!done){spawn();goal=null;goalYaw=null}},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false},
+const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, au centre de la salle */
+  back:()=>{tour(0);const k=works.find(k=>k.wall>=0);k?toWork(k):g3dCenter()},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false},
   about:()=>{$('ab2t').textContent=S.title||'Exposition';$('ab2p').innerHTML=(S.artist?'<b>'+esc(S.artist)+'</b>'+(S.year?' · '+esc(S.year):'')+'<br>':'')+esc(S.about||'')+'<br><small>'+works.filter(k=>k.wall>=0).length+' '+tr('works')+'</small>';$('ab2').hidden=false}};
 document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.dataset.a]();$('vm').hidden=true});
 document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang()});
@@ -98,12 +93,8 @@ function centerPoint(){const p=GE.pts,xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),c1={x:
   return inRoom(c1.x,c1.z)?c1:inRoom(c2.x,c2.z)?c2:{x:cam.position.x,z:cam.position.z}}
 const freeNear=(x,z)=>{for(let r=0;r<=8;r+=.5)for(let k=0;k<(r?16:1);k++){const a=k/16*2*Math.PI,px=x+r*Math.cos(a),pz=z+r*Math.sin(a);if(inRoom(px,pz))return {x:px,z:pz}}return null};
 const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z};goal=null;goalYaw=null;viewY=1.7};
-$('ctr').__v134=()=>{/* v134 : recentrage fiable : place libre au centre de la salle, regard tourné tout de suite vers le tableau n° 1 */try{tour(0)}catch(e){signale('arrêt de la visite',e)}
-  const c0=centerPoint(),p=freeNear(c0.x,c0.z)||c0;goal=null;goalYaw=null;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z};viewY=1.7;viewPitch=0;
-  try{SETTLE=0}catch(e){signale('cadrage',e)}try{if(typeof FOV0!=='undefined'){FOVB=FOV0;FOVT=FOV0}}catch(e){signale('champ de vision',e)}
-  let ry=null;const k0=works.find(x=>x.wall>=0);if(k0){const q=pos(k0.wall,k0.a,k0.y);ry=Math.atan2(q[0]-p.x,q[2]-p.z);curW=k0}else if(S.start&&isFinite(S.start.ry))ry=S.start.ry;else{const e=[...GE.E].sort((a,b)=>b.len-a.len)[0];if(e)ry=Math.atan2(-e.n[0],-e.n[1])}
-  if(ry!==null&&isFinite(ry))cam.rotation.y=ry;mmT=0;updNav()};
-$('ctr').__old=()=>{tour(0);/* v76 : la caméra revient au centre de la salle et se tourne vers le tableau n° 1 */const c=centerPoint();jumpTo(c.x,c.z);viewPitch=0;SETTLE=0;FOVB=FOV0;FOVT=FOV0;const e=[...GE.E].sort((a,b)=>b.len-a.len)[0],ry=S.start&&isFinite(S.start.ry)?S.start.ry:(e?Math.atan2(-e.n[0],-e.n[1]):null);{const k=works.find(x=>x.wall>=0);if(k){const [px,,pz]=pos(k.wall,k.a,k.y);goalYaw=Math.atan2(px-cam.position.x,pz-cam.position.z);curW=k}else if(ry!==null)goalYaw=ry}updNav()};
+/* la cible : au centre de la salle (g3dCenter, dans plan2d/onglets.js) */
+$('ctr').onclick=()=>g3dCenter();
 function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=works.filter(k=>k.wall>=0);n.style.display=(L.length&&mode==='visit')?'flex':'none';
   const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok;$('wlt').textContent=ok?w.url:''}
 const stepW=d=>{const L=works.filter(k=>k.wall>=0);if(!L.length)return;let i=L.indexOf(curW);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;tour(0);toWork(L[i])};

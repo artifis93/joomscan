@@ -20,8 +20,3 @@
   const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',STOP='<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.8" style="fill:currentColor"/></svg>';
   const sync=()=>{const on=!!tourT;document.body.classList.toggle('touron',on);const b=document.querySelector('#vm [data-a=tour]');if(b){const i=b.querySelector('i');if(i&&i.dataset.s!==String(on)){i.innerHTML=on?STOP:PLAY;i.dataset.s=String(on)}b.classList.toggle('on',on);b.setAttribute('aria-label',tr(on?'stop':'tour'));b.title=tr(on?'stop':'tour')}};
   APRES.visite.push(sync);setInterval(sync,500);sync()}
-/* -- 13. Positions de caméra interverties : « Retour » (menu) ⇄ bouton de centrage du plan -- */
-{let done=false;const swap=()=>{const c=document.getElementById('ctr');if(!c||typeof c.onclick!=='function'||done&&c.onclick.__sw)return;
-  const ctrFn=c.__orig||c.onclick,backFn=menuAct.__orig||menuAct.back;c.__orig=ctrFn;menuAct.__orig=backFn;
-  menuAct.back=()=>ctrFn.call(c);const f=()=>{/* v186 : la cible place la caméra au centre de la pièce (décalée si un objet gêne) */if(window.g3dCenter){try{g3dCenter();return}catch(e){console.warn('[Galerie3D] centre',e)}}backFn()};f.__sw=1;c.onclick=f;done=true};
-  setTimeout(swap,0);setTimeout(swap,2500);setTimeout(swap,8000)}

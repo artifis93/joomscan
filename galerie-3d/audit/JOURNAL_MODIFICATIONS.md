@@ -965,6 +965,15 @@ Elles sont décrites dans TESTS.md.
   les tirants de la halle (rien d'autre).
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Bouton de recentrage : une seule version au lieu de quatre
+- **Avant :** `ctr.onclick`, `__v134`, `__old`, puis un échange avec « Retour » refait par
+  minuterie (0, 2,5 et 8 s). `__old` n'était jamais appelé.
+- **Maintenant :** « Retour » = face au tableau n° 1, la cible = `g3dCenter`, écrits une fois
+  dans `src/visite/visite.js`. 2,8 Ko et trois minuteries de moins.
+- **Vérifié :** mêmes positions de caméra avant et après dans 6 cas (avec et sans tableau). Sur la version qui
+  réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
