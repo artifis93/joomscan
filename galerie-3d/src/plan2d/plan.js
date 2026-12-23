@@ -88,29 +88,40 @@ function wallAt(X,Y,maxPx){if(!GE||!GE.E)return null;const gx=wx(X),gz=wz(Y);let
 /* Anti-chevauchement : sur chaque mur, deux repères de même hauteur ne peuvent pas être plus proches que la largeur des tableaux + 15 cm.
    Les repères trop proches sont écartés (ou répartis également si le mur est trop court) et les tableaux / affiches suivent leur repère. */
 const SPR={over:0};
-function slotSpread(){SPR.over=0;SPR.moved=0;if(!S.crosses||!S.crosses.length)return false;const cs=S.crosses,own=new Map();
+function slotSpread(){SPR.over=SPR.moved=SPR.ote=0;if(!S.crosses||!S.crosses.length)return false;const cs=S.crosses,own=new Map();
   const used=new Set();[...works.filter(k=>k.wall>=0),...texts.filter(t=>t.wall>=0)].forEach(o=>{let b=null,bd=9;cs.forEach(c=>{if(!used.has(c)&&slotMatch(c,o)){const d=Math.abs(c.a-o.a)+Math.abs((c.y||1.5)-(o.y||1.5));if(d<bd){bd=d;b=c}}});if(b){own.set(o,b);used.add(b)}});
-  const wd=c=>{let m=60;own.forEach((v,o)=>{if(v===c)m=Math.max(m,works.includes(o)?hx(o).w*200:+o.w||60)});/* cadre, marge et échelle compris */return m/100};let ch=false;
+  /* œuvre d'un repère, demi-largeur et demi-hauteur réelles (cadre, marge et échelle compris) */
+  const occ=c=>{for(const [o,v] of own)if(v===c)return o;return null},dim=c=>{const o=occ(c);return !o?{w:.3,h:0}:works.includes(o)?hx(o):{w:(+o.w||60)/200,h:(+o.h||20)/200}};let ch=false;
+  /* deux tableaux : 5 cm entre les cadres, comme dans la salle, et rien s'ils sont l'un au-dessus de l'autre ; avec un repère vide : de quoi y accrocher un tableau de 60 cm */
+  const dm=(a,b)=>{const A=dim(a),B=dim(b);return occ(a)&&occ(b)?(Math.abs(a.y-b.y)>=A.h+B.h?0:A.w+B.w+.05):Math.max(.5,Math.max(.3,A.w)+Math.max(.3,B.w)+.08)};
+  const poser=(c,a)=>{if(Math.abs(a-c.a)>1e-6){c.a=rd2(a);ch=true}},oter=c=>{cs.splice(cs.indexOf(c),1);ch=true;SPR.ote++};
   const byW={};cs.forEach(c=>{(byW[c.wall]=byW[c.wall]||[]).push(c)});
-  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),rows=[];
+  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),lm=c=>occ(c)?Math.max(lim,e.len/2-dim(c).w):lim,rows=[];
     byW[wk].slice().sort((p,q)=>(p.y||1.5)-(q.y||1.5)).forEach(c=>{const r=rows.find(r=>Math.abs(r[0].y-c.y)<.4);r?r.push(c):rows.push([c])});
-    rows.forEach(R=>{R.sort((p,q)=>p.a-q.a);const dm=(a,b)=>Math.max(.5,(wd(a)+wd(b))/2+.08),need=()=>R.reduce((t,c,i)=>t+(i?dm(R[i-1],c):0),0);
-      /* mur trop court : on retire d'abord les repères vides (jamais ceux qui portent un tableau) */
-      while(R.length>1&&need()>2*lim+1e-6){let k=-1,bd=-1;R.forEach((c,i)=>{if(![...own.values()].includes(c)){const m=Math.abs(c.a);if(m>=bd){bd=m;k=i}}});if(k<0)break;cs.splice(cs.indexOf(R[k]),1);R.splice(k,1);ch=true}
-      /* toujours trop court : les tableaux en trop vont sur un repère libre d'un autre mur */
-      while(R.length>1&&need()>2*lim+1e-6){const E=cs.find(c=>c.wall!=wk&&![...own.values()].includes(c));if(!E)break;let k=0,bd=-1;R.forEach((c,i)=>{const m=Math.abs(c.a);if(m>=bd){bd=m;k=i}});const oc=R[k];
-        own.forEach((v,o)=>{if(v===oc)own.set(o,E)});cs.splice(cs.indexOf(oc),1);R.splice(k,1);ch=true;SPR.moved=(SPR.moved||0)+1}
-      const n=R.length,d=i=>dm(R[i-1],R[i]),A=R.map(c=>Math.max(-lim,Math.min(lim,c.a)));
-      for(let i=1;i<n;i++)if(A[i]-A[i-1]<d(i))A[i]=A[i-1]+d(i);
-      if(A[n-1]>lim){A[n-1]=lim;for(let i=n-2;i>=0;i--)A[i]=Math.min(A[i],A[i+1]-d(i+1))}
-      if(n>1&&A[0]<-lim-1e-6){for(let i=0;i<n;i++)A[i]=-lim+(2*lim)*i/(n-1);SPR.over=(SPR.over||0)+1}
-      R.forEach((c,i)=>{const a=rd2(A[i]);if(Math.abs(a-c.a)>1e-6){c.a=a;ch=true}})})});
+    rows.forEach(R=>{R.sort((p,q)=>p.a-q.a);const O=R.filter(occ),V=R.filter(c=>!occ(c)),court=L=>L.length>1&&L.reduce((t,c,i)=>t+(i?dm(L[i-1],c):0),0)>lm(L[0])+lm(L[L.length-1])+1e-6,loin=L=>L.reduce((k,c,i)=>Math.abs(c.a)>=Math.abs(L[k].a)?i:k,0);
+      /* mur trop court : les tableaux en trop vont sur un repère libre d'un autre mur */
+      while(court(O)){const E=cs.find(c=>c.wall!=wk&&!occ(c));if(!E)break;const oc=O.splice(loin(O),1)[0];own.set(occ(oc),E);cs.splice(cs.indexOf(oc),1);ch=true;SPR.moved++}
+      if(!O.length)while(court(V))oter(V.splice(loin(V),1)[0]);
+      /* les tableaux d'abord (les repères vides seulement s'il n'y a pas de tableau) : ceux qui ont leur place ne bougent pas */
+      const L=O.length?O:V,n=L.length,d=i=>dm(L[i-1],L[i]),A=L.map(c=>Math.max(-lm(c),Math.min(lm(c),c.a)));
+      for(let i=1;i<n;i++)if(A[i]-A[i-1]<d(i)-1e-6)A[i]=A[i-1]+d(i);
+      if(A[n-1]>lm(L[n-1])){A[n-1]=lm(L[n-1]);for(let i=n-2;i>=0;i--)A[i]=Math.min(A[i],A[i+1]-d(i+1))}
+      if(n>1&&A[0]<-lm(L[0])-1e-6){for(let i=0;i<n;i++)A[i]=-lim+(2*lim)*i/(n-1);SPR.over++}
+      L.forEach((c,i)=>poser(c,A[i]));
+      /* puis chaque repère vide dans la place qui reste entre eux ; sans place, il est retiré (avant : il poussait les tableaux) */
+      if(O.length){let av=null;V.forEach(c=>{const g=O.filter(o=>o.a<=c.a).pop(),dr=O.find(o=>o.a>c.a);if(!av||(g&&g.a>av.a))av=g;const b0=av?av.a+dm(av,c):-lim,b1=dr?Math.min(lim,dr.a-dm(c,dr)):lim;
+        if(b0>b1+1e-6)oter(c);else{poser(c,Math.max(b0,Math.min(b1,c.a)));av=c}})}})});
   own.forEach((c,o)=>{if(o.wall!==c.wall||Math.abs(o.a-c.a)>1e-6||(o.y||1.5)!==c.y){o.wall=c.wall;o.a=c.a;o.y=c.y;ch=true}});return ch}
-function slotCommit(){S.crossN=GE.E.length;slotSpread();if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur.');else if(SPR.over)pxMsg('Mur trop court : certains tableaux se touchent. Agrandissez le mur ou déplacez-en un sur un autre mur.',true);buildWorks();pxFill();pxDraw()}
+function slotCommit(){S.crossN=GE.E.length;gardeDepart(slotSpread);if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur.');else if(SPR.over)pxMsg('Mur trop court : certains tableaux se touchent. Agrandissez le mur ou déplacez-en un sur un autre mur.',true);else if(SPR.ote)pxMsg(SPR.ote+' emplacement'+(SPR.ote>1?'s':'')+' vide'+(SPR.ote>1?'s':'')+' retiré'+(SPR.ote>1?'s':'')+' : pas assez de place à côté des tableaux.');buildWorks();pxFill();pxDraw()}
 function slotAdd(wall,a,y){xmat();const e=GE.E[wall];if(!e)return null;const lim=Math.max(0,e.len/2-.4),c={wall,a:rd2(Math.max(-lim,Math.min(lim,a))),y:y||1.5};S.crosses.push(c);PX.ss=[{...c}];PX.sw=wall;slotCommit();return c}
 function slotDel(list){if(!list.length)return;pxSnap();xmat();S.crosses=S.crosses.filter(c=>!list.some(s=>skm(s,c)));PX.ss=[];slotCommit();pxMsg('Emplacement supprimé : les autres sont renumérotés.')}
+/* le repère donné (issu de slotsNow) devient le n° 1 */
+function slotDepart(z){const N=slotsNow().length;if(!z||!N)return;const off=(((S.off||SL.ao)%N)+N)%N,ir=(z.n-1+off)%N;S.off=ir===0?N:ir}
+/* fait un changement sans déplacer le départ de la visite : même repère, ou le plus proche du même mur s'il a disparu */
+function gardeDepart(f){const z=S.off&&S.crosses?slotsNow().find(s=>s.n===1):null,c0=z&&S.crosses.find(c=>skm(z,c));f();if(!c0||!S.crosses)return;
+  const d=S.crosses.includes(c0)?c0:S.crosses.filter(c=>c.wall===c0.wall).sort((p,q)=>Math.abs(p.a-c0.a)-Math.abs(q.a-c0.a))[0];if(d)slotDepart(slotsNow().find(s=>skm(s,d)))}
 function slotStart(s){const all=slotsNow(),N=all.length;if(!N)return;const cur=all.find(z=>skm(s,z));if(!cur){PX.ss=[];pxFill();pxDraw();pxMsg('Cet emplacement n’existe plus : cliquez-en un autre.',true);return}
-  pxSnap();const off=(((S.off||SL.ao)%N)+N)%N,ir=(cur.n-1+off)%N;S.off=ir===0?N:ir;PX.ss=[{wall:cur.wall,a:cur.a,y:cur.y}];slotCommit();pxMsg('Le carré de début est maintenant l’emplacement n° 1.')}
+  pxSnap();slotDepart(cur);PX.ss=[{wall:cur.wall,a:cur.a,y:cur.y}];slotCommit();pxMsg('Le carré de début est maintenant l’emplacement n° 1.')}
 const slotG=()=>Math.max(.3,Math.min(10,+(S.slotGap||4)||4));
 function slotRows(wl,G){const e=GE.E[wl];if(!e)return [];let c=Math.max(1,Math.min(80,Math.floor(e.len/G)));while(c>1&&(c-1)*G/2+.5>e.len/2)c--;return [...Array(c).keys()].map(k=>rd2((k-(c-1)/2)*G))}
 function slotApplyWall(wl,G){const old=slotsNow(),os=old.filter(s=>s.wall===wl).sort((p,q)=>p.n-q.n),ws=os.map(s=>slotMatches(s).w[0]||null),y0=os.length?os[0].y:1.5;xmat();

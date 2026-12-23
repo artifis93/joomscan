@@ -13,6 +13,17 @@ const {ok,ouvrir}=require('./outils');
   for(const [n,o] of [['cadre et marge de 10 cm',{f:10,m:10}],['échelle 1,5',{sc:1.5}],['sans cadre',{f:0,m:0}]]){
     const r=await p.evaluate(async o=>{await poser(o);S.crosses=works.map(w=>({wall:0,a:w.a,y:1.5}));S.crossN=GE.E.length;PX.ss=S.crosses.map(c=>({...c}));S.slotGap=.5;slotSpaceSel();await W(120);const e=ecart(),a=ou();loadProject(JSON.parse(projectText()));await W(200);return {e,a,z:ou()}},o);
     ok('espacement serré, '+n+' : au moins 5 cm entre les cadres',r.e>=5-.11,r);ok('espacement serré, '+n+' : rien ne bouge à la réouverture',r.a===r.z,r.a===r.z?undefined:r)}
+  /* ouvrir le plan, y toucher ou rouvrir le projet ne déplace aucun tableau */
+  for(const [n,L] of [['entre deux repères',[[-3.3,1.5],[-.6,1.5],[2.7,1.5]]],['serrés',[[-1,1.5],[-.2,1.5],[.6,1.5]]],['l’un au-dessus de l’autre',[[0,1.1],[0,2]]],['hauteurs différentes',[[-3,1.3],[0,1.7],[3,1.55]]]])for(const G of [0,.5]){
+    const r=await p.evaluate(async([L,G])=>{$('plx').hidden=true;S.crosses=null;S.slotGap=G;S.off=0;works=L.map(([a,y],i)=>({id:'q'+i,title:'t'+i,w:60,h:50,f:2,m:2,fc:'#222222',mc:'#ffffff',y,wall:0,a,img:works[0].img}));rebuildAll();await W(80);
+      const lu=()=>[...works].sort((a,b)=>a.id<b.id?-1:1).map(w=>w.wall+':'+w.a.toFixed(2)+'@'+w.y.toFixed(2)).join(' '),R=[lu()];$('plb').click();await W(350);R.push(lu());pxApply();await W(60);R.push(lu());loadProject(JSON.parse(projectText()));await W(350);R.push(lu());
+      return {R,num:works.every(w=>slotsNow().some(s=>slotMatch(s,w)&&Math.abs(s.a-w.a)<.006&&Math.abs(s.y-w.y)<1e-6))}},[L,G]);
+    ok('ouvrir le plan, tableaux '+n+(G?', repères tous les 50 cm':'')+' : rien ne bouge, chacun a son repère',r.R.every(x=>x===r.R[0])&&r.num,r)}
+  const pt=await p.evaluate(async()=>{const R=[];for(const L of [[[-5.85,1.5,20],[5.85,1.5,20]],[[0,1.5,20],[.3,1.5,20]],[[0,1.4,20],[0,1.7,20]]]){$('plx').hidden=true;S.crosses=null;S.slotGap=0;S.off=0;works=L.map(([a,y,w],i)=>({id:'q'+i,title:'',w,h:20,f:1,m:0,fc:'#222222',mc:'#ffffff',y,wall:3,a,img:works[0].img}));rebuildAll();await W(60);
+    const lu=()=>[...works].sort((a,b)=>a.id<b.id?-1:1).map(w=>w.wall+':'+w.a.toFixed(2)+'@'+w.y.toFixed(2)).join(' '),a=lu();$('plb').click();await W(350);R.push([a,lu()])}return R});
+  ok('ouvrir le plan : petits tableaux au bout du mur, voisins ou superposés, en place',pt.every(([a,z])=>a===z),pt);
+  for(const auto of [false,true]){const dep=await p.evaluate(async auto=>{$('plx').hidden=true;S.slotGap=0;await poser();const t=slotsNow().filter(s=>s.wall===0)[1];xmat();slotDepart(slotsNow().find(z=>skm(z,t)));if(auto)S.crosses=null;works.length=1;works[0].a=t.a+.5;buildWorks();$('plb').click();await W(350);const u=slotsNow().find(z=>z.n===1);return {avant:works[0].a,apres:u.a,mur:u.wall}},auto);
+  ok('ouvrir le plan : le départ de la visite reste sur le même repère'+(auto?' (repères automatiques)':''),dep.mur===0&&Math.abs(dep.avant-dep.apres)<.006,dep)}
   const r=await p.evaluate(async()=>{await poser();pxApply();const av=S.off,s=slotsNow()[0];const o={};slotStart({wall:s.wall,a:s.a+.37,y:s.y});o.disparu={av,ap:S.off,num:slotsNow().every(z=>Number.isFinite(z.n))};const t=slotsNow()[2];slotStart(t);o.bon=slotsNow().find(z=>z.wall===t.wall&&Math.abs(z.a-t.a)<1e-6).n;return o});
   ok('départ sur un emplacement disparu : refusé, numéros gardés',r.disparu.av===r.disparu.ap&&r.disparu.num,r);ok('départ sur un emplacement réel : il devient le n° 1',r.bon===1,r);
   ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();

@@ -920,6 +920,20 @@ Elles sont décrites dans TESTS.md.
   54/54 et 11 tests ciblés du plan et des murs.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Ouvrir le plan 2D ne déplace plus les tableaux
+- **Problème :** ouvrir le plan 2D (ou rouvrir un projet quand il est affiché) déplaçait
+  des tableaux, jusqu'à 70 cm de côté et 40 cm en hauteur dans les essais.
+- **Cause :** un tableau proche d'un repère libre était posé dessus ; ensuite les repères
+  vides, trop serrés, poussaient les tableaux.
+- **Modifié :** `slotAdopt` (`src/plan2d/modele.js`) : c'est le repère qui vient au
+  tableau. `slotSpread` (`src/plan2d/plan.js`) : les tableaux sont placés d'abord, avec
+  5 cm entre les cadres comme dans la salle, sans écarter ceux qui sont l'un au-dessus de
+  l'autre ; un repère vide se range dans la place restante ou est retiré, avec un message
+  si c'est un réglage du plan qui le retire. `gardeDepart` : le départ de la visite ne change pas.
+- **Vérifié :** `emplacements-plan.js` passe de 9 à 20 contrôles. Suite principale
+  54/54 et 33 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
