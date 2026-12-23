@@ -887,6 +887,26 @@ Elles sont décrites dans TESTS.md.
 - **Logiciel :** inchangé.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Ouverture déplacée : tableaux, couleurs et noms suivent leur mur
+- **Problème :** changer l'ouverture de mur (panneau ou plan 2D) faisait sauter des
+  tableaux et passait les couleurs, noms et tranches sur le mur voisin.
+- **Cause :** l'ouverture coupe un mur en deux et décale les numéros des suivants ;
+  tout restait attaché à l'ancien numéro. Le plan 2D recalculait les numéros des
+  tableaux, sans garder leur place exacte ni les couleurs.
+- **Modifié :** `aretes()` (sortie de `salle()`), `suivreMurs`, `suivreCouleurs`,
+  `tenirSurMurs`, `bornerY` dans `src/salle/murs-sol.js` ; `doorBegin`/`doorEnd` les
+  utilisent (`gapPred` retiré, devenu inutile). Annuler dans le plan remet les couleurs.
+- **Aussi corrigé :** salle rétrécie, forme changée ou murs abaissés (rien ne reste hors
+  du mur) ; hauteur du centre et hauteur d'un tableau limitées au mur, avec message ;
+  cadre, marge et échelle négatifs ramenés au minimum ; champ vide = ancienne valeur.
+- **Limite connue :** si le morceau de mur restant est plus étroit que le tableau, le
+  tableau y est centré et dépasse.
+- **Vérifié :** nouveau test `murs-suivis.js` (29 contrôles, 19 en échec sur l'ancienne
+  version). `champs-limites.js` : tableau d'essai plus petit, car l'échelle 5 est
+  maintenant aussi limitée par la hauteur du mur. Suite principale
+  54/54 et 32 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

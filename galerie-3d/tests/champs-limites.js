@@ -15,8 +15,10 @@ const {ok,ouvrir}=require('./outils');
     v=await saisir(id,trop);s=await lire();ok('toit, '+id+' : '+trop+' ramené à '+max,+v===max&&s.r[k]===max,{v,garde:s.r[k]})}
   v=await saisir('dwe','9');s=await p.evaluate(()=>[S.door.e+1,PL().length]);ok('ouverture : mur 9 d’une salle de 4 murs ramené au mur 4',v==='4'&&s[0]===4&&s[1]===4,{v,s});
   /* une œuvre : échelle et inclinaison */
-  await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=8;const u=c.toDataURL();works=[{id:'q0',title:'t',w:60,h:70,f:2,m:2,fc:'#222222',mc:'#ffffff',a:0,y:1.5,wall:0,img:u}];buildWorks();sel='q0';syncPanel()});
+  await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=8;const u=c.toDataURL();works=[{id:'q0',title:'t',w:60,h:50,f:2,m:2,fc:'#222222',mc:'#ffffff',a:0,y:1.5,wall:0,img:u}];buildWorks();sel='q0';syncPanel()});
   for(const [id,k,trop,max] of [['e_sc','sc','50',5],['e_tr','tr','300',90]]){v=await saisir(id,trop);s=await p.evaluate(k=>works[0][k],k);ok('œuvre, '+id+' : '+trop+' ramené à '+max,+v===max&&s===max,{v,s})}
+  /* le même tableau, plus haut : à l'échelle 5 il dépasserait le mur de 3 m */
+  await p.evaluate(()=>{works[0].sc=1;works[0].h=70;buildWorks();syncPanel()});v=await saisir('e_sc','5');s=await p.evaluate(()=>works[0].sc);ok('œuvre, e_sc : 5 ramené à ce que le mur permet',+v===s&&s===3.8,{v,s});
   /* un champ qui a sa propre règle la garde : la plinthe refuse et reprend l'ancienne valeur */
   s=await p.evaluate(()=>$('pbh').value);v=await saisir('pbh','50');ok('plinthe : 50 refusé, ancienne valeur gardée',v===s,{v,s});
   await p.evaluate(()=>eng.stopRenderLoop()); // la 3D n'est pas regardée ici : page plus réactive
