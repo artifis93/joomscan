@@ -103,4 +103,14 @@ caméra entre deux images. Caméra fixée, 128 vues sur 128 sont identiques.
 M3 (sauvegarde automatique) fait aussi, avec essai de coupure et de navigateur tué.
 E2 (grandes photos) fait le 23/12/2026, après votre accord « sans perte de qualité ».
 Batterie complète ensuite : suite principale 54/54, 28 tests ciblés réussis
-(404 contrôles). Reste la ligne 7 : F1, F2, F3 puis M5, M4, M6.
+(404 contrôles).
+
+Ligne 7, faite le 23/12/2026 pour F1, F2, F3 et M5 : erreurs ignorées signalées
+(une vraie panne révélée et corrigée), variables inutiles et petits doublons
+retirés, toit, salle et publication répartis en fonctions nommées. Batterie
+complète ensuite : 54/54 et 29 tests ciblés (408 contrôles). Les autres longues
+fonctions restent entières, raison au journal.
+
+Restent M4 (nombre de dessins avec beaucoup d'œuvres) et M6 (noms partagés). M5
+ajoute 23 noms globaux : c'est le prix de fonctions plus courtes tant que le
+projet reste sans modules.
