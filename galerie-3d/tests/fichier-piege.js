@@ -17,4 +17,8 @@ await p.evaluate(()=>document.querySelector('#rte [data-c=save]').click());await
 await p.evaluate(()=>{selText(texts[0])});await p.waitForTimeout(600);await p.evaluate(()=>{rtOpenText(texts[0])});await p.waitForTimeout(600);await p.evaluate(()=>document.querySelector('#rte [data-c=cancel]').click());
 // plan : ordre des œuvres
 await p.evaluate(()=>{$('plb').click()});await p.waitForTimeout(1500);await p.evaluate(()=>{window.pxTab&&pxTab('oeu')});await p.waitForTimeout(800);
+// plan dont une coordonnée est illisible : refusé, l'exposition ouverte ne bouge pas
+const rf=await p.evaluate(()=>{const j0=projectText(),r={};for(const [n,f] of [['mur',j=>j.S.plan=[[0,0],[5,'x'],[5,4],[0,4]]],['vide',j=>j.S.plan=[[0,0],null,[5,4]]],['forme',j=>j.S.holes=[[[1,1],[2,null],[2,2]]]]]){const j=JSON.parse(j0);f(j);try{loadProject(j);r[n]='ouvert'}catch(_){r[n]='refusé'}}
+  return {...r,intact:projectText()===j0,mesures:GE.E.every(e=>isFinite(e.len))}});
+ok('plan illisible refusé, exposition ouverte intacte',rf.mur==='refusé'&&rf.vide==='refusé'&&rf.forme==='refusé'&&rf.intact&&rf.mesures,rf);
 const pw=await p.evaluate(()=>window.__pwn||0);ok('aucun code injecté exécuté',pw===0,pw);ok('aucune erreur',errs.length===0,errs.slice(0,5));await b.close()})();

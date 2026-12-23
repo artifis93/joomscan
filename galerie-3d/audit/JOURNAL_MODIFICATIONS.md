@@ -804,6 +804,36 @@ Elles sont décrites dans TESTS.md.
   presque toutes leurs mesures ; les couper les rendrait moins lisibles.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Champs chiffrés : les limites annoncées sont appliquées
+- **Problème :** trouvé par des actions au hasard. Plusieurs champs annonçaient une
+  limite sans l'appliquer. « 1200 » (cm) dans « Largeur du plan (m) » donnait une
+  salle de 1,2 km ; une valeur énorme, là ou dans la largeur d'une forme du plan 2D,
+  faisait planter la page.
+- **Origine :** `min` et `max` ne bloquent que les flèches du champ, pas la frappe.
+- **Corrigé :** `borner` (base.html) ramène la valeur à la limite avant que les
+  réglages la lisent, pour les 13 champs qui n'avaient aucun contrôle (`BORNES`) :
+  largeur du plan, six réglages du toit, échelle et inclinaison d'une œuvre,
+  position et taille d'une forme du plan 2D (500 m par côté, 1 000 m de décalage).
+  Pendant la frappe seul le maximum compte. Ouverture : un mur 9 dans une salle de
+  4 murs devient le mur 4.
+- **Écarté :** appliquer cela à tous les champs. Premier essai fait ainsi ; le test
+  `plinthes.js` a montré que d'autres champs ont leur propre règle (valeur refusée,
+  teinte qui reboucle à 360°).
+- **Fichier abîmé :** un plan dont une coordonnée est illisible est refusé et
+  l'exposition ouverte ne bouge pas (avant : mur sans position).
+- **Effet visible :** un nombre hors limite est remplacé dans le champ. Les projets
+  déjà enregistrés s'ouvrent sans changement.
+- **Test ajouté :** `tests/champs-limites.js` (19 contrôles, dont 3 au clavier) et un contrôle dans
+  `fichier-piege.js`. Suite principale 54/54 et 30 tests ciblés sur la version simplifiée
+  (entrée suivante). « Grandes photos » : un contrôle sur 19 en échec au premier passage
+  (préchargement pas encore fini, aucune mesure sans la définition nécessaire), 19 sur 19
+  au second, comme sur l'ancienne version ; code non concerné.
+- **Cherché aussi, sans rien trouver :** tout annuler puis tout rétablir dans le plan
+  2D redonne les mêmes états ; un visiteur ne passe jamais en édition.
+- **Trouvé, pas encore corrigé :** un tableau agrandi jusqu'à toucher son voisin est
+  accepté, puis l'un des deux est déplacé à la réouverture (règle des 5 cm).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

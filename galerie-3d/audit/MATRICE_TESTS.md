@@ -47,12 +47,13 @@ Commande : `node X.js ../index.html`.
 | miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
 | sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
 | grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |
+| champs-limites.js | 19 | Champs chiffrés : limites appliquées (plan, toit, œuvre, plan 2D), frappe au clavier, règle propre de la plinthe gardée |
 | erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
 | fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |
 | fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
-| fichier-piege.js | 3 | Projet piégé : HTML, police, image → rien ne s'exécute |
+| fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
 | lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
 | menu-plan.js | 28 | Barre de menus, clavier, Formes (créer, percer), aperçu 3D, aide, Ctrl+S |
 | mobilier-2d.js | 11 | Survol, déplacement, rotation, historique, verrou de la pièce |

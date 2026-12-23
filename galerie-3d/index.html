@@ -367,7 +367,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <button id="pxsdel">Supprimer l’emplacement</button></div>
 <div class="lbl small">Outil Emplacements (E) : clic sur un mur = ajouter, glisser = déplacer, Maj+clic = sélection multiple. Les numéros restent toujours affichés. Réduire l’espacement ajoute des emplacements.</div></div></section>
 <section class="pp"><div class="pph"><b>Propriétés</b></div><div class="lbl">Transformation</div>
-<div class="gr"><label>X<input id="pxx" type="number" step=".05"></label><label>Z<input id="pxz" type="number" step=".05"></label><label>L<input id="pxw" type="number" step=".05" min=".01"></label><label>P<input id="pxd" type="number" step=".05" min=".01"></label></div>
+<div class="gr"><label>X<input id="pxx" type="number" step=".05" min="-1000" max="1000"></label><label>Z<input id="pxz" type="number" step=".05" min="-1000" max="1000"></label><label>L<input id="pxw" type="number" step=".05" min=".01" max="500"></label><label>P<input id="pxd" type="number" step=".05" min=".01" max="500"></label></div>
 <div class="ib sm"><button id="pxrotl" title="Pivoter de 90° vers la gauche"><svg viewBox="0 0 24 24" width="22" height="22" style="transform:scaleX(-1)"><path d="M20 5v5h-5M19.5 10A8 8 0 1 0 20 14" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pxrotr" title="Pivoter de 90° vers la droite"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M20 5v5h-5M19.5 10A8 8 0 1 0 20 14" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="pxfh" title="Miroir horizontal"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v18" stroke="#333" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M9 6L3 18h6zM15 6l6 12h-6z" fill="#fff" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button id="pxfv" title="Miroir vertical"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 12h18" stroke="#333" stroke-width="1.6" stroke-dasharray="2 2"/><path d="M6 9L18 3v6zM6 15l12 6v-6z" fill="#fff" stroke="#333" stroke-width="1.5" stroke-linejoin="round"/></svg></button><button id="pxdup" title="Dupliquer (Ctrl+D) — fonctionne sur plusieurs éléments"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="8" y="8" width="12" height="12" fill="#fff" stroke="#333" stroke-width="1.7"/><path d="M16 8V4H4v12h4" fill="none" stroke="#333" stroke-width="1.7"/></svg></button><button id="pxdel" title="Supprimer (Suppr)"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="#333" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
 <div class="lbl">X, Z : coin bas-gauche en mètres · L, P : largeur et profondeur</div>
 <div class="lbl">Dupliquer</div><div class="ib"><button id="pxdupt" title="Dupliquer la sélection (Ctrl+D)"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="8" y="8" width="12" height="12" fill="#fff" stroke="#333" stroke-width="1.7"/><path d="M16 8V4H4v12h4" fill="none" stroke="#333" stroke-width="1.7"/></svg><span>Dupliquer</span></button></div>
@@ -1167,7 +1167,7 @@ $('wec').oninput=e=>weSet(e.target.value);
 $('wer').onclick=()=>{weSet(null);setTimeout(loadSurf,200)};
 $('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const u=l.u;
   ks().forEach(k=>{const q=sf(k);q.img=u;q.z=0;q.c='#ffffff';$('sfc').value=q.c;$('sfz').value=0;$('sft').value='';applySurf(k)})};
-[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.round(v))-1;if(k==='w')v=Math.max(1,v);S.door[k]=v;rebuildAll()});
+[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);S.door[k]=v;rebuildAll()});
 $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWorks();syncPanel()};
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
@@ -1187,6 +1187,13 @@ $('stb').onclick=()=>{S.start={x:cam.position.x,z:cam.position.z,ry:cam.rotation
 $('sfxb').onclick=()=>{const k=works.filter(x=>x.wall>=0)[Math.max(1,+$('sfx').value||1)-1];if(!k){notify('Aucun tableau ne porte ce numéro.');return}const q=SL().find(z=>slotMatch(z,k));if(!q){notify('Ce tableau n’est pas sur une croix : placez-le sur une croix puis réessayez.');return}S.off=(S.off||SL.ao)+q.n-1;S.ordAuto=true;buildWorks();syncPanel()};$('sfxr').onclick=()=>{S.off=0;S.ordAuto=true;buildWorks();syncPanel()};
 $('pbr').onclick=()=>{S.pb=null;$('pbc').value='#d2d2d2';$('pbt').value='none';applyPlinth();if(SKH()!==.1){delete S.pbh;$('pbh').value=10;rebuildAll()}};
 $('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>=5&&v<=30)){e.target.value=Math.round(SKH()*100);if(typeof notify==='function')notify('Hauteur des plinthes : entre 5 et 30 cm.');return}S.pbh=Math.round(v)/100;try{rebuildAll()}catch(err){console.warn('[Galerie3D]',err)}});
+/* Champs chiffrés sans contrôle propre : la limite annoncée (min, max) est appliquée avant les réglages (avant : « 1200 » tapé en cm dans la largeur du plan donnait une salle de 1,2 km).
+   Les autres champs ont déjà leur règle (valeur refusée, arrondie, angle qui reboucle…) : ne pas les ajouter ici.
+   En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ». */
+const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','pxx','pxz','pxw','pxd'];
+const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id)||i.value==='')return;const v=+i.value;
+  if(v>+i.max)i.value=i.max;else if(e.type==='change'&&v<+i.min)i.value=i.min};
+['input','change'].forEach(t=>addEventListener(t,borner,true));
 $('pw').onchange=e=>{S.planW=+e.target.value||12;if(S.plan)planChanged()};
 $('shp').onchange=e=>{const v=e.target.value,arc=(n,a0,a1)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*6,Math.sin(a)*6]});
   const P={rect:null,sq:[[-4,-4],[4,-4],[4,4],[-4,4]],round:arc(36,0,2*Math.PI).slice(0,36),half:arc(18,0,Math.PI),
@@ -4866,6 +4873,9 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
   const objs=a=>Array.isArray(a)&&a.every(x=>x&&typeof x==='object'&&!Array.isArray(x));
   OUVRIR.verifier=j=>{const nw=Array.isArray(j)?j:j&&j.works;if(!Array.isArray(nw))return null;
    if(!objs(nw)||(!Array.isArray(j)&&['chairs','blocks','texts'].some(k=>j[k]!=null&&!objs(j[k]))))throw 0;
+   /* plan dont une coordonnée est illisible (fichier abîmé) : refusé, sinon la salle s'ouvrait avec un mur sans position */
+   const nbs=P=>Array.isArray(P)&&P.every(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1])),jS=(!Array.isArray(j)&&j.S)||{};
+   if((jS.plan&&!nbs(jS.plan))||(jS.holes&&!(Array.isArray(jS.holes)&&jS.holes.every(nbs))))throw 0;
    /* tout ou rien : si le chargement échoue en cours de route, l'exposition ouverte est remise comme avant */
    const bk={S:JSON.stringify(S),SF:JSON.stringify(SF),works,chairs,blocks,texts};
    return ()=>{try{Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(bk.S));Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,JSON.parse(bk.SF));
