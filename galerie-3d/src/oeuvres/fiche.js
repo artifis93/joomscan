@@ -3,7 +3,7 @@ function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);k._r.positio
 function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined);if(!p.hit)return;
   const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=GE.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;moved++;
   if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
-  const lim=E.len/2-.2-drag.w/200;a=Math.max(-lim,Math.min(lim,a));y=Math.max(.6,Math.min(h-.4,y));
+  const A=drag.slotc?{w:drag.w/200,h:0}:works.includes(drag)?hx(drag):{w:drag.w/200,h:(drag.h||0)/200},lim=Math.max(0,E.len/2-.2-A.w);a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(h-.4,y)),A.h);
   if(drag.slotc){const c=drag.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}if(works.includes(drag)){const fa=freeA(drag,wi,a,y,lim);if(fa===null)return;a=fa}if(works.includes(drag)&&DX.w!==drag)dxBind(drag);if(DX.c&&DX.w===drag){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}drag.wall=wi;drag.a=a;drag.y=y;place(drag);placeLbl(drag);if(drag.id===sel)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(drag.id===sel)$('e_y').value=Math.round(y*100)}
 function syncPanel(){panneau();etapes('panneau')}
 function panneau(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
@@ -15,8 +15,8 @@ function del(){const k=cur();if(k)oterOeuvre(k)}
   k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);buildWorks()});
 [['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
 /* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
-let RT0=null;const finTaille=()=>{const r=RT0;RT0=null;if(r&&works.includes(r.k)){ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
-$('ed').addEventListener('input',e=>{const k=cur();if(!k||!['e_w','e_h','e_f','e_m','e_y','e_sc'].includes(e.target.id)||(RT0&&RT0.k===k))return;finTaille();RT0={k,av:taille(k)}},true);
+const CT={e_w:'w',e_h:'h',e_f:'f',e_m:'m',e_y:'y',e_sc:'sc'};let RT0=null;const finTaille=e=>{const r=RT0,p=e&&CT[e.target.id];RT0=null;if(r&&works.includes(r.k)){if(p&&e.target.value==='')r.k[p]=r.av[p];/* champ laissé vide : l'ancienne valeur revient */ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
+$('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||(RT0&&RT0.k===k))return;finTaille();RT0={k,av:taille(k)}},true);
 ['change','focusout'].forEach(t=>$('ed').addEventListener(t,finTaille));
 const retailler=(k,f)=>{const av=taille(k);f(k);return ajusterTaille(k,av)};
 /* Copier / coller les paramètres d'une œuvre (sauf titre, description et lien web) ; la largeur est copiée, la hauteur suit les proportions de l'image */

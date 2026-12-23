@@ -35,14 +35,14 @@ $('wec').oninput=e=>weSet(e.target.value);
 $('wer').onclick=()=>{weSet(null);setTimeout(loadSurf,200)};
 $('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const u=l.u;
   ks().forEach(k=>{const q=sf(k);q.img=u;q.z=0;q.c='#ffffff';$('sfc').value=q.c;$('sfz').value=0;$('sft').value='';applySurf(k)})};
-[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);S.door[k]=v;rebuildAll()});
+[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);const av=aretes().E;S.door[k]=v;suivreMurs(av,aretes().E);rebuildAll()});
 $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWorks();syncPanel()};
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
-const planChanged=()=>{buildRoom();defChairs();buildChairs();selC=null;buildBlocks();buildTexts();buildWorks();spawn();fillUI();syncPanel()};
-/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre d'un mur disparu passe sur le premier mur */
-const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
-const rebuildAll=()=>{buildRoom();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
+const planChanged=()=>{buildRoom();tenirSurMurs();defChairs();buildChairs();selC=null;buildBlocks();buildTexts();buildWorks();spawn();fillUI();syncPanel()};
+/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre ou un texte d'un mur disparu passe sur le premier mur */
+const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;[...works,...texts].forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
+const rebuildAll=tenir=>{buildRoom();if(tenir===true)tenirSurMurs();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
 $('svb').onclick=()=>$('svf').click();
 $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let pts=null;try{pts=svgPlan(await f.text())}catch(_){console.warn('[Galerie3D]',_)}
   if(!pts){notify('Aucune forme fermée trouvée dans ce SVG.');return}
@@ -60,9 +60,9 @@ $('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value)
 /* Champs chiffrés sans contrôle propre : la limite annoncée (min, max) est appliquée avant les réglages (avant : « 1200 » tapé en cm dans la largeur du plan donnait une salle de 1,2 km).
    Les autres champs ont déjà leur règle (valeur refusée, arrondie, angle qui reboucle…) : ne pas les ajouter ici.
    En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ». */
-const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','pxx','pxz','pxw','pxd'];
+const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','e_f','e_m','pxx','pxz','pxw','pxd'];
 const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id)||i.value==='')return;const v=+i.value;
-  if(v>+i.max)i.value=i.max;else if(e.type==='change'&&v<+i.min)i.value=i.min};
+  if(i.max!==''&&v>+i.max)i.value=i.max;else if(e.type==='change'&&i.min!==''&&v<+i.min){i.value=i.min;i.dispatchEvent(new Event('input',{bubbles:true}))}};
 ['input','change'].forEach(t=>addEventListener(t,borner,true));
 $('pw').onchange=e=>{S.planW=+e.target.value||12;if(S.plan)planChanged()};
 $('shp').onchange=e=>{const v=e.target.value,arc=(n,a0,a1)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*6,Math.sin(a)*6]});

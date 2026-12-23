@@ -3,11 +3,9 @@ const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.t==='poly'?q.P.length+(q.base
 const wallHolders=()=>[...works,...texts,...(S.crosses||[])];
 /* Indices d'arêtes de la forme de base : l'ouverture coupe une arête en deux (A1 / A2) */
 const baseK=(j,di,gp)=>!gp||j<di?{k:j,pt:0}:j===di?{k:di,pt:0}:j===di+1?{k:di,pt:1}:{k:j-1,pt:0},baseE=(k,pt,di,gp)=>!gp?k:(k<di?k:k===di?di+pt:k+1);
-function gapPred(){const b=S.rects&&S.rects[0];if(!b||!b.base||!S.door)return {gp:false,di:-1};const P=shapePoly(b),n=P.length,di=Math.min(S.door.e|0,n-1),a=P[di],c=P[(di+1)%n],len=Math.hypot(c[0]-a[0],c[1]-a[1]),W0=Math.min(S.door.w||3.5,len-.6);
-  if(W0<=.5)return {gp:false,di};const lim=len/2-W0/2-.2,ag=Math.max(-lim,Math.min(lim,S.door.a||0));return {gp:len/2+ag-W0/2>.2&&len/2-ag-W0/2>.2,di}}
-function doorBegin(){const b=S.rects&&S.rects[0];if(!b||!b.base)return null;const n=b.P.length,gp=GE.gapI>=0,d0=gp?GE.gapI-1:-1,cnt=n+(gp?1:0);
-  return {n,gp,d0,cnt,hold:wallHolders().filter(p=>p.wall>=0&&p.wall<cnt).map(w=>({w,...baseK(w.wall,d0,gp)})),later:wallHolders().filter(p=>p.wall>=cnt)}}
-function doorEnd(sn){if(!sn)return;const g=gapPred(),cnt1=sn.n+(g.gp?1:0);sn.hold.forEach(h=>{h.w.wall=baseE(h.k,h.pt,g.di,g.gp)});sn.later.forEach(p=>{p.wall+=cnt1-sn.cnt});pxApply()}
+/* déplacer l'ouverture : murs notés avant (null si la pièce n'a pas de forme de base), puis tout suit */
+const doorBegin=()=>S.rects&&S.rects[0]&&S.rects[0].base?aretes().E:null;
+function doorEnd(av){if(!av)return;suivreMurs(av,aretes().E);pxApply()}
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
 /* l'historique du plan (Annuler / Rétablir) est tenu par _PXH (plus bas) : plus de pile séparée ; pxSnap reste comme point d'appel */
 const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{};

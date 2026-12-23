@@ -905,7 +905,8 @@ Elles sont décrites dans TESTS.md.
   version). `champs-limites.js` : tableau d'essai plus petit, car l'échelle 5 est
   maintenant aussi limitée par la hauteur du mur. Suite principale
   54/54 et 32 tests ciblés.
-- **Annulation :** `git revert` de ce commit.
+- **Annulation :** `git revert` de deux commits : 10d5a52 (journal et tests) et le suivant
+  (code, oublié dans le premier).
 
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre

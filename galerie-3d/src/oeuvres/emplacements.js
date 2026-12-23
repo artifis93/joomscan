@@ -27,16 +27,17 @@ function voisinsEcartes(k,q){const e=GE.E[k.wall],Q=hx(q),yo=o=>o.y||1.5,poses=w
   for(const s of [1,-1])for(const o of L){if((o.a>=q.a?1:-1)!==s)continue;const A=hx(o);let a=o.a,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
     if(a!==o.a){if(s*a>e.len/2-.2-A.w)return null;R.push([o,a])}poses.push({a,y:yo(o),A})}
   return R}
-const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['']},
+const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['hauteur du centre limitée à',.01]},
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
 function ajusterTaille(k,av){const e=GE.E[k.wall],ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]);if(k.wall<0||!e||!ch.length)return;
-  const depasse=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,deja=depasse({...k,...av}),essai=d=>{const q={...k,...d};return !deja&&depasse(q)?null:voisinsEcartes(k,q)};
+  const large=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0={...k,...av},dl=large(q0),dh=haut(q0),
+   essai=d=>{const q={...k,...d};return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(k,q)};
   let R=essai({}),msg='';
   if(!R){if(!essai(av))return;const p=ch[0],[nom,pas]=TAILLE[p];
-    if(ch.length===1&&pas){let n0=Math.floor((av[p]||0)/pas),n1=Math.ceil(k[p]/pas),v=av[p];while(n1-n0>1){const n=(n0+n1)>>1,x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
-      k[p]=v;const u=$('e_un');msg=nom+' '+String(p==='w'||p==='h'?uv(v):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?u.options[u.selectedIndex].text:'cm'))}
-    else{Object.assign(k,av);msg=ch.length===1?'hauteur du centre inchangée':'dimensions inchangées'}
+    if(ch.length===1){const plus=k[p]>(av[p]||0),bas=plus?'floor':'ceil';let n0=Math[bas]((av[p]||0)/pas),n1=Math[plus?'ceil':'floor'](k[p]/pas),v=av[p];while(Math.abs(n1-n0)>1){const n=Math.trunc((n0+n1)/2),x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
+      k[p]=v;const u=$('e_un');msg=nom+' '+String(p==='w'||p==='h'?uv(v):p==='y'?Math.round(v*100):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?u.options[u.selectedIndex].text:'cm'))}
+    else{Object.assign(k,av);msg='dimensions inchangées'}
     R=essai({})}
   R.forEach(([o,a])=>{dxBind(o);o.a=a;dxDrop()});
   if(msg)notify('Pas assez de place sur ce mur : '+msg+'.');else if(R.length)notify(R.length>1?R.length+' tableaux voisins écartés pour garder 5 cm entre les cadres.':'Tableau voisin écarté pour garder 5 cm entre les cadres.');

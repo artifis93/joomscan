@@ -6,8 +6,7 @@ function pxApply(){pxEtapes('avant');const R=S.rects||[],bi=R.findIndex(q=>q.bas
   else{const H=R.map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q)),xs=H.flat().map(p=>p[0]),zs=H.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=6;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=H;S.solid=true;S.planW=x1-x0+2*mg}
   S.rm=true;colors3D();
-  buildRoom();if(S.crosses)S.crossN=GE.E.length;const cl=(o,half)=>{if(o.wall<0)return;const e=GE.E[o.wall];if(!e){o.wall=-1;return}const lim=Math.max(0,e.len/2-.2-half);o.a=Math.max(-lim,Math.min(lim,o.a))};
-  works.forEach(w=>cl(w,w.w/200));texts.forEach(t=>cl(t,t.w/200));slotAdopt();
+  buildRoom();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
   buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
 /* Toute œuvre / affiche accrochée hors d'un repère reçoit son propre repère numéroté (sinon elle n'aurait pas de numéro) */
 function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; on retire celles qui ne servaient qu'à eux */if(S.crosses)S.crosses=S.crosses.filter(c=>works.some(w=>w.wall>=0&&slotMatch(c,w))||!texts.some(t=>t.wall>=0&&slotMatch(c,t)));

@@ -811,16 +811,39 @@ function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const xs=p.ma
     const cy=(ax,az,hh,y,m)=>{const c=BABYLON.MeshBuilder.CreateCylinder('cyl',{diameter:1,height:hh,tessellation:Math.max(96,Math.min(256,Math.round(Math.max(ax,az)*48)))},scene);c.scaling.set(2*ax,1,2*az);c.position.set(cx,y,cz);c.material=m;c.isPickable=false;A(c);return c};
     const body=cy(rx,rz,h-kh,kh+(h-kh)/2,wmat(loopStart[li]));body.receiveShadows=true;body.metadata={wallsel:loopStart[li]};body.isPickable=true;cy(rx-.05,rz-.05,kh,kh/2,skirt);cy(rx-.045,rz-.045,.005,.0025,skD);
     E.forEach((e,j)=>{if(e.o===loopStart[li]&&WALLP[j])WALLP[j].push(body)})}
-function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
-  {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
-  room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
-  const pts=PL(),E=[];
+/* les murs, dans l'ordre de leurs numéros : les côtés du plan (celui de l'ouverture compte pour deux), puis les cloisons et volumes */
+function aretes(){const pts=PL(),E=[];
   const LP=S.solid&&S.plan?HL():[pts,...HL()],circ=(S.rm&&S.rects&&(S.solid||(S.rects[0]&&S.rects[0].base)))?S.rects.map(q=>q.t==='circle'&&!q.base):[]/* v130 : une colonne ronde dans une salle est aussi un vrai cylindre lisse */,loopStart=[];LP.forEach((p,li)=>{loopStart[li]=E.length;const o=E.length,c=p.length;p.forEach((a,i)=>{const q=p[(i+1)%c],dx=q[0]-a[0],dz=q[1]-a[1],len=Math.hypot(dx,dz)||1e-6,d=[dx/len,dz/len];
     E.push({m:[(a[0]+q[0])/2,(a[1]+q[1])/2],d,n:[-d[1],d[0]],len,o,c,i,circ:circ[li],ol:li===0&&!S.solid})})});
   let gap=null,gapI=-1;
   if(!S.solid){const di=Math.min(S.door.e,pts.length-1),e0=E[di],W0=Math.min(S.door.w||3.5,e0.len-.6);
     if(W0>.5){const lim=e0.len/2-W0/2-.2,ag=Math.max(-lim,Math.min(lim,S.door.a)),mk=(t0,t1)=>{const mid=(t0+t1)/2;return {m:[e0.m[0]+e0.d[0]*mid,e0.m[1]+e0.d[1]*mid],d:e0.d,n:e0.n,len:t1-t0,circ:false,ol:true}},A1=mk(-e0.len/2,ag-W0/2),A2=mk(ag+W0/2,e0.len/2);
       if(A1.len>.2&&A2.len>.2){E.splice(di,1,A1,A2);gap={e:e0,a:ag,W:W0};gapI=di+1;const cnt=pts.length+1;for(let k=0;k<cnt;k++){E[k].o=0;E[k].c=cnt;E[k].i=k}for(let k=cnt;k<E.length;k++)E[k].o+=1;for(let li=1;li<loopStart.length;li++)loopStart[li]+=1}}}
+  return {pts,LP,E,circ,loopStart,gap,gapI}}
+/* Déplacer l'ouverture change les numéros des murs (av, ap : murs avant et après). Ce qui est attaché à un mur le suit d'après sa vraie position */
+const memeLigne=(e,q)=>e.n[0]*q.n[0]+e.n[1]*q.n[1]>.999&&Math.abs((q.m[0]-e.m[0])*e.n[0]+(q.m[1]-e.m[1])*e.n[1])<.02,
+ surMur=(e,x,z)=>(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];
+/* couleurs, matières, noms et tranches : chaque mur reprend ceux de l'ancien mur qu'il recouvre le plus */
+function suivreCouleurs(av,ap){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q,j)=>{if(!memeLigne(e,q))return;const t=surMur(e,q.m[0],q.m[1]),c=Math.min(e.len/2,t+q.len/2)-Math.max(-e.len/2,t-q.len/2);if(c>m){m=c;b=j}});return b});
+  if(de.length===av.length&&de.every((j,i)=>i===j))return;
+  [SF,S.wn,S.weW].forEach(o=>{if(!o)return;const v={...o};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
+/* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
+function suivreMurs(av,ap){suivreCouleurs(av,ap);
+  [[works,o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
+    ap.forEach((e,i)=>{if(!memeLigne(e,q))return;const t=surMur(e,x,z),c=Math.max(0,Math.abs(t)+w-e.len/2);if(!b||c<b.c-1e-6||(c<b.c+1e-6&&Math.abs(t)<Math.abs(b.t)))b={i,t,c}});
+    if(!b)return;o.wall=b.i;if(b.c>1e-6){const l=Math.max(0,ap[b.i].len/2-.2-w);o.a=Math.max(-l,Math.min(l,b.t))}else if(Math.abs(b.t-o.a)>1e-6)o.a=b.t}));
+  if(S.crosses)S.crossN=ap.length}
+/* hauteur du centre pour qu'un objet de demi-hauteur H tienne entre le sol et le haut du mur */
+const bornerY=(y,H)=>2*H>=h?h/2:Math.max(H,Math.min(h-H,y));
+/* mur raccourci, abaissé ou disparu : œuvres et textes ramenés dans le mur ; ce qui tient ne bouge pas */
+function tenirSurMurs(){const tenir=(o,L,H)=>{if(o.wall<0)return;const e=GE.E[o.wall];if(!e){o.wall=-1;return}
+    if(Math.abs(o.a)+L>e.len/2+1e-6){const l=Math.max(0,e.len/2-.2-L);o.a=Math.max(-l,Math.min(l,o.a))}
+    const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)};
+  works.forEach(w=>{const A=hx(w);tenir(w,A.w,A.h)});texts.forEach(t=>tenir(t,t.w/200,(t.h||0)/200))}
+function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
+  {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
+  room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
+  const {pts,LP,E,circ,loopStart,gap,gapI}=aretes();
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
   GE={pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap};const A=m=>{room.push(m);return m};
   GE.WIN=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0;if(gapI>=0){const di=gapI-1;if(k===di)return;if(k>di)k+=1}if(k!==i)return;const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
@@ -910,16 +933,17 @@ function voisinsEcartes(k,q){const e=GE.E[k.wall],Q=hx(q),yo=o=>o.y||1.5,poses=w
   for(const s of [1,-1])for(const o of L){if((o.a>=q.a?1:-1)!==s)continue;const A=hx(o);let a=o.a,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
     if(a!==o.a){if(s*a>e.len/2-.2-A.w)return null;R.push([o,a])}poses.push({a,y:yo(o),A})}
   return R}
-const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['']},
+const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['hauteur du centre limitée à',.01]},
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
 function ajusterTaille(k,av){const e=GE.E[k.wall],ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]);if(k.wall<0||!e||!ch.length)return;
-  const depasse=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,deja=depasse({...k,...av}),essai=d=>{const q={...k,...d};return !deja&&depasse(q)?null:voisinsEcartes(k,q)};
+  const large=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0={...k,...av},dl=large(q0),dh=haut(q0),
+   essai=d=>{const q={...k,...d};return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(k,q)};
   let R=essai({}),msg='';
   if(!R){if(!essai(av))return;const p=ch[0],[nom,pas]=TAILLE[p];
-    if(ch.length===1&&pas){let n0=Math.floor((av[p]||0)/pas),n1=Math.ceil(k[p]/pas),v=av[p];while(n1-n0>1){const n=(n0+n1)>>1,x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
-      k[p]=v;const u=$('e_un');msg=nom+' '+String(p==='w'||p==='h'?uv(v):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?u.options[u.selectedIndex].text:'cm'))}
-    else{Object.assign(k,av);msg=ch.length===1?'hauteur du centre inchangée':'dimensions inchangées'}
+    if(ch.length===1){const plus=k[p]>(av[p]||0),bas=plus?'floor':'ceil';let n0=Math[bas]((av[p]||0)/pas),n1=Math[plus?'ceil':'floor'](k[p]/pas),v=av[p];while(Math.abs(n1-n0)>1){const n=Math.trunc((n0+n1)/2),x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
+      k[p]=v;const u=$('e_un');msg=nom+' '+String(p==='w'||p==='h'?uv(v):p==='y'?Math.round(v*100):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?u.options[u.selectedIndex].text:'cm'))}
+    else{Object.assign(k,av);msg='dimensions inchangées'}
     R=essai({})}
   R.forEach(([o,a])=>{dxBind(o);o.a=a;dxDrop()});
   if(msg)notify('Pas assez de place sur ce mur : '+msg+'.');else if(R.length)notify(R.length>1?R.length+' tableaux voisins écartés pour garder 5 cm entre les cadres.':'Tableau voisin écarté pour garder 5 cm entre les cadres.');
@@ -1190,14 +1214,14 @@ $('wec').oninput=e=>weSet(e.target.value);
 $('wer').onclick=()=>{weSet(null);setTimeout(loadSurf,200)};
 $('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const u=l.u;
   ks().forEach(k=>{const q=sf(k);q.img=u;q.z=0;q.c='#ffffff';$('sfc').value=q.c;$('sfz').value=0;$('sft').value='';applySurf(k)})};
-[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);S.door[k]=v;rebuildAll()});
+[['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);const av=aretes().E;S.door[k]=v;suivreMurs(av,aretes().E);rebuildAll()});
 $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWorks();syncPanel()};
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
-const planChanged=()=>{buildRoom();defChairs();buildChairs();selC=null;buildBlocks();buildTexts();buildWorks();spawn();fillUI();syncPanel()};
-/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre d'un mur disparu passe sur le premier mur */
-const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
-const rebuildAll=()=>{buildRoom();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
+const planChanged=()=>{buildRoom();tenirSurMurs();defChairs();buildChairs();selC=null;buildBlocks();buildTexts();buildWorks();spawn();fillUI();syncPanel()};
+/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre ou un texte d'un mur disparu passe sur le premier mur */
+const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;[...works,...texts].forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
+const rebuildAll=tenir=>{buildRoom();if(tenir===true)tenirSurMurs();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
 $('svb').onclick=()=>$('svf').click();
 $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let pts=null;try{pts=svgPlan(await f.text())}catch(_){console.warn('[Galerie3D]',_)}
   if(!pts){notify('Aucune forme fermée trouvée dans ce SVG.');return}
@@ -1215,9 +1239,9 @@ $('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value)
 /* Champs chiffrés sans contrôle propre : la limite annoncée (min, max) est appliquée avant les réglages (avant : « 1200 » tapé en cm dans la largeur du plan donnait une salle de 1,2 km).
    Les autres champs ont déjà leur règle (valeur refusée, arrondie, angle qui reboucle…) : ne pas les ajouter ici.
    En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ». */
-const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','pxx','pxz','pxw','pxd'];
+const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','e_f','e_m','pxx','pxz','pxw','pxd'];
 const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id)||i.value==='')return;const v=+i.value;
-  if(v>+i.max)i.value=i.max;else if(e.type==='change'&&v<+i.min)i.value=i.min};
+  if(i.max!==''&&v>+i.max)i.value=i.max;else if(e.type==='change'&&i.min!==''&&v<+i.min){i.value=i.min;i.dispatchEvent(new Event('input',{bubbles:true}))}};
 ['input','change'].forEach(t=>addEventListener(t,borner,true));
 $('pw').onchange=e=>{S.planW=+e.target.value||12;if(S.plan)planChanged()};
 $('shp').onchange=e=>{const v=e.target.value,arc=(n,a0,a1)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*6,Math.sin(a)*6]});
@@ -1462,7 +1486,7 @@ function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .t
   APRES.espace.push((s2,ix)=>{if(window.rzSpaceApply)window.rzSpaceApply(s2,ix)});
   cards.forEach(c=>{c.d.ondblclick=()=>{sp3Pick(c.s);sp3Apply()}})}
 /* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
-{const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll()}catch(e){console.warn('[Galerie3D]',e)}})}}
+{const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll(true);syncPanel()}catch(e){console.warn('[Galerie3D]',e)}})}}
 }
 function selChair(c){selC=c;selB=null;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
 /* Point du sol (y = 0) sous le pointeur : intersection du rayon de la caméra avec le plan du sol */
@@ -1706,7 +1730,7 @@ function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);k._r.positio
 function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined);if(!p.hit)return;
   const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=GE.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;moved++;
   if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
-  const lim=E.len/2-.2-drag.w/200;a=Math.max(-lim,Math.min(lim,a));y=Math.max(.6,Math.min(h-.4,y));
+  const A=drag.slotc?{w:drag.w/200,h:0}:works.includes(drag)?hx(drag):{w:drag.w/200,h:(drag.h||0)/200},lim=Math.max(0,E.len/2-.2-A.w);a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(h-.4,y)),A.h);
   if(drag.slotc){const c=drag.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}if(works.includes(drag)){const fa=freeA(drag,wi,a,y,lim);if(fa===null)return;a=fa}if(works.includes(drag)&&DX.w!==drag)dxBind(drag);if(DX.c&&DX.w===drag){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}drag.wall=wi;drag.a=a;drag.y=y;place(drag);placeLbl(drag);if(drag.id===sel)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(drag.id===sel)$('e_y').value=Math.round(y*100)}
 function syncPanel(){panneau();etapes('panneau')}
 function panneau(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
@@ -1718,8 +1742,8 @@ function del(){const k=cur();if(k)oterOeuvre(k)}
   k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);buildWorks()});
 [['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
 /* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
-let RT0=null;const finTaille=()=>{const r=RT0;RT0=null;if(r&&works.includes(r.k)){ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
-$('ed').addEventListener('input',e=>{const k=cur();if(!k||!['e_w','e_h','e_f','e_m','e_y','e_sc'].includes(e.target.id)||(RT0&&RT0.k===k))return;finTaille();RT0={k,av:taille(k)}},true);
+const CT={e_w:'w',e_h:'h',e_f:'f',e_m:'m',e_y:'y',e_sc:'sc'};let RT0=null;const finTaille=e=>{const r=RT0,p=e&&CT[e.target.id];RT0=null;if(r&&works.includes(r.k)){if(p&&e.target.value==='')r.k[p]=r.av[p];/* champ laissé vide : l'ancienne valeur revient */ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
+$('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||(RT0&&RT0.k===k))return;finTaille();RT0={k,av:taille(k)}},true);
 ['change','focusout'].forEach(t=>$('ed').addEventListener(t,finTaille));
 const retailler=(k,f)=>{const av=taille(k);f(k);return ajusterTaille(k,av)};
 /* Copier / coller les paramètres d'une œuvre (sauf titre, description et lien web) ; la largeur est copiée, la hauteur suit les proportions de l'image */
@@ -1853,11 +1877,9 @@ const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.t==='poly'?q.P.length+(q.base
 const wallHolders=()=>[...works,...texts,...(S.crosses||[])];
 /* Indices d'arêtes de la forme de base : l'ouverture coupe une arête en deux (A1 / A2) */
 const baseK=(j,di,gp)=>!gp||j<di?{k:j,pt:0}:j===di?{k:di,pt:0}:j===di+1?{k:di,pt:1}:{k:j-1,pt:0},baseE=(k,pt,di,gp)=>!gp?k:(k<di?k:k===di?di+pt:k+1);
-function gapPred(){const b=S.rects&&S.rects[0];if(!b||!b.base||!S.door)return {gp:false,di:-1};const P=shapePoly(b),n=P.length,di=Math.min(S.door.e|0,n-1),a=P[di],c=P[(di+1)%n],len=Math.hypot(c[0]-a[0],c[1]-a[1]),W0=Math.min(S.door.w||3.5,len-.6);
-  if(W0<=.5)return {gp:false,di};const lim=len/2-W0/2-.2,ag=Math.max(-lim,Math.min(lim,S.door.a||0));return {gp:len/2+ag-W0/2>.2&&len/2-ag-W0/2>.2,di}}
-function doorBegin(){const b=S.rects&&S.rects[0];if(!b||!b.base)return null;const n=b.P.length,gp=GE.gapI>=0,d0=gp?GE.gapI-1:-1,cnt=n+(gp?1:0);
-  return {n,gp,d0,cnt,hold:wallHolders().filter(p=>p.wall>=0&&p.wall<cnt).map(w=>({w,...baseK(w.wall,d0,gp)})),later:wallHolders().filter(p=>p.wall>=cnt)}}
-function doorEnd(sn){if(!sn)return;const g=gapPred(),cnt1=sn.n+(g.gp?1:0);sn.hold.forEach(h=>{h.w.wall=baseE(h.k,h.pt,g.di,g.gp)});sn.later.forEach(p=>{p.wall+=cnt1-sn.cnt});pxApply()}
+/* déplacer l'ouverture : murs notés avant (null si la pièce n'a pas de forme de base), puis tout suit */
+const doorBegin=()=>S.rects&&S.rects[0]&&S.rects[0].base?aretes().E:null;
+function doorEnd(av){if(!av)return;suivreMurs(av,aretes().E);pxApply()}
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
 /* l'historique du plan (Annuler / Rétablir) est tenu par _PXH (plus bas) : plus de pile séparée ; pxSnap reste comme point d'appel */
 const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{};
@@ -2148,8 +2170,7 @@ function pxApply(){pxEtapes('avant');const R=S.rects||[],bi=R.findIndex(q=>q.bas
   else{const H=R.map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q)),xs=H.flat().map(p=>p[0]),zs=H.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=6;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=H;S.solid=true;S.planW=x1-x0+2*mg}
   S.rm=true;colors3D();
-  buildRoom();if(S.crosses)S.crossN=GE.E.length;const cl=(o,half)=>{if(o.wall<0)return;const e=GE.E[o.wall];if(!e){o.wall=-1;return}const lim=Math.max(0,e.len/2-.2-half);o.a=Math.max(-lim,Math.min(lim,o.a))};
-  works.forEach(w=>cl(w,w.w/200));texts.forEach(t=>cl(t,t.w/200));slotAdopt();
+  buildRoom();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
   buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
 /* Toute œuvre / affiche accrochée hors d'un repère reçoit son propre repère numéroté (sinon elle n'aurait pas de numéro) */
 function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; on retire celles qui ne servaient qu'à eux */if(S.crosses)S.crosses=S.crosses.filter(c=>works.some(w=>w.wall>=0&&slotMatch(c,w))||!texts.some(t=>t.wall>=0&&slotMatch(c,t)));
@@ -2355,7 +2376,7 @@ $('lyo').oninput=e=>{if(S.layer){S.layer.op=(+e.target.value||5)/100;pxDraw()}};
 [['lyw','w'],['lyx','x'],['lyz','z'],['lyr','rot']].forEach(([id,k])=>$(id).onchange=e=>{const L=S.layer;if(!L)return;let v=+e.target.value;if(!isFinite(v))v=0;if(k==='w')v=Math.max(.5,v);L[k]=v;lyFill();pxDraw()});
 $('lyc').onclick=()=>{if(!S.layer)return;PX.cal=PX.cal?null:[];$('lyc').textContent=PX.cal?'Cliquez le 1er point…':'Calibrer l’échelle (2 clics)'};
 $('lyd').onclick=()=>{S.layer=null;PX.lyS=PX.lyI=null;PX.cal=null;lyFill();pxFill();pxDraw()};
-function pxRestore(j){const o=JSON.parse(j);S.rects=o.r||[];S.guides=o.g||[];if(o.d)S.door=o.d;S.crosses=o.c||null;S.off=o.o||0;S.slotGap=o.sg||0;
+function pxRestore(j){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.stringify((S.rects||[])[0]),b0=bas();S.rects=o.r||[];S.guides=o.g||[];if(o.d)S.door=o.d;if(bas()===b0)suivreCouleurs(av,aretes().E);S.crosses=o.c||null;S.off=o.o||0;S.slotGap=o.sg||0;
   if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2]}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});if(o.m){const ids=o.m.map(c=>c.id).join('|');if(ids!==chairs.map(c=>c.id).join('|')||o.m.some((c,i)=>JSON.stringify(c)!==JSON.stringify((({_n,...z})=>z)(chairs[i])))){const pos=o.m.every((c,i)=>{const z=chairs[i];if(!z||z.id!==c.id)return false;const{_n,...a}=z;return JSON.stringify({...a,x:0,z:0,ry:0})===JSON.stringify({...c,x:0,z:0,ry:0})});if(pos)o.m.forEach((c,i)=>{const z=chairs[i];z.x=c.x;z.z=c.z;z.ry=c.ry;try{z._n&&placeChair(z)}catch(e){signale('placement',e)}});else{chairs=JSON.parse(JSON.stringify(o.m));try{if(typeof selC!=='undefined')selC=null}catch(e){signale('sélection',e)}buildChairs()}}}
   PX.sel=null;PX.ms=[];PX.ss=[];pxApply();pxFill();pxDraw()}
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
