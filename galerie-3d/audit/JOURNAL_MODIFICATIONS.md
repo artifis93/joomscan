@@ -750,6 +750,20 @@ Elles sont décrites dans TESTS.md.
   machine chargée : 6 sur 6 réussis.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Point 2 (F2, F3) : variables inutiles et petits doublons
+- **Retiré :** une vingtaine de variables calculées et jamais lues, dont une
+  texture de bruit et quatre matières créées au chargement pour rien, et le tracé
+  de l'ancienne plinthe des formes pleines, abandonné depuis la v127.
+- **Regroupé :** position de la souris dans le plan (5 copies, maintenant `pxPt`) ;
+  retrait d'une œuvre (2 copies, maintenant `oterOeuvre`).
+- **Gardé :** les appels qui dessinent quelque chose, même quand leur résultat
+  n'était pas lu.
+- **Vérifié :** 243 combinaisons (4 plans, 17 toitures, plusieurs réglages) :
+  géométrie, positions et réglages des matières identiques. Seul le dessin
+  aléatoire du bois change de tirage, comme à chaque ouverture. suite principale 54/54 ; 29 tests ciblés,
+  408 contrôles (trois tests repassés après correction, voir l'entrée précédente).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

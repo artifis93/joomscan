@@ -68,7 +68,7 @@ function ctLights(P,y,add,o,ry,sk){o=o||{};const lt=CTL.lt||'rail';if(lt==='none
       halo(x,z,1.05)}}
   if(lt==='neon'){const SL=1.8,GP=.9,rs=2.6,cA=lx?[z0,z1]:[x0,x1],aA=lx?[x0,x1]:[z0,z1],nr=Math.max(1,Math.round((cA[1]-cA[0])/rs)),ns=Math.max(1,Math.floor((aA[1]-aA[0]-1.2+GP)/(SL+GP))),tot=ns*SL+(ns-1)*GP,st=(aA[0]+aA[1])/2-tot/2;
     for(let r=0;r<nr;r++){const cc=cA[0]+(cA[1]-cA[0])*(r+.5)/nr;for(let k=0;k<ns;k++){const ac=st+k*(SL+GP)+SL/2,x=lx?ac:cc,z=lx?cc:ac;if(!ok(x,z,.5)||!ok(lx?x-SL/2:x,lx?z:z-SL/2,.3)||!ok(lx?x+SL/2:x,lx?z:z+SL/2,.3))continue;const W=(w,hh,d,yy,arr)=>{const b=Box({width:lx?d:w,height:hh,depth:lx?w:d},'ln');b.position.set(x,yy,z);arr.push(b)};
-      if(pend){const yb=hy([x,z]),yr=ry(x,z);W(.055,.06,SL,yb,blk);W(.045,.006,SL-.02,yb-.032,lens);[-.4,.4].forEach(f=>{const px=lx?x+f*SL:x,pz=lx?z:z+f*SL;wire(px,pz,yb+.03,ry(px,pz))})}
+      if(pend){const yb=hy([x,z]);W(.055,.06,SL,yb,blk);W(.045,.006,SL-.02,yb-.032,lens);[-.4,.4].forEach(f=>{const px=lx?x+f*SL:x,pz=lx?z:z+f*SL;wire(px,pz,yb+.03,ry(px,pz))})}
       else{W(.1,.012,SL+.04,y-.005,wh);W(.06,.006,SL,y-.012,lens)}halo(x,z,1.3)}}}
   const M=(a,mat)=>{if(!a.length)return;const m=BABYLON.Mesh.MergeMeshes(a,true,true);if(m){m.material=mat;m.isPickable=false;add(m)}return m};
   M(blk,ctSpotBlack());M(lens,ctLens());M(wh,ctMat('lwh',()=>pbr('#f4f3f0',.6,0)));const hm=M(hal,ctHaloM());if(hm)hm.receiveShadows=false}
@@ -95,7 +95,7 @@ function ctLantern(q,top,add){const bk=ctBlack(),n=q.P.length,cx=q.cx,cz=q.cz,R0
     [.5].forEach(f=>{const A=V(a[0]+(d[0]-a[0])*f,top+hp*f,a[1]+(d[1]-a[1])*f),B=V(b[0]+(c[0]-b[0])*f,top+hp*f,b[1]+(c[1]-b[1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)});
     const m1=ctBeam(V(a[0],top,a[1]),V(b[0],top,b[1]),.08,.08,bk),m2=ctBeam(V(d[0],top+hp,d[1]),V(c[0],top+hp,c[1]),.05,.06,bk);m1&&bars.push(m1);m2&&bars.push(m2)}
   F.push({P:T.map(p=>[p[0],top+hp,p[1]]),T:earcut(T.flat(),null,2),N:[0,-1,0]});const g=ctMesh('sky',F,gm);g.isPickable=false;add(g);
-  if(q.k==='rect'){const nb=Math.max(1,Math.round(Math.max(...T.map(p=>p[0]))-Math.min(...T.map(p=>p[0]))));for(let j=1;j<4;j++){const f=j/4,A=V(T[0][0]+(T[1][0]-T[0][0])*f,top+hp,T[0][1]+(T[1][1]-T[0][1])*f),B=V(T[3][0]+(T[2][0]-T[3][0])*f,top+hp,T[3][1]+(T[2][1]-T[3][1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)}}
+  if(q.k==='rect'){for(let j=1;j<4;j++){const f=j/4,A=V(T[0][0]+(T[1][0]-T[0][0])*f,top+hp,T[0][1]+(T[1][1]-T[0][1])*f),B=V(T[3][0]+(T[2][0]-T[3][0])*f,top+hp,T[3][1]+(T[2][1]-T[3][1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)}}
   const mb=BABYLON.Mesh.MergeMeshes(bars,true,true);if(mb){mb.material=bk;add(mb)}}
 function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode==='oct'?1.1:.75,sk=ctSkies(P,holes,mode),y=h,pl=ctPlaster(),bk=ctBlack(),wm=ctMat('well',()=>{const m=pbr('#f3f2ef',.95);m.environmentIntensity=.6;m.maxSimultaneousLights=12;m.backFaceCulling=false;return m});
   const sl=ctSlab(O,sk.map(s=>s.P),y,y+Tk,pl,wm);sl.forEach(m=>{m.receiveShadows=true;add(m)});
@@ -162,4 +162,4 @@ window.rzSpaceApply=function(s,ix){try{const FL=['polished','oak','polished','oa
   if(s.neutral){S.roof={t:'none'};buildRoof();return}
   S.roof={t:s.beams?'cathall':s.roof==='lantern'?'catoct':'cat',bs:Math.max(4.5,s.beams||4.5),lt:'rail',lc:'#fff0d6'};buildRoof();
   const f=FL[ix%FL.length],ff=sf('f');if(!ff.img){ff.t=f;ff.c=f==='polished'?'#dadada':'#ffffff';ff.z=RZZ[f]||ff.z;applySurf('f')}
-  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),A=Math.abs(aireP(GE.pts));if(A>90&&!chairs.some(c=>/^(bn|bm|bk)$/.test(c.k))){const C=rzCenter();if(rzFree(C.cx,C.cz,1.2)){chairs.push({id:'c'+Date.now(),k:'bm',v:'blanc',L:1.9,x:C.cx,z:C.cz,ry:C.ry});buildChairs()}}}catch(e){console.warn('[Galerie3D] espace',e)}};
+  const A=Math.abs(aireP(GE.pts));if(A>90&&!chairs.some(c=>/^(bn|bm|bk)$/.test(c.k))){const C=rzCenter();if(rzFree(C.cx,C.cz,1.2)){chairs.push({id:'c'+Date.now(),k:'bm',v:'blanc',L:1.9,x:C.cx,z:C.cz,ry:C.ry});buildChairs()}}}catch(e){console.warn('[Galerie3D] espace',e)}};
