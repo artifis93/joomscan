@@ -748,6 +748,13 @@ Elles sont décrites dans TESTS.md.
   exigences sont les mêmes.
 - **Vérifié :** deux passages complets des trois tests sur la version du point 2,
   machine chargée : 6 sur 6 réussis.
+- **Contre-vérification du point 2 :** répétés, les anciens tests échouaient surtout
+  après le point 2 : « Annuler l'union » 4 fois sur 16, contre 0 sur 16 avant ;
+  « Pivoter » 2 fois sur 4, contre 0 sur 4. Le délai de l'historique a donc été
+  mesuré : 4,3 s après (19 mesures), 4,5 s avant (17 mesures), soit 2 images dans
+  les deux cas, à 2 s par image sans carte graphique. Pas de ralentissement. Le
+  code retiré ne touche pas à l'historique ; l'explication retenue, un simple
+  décalage du moment où le test clique, reste probable et non prouvée.
 - **Annulation :** `git revert` de ce commit.
 
 ### 23/12/2026 — Point 2 (F2, F3) : variables inutiles et petits doublons
