@@ -764,6 +764,16 @@ Elles sont décrites dans TESTS.md.
   408 contrôles (trois tests repassés après correction, voir l'entrée précédente).
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Point 3 (M5), 1 sur 3 : le toit
+- **Modifié :** `toitDeBase` (24 900 caractères) garde les mesures et le choix du
+  toit (6 900). Le reste est réparti en 12 fonctions nommées : une par famille
+  de toit, plus la dalle, les lucarnes, les fermes, les ombres du plafond et les
+  luminaires. Le code a été déplacé tel quel, sans réécriture.
+- **Vérifié :** 243 combinaisons identiques à la version précédente. Tests raccord-toit, toits-plan, linteaux et
+  erreurs-muettes réussis sur ce découpage seul ; batterie complète : voir la publication.
+- **Annulation :** `git revert` de ce commit (après celui de la salle et de la
+  publication s'ils sont en place).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
