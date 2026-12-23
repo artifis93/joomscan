@@ -47,6 +47,7 @@ Commande : `node X.js ../index.html`.
 | miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
 | sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
 | grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |
+| tableaux-ecartes.js | 27 | Tableau agrandi : il reste en place, les voisins s'écartent, message si la place manque, rien ne bouge à la réouverture |
 | champs-limites.js | 19 | Champs chiffrés : limites appliquées (plan, toit, œuvre, plan 2D), frappe au clavier, règle propre de la plinthe gardée |
 | erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |

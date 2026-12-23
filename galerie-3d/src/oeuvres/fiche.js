@@ -14,12 +14,17 @@ function del(){const k=cur();if(k)oterOeuvre(k)}
 [['e_t','title'],['e_w','w'],['e_h','h'],['e_f','f'],['e_m','m'],['e_y','y'],['e_c','fc'],['e_mc','mc'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;
   k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);buildWorks()});
 [['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
+/* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
+let RT0=null;const finTaille=()=>{const r=RT0;RT0=null;if(r&&works.includes(r.k)){ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
+$('ed').addEventListener('input',e=>{const k=cur();if(!k||!['e_w','e_h','e_f','e_m','e_y','e_sc'].includes(e.target.id)||(RT0&&RT0.k===k))return;finTaille();RT0={k,av:taille(k)}},true);
+['change','focusout'].forEach(t=>$('ed').addEventListener(t,finTaille));
+const retailler=(k,f)=>{const av=taille(k);f(k);return ajusterTaille(k,av)};
 /* Copier / coller les paramètres d'une œuvre (sauf titre, description et lien web) ; la largeur est copiée, la hauteur suit les proportions de l'image */
 const CPK=['w','f','m','t','fc','mc','y','artist','year','medium','genre','tr','sc','np'];let CPB=null;
 const pasteTo=k=>{if(!CPB)return;CPK.forEach(p=>{if(!(p in CPB))return;if(p==='w'){const r=k.h/k.w;k.w=CPB.w;k.h=Math.round(CPB.w*r)}else k[p]=CPB[p]})};
 $('e_cp').onclick=()=>{const k=cur();if(!k)return;CPB={};CPK.forEach(p=>{if(k[p]!==undefined)CPB[p]=k[p]});$('e_cp').textContent='Paramètres copiés ✓';setTimeout(()=>$('e_cp').textContent='Copier les paramètres',1500)};
-$('e_pp').onclick=()=>{const k=cur();if(!k||!CPB)return;pasteTo(k);buildWorks();syncPanel()};
-$('e_pa').onclick=()=>{if(!CPB)return;works.forEach(pasteTo);buildWorks();syncPanel()};
+$('e_pp').onclick=()=>{const k=cur();if(!k||!CPB)return;retailler(k,pasteTo);buildWorks();syncPanel()};
+$('e_pa').onclick=()=>{if(!CPB)return;const n=works.filter(k=>retailler(k,pasteTo)).length;if(n)notify('Pas assez de place sur les murs : '+(n>1?n+' tableaux gardent leurs dimensions.':'1 tableau garde ses dimensions.'));buildWorks();syncPanel()};
 $('e_sb').onclick=()=>{const ta=$('e_s'),a=ta.selectionStart,b=ta.selectionEnd;if(a===b)return;ta.setRangeText('**'+ta.value.slice(a,b)+'**');ta.dispatchEvent(new Event('input'))};
 $('e_d').onclick=del;
 addEventListener('keydown',e=>{if(mode==='edit'&&sel&&(e.key==='Delete'||e.key==='Backspace')&&!inField(e)){e.preventDefault();del()}});
@@ -28,7 +33,7 @@ const UN=()=>+$('e_un').value||1,uv=(v)=>Math.round(v*UN()*100)/100;
 $('tab1').onclick=()=>{$('p1').hidden=false;$('p2').hidden=true;$('tab1').className='on';$('tab2').className=''};
 $('tab2').onclick=()=>{$('p1').hidden=true;$('p2').hidden=false;$('tab2').className='on';$('tab1').className=''};
 $('e_un').onchange=()=>syncPanel();
-document.querySelectorAll('#ed .chips button').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;k.f=+b.dataset.f;buildWorks();syncPanel()});
+document.querySelectorAll('#ed .chips button').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;retailler(k,k=>{k.f=+b.dataset.f});buildWorks();syncPanel()});
 [['e_c','e_ch','fc'],['e_mc','e_mh','mc']].forEach(([c,h,key])=>{$(h).oninput=e=>{const v=e.target.value.trim(),k=cur();if(k&&/^#[0-9a-fA-F]{6}$/.test(v)){k[key]=v;$(c).value=v;buildWorks()}};$(c).addEventListener('input',e=>{$(h).value=e.target.value})});
 $('e_g').oninput=e=>{const w=cur();if(w)w.genre=e.target.value};
 [['e_tr','tr'],['e_sc','sc']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;k[key]=+e.target.value||0;buildWorks()});

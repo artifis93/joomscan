@@ -857,6 +857,26 @@ Elles sont décrites dans TESTS.md.
 - **Pas changé :** les fichiers partagent toujours les mêmes noms (pas de modules).
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Tableau agrandi : les voisins s'écartent, message si la place manque
+- **Problème :** un tableau agrandi jusqu'à toucher son voisin était accepté, puis l'un
+  des deux bougeait à la réouverture du projet (ou changeait de mur).
+- **Cause :** la règle des 5 cm (`hits`) était appliquée au déplacement et à la
+  construction de la salle, jamais au changement de taille.
+- **Modifié :** `src/oeuvres/emplacements.js` (`voisinsEcartes`, `ajusterTaille`),
+  `src/oeuvres/fiche.js`. Le tableau modifié reste en place ; ses voisins s'écartent le
+  long du mur. Si la place manque : plus grande valeur qui tient, et message. Aucun
+  tableau ne change de mur. Agit quand la valeur est validée, pas à chaque chiffre.
+- **Concerne :** largeur, hauteur, cadre, marge, échelle, hauteur du centre, boutons
+  d'épaisseur, « Coller les paramètres » (une œuvre ou toutes).
+- **Nouvelle limite :** un tableau ne dépasse plus le bout de son mur (sauf s'il
+  dépassait déjà, et sur les murs ronds).
+- **Pas changé :** un ancien projet qui contient déjà un chevauchement est corrigé à son
+  ouverture, comme avant.
+- **Vérifié :** nouveau test `tableaux-ecartes.js` (27 contrôles ; échoue sur l'ancienne
+  version). Suite principale 54/54, 31 tests ciblés
+  réussis, dont deux après réglage du test lui-même (entrée suivante).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

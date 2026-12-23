@@ -18,6 +18,29 @@ function hx(k){const s=k.sc||1,fr=k.cont?0:2*((k.m||0)+(k.f||0));return {w:(k.w+
 function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return works.find(o=>{if(o===k||o.wall!==wi)return false;const B=hx(o);return Math.abs(o.a-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})||winHit(wi,a,y,A)}
 function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];works.forEach(o=>{if(o===k||o.wall!==wi)return;const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(o.a-A.w-B.w-GAP-1e-4,o.a+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
   c.sort((p,q)=>Math.abs(p-a)-Math.abs(q-a));for(const x of c)if(Math.abs(x)<=lim&&!hits(k,wi,x,y))return x;return null}
+/* Un tableau change de taille ou de hauteur : il reste en place, ce sont ses voisins qui s'écartent le long du mur, juste assez pour garder 5 cm.
+   voisinsEcartes rend la liste [voisin, nouvelle position] pour les dimensions q du tableau k, ou null si la place manque (bout du mur, fenêtre) */
+function voisinsEcartes(k,q){const e=GE.E[k.wall],Q=hx(q),yo=o=>o.y||1.5,poses=winR(k.wall).map(o=>({a:o.a,y:o.y,A:{w:o.hw,h:o.hh}})),R=[];
+  const gene=(a,y,A)=>poses.find(b=>Math.abs(b.a-a)<A.w+b.A.w+GAP-1e-6&&Math.abs(b.y-y)<A.h+b.A.h+GAP-1e-6);
+  if(gene(q.a,yo(q),Q))return null;poses.push({a:q.a,y:yo(q),A:Q});
+  const L=works.filter(o=>o!==k&&o.wall===k.wall).sort((o,p)=>Math.abs(o.a-q.a)-Math.abs(p.a-q.a));
+  for(const s of [1,-1])for(const o of L){if((o.a>=q.a?1:-1)!==s)continue;const A=hx(o);let a=o.a,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
+    if(a!==o.a){if(s*a>e.len/2-.2-A.w)return null;R.push([o,a])}poses.push({a,y:yo(o),A})}
+  return R}
+const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['']},
+ taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
+/* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
+function ajusterTaille(k,av){const e=GE.E[k.wall],ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]);if(k.wall<0||!e||!ch.length)return;
+  const depasse=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,deja=depasse({...k,...av}),essai=d=>{const q={...k,...d};return !deja&&depasse(q)?null:voisinsEcartes(k,q)};
+  let R=essai({}),msg='';
+  if(!R){if(!essai(av))return;const p=ch[0],[nom,pas]=TAILLE[p];
+    if(ch.length===1&&pas){let n0=Math.floor((av[p]||0)/pas),n1=Math.ceil(k[p]/pas),v=av[p];while(n1-n0>1){const n=(n0+n1)>>1,x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
+      k[p]=v;const u=$('e_un');msg=nom+' '+String(p==='w'||p==='h'?uv(v):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?u.options[u.selectedIndex].text:'cm'))}
+    else{Object.assign(k,av);msg=ch.length===1?'hauteur du centre inchangée':'dimensions inchangées'}
+    R=essai({})}
+  R.forEach(([o,a])=>{dxBind(o);o.a=a;dxDrop()});
+  if(msg)notify('Pas assez de place sur ce mur : '+msg+'.');else if(R.length)notify(R.length>1?R.length+' tableaux voisins écartés pour garder 5 cm entre les cadres.':'Tableau voisin écarté pour garder 5 cm entre les cadres.');
+  return !!msg}
 /* v75 : ajout sans limite de croix : on cherche une place libre (mur regardé d'abord, puis les autres, puis une 2e rangée) */
 function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
   for(const y of [1.5,2.3,.9]){if(y+A.h>h-.1||y-A.h<.15)continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=e.len/2-.2-A.w;if(lim<0)continue;
