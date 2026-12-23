@@ -47,6 +47,7 @@ Commande : `node X.js ../index.html`.
 | miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
 | sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
 | grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |
+| erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
 | fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |

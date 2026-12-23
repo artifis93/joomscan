@@ -1,0 +1,16 @@
+// Usage : node erreurs-muettes.js ../index.html
+// Une erreur rattrapée ne doit plus disparaître sans trace.
+//  1. dans src/ : aucun « catch » vide sans la raison écrite à côté ;
+//  2. une panne provoquée dans une fiche laisse une trace, une seule fois, et la galerie continue ;
+//  3. vidéo : un refus du navigateur est normal, un fichier illisible est signalé.
+const {ok,ouvrir}=require('./outils');const fs=require('fs'),path=require('path');
+(async()=>{const src=path.join(__dirname,'..','src'),vides=[];
+for(const f of fs.readdirSync(src).filter(f=>/\.(js|html)$/.test(f))){const s=fs.readFileSync(path.join(src,f),'utf8');for(const m of s.matchAll(/catch ?(\([\w$]*\))? ?\{\s*\}|\.catch\(\(?\w*\)?=>\{\s*\}\)/g))vides.push(f+':'+s.slice(0,m.index).split('\n').length)}
+ok('aucune erreur ignorée sans explication dans le code',vides.length===0,vides);
+const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:700,height:460}});const av=[];p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))av.push(m.text())});
+await p.waitForTimeout(500);av.length=0;
+const r=await p.evaluate(async()=>{S.roof=Object.assign({},S.roof,{t:'cathall'});buildRoof();const m=sunSG.getShadowMap(),L=m.renderList;let suite=false,n=0;Object.defineProperty(m,'renderList',{configurable:true,get(){if(/^ +at sunList/.test(new Error().stack.split("\n")[2])){n++;throw new Error('panne d’essai')}return L}});try{for(let i=0;i<5;i++)TOIT.detaille();suite=roofN.length>0}finally{Object.defineProperty(m,"renderList",{configurable:true,writable:true,enumerable:true,value:L})}buildRoof();return {suite,n}});await p.waitForTimeout(300);
+ok('panne provoquée : une seule trace, et la galerie continue',r.suite&&r.n===5&&av.filter(t=>/ombres/.test(t)&&/panne d’essai/.test(t)).length===1,{...r,av});av.length=0;
+await p.evaluate(()=>{refusLecture(new DOMException('x','NotAllowedError'));refusLecture(new DOMException('x','AbortError'));refusLecture(new DOMException('illisible','NotSupportedError'))});await p.waitForTimeout(200);
+ok('vidéo : refus du navigateur normal, fichier illisible signalé',av.length===1&&/lecture de la vidéo/.test(av[0]),av);
+ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();

@@ -5,7 +5,7 @@
   const clk=id=>{const e=$(id);if(e&&!e.disabled)e.click()},on=id=>{const e=$(id);return !!e&&!e.disabled};
   const mine=()=>PX.ms.filter(q=>!q.base),refresh=()=>{pxFill();pxDraw()};
   /* l'historique du plan enregistre l'action (même libellé que pour un clic dans le plan) */
-  const done=l=>{if(l)pxAct(l);try{dispatchEvent(new Event('pointerup'))}catch(_){}};
+  const done=l=>{if(l)pxAct(l);try{dispatchEvent(new Event('pointerup'))}catch(e){signale('fin du glisser',e)}};
   const go3D=f=>{if(!plx.hidden)clk('pxok');setTimeout(f,60)},editing=()=>/visite/i.test($('mode').textContent);
   const PANES=[['prop','Propriétés'],['asp','Aspect (couleur)'],['mob','Mobilier'],['al','Aligner et Pathfinder'],['cal','Calques'],['his','Historique'],['oeu','Ordre des œuvres'],['sl','Emplacements'],['ouv','Ouverture de la pièce'],['fen','Fenêtres'],['ren','Renfoncement'],['fond','Image de fond']];
   const paneEl=k=>{const b=side.querySelector('[data-gt="'+k+'"]');return b&&b.closest('.gx')},
@@ -18,7 +18,7 @@
   let fh=null,reuse=null;const sp0=window.showSaveFilePicker;
   let wrote=false;
   /* « Enregistrer » réutilise le fichier choisi ; wrote ne passe à vrai que si l'écriture dans ce fichier aboutit */
-  const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return {name:r.name,createWritable:async()=>{const w=await r.createWritable();return {write:t=>w.write(t),close:async()=>{await w.close();wrote=true}}}}}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fh=r}catch(_){}return r}:null;
+  const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return {name:r.name,createWritable:async()=>{const w=await r.createWritable();return {write:t=>w.write(t),close:async()=>{await w.close();wrote=true}}}}}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fh=r}catch(e){signale('enregistrement',e)}return r}:null;
   if(spW)window.showSaveFilePicker=spW;
   const fname=()=>fh?fh.name:((S.title||'Sans titre')+'.json');
   async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;wrote=false;const f=fh,r=saveAs(projectText(),S.title||'galerie','Galerie 3D');reuse=null;if(!await r)return;
@@ -164,7 +164,7 @@
   const ocam=()=>{if(!pv.cam){const c=pv.cam=new BABYLON.ArcRotateCamera('pxpvCam',-Math.PI/2,.9,20,new BABYLON.Vector3(0,1.4,0),scene);c.minZ=.05;c.maxZ=2000;c.fov=.8}return pv.cam};
   /* cadrage : le sol et les murs de la salle (pas le décor extérieur) */
   function pvFit(){const c=ocam();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y1=0;const box=re=>scene.meshes.forEach(m=>{try{if(!re.test(m.name)||!m.isEnabled()||!m.getTotalVertices())return;const b=m.getBoundingInfo().boundingBox,a=b.minimumWorld,e=b.maximumWorld;
-      x0=Math.min(x0,a.x);x1=Math.max(x1,e.x);z0=Math.min(z0,a.z);z1=Math.max(z1,e.z);y1=Math.max(y1,e.y)}catch(_){}});box(/^floor$/);if(!(x1>x0))box(/^wp$/);
+      x0=Math.min(x0,a.x);x1=Math.max(x1,e.x);z0=Math.min(z0,a.z);z1=Math.max(z1,e.z);y1=Math.max(y1,e.y)}catch(e){signale('cadrage de l’aperçu',e)}});box(/^floor$/);if(!(x1>x0))box(/^wp$/);
     if(!(x1>x0))[x0,x1,z0,z1]=[-6,6,-4,4];c.target=new BABYLON.Vector3((x0+x1)/2,Math.min(1.2,y1/3),(z0+z1)/2);c.alpha=-Math.PI/2;c.beta=.85;
     const ext=Math.max(x1-x0,z1-z0,4);c.radius=ext/(2*Math.tan(c.fov/2))*.95+2;c.lowerRadiusLimit=.5;c.upperRadiusLimit=ext*6+20}
   function pvCut(){const orb=pv.on&&!plx.hidden&&!pv.vis;if(orb&&pv.fog===undefined){pv.fog=scene.fogEnabled;scene.fogEnabled=false}else if(!orb&&pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}scene.clipPlane=pv.on&&!plx.hidden&&!pv.vis&&pv.cut?new BABYLON.Plane(0,1,0,-((typeof h==='number'?h:3)-.01)):null}
@@ -172,9 +172,9 @@
     if(!pv.r)pv.r={w:Math.min(400,W.width*.45),h:Math.min(270,W.height*.45)};const r=pv.r;if(r.x==null){r.x=W.right-r.w-14;r.y=W.bottom-r.h-34}
     r.w=Math.max(220,Math.min(r.w,innerWidth-8));r.h=Math.max(150,Math.min(r.h,innerHeight-8));r.x=Math.max(0,Math.min(r.x,innerWidth-r.w));r.y=Math.max(0,Math.min(r.y,innerHeight-r.h));return r}
   function place(){if(!pv.on||plx.hidden)return;const r=rect();Object.assign(fr.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
-    const b=pvb.getBoundingClientRect(),s=cvs.style;[['left',b.left+'px'],['top',b.top+'px'],['width',b.width+'px'],['height',b.height+'px'],['z-index','8']].forEach(([k,v])=>s.setProperty(k,v,'important'));try{eng.resize()}catch(_){}}
+    const b=pvb.getBoundingClientRect(),s=cvs.style;[['left',b.left+'px'],['top',b.top+'px'],['width',b.width+'px'],['height',b.height+'px'],['z-index','8']].forEach(([k,v])=>s.setProperty(k,v,'important'));try{eng.resize()}catch(e){signale('taille de l’image',e)}}
   function attach(){if(pv.st===null)pv.st=cvs.getAttribute('style')||'';fr.hidden=false;scene.activeCamera=pv.vis?cam:ocam();fr.classList.toggle('vis',pv.vis);pvCut();place()}
-  function detach(){fr.hidden=true;if(pv.st!==null){if(pv.st)cvs.setAttribute('style',pv.st);else cvs.removeAttribute('style');pv.st=null}scene.activeCamera=cam;scene.clipPlane=null;if(pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}try{eng.resize()}catch(_){}}
+  function detach(){fr.hidden=true;if(pv.st!==null){if(pv.st)cvs.setAttribute('style',pv.st);else cvs.removeAttribute('style');pv.st=null}scene.activeCamera=cam;scene.clipPlane=null;if(pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}try{eng.resize()}catch(e){signale('taille de l’image',e)}}
   function pvShow(v){if(v&&!pv.on){pv.on=true;const first=!pv.cam;attach();if(first)pvFit()}else if(!v&&pv.on){pv.on=false;detach()}btnPv.classList.toggle('on',pv.on)}
   function pvBig(v){pv.big=v;fr.querySelector('[data-v="big"]').classList.toggle('on',v);place()}
   fr.querySelector('.pvh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
@@ -191,7 +191,7 @@
   pvb.addEventListener('wheel',e=>{e.preventDefault();const c=ocam();c.radius=Math.max(c.lowerRadiusLimit||.5,Math.min(c.upperRadiusLimit||500,c.radius*Math.exp(e.deltaY*.0012)))},{passive:false});
   pvb.addEventListener('contextmenu',e=>e.preventDefault());pvb.addEventListener('dblclick',()=>pvFit());
   new MutationObserver(()=>{if(!pv.on)return;if(plx.hidden)detach();else attach()}).observe(plx,{attributes:true,attributeFilter:['hidden']});
-  addEventListener('resize',()=>setTimeout(place,0));try{new ResizeObserver(()=>place()).observe($('pxcw'))}catch(_){}
+  addEventListener('resize',()=>setTimeout(place,0));try{new ResizeObserver(()=>place()).observe($('pxcw'))}catch(e){signale('aperçu 3D',e)}
   /* le toit et la hauteur des murs peuvent changer : la coupe suit */
   setInterval(()=>{if(pv.on&&!plx.hidden)pvCut()},1000);
   const btnPv=document.createElement('button');btnPv.className='tg2';btnPv.id='pxpvb';btnPv.type='button';btnPv.title='Afficher / masquer la fenêtre d’aperçu 3D (Maj+F3)';btnPv.textContent='Aperçu 3D';
@@ -283,7 +283,7 @@
   addEventListener('pointerup',()=>{if(!fm.hidden&&fmTab==='hole')setTimeout(()=>holes(true),80)},true);
   new MutationObserver(()=>btnFm.classList.toggle('on',!fm.hidden)).observe(fm,{attributes:true,attributeFilter:['hidden']});
   /* petit écran (téléphone) : à la première ouverture du plan, le panneau de droite est replié pour laisser la place au dessin (Fenêtre › Panneaux le rouvre) */
-  let narrowDone=false;const narrow=()=>{if(narrowDone||plx.hidden||innerWidth>=700)return;narrowDone=true;if(!side.classList.contains('hid'))clk('pxpan');try{pxSize();pxFit()}catch(_){}};
+  let narrowDone=false;const narrow=()=>{if(narrowDone||plx.hidden||innerWidth>=700)return;narrowDone=true;if(!side.classList.contains('hid'))clk('pxpan');try{pxSize();pxFit()}catch(e){signale('dessin du plan',e)}};
   new MutationObserver(()=>{if(plx.hidden){fm.hidden=true;close()}else{name();narrow()}}).observe(plx,{attributes:true,attributeFilter:['hidden']});
   setTy('poly');
   window._PXM={M,open,close,pv,pvShow,pvBig,showForms,gen,save,saveNew,fh:()=>fh}}

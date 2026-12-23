@@ -717,6 +717,24 @@ Elles sont décrites dans TESTS.md.
   à photos ne sont pas concernés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Point 1 (F1) : plus d'erreur ignorée sans trace
+- **Origine :** 201 endroits du code rattrapaient une erreur sans rien en dire.
+  Une vraie panne passait inaperçue.
+- **Modifié :** `signale(où, erreur)` (base.html) écrit la panne dans la console,
+  une seule fois par problème ; la galerie continue comme avant. Environ 160
+  endroits l'utilisent. Une quarantaine de silences normaux restent muets, avec
+  la raison écrite à côté. Vidéo : le refus de lecture par le navigateur est
+  normal, un fichier illisible est signalé.
+- **Panne révélée et corrigée :** les coutures des banquettes, déjà sans contour de
+  sélection, étaient traitées une seconde fois, ce qui échouait à chaque
+  reconstruction du mobilier. Sans effet visible.
+- **Inchangé :** aucun message nouveau pour le visiteur, aucun comportement modifié.
+- **Test ajouté :** `erreurs-muettes.js`, 4 contrôles.
+- **Vérifié :** suite principale 54/54 ; 29 tests ciblés, 408 contrôles. La correction du
+  contour est venue ensuite : miroir-sol, nouveaux-meubles, fiche-meubles et
+  erreurs-muettes ont été repassés avec elle, tous réussis.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

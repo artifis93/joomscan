@@ -362,6 +362,10 @@ body.dev-phone #c,body.dev-tablet #c{-webkit-touch-callout:none;-webkit-user-sel
 const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true);d.querySelectorAll('head script[src]').forEach(n=>n.remove());const mt=document.getElementById('main').textContent;d.querySelectorAll('body script:not([id])').forEach(n=>{if(!n.src&&n.textContent===mt)n.remove()});const e=d.querySelector('#errb');if(e)e.remove();return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
 
 const $=id=>document.getElementById(id),notify=(t)=>{try{let b=document.getElementById('g3dnote');if(!b){b=document.createElement('div');b.id='g3dnote';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1f2430;color:#fff;padding:12px 18px;border-radius:10px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px #0006;z-index:99999;cursor:pointer;white-space:pre-wrap';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent=t;clearTimeout(notify.t);notify.t=setTimeout(()=>b.remove(),8000)}catch(e){console.warn('[Galerie3D]',e)}},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+/* une erreur rattrapée n'arrête pas la galerie, mais laisse une trace dans la console : une seule fois par problème, même si elle se répète à chaque image */
+function signale(ou,e){const v=signale.vus||(signale.vus=new Set()),k=ou+'|'+(e&&e.message||e);if(v.has(k))return;v.add(k);console.warn('[Galerie3D] '+ou,e)}
+/* le navigateur peut refuser de lancer une vidéo sans geste, ou être interrompu par une pause : ce n'est pas une panne */
+function refusLecture(e){if(e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')signale('lecture de la vidéo',e)}
 const BASE=1/Math.min(window.devicePixelRatio||1,2),eng=new BABYLON.Engine($('c'),true,{antialias:true},false),scene=new BABYLON.Scene(eng);
 scene.clearColor=new BABYLON.Color4(1,1,1,1);scene.fogMode=BABYLON.Scene.FOGMODE_LINEAR;scene.fogColor=new BABYLON.Color3(1,1,1);scene.fogStart=12;scene.fogEnd=50;scene.collisionsEnabled=true;
 const V=(x,y,z)=>new BABYLON.Vector3(x,y,z),col=h=>BABYLON.Color3.FromHexString(h).toLinearSpace();
@@ -375,7 +379,7 @@ const aireP=P=>{let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++)s+=P[j][0]*P[i
 /* l'événement clavier vient d'un champ de saisie (les raccourcis l'ignorent) */
 const inField=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable;
 /* libellé de la prochaine étape de l'historique du plan 2D (défini par l'historique, plus bas) */
-const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(_){}};
+const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(e){signale('historique',e)}};
 /* nombre saisi (virgule décimale acceptée) ; arrondi au millimètre */
 const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000;
 /* image importée : null si le fichier n'est pas une image lisible (HEIC, PDF, fichier abîmé…), avec un message */
@@ -688,7 +692,7 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
   /* v101 : une nouvelle fenêtre apparaît sur le mur que la caméra regarde, à l'endroit visé au centre de l'écran (puis « Mur n° » permet d'en changer) */
   $('fwadd').onclick=()=>{let k=0,a=0;try{const cv=$('c'),p=scene.pick(cv.clientWidth/2,cv.clientHeight/2,m=>m.metadata&&m.metadata.wall!==undefined&&m.metadata.win===undefined);let wi=-1;
       if(p.hit&&ewall(p.pickedMesh.metadata.wall)>=0){wi=p.pickedMesh.metadata.wall;const e=GE.E[wi];a=Math.round(((p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1])*10)/10}
-      else{let v=-1;try{v=viewTarget().wi}catch(_){}wi=ewall(v)>=0?v:GE.E.findIndex((_,j)=>ewall(j)>=0)}
+      else{let v=-1;try{v=viewTarget().wi}catch(e){signale('mur visé',e)}wi=ewall(v)>=0?v:GE.E.findIndex((_,j)=>ewall(j)>=0)}
       if(wi>=0){k=ewall(wi);const e=GE.E[wi],lim=Math.max(0,e.len/2-.7);a=Math.max(-lim,Math.min(lim,a))}}catch(e){console.warn('[Galerie3D]',e)}
     S.win.push({e:k,a,w:1.2,hh:1.4,y:.9,c:'#2a2c30',f:5,li:60});cur=S.win.length-1;fill();buildRoom();if(typeof notify==='function')notify('Fenêtre ajoutée sur le mur n° '+(k+1)+' : changez « Mur n° » ou glissez-la pour la déplacer.')};
   $('fwdel').onclick=()=>{if(!S.win.length)return;S.win.splice(cur,1);cur=Math.max(0,cur-1);fill();buildRoom()};
@@ -700,7 +704,7 @@ function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0
 function buildRoom(){salle();etapes('salle')}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;H=h+B;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
-  room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(_){}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
+  room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
   const pts=PL(),n=pts.length,E=[];
   const LP=S.solid&&S.plan?HL():[pts,...HL()],circ=(S.rm&&S.rects&&(S.solid||(S.rects[0]&&S.rects[0].base)))?S.rects.map(q=>q.t==='circle'&&!q.base):[]/* v130 : une colonne ronde dans une salle est aussi un vrai cylindre lisse */,loopStart=[];LP.forEach((p,li)=>{loopStart[li]=E.length;const o=E.length,c=p.length;p.forEach((a,i)=>{const q=p[(i+1)%c],dx=q[0]-a[0],dz=q[1]-a[1],len=Math.hypot(dx,dz)||1e-6,d=[dx/len,dz/len];
     E.push({m:[(a[0]+q[0])/2,(a[1]+q[1])/2],d,n:[-d[1],d[0]],len,o,c,i,circ:circ[li],ol:li===0&&!S.solid})})});
@@ -837,7 +841,7 @@ const slotMatch=(q,w)=>w.wall===q.wall&&Math.abs(w.a-q.a)<.9&&Math.abs((w.y||1.5
 const xmat=()=>{if(!S.crosses)S.crosses=SL().map(q=>({wall:q.wall,a:q.a,y:q.y}));S.crossN=GE.E.length};
 /* v71 : chaque tableau accroché a un numéro d'ordre (= ordre de la visite). Par défaut il suit l'ordre de gauche à droite vu depuis la salle, en partant de la croix n° 1 */
 const ON=w=>works.filter(k=>k.wall>=0).indexOf(w)+1;
-function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>q.wall-p.wall||q.a-p.a||(q.y||1.5)-(p.y||1.5);let q1=null;try{q1=SL().find(z=>z.n===1)}catch(_){}
+function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>q.wall-p.wall||q.a-p.a||(q.y||1.5)-(p.y||1.5);let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
   const arr=(q1?[{_m:1,wall:q1.wall,a:q1.a+.9,y:99}]:[]).concat(H).sort(cmp),m=arr.findIndex(o=>o._m),seq=m<0?arr:arr.slice(m+1).concat(arr.slice(0,m));
   works=seq.concat(works.filter(k=>k.wall<0))}
 /* v75 : anti-chevauchement : deux tableaux d'un même mur gardent toujours au moins 5 cm entre leurs cadres */
@@ -850,7 +854,7 @@ function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return works.find(o=>{
 function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];works.forEach(o=>{if(o===k||o.wall!==wi)return;const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(o.a-A.w-B.w-GAP-1e-4,o.a+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
   c.sort((p,q)=>Math.abs(p-a)-Math.abs(q-a));for(const x of c)if(Math.abs(x)<=lim&&!hits(k,wi,x,y))return x;return null}
 /* v75 : ajout sans limite de croix : on cherche une place libre (mur regardé d'abord, puis les autres, puis une 2e rangée) */
-function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(_){}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
+function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
   for(const y of [1.5,2.3,.9]){if(y+A.h>h-.1||y-A.h<.15)continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=e.len/2-.2-A.w;if(lim<0)continue;
     for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y))return {wall:wi,a:r,y}}}}return null}
 function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
@@ -1008,7 +1012,7 @@ function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
-  try{Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){console.warn('[Galerie3D] vidéo',e)}delete VT[id];delete VTS[id]}})}catch(_){}
+  try{Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){console.warn('[Galerie3D] vidéo',e)}delete VT[id];delete VTS[id]}})}catch(e){if(!(e instanceof ReferenceError))signale('libérer les vidéos',e)}
   /* de même, l'image d'une œuvre supprimée est libérée (une œuvre seulement décrochée garde la sienne) */
   Object.keys(TX).forEach(id=>{if(!works.some(k=>k.id===id)){TX[id].dispose();delete TX[id]}});
   works.forEach((k,i)=>{if(k.wall<0)return;
@@ -1036,7 +1040,7 @@ function accrocher(){if(S.ordAuto!==false)autoOrder();
 buildWorks();
 /* v70 : seuls les projecteurs des œuvres proches et dans le champ de vision restent allumés (moins de calcul, et plus de dépassement de la limite de lumières par mur) */
 var LSt=0,LKey='';
-function updLights(force){const t=performance.now();if(!force&&t-LSt<300)return;LSt=t;if(!lights.length)return;let dv='desktop';try{dv=DEV}catch(_){}
+function updLights(force){const t=performance.now();if(!force&&t-LSt<300)return;LSt=t;if(!lights.length)return;let dv='desktop';try{dv=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}
   const N=dv==='desktop'?5:3,f=cam.getDirection(V(0,0,1)),sc=new Map();
   lights.forEach(sp=>{if(sp._wi===undefined||sc.has(sp._wi))return;const d=sp._wp.subtract(cam.position),L=d.length()||1;sc.set(sp._wi,L*(BABYLON.Vector3.Dot(d.scale(1/L),f)>.2?1:3))});
   const keep=new Set([...sc.entries()].sort((a,b)=>a[1]-b[1]).slice(0,N).map(e=>e[0])),key=[...keep].sort((a,b)=>a-b).join(',');if(key===LKey)return;LKey=key;
@@ -1073,7 +1077,7 @@ scene.onPointerObservable.add(pi=>{
     const sl=p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(sl&&mode==='edit'){pend=sl;$('f').click();return}
     const tx=p.pickedMesh.metadata&&p.pickedMesh.metadata.text;if(tx&&mode==='edit'){selText(tx);return}
     if(w&&mode==='edit')select(w);else if(w){const q=pos(w.wall,w.a,w.y);
-    if(curW===w&&!goal&&curFrame&&Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)<.7){if(w.video&&VT[w.id]){const v=VT[w.id].video;v.paused?v.play().catch(()=>{}):v.pause()}else if(pi.event.pointerType==='touch'){clearTimeout(LT.ct);LT.ct=setTimeout(()=>showCard(w),450)}else showCard(w)}else{tour(0);toWork(w)}}
+    if(curW===w&&!goal&&curFrame&&Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)<.7){if(w.video&&VT[w.id]){const v=VT[w.id].video;v.paused?v.play().catch(refusLecture):v.pause()}else if(pi.event.pointerType==='touch'){clearTimeout(LT.ct);LT.ct=setTimeout(()=>showCard(w),450)}else showCard(w)}else{tour(0);toWork(w)}}
     else if(p.pickedMesh===floor){if(inRoom(p.pickedPoint.x,p.pickedPoint.z))goal={x:p.pickedPoint.x,z:p.pickedPoint.z}}}});
 scene.onKeyboardObservable.add(()=>{goal=null;viewPitch=0;viewY=1.7});
 scene.onBeforeRenderObservable.add(()=>{if(!goal)return;const dx=goal.x-cam.position.x,dz=goal.z-cam.position.z,d=Math.hypot(dx,dz);
@@ -1273,9 +1277,9 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   S.door=Object.assign({c:'#d2d5da'},S.door||{},{e:s.door||0,a:0,w:3});S.wh=s.hh||3;S.win=(s.win||[]).filter(w=>w[4]+w[3]<S.wh-.15).map(w=>({e:w[0],a:w[1],w:w[2],hh:w[3],y:w[4],c:'#2a2c30',f:5,li:60}));
   if(!keep)works.forEach(w=>w.wall=-1);else works.forEach(w=>{if(w.wall>=0)w.wall=0});
   try{planChanged()}catch(e){console.warn('[Galerie3D]',e)}
-  if(keep)try{works.forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(_){}});buildWorks()}catch(e){console.warn('[Galerie3D]',e)}
+  if(keep)try{works.forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){console.warn('[Galerie3D]',e)}
   if(s.roof)try{const r=$('rft');if(r&&[...r.options].some(o=>o.value===s.roof)){r.value=s.roof;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))}}catch(e){console.warn('[Galerie3D]',e)}
-  try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(_){}
+  try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(e){signale('hauteur des murs',e)}
   if(col)try{GE.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){console.warn('[Galerie3D]',e)}
   sp3Close();if(typeof notify==='function')notify('Espace « '+s.n+' » appliqué : vous pouvez le modifier dans Plan 2D.')}
 function sp3Open(){M.classList.add('on');redraw();setTimeout(()=>{const c=M.querySelector('.cd.on')||M.querySelector('.cd');if(c)c.focus()},50)}
@@ -1289,7 +1293,7 @@ const old2=$('spm');if(old2)new MutationObserver(()=>{if(old2.classList.contains
 const SPR={eng:null,cv:null,q:[],busy:false,cache:{},pend:{}};const SPRmain=(typeof scene!=='undefined')?scene:null;
 function sprEngine(){if(SPR.eng)return SPR.eng;const c=document.createElement('canvas');c.width=960;c.height=600;c.style.cssText='position:fixed;left:-9999px;top:0;width:960px;height:600px';document.body.appendChild(c);SPR.cv=c;
   SPR.eng=new BABYLON.Engine(c,true,{preserveDrawingBuffer:true,stencil:true,antialias:true});SPR.eng.setHardwareScalingLevel(1);
-  /* v139 : le moteur des vignettes ne doit jamais devenir le moteur « courant » de la galerie */try{const I=BABYLON.EngineStore.Instances,j=I.indexOf(SPR.eng);if(j>0){I.splice(j,1);I.unshift(SPR.eng)}}catch(_){}return SPR.eng}
+  /* v139 : le moteur des vignettes ne doit jamais devenir le moteur « courant » de la galerie */try{const I=BABYLON.EngineStore.Instances,j=I.indexOf(SPR.eng);if(j>0){I.splice(j,1);I.unshift(SPR.eng)}}catch(e){signale('aperçu 3D',e)}return SPR.eng}
 function sprTex(scene,kind){const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
   if(kind==='floor'){x.fillStyle='#cfcfcc';x.fillRect(0,0,N,N);const id=x.getImageData(0,0,N,N),d=id.data;let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
     const lo=[];for(let i=0;i<64;i++)lo.push(R());for(let y=0;y<N;y++)for(let X=0;X<N;X++){const i=(y*N+X)*4,a=lo[((y>>6)*8+(X>>6))&63],b=lo[(((y+32)>>6)*8+((X+32)>>6))&63],n=(R()-.5)*9+(a+b-1)*5;d[i]+=n;d[i+1]+=n;d[i+2]+=n-1}x.putImageData(id,0,0);
@@ -1320,7 +1324,7 @@ function sprBuild(scene,s,tint){const WH=s.hh||3,T=.28,CUT=Math.min(1.1,WH*.22),
   /* sol extérieur et sol intérieur */
   add(BABYLON.MeshBuilder.CreateGround('gr',{width:400,height:400},scene),false).material=mG;
   {const tr=sprEar(P),Q=tr.map(t=>[t.map(i=>[P[i][0],.004,P[i][1]]),[0,1,0]]);const fl=add(sprMesh(scene,'fl',Q,mF),false);
-    try{const mr=new BABYLON.MirrorTexture('mr',512,scene,true);mr.mirrorPlane=new BABYLON.Plane(0,-1,0,.004);mr.adaptiveBlurKernel=24;mr.level=.18;scene.onNewMeshAddedObservable.add(m=>{if(m!==fl&&mr.renderList)mr.renderList.push(m)});mF.reflectionTexture=mr;SPR.mr=mr}catch(e){}}
+    try{const mr=new BABYLON.MirrorTexture('mr',512,scene,true);mr.mirrorPlane=new BABYLON.Plane(0,-1,0,.004);mr.adaptiveBlurKernel=24;mr.level=.18;scene.onNewMeshAddedObservable.add(m=>{if(m!==fl&&mr.renderList)mr.renderList.push(m)});mF.reflectionTexture=mr;SPR.mr=mr}catch(e){signale('reflet de l’aperçu',e)}}
   /* contour extérieur des murs (onglets) */
   const O=decaleP(P,T),CAM=[1,1];
   const door={e:s.door||0};{const a=P[door.e],b=P[(door.e+1)%n],L=Math.hypot(b[0]-a[0],b[1]-a[1]);door.t0=.5-1.5/L;door.t1=.5+1.5/L}
@@ -1357,10 +1361,10 @@ async function sprOne(s,tint){const eng=sprEngine(),scene=new BABYLON.Scene(eng)
   const sun=new BABYLON.DirectionalLight('s',new BABYLON.Vector3(.62,-.72,.3).normalize(),scene);sun.position=new BABYLON.Vector3(cx-30,40,cz-30);sun.intensity=2.8;sun.diffuse=new BABYLON.Color3(1,.97,.92);
   sun.shadowMinZ=1;sun.shadowMaxZ=120;
   const sg=new BABYLON.ShadowGenerator(2048,sun);sg.usePercentageCloserFiltering=true;sg.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;sg.bias=.0008;sg.normalBias=.02;sg.setDarkness(0);G.casters.forEach(m=>sg.addShadowCaster(m));
-  try{const ss=new BABYLON.SSAO2RenderingPipeline('ao',scene,{ssaoRatio:.75,blurRatio:1},[cam]);ss.radius=Math.max(1,R*.08);ss.totalStrength=1.3;ss.expensiveBlur=true;ss.samples=24;ss.maxZ=400;ss.minZAspect=.3}catch(e){}
+  try{const ss=new BABYLON.SSAO2RenderingPipeline('ao',scene,{ssaoRatio:.75,blurRatio:1},[cam]);ss.radius=Math.max(1,R*.08);ss.totalStrength=1.3;ss.expensiveBlur=true;ss.samples=24;ss.maxZ=400;ss.minZAspect=.3}catch(e){signale('effets d’image',e)}
   try{const pp=new BABYLON.DefaultRenderingPipeline('pp',true,scene,[cam]);pp.samples=4;pp.fxaaEnabled=true;pp.imageProcessingEnabled=true;const ip=pp.imageProcessing;ip.toneMappingEnabled=true;ip.toneMappingType=1;ip.exposure=1.18;ip.contrast=1.4;
-    pp.bloomEnabled=true;pp.bloomThreshold=.9;pp.bloomWeight=.25;pp.bloomKernel=48;ip.vignetteEnabled=true;ip.vignetteWeight=1.2;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);ip.vignetteStretch=.5}catch(e){}
-  try{await scene.whenReadyAsync()}catch(_){}for(let i=0;i<6;i++){scene.render();await new Promise(r=>setTimeout(r,0))}const url=SPR.cv.toDataURL('image/jpeg',.9);scene.dispose();try{if(SPRmain&&!SPRmain.isDisposed)BABYLON.EngineStore._LastCreatedScene=SPRmain}catch(_){}return url}
+    pp.bloomEnabled=true;pp.bloomThreshold=.9;pp.bloomWeight=.25;pp.bloomKernel=48;ip.vignetteEnabled=true;ip.vignetteWeight=1.2;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);ip.vignetteStretch=.5}catch(e){signale('effets d’image',e)}
+  try{await scene.whenReadyAsync()}catch(e){signale('aperçu 3D',e)}for(let i=0;i<6;i++){scene.render();await new Promise(r=>setTimeout(r,0))}const url=SPR.cv.toDataURL('image/jpeg',.9);scene.dispose();try{if(SPRmain&&!SPRmain.isDisposed)BABYLON.EngineStore._LastCreatedScene=SPRmain}catch(e){signale('aperçu 3D',e)}return url}
 
 /* pose l'image photoréaliste sur le canevas dès qu'elle est prête (le dessin 2D reste affiché en attendant) */
 /* v138 : images calculées par raytracing (Blender Cycles) pour les espaces prédéfinis à leur hauteur d'origine et couleur actuelle ; sinon rendu 3D en direct */
@@ -1368,7 +1372,7 @@ SPC.forEach(s=>{if(s.hh0===undefined)s.hh0=s.hh||3});
 function spPhoto(cv,s,tint){if(!cv)return;{const ix=SPC.indexOf(s);if(ix>=0&&!tint&&(s.hh||3)===s.hh0&&!SPR.bad){const k2='img|'+ix;cv.__k=k2;const im=new Image();im.onload=()=>{if(cv.__k===k2)cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height)};im.onerror=()=>{SPR.bad=1;if(cv.__k===k2)spPhoto(cv,s,tint)};im.src='sp/sp'+ix+'.jpg';return}}if(typeof BABYLON==='undefined')return;const key=s.n+'|'+(s.hh||3)+'|'+(tint||'');cv.__k=key;cv.classList.add('ld');
   sprRender(s,tint,cv.width>500).then(url=>{if(!url||cv.__k!==key)return;const im=new Image();im.onload=()=>{if(cv.__k!==key)return;const x=cv.getContext('2d');x.drawImage(im,0,0,cv.width,cv.height);cv.classList.remove('ld')};im.src=url})}
 /* v139 : bouton Retour = se placer face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, retour au centre de la salle */
-{const c0=$('ctr');if(c0)c0.onclick=()=>{try{tour(0)}catch(_){}let L=[];try{L=works.filter(k=>k.wall>=0)}catch(_){}if(L.length){try{toWork(L[0]);return}catch(e){console.warn('[Galerie3D] retour',e)}}try{c0.__v134&&c0.__v134()}catch(e){console.warn('[Galerie3D] retour',e)}}}
+{const c0=$('ctr');if(c0)c0.onclick=()=>{try{tour(0)}catch(e){signale('arrêt de la visite',e)}let L=[];try{L=works.filter(k=>k.wall>=0)}catch(e){signale('œuvres',e)}if(L.length){try{toWork(L[0]);return}catch(e){console.warn('[Galerie3D] retour',e)}}try{c0.__v134&&c0.__v134()}catch(e){console.warn('[Galerie3D] retour',e)}}}
 /* v138 : maquette 3D raytracée dans « Votre sélection » */
 function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .tx');if(ix<0||!tx||SPR.bad||s.neutral)return;const im=document.createElement('img');im.alt='Maquette de '+s.n;im.style.cssText='display:block;width:100%;border-radius:6px;margin:10px 0 0;background:#eee';im.onerror=()=>im.remove();im.src='sp/iso'+ix+'.jpg';tx.before(im)}
 /* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
@@ -1507,9 +1511,9 @@ function centerPoint(){const p=GE.pts,xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),c1={x:
   return inRoom(c1.x,c1.z)?c1:inRoom(c2.x,c2.z)?c2:{x:cam.position.x,z:cam.position.z}}
 const freeNear=(x,z)=>{for(let r=0;r<=8;r+=.5)for(let k=0;k<(r?16:1);k++){const a=k/16*2*Math.PI,px=x+r*Math.cos(a),pz=z+r*Math.sin(a);if(inRoom(px,pz))return {x:px,z:pz}}return null};
 const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z};goal=null;goalYaw=null;viewY=1.7};
-$('ctr').__v134=()=>{/* v134 : recentrage fiable : place libre au centre de la salle, regard tourné tout de suite vers le tableau n° 1 */try{tour(0)}catch(_){}
+$('ctr').__v134=()=>{/* v134 : recentrage fiable : place libre au centre de la salle, regard tourné tout de suite vers le tableau n° 1 */try{tour(0)}catch(e){signale('arrêt de la visite',e)}
   const c0=centerPoint(),p=freeNear(c0.x,c0.z)||c0;goal=null;goalYaw=null;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z};viewY=1.7;viewPitch=0;
-  try{SETTLE=0}catch(_){}try{if(typeof FOV0!=='undefined'){FOVB=FOV0;FOVT=FOV0}}catch(_){}
+  try{SETTLE=0}catch(e){signale('cadrage',e)}try{if(typeof FOV0!=='undefined'){FOVB=FOV0;FOVT=FOV0}}catch(e){signale('champ de vision',e)}
   let ry=null;const k0=works.find(x=>x.wall>=0);if(k0){const q=pos(k0.wall,k0.a,k0.y);ry=Math.atan2(q[0]-p.x,q[2]-p.z);curW=k0}else if(S.start&&isFinite(S.start.ry))ry=S.start.ry;else{const e=[...GE.E].sort((a,b)=>b.len-a.len)[0];if(e)ry=Math.atan2(-e.n[0],-e.n[1])}
   if(ry!==null&&isFinite(ry))cam.rotation.y=ry;mmT=0;updNav()};
 $('ctr').__old=()=>{tour(0);/* v76 : la caméra revient au centre de la salle et se tourne vers le tableau n° 1 */const c=centerPoint();jumpTo(c.x,c.z);viewPitch=0;SETTLE=0;FOVB=FOV0;FOVT=FOV0;const e=[...GE.E].sort((a,b)=>b.len-a.len)[0],ry=S.start&&isFinite(S.start.ry)?S.start.ry:(e?Math.atan2(-e.n[0],-e.n[1]):null);{const k=works.find(x=>x.wall>=0);if(k){const [px,,pz]=pos(k.wall,k.a,k.y);goalYaw=Math.atan2(px-cam.position.x,pz-cam.position.z);curW=k}else if(ry!==null)goalYaw=ry}updNav()};
@@ -1553,11 +1557,11 @@ scene.onAfterRenderObservable.add(()=>{const t=performance.now();if(t-mmT<100)re
 const MMD={p:null,drag:0};
 {const mm=$('mm'),TC="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke-linecap='round'><circle cx='12' cy='12' r='7' stroke='%23fff' stroke-width='4'/><path d='M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4' stroke='%23fff' stroke-width='4'/><circle cx='12' cy='12' r='7' stroke='%231a5fd6' stroke-width='2'/><circle cx='12' cy='12' r='2.2' fill='%231a5fd6'/><path d='M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4' stroke='%231a5fd6' stroke-width='2'/></svg>\") 9 9, crosshair";mm.style.cursor=TC;mm.style.touchAction='none';
  const toW=e=>{const r=mm.getBoundingClientRect(),M=mmMap();return {x:((e.clientX-r.left)*200/r.width-M.ox)/M.sc+M.x0,z:(150-M.oy-(e.clientY-r.top)*150/r.height)/M.sc+M.z0}};
- mm.addEventListener('pointerdown',e=>{MMD.p={id:e.pointerId,x:e.clientX,y:e.clientY,mv:0};MMD.drag=0;try{mm.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();e.stopPropagation()});
+ mm.addEventListener('pointerdown',e=>{MMD.p={id:e.pointerId,x:e.clientX,y:e.clientY,mv:0};MMD.drag=0;try{mm.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}e.preventDefault();e.stopPropagation()});
  mm.addEventListener('pointermove',e=>{const P=MMD.p;if(!P||P.id!==e.pointerId)return;if(!P.mv&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<3)return;P.mv=1;MMD.drag=1;
    /* v134 : la caméra suit le doigt / la souris, et se colle au point libre le plus proche quand on passe sur un mur ou une forme */
    const q=toW(e),p=inRoom(q.x,q.z)?q:(()=>{for(let r=.1;r<=1.6;r+=.1)for(let k=0;k<24;k++){const a=k/24*2*Math.PI,x=q.x+r*Math.cos(a),z=q.z+r*Math.sin(a);if(inRoom(x,z))return {x,z}}return null})();
-   if(p){try{tour(0)}catch(_){}goal=null;goalYaw=null;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z}}mmT=0});
+   if(p){try{tour(0)}catch(e){signale('arrêt de la visite',e)}goal=null;goalYaw=null;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z}}mmT=0});
  ['pointerup','pointercancel'].forEach(t=>mm.addEventListener(t,e=>{if(MMD.p&&MMD.p.id===e.pointerId)MMD.p=null}));
  mm.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();goalYaw=null;cam.rotation.y+=(e.deltaY||e.deltaX)*.004;mmT=0},{passive:false})}
 $('mm').onclick=e=>{if(MMD.drag){MMD.drag=0;return}const r=$('mm').getBoundingClientRect(),M=mmMap(),x=((e.clientX-r.left)*200/r.width-M.ox)/M.sc+M.x0,z=(150-M.oy-(e.clientY-r.top)*150/r.height)/M.sc+M.z0;if(inRoom(x,z))jumpTo(x,z)};
@@ -1691,7 +1695,7 @@ function loadProject(j){const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
 function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
   if(j.S)Object.assign(S,j.S);if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
-  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(_){}delete TX[k]});
+  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;
@@ -2020,14 +2024,14 @@ window.addEventListener('keydown',e=>{if(!PD.P||$('plx').hidden)return;if(e.key=
 HINT.pen='Plume : cliquez dans le vide pour tracer une nouvelle forme point par point (Maj : angles de 45°), refermez sur le premier point, par double-clic ou Entrée · sur un côté : ajouter un point · sur un point : le supprimer';}
 /* v124 : outil « Mise à l'échelle » : cliquer une forme puis glisser l'agrandit / la réduit depuis son centre (Maj : proportions gardées, Alt : depuis le coin opposé) */
 {TOOLN.scale='Mise à l’échelle';HINT.scale='cliquez une forme puis glissez pour l’agrandir ou la réduire depuis son centre · Maj : garder les proportions · Alt : depuis le coin opposé · les champs L / P du panneau donnent une taille exacte';
-  setTimeout(()=>{try{if(typeof TK==='object'&&TK&&!TK.s)TK.s='scale'}catch(_){}},0);
+  setTimeout(()=>{try{if(typeof TK==='object'&&TK&&!TK.s)TK.s='scale'}catch(e){signale('raccourcis',e)}},0);
   const SC={on:0};
   const selBB=()=>{const pts=PX.ms.flatMap(q=>shapePoly(q));return pts.length?bboxOf(pts):null};
   ['pointerdown','mousedown'].forEach(t=>window.addEventListener(t,e=>{if(e.target!==pxc||PX.tool!=='scale'||$('plx').hidden||e.button>0||PX.space)return;e.stopPropagation();e.preventDefault();if(t!=='pointerdown')return;
     const r=pxc.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,hq=pxHit(X,Y);if(hq&&!PX.ms.includes(hq)){PX.ms=[hq];PX.sel=hq;pxFill()}
     if(!PX.ms.length){pxMsg('Cliquez sur une forme pour la redimensionner.',true);return}if(orLk(PX.ms)){orMsg();return}const b=selBB();if(!b)return;const gx=wx(X),gz=wz(Y);
     const ax=e.altKey?(gx>(b.x0+b.x1)/2?b.x0:b.x1):(b.x0+b.x1)/2,az=e.altKey?(gz>(b.z0+b.z1)/2?b.z0:b.z1):(b.z0+b.z1)/2;
-    Object.assign(SC,{on:1,mv:0,ax,az,p0:[gx,gz],b,sx:1,sz:1,L:PX.ms.map(q=>({q,x:q.x,z:q.z,w:q.w,d:q.d}))});try{pxc.setPointerCapture(e.pointerId)}catch(_){}pxDraw()},true));
+    Object.assign(SC,{on:1,mv:0,ax,az,p0:[gx,gz],b,sx:1,sz:1,L:PX.ms.map(q=>({q,x:q.x,z:q.z,w:q.w,d:q.d}))});try{pxc.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}pxDraw()},true));
   window.addEventListener('pointermove',e=>{if(!SC.on)return;const r=pxc.getBoundingClientRect(),gx=wx(e.clientX-r.left),gz=wz(e.clientY-r.top),dx0=SC.p0[0]-SC.ax,dz0=SC.p0[1]-SC.az;
     let sx=Math.abs(dx0)<.05?1:(gx-SC.ax)/dx0,sz=Math.abs(dz0)<.05?1:(gz-SC.az)/dz0;
     if(e.shiftKey){const d0=Math.hypot(dx0,dz0);sx=sz=d0<.05?1:Math.hypot(gx-SC.ax,gz-SC.az)/d0}
@@ -2259,7 +2263,7 @@ $('lyo').oninput=e=>{if(S.layer){S.layer.op=(+e.target.value||5)/100;pxDraw()}};
 $('lyc').onclick=()=>{if(!S.layer)return;PX.cal=PX.cal?null:[];$('lyc').textContent=PX.cal?'Cliquez le 1er point…':'Calibrer l’échelle (2 clics)'};
 $('lyd').onclick=()=>{S.layer=null;PX.lyS=PX.lyI=null;PX.cal=null;lyFill();pxFill();pxDraw()};
 function pxRestore(j){const o=JSON.parse(j);S.rects=o.r||[];S.guides=o.g||[];if(o.d)S.door=o.d;S.crosses=o.c||null;S.off=o.o||0;S.slotGap=o.sg||0;
-  if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2]}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});if(o.m){const ids=o.m.map(c=>c.id).join('|');if(ids!==chairs.map(c=>c.id).join('|')||o.m.some((c,i)=>JSON.stringify(c)!==JSON.stringify((({_n,...z})=>z)(chairs[i])))){const pos=o.m.every((c,i)=>{const z=chairs[i];if(!z||z.id!==c.id)return false;const{_n,...a}=z;return JSON.stringify({...a,x:0,z:0,ry:0})===JSON.stringify({...c,x:0,z:0,ry:0})});if(pos)o.m.forEach((c,i)=>{const z=chairs[i];z.x=c.x;z.z=c.z;z.ry=c.ry;try{z._n&&placeChair(z)}catch(_){}});else{chairs=JSON.parse(JSON.stringify(o.m));try{if(typeof selC!=='undefined')selC=null}catch(_){}buildChairs()}}}
+  if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2]}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});if(o.m){const ids=o.m.map(c=>c.id).join('|');if(ids!==chairs.map(c=>c.id).join('|')||o.m.some((c,i)=>JSON.stringify(c)!==JSON.stringify((({_n,...z})=>z)(chairs[i])))){const pos=o.m.every((c,i)=>{const z=chairs[i];if(!z||z.id!==c.id)return false;const{_n,...a}=z;return JSON.stringify({...a,x:0,z:0,ry:0})===JSON.stringify({...c,x:0,z:0,ry:0})});if(pos)o.m.forEach((c,i)=>{const z=chairs[i];z.x=c.x;z.z=c.z;z.ry=c.ry;try{z._n&&placeChair(z)}catch(e){signale('placement',e)}});else{chairs=JSON.parse(JSON.stringify(o.m));try{if(typeof selC!=='undefined')selC=null}catch(e){signale('sélection',e)}buildChairs()}}}
   PX.sel=null;PX.ms=[];PX.ss=[];pxApply();pxFill();pxDraw()}
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
 $('pxop').onclick=()=>$('pxjf').click();
@@ -2341,7 +2345,7 @@ scene.onBeforeRenderObservable.add(vpTick);
 ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','touchstart','wheel'].forEach(ev=>$('vp').addEventListener(ev,e=>e.stopPropagation()));
 const vidK=()=>VB.k||VB.last;const vidV=()=>{const k=vidK();return k&&VT[k.id]&&VT[k.id].video};
 function vidFrame(k){if(!k||k.wall<0)return;if(curW!==k||!curFrame||Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)>.7)toWork(k)}
-$('vpp').onclick=()=>{const v=vidV();if(!v)return;vidFrame(vidK());if(v.paused||v.ended)v.play().catch(()=>{});else v.pause()};
+$('vpp').onclick=()=>{const v=vidV();if(!v)return;vidFrame(vidK());if(v.paused||v.ended)v.play().catch(refusLecture);else v.pause()};
 $('vpst').onclick=()=>{const v=vidV();if(!v)return;v.pause();try{v.currentTime=0}catch(_){console.warn('[Galerie3D]',_)}};
 $('vpm').onclick=()=>{const v=vidV();if(v)v.muted=!v.muted};
 $('vpv').oninput=e=>{VB.vol=e.target.value/100;const v=vidOf();if(v)v.muted=false};
@@ -2433,10 +2437,10 @@ eng.resize();
  const repos=()=>{const n=performance.now(),c=scene.activeCamera;
    if(c){const k=[c.position.x,c.position.y,c.position.z,c.rotation?c.rotation.x:0,c.rotation?c.rotation.y:0,c.fov,c.alpha||0,c.beta||0,c.radius||0,eng.getRenderWidth(),eng.getRenderHeight(),scene.meshes.length,scene.materials.length,scene.lights.length,scene.textures.length].map(v=>Math.round(v*1e4)).join();if(k!==ck){ck=k;t0=n}}
    if(n-t0<2000||goal||goalYaw!==null||scene.animatables.length)return false;
-   try{if(Object.keys(VT).some(id=>{const v=VT[id]&&VT[id].video;return v&&!v.paused&&!v.ended}))return false}catch(_){}
+   try{if(Object.keys(VT).some(id=>{const v=VT[id]&&VT[id].video;return v&&!v.paused&&!v.ended}))return false}catch(e){signale('vidéos',e)}
    return true};
  window._g3dRepos=()=>performance.now()-(window._g3dReposT||0)<2000;
- eng.runRenderLoop(()=>{const n=performance.now(),r=repos();try{const g=window._PP&&_PP.grain;if(g)g.animated=!r}catch(_){}/* grain immobile au repos : redessiné 4 fois par seconde, il clignoterait */
+ eng.runRenderLoop(()=>{const n=performance.now(),r=repos();try{const g=window._PP&&_PP.grain;if(g)g.animated=!r}catch(e){signale('effets d’image',e)}/* grain immobile au repos : redessiné 4 fois par seconde, il clignoterait */
    if(r){window._g3dReposT=n;if(n-last<250)return}last=n;scene.render()})}
 
 /* ===== v34 : interface d'édition — onglets, icônes, couleurs en carrés + code RVB ===== */
@@ -2683,11 +2687,11 @@ function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1),on=RZ.o
     mr.clearColor=new BABYLON.Color4(1,1,1,1);RZ.mir=mr;fm.reflectionTexture=mr}
   RZ.mir.adaptiveBlurKernel=Math.round(6+(1-Math.min(1,g))*30);RZ.mir.level=1;fm.environmentIntensity=1;fm.roughness=.18;
   const k=.7+g*2.4;fm.reflectionColor=new BABYLON.Color3(k,k,k);fm.useRadianceOverAlpha=false}catch(e){console.warn('[Galerie3D] reflets',e)}}
-function DEVQ(){let d='desktop';try{d=DEV}catch(_){}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
+function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
 
 /* -- 3. Chaîne d'images « photo » : occlusion ambiante, tonalité filmique, halo des sources, grain et vignettage d'objectif -- */
 function rzPipe(){try{const q=DEVQ(),cams=[cam];
-  try{if(window._PP){window._PP.dispose();window._PP=null}}catch(_){}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(_){}
+  try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
   if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;RZ.ao=ao}catch(e){console.warn('[Galerie3D] occlusion',e)}}
   const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,cams);window._PP=p;/* lignes fines nettes : MSAA ×4 (WebGL 2) + FXAA ; pas de filtre de netteté, il accentuait les marches d'escalier */p.samples=eng.webGLVersion>=2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false;
   const ip=p.imageProcessing;
@@ -2704,7 +2708,7 @@ function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe)
   const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);RZ.probe.position.set((Math.min(...xs)+Math.max(...xs))/2,Math.min(1.7,h*.55),(Math.min(...zs)+Math.max(...zs))/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){console.warn('[Galerie3D] environnement',e)}}
 
 /* -- 5. Gorges lumineuses : bandeau LED caché au plafond qui lave le haut des murs -- */
-function rzCove(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(_){}});const n0=room.length;rzGorge();RZ.cv=room.slice(n0)}/* libère l'ancienne gorge lumineuse avant de la refaire */
+function rzCove(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(e){signale('libération de mémoire',e)}});const n0=room.length;rzGorge();RZ.cv=room.slice(n0)}/* libère l'ancienne gorge lumineuse avant de la refaire */
 function rzGorge(){try{const C=S.cove;if(!C||!C.on||!GE)return;const c=BABYLON.Color3.FromHexString(C.c||'#ffd6a0'),I=Math.max(.1,Math.min(1.5,C.i??.9)),dh=Math.min(1.6,h*.45);
   /* R2 : un seul matériau des gorges, réutilisé (avant : un de plus perdu à chaque reconstruction) */const mat=RZ.cvM&&scene.materials.includes(RZ.cvM)?RZ.cvM:(RZ.cvM=new BABYLON.StandardMaterial('rzcv',scene));mat.diffuseColor=mat.specularColor=BABYLON.Color3.Black();mat.emissiveColor=c;mat.disableLighting=true;mat.backFaceCulling=false;mat.zOffset=-3;mat.alphaMode=BABYLON.Engine.ALPHA_ADD;
   const led=new BABYLON.StandardMaterial('rzled',scene);led.disableLighting=true;led.emissiveColor=new BABYLON.Color3(c.r*3+1.5,c.g*3+1.5,c.b*3+1.5);
@@ -2724,8 +2728,8 @@ let RZW=null;function rzWeave(){if(RZW)return RZW;const N=128,c=cnv(N,N),x=c.get
   RZW=TT(nrm(c,2.2));return RZW}
 /* trame de toile sur les tableaux ; retirée sur téléphone, tablette et en qualité « low », où elle scintillait */
 const rzLeger=()=>{try{return DEVQ()==='low'||DEV!=='desktop'}catch(_){return false}};
-function rzCanvases(){if(rzLeger()){try{works.forEach(k=>{const r=k._r;if(r)r.getChildMeshes(true).forEach(m=>{if(/^c\d/.test(m.name)&&m.material&&m.material.bumpTexture){m.material.bumpTexture.dispose();m.material.bumpTexture=null}})})}catch(_){}return}
- try{if(!RZ.on)return;works.forEach(k=>{const r=k._r;if(!r||k.video||k.cont)return;r.getChildMeshes(true).forEach(m=>{if(!/^c\d/.test(m.name)||!m.material||m.material.bumpTexture)return;const t=rzWeave().clone(),aw=k.w/100,ah=k.h/100;t.uScale=aw/.03;t.vScale=ah/.03;m.material.bumpTexture=t;t.level=.22;m.material.onDisposeObservable.addOnce(()=>{try{t.dispose()}catch(_){}})})})}catch(e){console.warn('[Galerie3D] toile',e)}}
+function rzCanvases(){if(rzLeger()){try{works.forEach(k=>{const r=k._r;if(r)r.getChildMeshes(true).forEach(m=>{if(/^c\d/.test(m.name)&&m.material&&m.material.bumpTexture){m.material.bumpTexture.dispose();m.material.bumpTexture=null}})})}catch(e){signale('libération de mémoire',e)}return}
+ try{if(!RZ.on)return;works.forEach(k=>{const r=k._r;if(!r||k.video||k.cont)return;r.getChildMeshes(true).forEach(m=>{if(!/^c\d/.test(m.name)||!m.material||m.material.bumpTexture)return;const t=rzWeave().clone(),aw=k.w/100,ah=k.h/100;t.uScale=aw/.03;t.vScale=ah/.03;m.material.bumpTexture=t;t.level=.22;m.material.onDisposeObservable.addOnce(()=>{try{t.dispose()}catch(e){signale('libération de mémoire',e)}})})})}catch(e){console.warn('[Galerie3D] toile',e)}}
 
 /* -- 7. Mobilier et scénographie réalistes : banc capitonné, banc monolithe, socle + sculpture, olivier en pot, potelets à cordon, banque d'accueil, vitrine -- */
 const RZM={};const rzMat=(k,f)=>RZM[k]||(RZM[k]=f());
@@ -2818,7 +2822,7 @@ const RZA={
   terra:{n:'Terrazzo & verrière',f:['terrazzo','#ffffff'],w:['chaux','#f2efe9'],roof:'lantern',lt:'rail',cove:0,rf:.9,deco:['bm','tr']},
   chaud:{n:'Galerie chaleureuse',f:['travertin','#ffffff'],w:['chaux','#f1e9dc'],roof:'coffer',lt:'rail',cove:'#ffd19a',rf:.6,deco:['bn','tr']}};
 function rzCenter(){const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);let cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {cx,cz,ry:Math.atan2(-e.n[0],-e.n[1]),e}}
-function rzFree(x,z,r){try{if(!inRoom(x,z))return false}catch(_){}return !chairs.some(c=>Math.hypot(c.x-x,c.z-z)<r)&&!works.some(k=>{try{const p=pos(k.wall,k.a,0);return k.wall>=0&&Math.hypot(p[0]-x,p[2]-z)<r*.8}catch(_){return false}})}
+function rzFree(x,z,r){try{if(!inRoom(x,z))return false}catch(e){signale('place libre',e)}return !chairs.some(c=>Math.hypot(c.x-x,c.z-z)<r)&&!works.some(k=>{try{const p=pos(k.wall,k.a,0);return k.wall>=0&&Math.hypot(p[0]-x,p[2]-z)<r*.8}catch(_){return false}})}
 function rzAmb(key){const A=RZA[key];if(!A||!GE)return;const ff=sf('f');ff.t=A.f[0];ff.c=A.f[1];ff.img=null;ff.z=RZZ[A.f[0]]||ff.z;
   GE.E.forEach((_,i)=>{const q=sf(i);if(q.img)return;q.t=A.w[0];q.c=A.w[1];q.z=RZZ[A.w[0]]||2});
   const o=S.roof||{};S.roof=Object.assign({lc:'#fff0d6',rc:o.rc,ep:o.ep,tx:'plaster',sx:'none',by:2.6,bw:11,pm:'solid',rg:0},{t:A.roof},ROOFPRE[A.roof]||{},A.ro||{},{lt:A.lt});
@@ -2827,8 +2831,8 @@ function rzAmb(key){const A=RZA[key];if(!A||!GE)return;const ff=sf('f');ff.t=A.f
     if(k==='tr'){for(const p of GE.pts){const dx=C.cx-p[0],dz=C.cz-p[1],d=Math.hypot(dx,dz)||1;x=p[0]+dx/d*.95;z=p[1]+dz/d*.95;if(rzFree(x,z,1)){ok=true;break}}}
     else if(k==='pl'){for(const s of [1,-1]){x=C.cx+Math.cos(C.ry)*s*Math.min(3,L*.25);z=C.cz-Math.sin(C.ry)*s*Math.min(3,L*.25);if(rzFree(x,z,.8)){ok=true;break}}}
     else ok=rzFree(x,z,1);if(!ok)return;chairs.push({id:'c'+Date.now()+k,k,x,z,ry:C.ry,v:RZC[k].v,L:k==='bn'?1.6:k==='bm'?1.8:undefined,f:k==='bn'?(A.cove?'laiton':'chrome'):undefined})});buildChairs()}
-  applyAll();buildRoof();rzCove();rzFloor();setTimeout(rzEnvRefresh,120);rzUI();try{fillSurf()}catch(_){}notify('Ambiance « '+A.n+' » appliquée. Sols, murs, plafond et éclairage restent modifiables un par un.')}
-function rzEnvRefresh(){try{if(RZ.probe){rzEnv()}}catch(_){}}
+  applyAll();buildRoof();rzCove();rzFloor();setTimeout(rzEnvRefresh,120);rzUI();try{fillSurf()}catch(e){signale('surfaces',e)}notify('Ambiance « '+A.n+' » appliquée. Sols, murs, plafond et éclairage restent modifiables un par un.')}
+function rzEnvRefresh(){try{if(RZ.probe){rzEnv()}}catch(e){signale('reflets',e)}}
 
 /* -- 9. Interface : carte « Ambiance & rendu photo » (onglet Murs) et réglages des nouveaux objets -- */
 function rzUI(){const g=$;if(!g('rzon'))return;const ae=document.activeElement;
@@ -2850,7 +2854,7 @@ function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
   g('rzon').onchange=e=>{S.rz=e.target.checked?1:0;rzSet()};
   g('rzq').onchange=e=>{S.q=e.target.value==='auto'?undefined:e.target.value;if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}rzSet()};
   g('rzrf').oninput=e=>{S.rf=+e.target.value/100;rzFloor()};
-  g('rzex').oninput=e=>{S.ex=+e.target.value/100;try{if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex}catch(_){}};
+  g('rzex').oninput=e=>{S.ex=+e.target.value/100;try{if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex}catch(e){signale('effets d’image',e)}};
   const cv=()=>{S.cove={on:g('rzcv').checked?1:0,c:g('rzcc').value,i:+g('rzci').value/100};rzCove()};g('rzcv').onchange=cv;g('rzcc').oninput=cv;g('rzci').onchange=cv}}
 /* réglages de l'objet sélectionné : variante, structure, longueur */
 {const ec=document.getElementById('ec');if(ec&&!document.getElementById('rzv')){const s=document.createElement('span');s.id='rzop';s.hidden=true;s.innerHTML='<label>Modèle<select id="rzv"></select></label><label id="rzfl">Structure<select id="rzf"></select></label><label id="rzll">Longueur (m)<input id="rzl" type="number" min="0.8" max="4" step="0.1" style="width:4.5em"></label><label id="rzhl">Hauteur du socle (m)<input id="rzh" type="number" min="0.3" max="1.4" step="0.05" style="width:4.5em"></label>';
@@ -2868,7 +2872,7 @@ function rzChamps(){const s=document.getElementById('rzop');if(!s)return;const c
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('rzab')){const ico={bn:'<rect x="3" y="9" width="18" height="5" rx="2"/><path d="M5 14v5M19 14v5M8 11.5h.01M12 11.5h.01M16 11.5h.01"/>',bm:'<path d="M3 9h18v4H3zM5 13v6M19 13v6"/>',pl:'<path d="M8 21V11h8v10M7 21h10"/><circle cx="12" cy="7" r="3"/>',tr:'<path d="M8 21h8l1-6H7zM12 15V9"/><circle cx="12" cy="6" r="4"/>',po:'<path d="M5 21V7M19 21V7M3 21h4M17 21h4M5 8q7 6 14 0"/>',dk:'<path d="M3 9h18v11H3zM3 12h18M15 4h4v5"/>',vt:'<path d="M6 11h12v10H6zM7 3h10v8H7z"/>'},
   nm={bn:'Banc capitonné',bm:'Banc design',pl:'Socle + sculpture',tr:'Plante en pot',po:'Potelets à cordon',dk:'Banque d\'accueil',vt:'Vitrine'};
   Object.keys(nm).forEach((k,i)=>{const b=document.createElement('button');b.className='tile';if(!i)b.id='rzab';b.title='Ajouter : '+nm[k];b.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg><span>${nm[k]}</span>`;
-    b.onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,dd=k==='bn'||k==='bm'?2.2:k==='po'?1.2:k==='tr'?.8:1.4;const c={id:'c'+Date.now(),k,x:e.m[0]+e.d[0]*a+e.n[0]*dd,z:e.m[1]+e.d[1]*a+e.n[1]*dd,ry:Math.atan2(-e.n[0],-e.n[1]),v:RZC[k].v};if(RZC[k].fr)c.f=k==='po'?'laiton':'chrome';chairs.push(c);buildChairs();try{selChair(c)}catch(_){}};tl.appendChild(b)})}}
+    b.onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,dd=k==='bn'||k==='bm'?2.2:k==='po'?1.2:k==='tr'?.8:1.4;const c={id:'c'+Date.now(),k,x:e.m[0]+e.d[0]*a+e.n[0]*dd,z:e.m[1]+e.d[1]*a+e.n[1]*dd,ry:Math.atan2(-e.n[0],-e.n[1]),v:RZC[k].v};if(RZC[k].fr)c.f=k==='po'?'laiton':'chrome';chairs.push(c);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}};tl.appendChild(b)})}}
 
 /* -- 7b. v144 : banc contemporain en cuir — longueur, profondeur, hauteur, épaisseur du coussin, revêtement, couleur et piètement réglables -- */
 RZC.bk={v:'noir',vs:{noir:['#141414','Noir'],cognac:['#7a3f1d','Cognac'],taupe:['#7d7166','Taupe'],gris:['#55565a','Gris anthracite'],creme:['#dccfb8','Crème'],bleu:['#1e2a44','Bleu nuit'],vert:['#25402f','Vert bouteille'],bordeaux:['#5a1a22','Bordeaux']},fr:{noir:'Acier noir mat',laiton:'Laiton',chrome:'Chrome',inox:'Inox brossé'},L:1.6};
@@ -2919,7 +2923,7 @@ function rzBenchK(r,c){const L=c.L||RZC.bk.L,D=c.D||BKD.D,H=c.H||BKD.H,T=c.T||BK
   const cu=bkRBox(r,c,L,T,D,Math.min(.024,T*.3),bkMat(tx,hex),hf+pt,Math.min(.008,T*.08));
   if(tx!=='velours'){const ins=.04,p=.008,M=[],q=BABYLON.Quaternion.Identity(),ln=Math.max(.002,p*.62),add=(x,z,rot)=>{const y=cu.top(x,z)+.0001;M.push(...BABYLON.Matrix.Compose(V(1,1,1),rot?BABYLON.Quaternion.RotationAxis(V(0,1,0),Math.PI/2):q,V(x,y,z)).m)};
     const lx=L/2-ins,lz=D/2-ins,nx=Math.floor(2*lx/p),nz=Math.floor(2*lz/p);for(let i=0;i<nx;i++){const x=-lx+(i+.5)*2*lx/nx;add(x,-lz,0);add(x,lz,0)}for(let j=0;j<nz;j++){const z=-lz+(j+.5)*2*lz/nz;add(-lx,z,1);add(lx,z,1)}
-    const st=Box({width:ln,height:.0012,depth:.0013},'rzst');st.parent=r;st.material=bkThread(hex);st.isPickable=false;try{Object.defineProperty(st,'renderOutline',{get:()=>false,set:()=>{}})}catch(_){}st.thinInstanceSetBuffer('matrix',new Float32Array(M),16)}}
+    const st=Box({width:ln,height:.0012,depth:.0013},'rzst');st.parent=r;st.material=bkThread(hex);st.isPickable=false;try{Object.defineProperty(st,'renderOutline',{get:()=>false,set:()=>{}});st._noOL=1/* déjà sans contour : ne pas le redéfinir */}catch(e){signale('contour',e)}st.thinInstanceSetBuffer('matrix',new Float32Array(M),16)}}
 RZK.bk=rzBenchK;
 /* v145 : déplacement des nouveaux objets : suit la souris sans aimantation contre un mur et reste toujours dans la salle */
 RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
@@ -2941,7 +2945,7 @@ RZF.push(bkSel);
 /* tuile d'ajout */
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('bkab')){const b=document.createElement('button');b.className='tile';b.id='bkab';b.title='Ajouter : Banc cuir contemporain';
   b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="4" rx="1.6"/><path d="M3 12h18M3.5 13v7M20.5 13v7M3.5 19h0M3.5 13h0"/></svg><span>Banc cuir</span>';
-  b.onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,dd=2.2;const c={id:'c'+Date.now(),k:'bk',x:e.m[0]+e.d[0]*a+e.n[0]*dd,z:e.m[1]+e.d[1]*a+e.n[1]*dd,ry:Math.atan2(-e.n[0],-e.n[1]),v:'noir',f:'noir',t:'grain',w:1,L:1.6,D:BKD.D,H:BKD.H,T:BKD.T};chairs.push(c);buildChairs();try{selChair(c)}catch(_){}};tl.appendChild(b)}}
+  b.onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,dd=2.2;const c={id:'c'+Date.now(),k:'bk',x:e.m[0]+e.d[0]*a+e.n[0]*dd,z:e.m[1]+e.d[1]*a+e.n[1]*dd,ry:Math.atan2(-e.n[0],-e.n[1]),v:'noir',f:'noir',t:'grain',w:1,L:1.6,D:BKD.D,H:BKD.H,T:BKD.T};chairs.push(c);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}};tl.appendChild(b)}}
 
 /* -- 10. Branchements : chaque reconstruction de la salle, des surfaces, des œuvres ou du projet réapplique le rendu -- */
 APRES.salle.push(()=>{rzCove();rzFloor();setTimeout(rzEnv,80)});

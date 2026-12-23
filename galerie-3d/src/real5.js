@@ -148,13 +148,13 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
   /* rails de projecteurs le long des cimaises (suspendus sous le bandeau vitré) */
   ctLights(P,E-.3,add,{hang:Math.max(0,CL-.05),off:1.4,pend:1},(x,z)=>rz(sx?z:x),null)}
 TOIT=TOIT||{};
-TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(false,false)}catch(_){}});roofN=[]}
+TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(false,false)}catch(e){signale('libération de mémoire',e)}});roofN=[]}
   const R=S.roof||{};if(!R.t||!/^cat/.test(R.t))return false;
-  S.roof=Object.assign({},R,{t:'none'});try{toitDeBase()}catch(_){}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(_){}
-  roofN.forEach(m=>{try{m.dispose(false,false)}catch(_){}});roofN=[];if(!GE)return true;
+  S.roof=Object.assign({},R,{t:'none'});try{toitDeBase()}catch(e){signale('toit',e)}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(e){signale('toit',e)}
+  roofN.forEach(m=>{try{m.dispose(false,false)}catch(e){signale('libération de mémoire',e)}});roofN=[];if(!GE)return true;
   const add=m=>{m.isPickable=false;m.receiveShadows=true;m._ct=1;roofN.push(m);return m};CTL={lt:R.lt==null?'rail':R.lt,lc:/^#[0-9a-f]{6}$/i.test(R.lc||'')?R.lc:'#fff0d6'};
   try{if(R.t==='cathall')ctHalle(R,add);else ctPlafond(R.t==='catoct'?'oct':'sky',add)}catch(e){console.warn('[Galerie3D] toit détaillé',e)}
-  try{sunList()}catch(_){}return true};
+  try{sunList()}catch(e){signale('ombres',e)}return true};
 {const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
 ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.cathall={};
 /* application d'un espace du catalogue : toit, sol et banc assortis à l'image */
