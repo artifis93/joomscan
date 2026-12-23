@@ -974,6 +974,13 @@ Elles sont décrites dans TESTS.md.
   réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Derniers fichiers « real » rangés par thème
+- `real5` → `toit/plafonds-detailles`, `real6` → `mobilier/plantes-detaillees`,
+  `real7` → `page/chargement`, `real9` → `plan2d/barre-menus`. Ordre d'exécution inchangé.
+- **Vérifié :** `index.html` identique octet pour octet. Sur la version qui
+  réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

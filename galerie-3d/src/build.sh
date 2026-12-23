@@ -14,7 +14,7 @@ plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interfac
 mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/publier rendu/photo mobilier/objets
 rendu/ambiances mobilier/banc rendu/branchements
 '''.split()
-B=['real5','real6','real7']
+B=['toit/plafonds-detailles','mobilier/plantes-detaillees','page/chargement']
 C='''
 mobilier/plantes mobilier/chaises-bois mobilier/canapes mobilier/formes-importees toit/halle
 visite/boutons interface/editeur-texte mobilier/canapes-design mobilier/familles interface/a-propos
@@ -23,7 +23,7 @@ visite/tactile projet/sauvegarde-auto plan2d/cotes plan2d/mobilier plan2d/couleu
 plan2d/orientation plan2d/onglets plan2d/outils-familles rendu/lissage
 mobilier/fauteuils-chaises-v188 mobilier/fiche projet/ouvrir toit/raccord rendu/grandes-photos
 '''.split()
-D=['real9']
+D=['plan2d/barre-menus']
 lire=lambda f:open(f,encoding='utf-8',newline='').read()
 liste=[n+'.js' for n in A+B+C+D];presents=[f.replace('\\','/') for f in glob.glob('**/*.js',recursive=True)]
 ecarts=sorted(set(presents)^set(liste))
