@@ -11,7 +11,7 @@
 const {ok,ouvrir,pret}=require('./outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{echelle:1,console:'avert',dialogues:true});
 const pretAuto=()=>p.waitForFunction(()=>window._autoSave&&_autoSave.state().ready,null,{timeout:30000}).then(()=>true,()=>false);
-const fenetre=()=>p.waitForSelector('#g3drec',{timeout:15000}).then(()=>true,()=>false);
+const fenetre=()=>p.waitForSelector('#g3drec',{timeout:60000}).then(()=>true,()=>false);
 const rouvrir=async()=>{await p.reload();await pret(p);await p.waitForTimeout(1000)};
 const t0=await p.evaluate(()=>S.title||'');
 ok('sauvegarde automatique prête à l’ouverture, sans fenêtre de reprise',await pretAuto()&&!(await p.$('#g3drec')));

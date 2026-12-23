@@ -877,6 +877,16 @@ Elles sont décrites dans TESTS.md.
   réussis, dont deux après réglage du test lui-même (entrée suivante).
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Deux tests rendus indépendants de la charge de la machine
+- **Cause :** la galerie baisse sa résolution d'affichage quand la machine est chargée.
+  `grandes-photos.js` attendait des niveaux fixes, valables à pleine résolution ;
+  il compare maintenant au niveau nécessaire du moment. La règle « jamais moins que la
+  définition nécessaire » est inchangée.
+- **`reprise-auto.js` :** 60 s au lieu de 15 pour voir revenir la fenêtre de reprise
+  (elle revenait, mais plus tard).
+- **Logiciel :** inchangé.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
