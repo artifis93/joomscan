@@ -981,6 +981,17 @@ Elles sont décrites dans TESTS.md.
   réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Nouveau projet : « Largeur du plan » agit enfin
+- **Problème :** dans un nouveau projet, taper 18 m laissait la salle à 12 m ; le champ
+  revenait à 12 à l'ouverture du plan 2D.
+- **Cause :** la salle de départ n'a pas de plan enregistré, et la largeur ne s'appliquait
+  qu'à un plan enregistré.
+- **Modifié :** `src/salle/reglages.js` : au premier changement, le rectangle de départ
+  devient le plan. Les projets existants s'ouvrent comme avant.
+- **Vérifié :** `champs-limites.js` passe de 61 à 64 contrôles. Sur la version qui
+  réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

@@ -51,6 +51,12 @@ const {ok,ouvrir}=require('./outils');
   /* couleur mal écrite, type de toit, projet suivant */
   v=await p.evaluate(()=>{sel='q0';syncPanel();const e=$('e_ch');e.value='#22zz';['input','change'].forEach(t=>e.dispatchEvent(new Event(t,{bubbles:true})));return e.value});ok('couleur mal écrite : le champ reprend la vraie couleur',v==='#222222',v);
   s=await p.evaluate(()=>{delete S.roof;const e=$('rft');e.value='flat';e.dispatchEvent(new Event('change',{bubbles:true}));const a=[$('rlo').checked,$('rlt').value,$('rlc').value];loadProject(JSON.parse(projectText()));return [a,[$('rlo').checked,$('rlt').value,$('rlc').value]]});ok('type de toit changé : l’éclairage affiché est le vrai',JSON.stringify(s[0])===JSON.stringify(s[1])&&s[0][1]==='none',s);
+  await p.evaluate(()=>{window.salle=()=>{const P=PL(),e=k=>Math.max(...P.map(p=>p[k]))-Math.min(...P.map(p=>p[k]));return [+e(0).toFixed(2),+e(1).toFixed(2)].join()}});
+  /* nouveau projet : la largeur du plan agit sur la salle de départ, et tient à la réouverture et dans le plan 2D */
+  s=await p.evaluate(()=>{S.plan=null;S.rects=null;S.rm=false;S.holes=null;S.solid=false;S.planW=12;S.door={e:1,a:0,w:3.5,c:'#d2d5da'};rebuildAll();return salle()});ok('salle de départ : 12 × 8 m',s==='12,8',s);
+  await saisir('pw','18');s=await p.evaluate(()=>{const r=[salle(),works.every(w=>w.wall<0||Math.abs(w.a)<=GE.E[w.wall].len/2)];loadProject(JSON.parse(projectText()));r.push(salle());$('plb').click();r.push(salle(),$('pw').value);$('plx').hidden=true;return r});
+  ok('salle de départ : la largeur tapée agit, et reste après réouverture et plan 2D',s[0]==='18,12'&&s[1]&&s[2]==='18,12'&&s[3]==='18,12'&&+s[4]===18,s);
+  await saisir('pw','12');s=await p.evaluate(()=>salle());ok('… et revient à 12 × 8 m',s==='12,8',s);
   /* halle : tirants et image de plafond ne se mélangent plus ; ouverture limitée à son mur */
   s=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=8;const u=c.toDataURL();S.roof={t:'cathall',ti:u,tx:'img'};buildRoof();const a=$('hlti').checked;$('hlti').click();const garde=S.roof.ti===u&&S.roof.tir===true;const o=JSON.parse(projectText());o.S.roof={t:'cathall',ti:true};loadProject(o);const vieux=[S.roof.tir,S.roof.ti,$('hlti').checked];S.roof={t:'none'};buildRoof();return {a,garde,vieux}});
   ok('halle : l’image du plafond ne coche pas « Tirants », et la case ne l’efface pas',!s.a&&s.garde,s);ok('ancien projet : ses tirants sont gardés',s.vieux[0]===true&&s.vieux[1]===undefined&&s.vieux[2],s);
