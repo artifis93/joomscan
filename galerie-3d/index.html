@@ -749,6 +749,68 @@ setTimeout(()=>{try{winUI()}catch(e){console.warn('[Galerie3D]',e)}},0);
 /* v100 : un tableau qui chevauche une fenêtre ou un autre tableau est déplacé automatiquement vers la place libre la plus proche */
 function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;works.forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;const e=GE.E[k.wall],lim=e?e.len/2-.2-hx(k).w:-1,fa=e&&lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);mv++});if(mv)buildWorks()}
 function buildRoom(){salle();etapes('salle')}
+/* v122 : fabrique un morceau de mur ou de plinthe : prisme coupé en onglet exact avec les murs voisins, texture à l'échelle sur toutes les faces */
+function prismeMur({L0,L1,R,cum,e,kh,ne,pe}){return (mat,q0,q1,y0,y1,Z0=0,Z1=.2,met=false)=>{const kOf=nb=>{const den=e.d[0]*nb.n[0]+e.d[1]*nb.n[1];if(Math.abs(den)<.05)return 0;return Math.max(-8,Math.min(8,((e.n[0]*nb.n[0]+e.n[1]*nb.n[1])-1)/den))},kA=kOf(pe),kB=kOf(ne),T=Z1,
+          X=(x,t)=>Math.abs(x-L0)<1e-6?-(e.len/2+t*kB):Math.abs(x-L1)<1e-6?(e.len/2-t*kA):x,a0=X(q0,Z0),a1=X(q1,Z0),bb=(()=>{let u=X(q0,T),v=X(q1,T);if((v-u)*(a1-a0)<=0)u=v=(u+v)/2;return [u,v]})(),b0=bb[0],b1=bb[1],
+          pos=[],ind=[],nor=[],uv=[],U=met?x=>-x:x=>(cum+e.len/2-x)/e.wl,Hh=met?1:Math.max(.5,h-kh),Vv=met?y=>y:y=>(y-kh)/Hh,sU=met?1:1/e.wl,
+          quad=(Pq,N,UV)=>{const o=pos.length/3;Pq.forEach(p=>pos.push(p[0],p[1],p[2]));UV.forEach(t=>uv.push(t[0],t[1]));for(let k=0;k<4;k++)nor.push(N[0],N[1],N[2]);
+            const e1=[Pq[1][0]-Pq[0][0],Pq[1][1]-Pq[0][1],Pq[1][2]-Pq[0][2]],e2=[Pq[2][0]-Pq[0][0],Pq[2][1]-Pq[0][1],Pq[2][2]-Pq[0][2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],dt=cr[0]*N[0]+cr[1]*N[1]+cr[2]*N[2];
+            ind.push(...(dt<0?[o,o+1,o+2,o,o+2,o+3]:[o,o+2,o+1,o,o+3,o+2]))},
+          cx=(a0+a1+b0+b1)/4,side=(xa,xb)=>{let px=-(T-Z0),pz=xb-xa;const mx=(xa+xb)/2-cx;if(px*mx<0||(Math.abs(mx)<1e-9&&px<0)){px=-px;pz=-pz}const l=Math.hypot(px,pz)||1;return [px/l,0,pz/l]};
+        quad([[a0,y0,Z0],[a1,y0,Z0],[a1,y1,Z0],[a0,y1,Z0]],[0,0,-1],[[U(a0),Vv(y0)],[U(a1),Vv(y0)],[U(a1),Vv(y1)],[U(a0),Vv(y1)]]);
+        quad([[b0,y0,T],[b1,y0,T],[b1,y1,T],[b0,y1,T]],[0,0,1],[[U(b0),Vv(y0)],[U(b1),Vv(y0)],[U(b1),Vv(y1)],[U(b0),Vv(y1)]]);
+        {const N=side(a0,b0),u0=U(a0),du=Math.hypot(b0-a0,T-Z0)*sU;quad([[a0,y0,Z0],[b0,y0,T],[b0,y1,T],[a0,y1,Z0]],N,[[u0,Vv(y0)],[u0+du,Vv(y0)],[u0+du,Vv(y1)],[u0,Vv(y1)]])}
+        {const N=side(a1,b1),u0=U(a1),du=Math.hypot(b1-a1,T-Z0)*sU;quad([[a1,y0,Z0],[b1,y0,T],[b1,y1,T],[a1,y1,Z0]],N,[[u0,Vv(y0)],[u0+du,Vv(y0)],[u0+du,Vv(y1)],[u0,Vv(y1)]])}
+        quad([[a0,y1,Z0],[a1,y1,Z0],[b1,y1,T],[b0,y1,T]],[0,1,0],[[U(a0),0],[U(a1),0],[U(b1),(T-Z0)/Hh],[U(b0),(T-Z0)/Hh]]);
+        quad([[a0,y0,Z0],[a1,y0,Z0],[b1,y0,T],[b0,y0,T]],[0,-1,0],[[U(a0),0],[U(a1),0],[U(b1),(T-Z0)/Hh],[U(b0),(T-Z0)/Hh]]);
+        const m=new BABYLON.Mesh('wp',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;vd.normals=nor;vd.uvs=uv;vd.applyToMesh(m,true);m.parent=R;m.material=mat;return m}}
+/* éclairage continu entre deux murs presque alignés */
+function lisserAngles({e,ne,pe,w}){const tA=Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[1]),tB=Math.abs(ne.d[0]*e.n[0]+ne.d[1]*e.n[1]);
+       if(!e.circ&&(tA<.5||tB<.5)&&(tA>.001||tB>.001)){const nm=w.getVerticesData(BABYLON.VertexBuffer.NormalKind).slice(),ps=w.getVerticesData(BABYLON.VertexBuffer.PositionKind),
+         loc=(nb)=>[-(nb.n[0]*e.d[0]+nb.n[1]*e.d[1]),-(nb.n[0]*e.n[0]+nb.n[1]*e.n[1])];
+        for(let v=0;v<nm.length/3;v++){if(nm[v*3+2]>-.9)continue;const left=ps[v*3]<0,nb=left?ne:pe,ok=left?tB<.5:tA<.5;if(!ok)continue;const l=loc(nb);if(l[1]>=0)continue;
+          let x=nm[v*3]*.0+l[0],z=-1+l[1];const k=Math.hypot(x,z)||1;nm[v*3]=x/k;nm[v*3+2]=z/k}
+        w.setVerticesData(BABYLON.VertexBuffer.NormalKind,nm,false)}}
+/* v99 : une fenêtre : allège, linteau, cadre, vitrage, lumière du jour et plinthe continue */
+function poserFenetre({A,P,R,c,e,ha,i,kh,wd}){const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b};if(gh<.1)return;
+      GE.WIN.push({wall:i,a:wd.a,hw:ha,y:gy,hh:gh/2});
+      if(sy>kh)T2(P(wmat(i),wd.w,sy-kh,.2,c,kh+(sy-kh)/2,.1));if(h-top>.005)T2(P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1));
+      T2(P(fm,wd.w,fw,.12,c,sy+fw/2,.1));T2(P(fm,wd.w,fw,.12,c,top-fw/2,.1));T2(P(fm,fw,gh,.12,c-ha+fw/2,gy,.1));T2(P(fm,fw,gh,.12,c+ha-fw/2,gy,.1));if(wd.w>1.4)T2(P(fm,Math.max(.03,fw*.8),gh-2*fw,.07,c,gy,.1));
+      const lk=Math.max(0,Math.min(100,+wd.li))/100;T2(P(winGlassMat(lk),wd.w-2*fw,gh-2*fw,.01,c,gy,.1));
+      if(lk>0){const fx=winFX(),cx=e.m[0]+e.d[0]*wd.a,cz=e.m[1]+e.d[1]*wd.a;let nx=e.n[0],nz=e.n[1];if(typeof inRoom==='function'&&!inRoom(cx+nx*.4,cz+nz*.4)){nx=-nx;nz=-nz}const ry=Math.atan2(nx,nz),Lp=Math.min(4.5,1.2+gh*1.3);
+        const fl=A(BABYLON.MeshBuilder.CreatePlane('wpool',{width:wd.w*1.25,height:Lp},scene));fl.rotation.set(Math.PI/2,ry,0);fl.position.set(cx+nx*(Lp/2+.02),.006,cz+nz*(Lp/2+.02));fl.material=winAdd(fx.pool,.6*lk,'p');fl.isPickable=false;
+        const hl=A(BABYLON.MeshBuilder.CreatePlane('whalo',{width:wd.w+1.1,height:gh+1.1},scene));hl.rotation.y=ry;hl.position.set(cx+nx*.012,gy,cz+nz*.012);hl.material=winAdd(fx.halo,.28*lk,'h');hl.isPickable=false;
+        if(GE.WLc<4){const dl=new BABYLON.Color3(1,.98,.95),sp=new BABYLON.SpotLight('wl',V(cx+nx*.15,gy+gh*.3,cz+nz*.15),V(nx,-.6,nz).normalize(),Math.PI*.75,2,scene);sp.intensity=2.6*lk;sp.range=10;sp.diffuse=dl;sp.specular=dl.scale(.6);A(sp);GE.WLc++}}
+      /* v100 : la plinthe continue sous la fenêtre */
+      if(!e.circ){const L=wd.w+.1,V4=(a,b)=>new BABYLON.Vector4(0,0,a,b),b=Box({width:L,height:kh,depth:.15,faceUV:[V4(L,kh),V4(L,kh),V4(.15,kh),V4(.15,kh),V4(L,.15),V4(L,.15)]});b.parent=R;b.position.set(c,kh/2,.125);b.material=skirt;P(skD,L,.005,.15,c,.0025,.12)}}
+/* un morceau de mur plein, entre deux ouvertures, avec sa plinthe ; rend la face visible */
+function morceauMur({E,L0,L1,P,R,e,ea,eb,gapI,i,kh,ne,pe,q}){/* v129 : rond = plus de morceaux de plinthe droits par facette (le cylindre lisse suffit) */const cum=(()=>{let c=0;for(let k=0;k<e.i;k++)c+=E[e.o+k].len;return c})(),smx=cum+e.len/2-q[0],smn=cum+e.len/2-q[1],
+        fuv=[0,1,2,3,4,5].map(f=>f===1||f===0?new BABYLON.Vector4(smn/e.wl,0,smx/e.wl,1):(f===2||f===3)?new BABYLON.Vector4(smn/e.wl,0,smn/e.wl+.2/e.wl,1):(f===4||f===5)?new BABYLON.Vector4(smn/e.wl,0,smx/e.wl,.2/Math.max(.5,h-kh)):new BABYLON.Vector4(0,0,1,1));/* v121 : bouts et dessus du mur avec la texture à la même échelle que la face (plus de rayures ni d'effet de rebord) */
+      /* v122 : mur = prisme coupé en onglet exact avec ses voisins (quel que soit l'angle) : plus de bout de dalle qui dépasse, arêtes franches ; texture à l'échelle sur toutes les faces */
+      const prism=prismeMur({L0,L1,R,cum,e,kh,ne,pe});
+      const w=e.circ?P(wmat(i),q[1]-q[0],h-kh,.2,(q[0]+q[1])/2,kh+(h-kh)/2,.1,fuv):prism(wmat(i),q[0],q[1],kh,h);
+      /* v123 : plinthe coupée en onglet comme le mur (plus de bout qui dépasse ou qui manque dans les angles) */
+      if(!e.circ){if(S.solid){/* v126 : plinthe des formes pleines construite d'un seul tenant plus bas */}else{prism(skirt,q[0],q[1],0,kh,.05,.2,true);prism(skD,q[0],q[1],0,.005,.045,.195,true)}}/* v125 : forme pleine = plinthe peu profonde (les petites formes pointues ne se croisent plus) */
+      {lisserAngles({e,ne,pe,w})}const EC=edgeCol(i);if(EC&&!e.circ&&!e.ol&&e.len<=.45){const b=P(edgeM(EC),e.len,h-kh,.004,0,kh+(h-kh)/2,-.002);b.isPickable=false}
+      if(EC&&!e.circ&&!S.solid){const cap=(...a)=>{const b=P(edgeM(EC),...a);b.isPickable=false;return b};cap(q[1]-q[0],.006,.2,(q[0]+q[1])/2,h+.003,.1);
+        if(gapI>=0&&i===gapI-1&&Math.abs(q[0]-L0)<1e-6)cap(.006,h-kh,.2,q[0]-.003,kh+(h-kh)/2,.1);if(gapI>=0&&i===gapI&&Math.abs(q[1]-L1)<1e-6)cap(.006,h-kh,.2,q[1]+.003,kh+(h-kh)/2,.1)}
+      w.metadata={wall:i};w.checkCollisions=true;w.receiveShadows=true;let vis=w;if(e.circ)w.isVisible=false;else if(S.solid){w.isVisible=false;const xa=Math.abs(q[0]-L0)<1e-6?-e.len/2:q[0],xb=Math.abs(q[1]-L1)<1e-6?e.len/2:q[1];/* v125 : face visible d'une forme pleine : exactement d'un sommet à l'autre (plus de dépassement de 20 cm dans les angles) */
+        vis=BABYLON.MeshBuilder.CreatePlane('wq',{width:Math.max(.01,xb-xa),height:h,frontUVs:new BABYLON.Vector4((cum+e.len/2-xb)/e.wl,0,(cum+e.len/2-xa)/e.wl,1),sideOrientation:BABYLON.Mesh.DEFAULTSIDE},scene);vis.parent=R;vis.position.set((xa+xb)/2,h/2,0);vis.material=wmat(i);vis.metadata={wall:i};vis.receiveShadows=true}if(ea>0&&Math.abs(q[1]-L1)<1e-6&&Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[1])>.45)aoStrip(R,e.len/2,-1);if(eb>0&&Math.abs(q[0]-L0)<1e-6&&Math.abs(ne.d[0]*e.n[0]+ne.d[1]*e.n[1])>.45)aoStrip(R,-e.len/2,1);return vis}
+/* un mur de la salle (une arête du plan) : dalle de 20 cm d'épaisseur, fenêtres, plinthe */
+function murArete({A,E,e,gapI,i,kh,winsFor}){const R=A(new BABYLON.TransformNode('e'+i,scene));R.position.set(e.m[0],0,e.m[1]);R.rotation.y=Math.atan2(-e.n[0],-e.n[1]);
+    const P=(m,w,hh,d,x,y,z,fuv)=>{const b=Box(fuv?{width:w,height:hh,depth:d,faceUV:fuv}:{width:w,height:hh,depth:d});b.parent=R;b.position.set(x,y,z);b.material=m;return b};
+    const pe=E[e.o+(e.i+e.c-1)%e.c],ne=E[e.o+(e.i+1)%e.c],ea=(e.d[0]*pe.n[0]+e.d[1]*pe.n[1])>0?.2:0,eb=(ne.d[0]*e.n[0]+ne.d[1]*e.n[1])>0?.2:0;e.wl=e.len+ea+eb;
+    const sx=(ea-eb)/2,L0=sx-e.wl/2,L1=sx+e.wl/2;let segs=[[L0,L1]];
+    /* v99 : fenêtre = le mur est coupé de part et d'autre, avec une allège dessous, un linteau dessus, un cadre et un vitrage */
+    winsFor(i,e).forEach(wd=>{const c=-wd.a,ha=wd.w/2;segs=segs.flatMap(([s0,s1])=>{if(c+ha<=s0||c-ha>=s1)return[[s0,s1]];const o=[];if(c-ha-s0>.01)o.push([s0,c-ha]);if(s1-(c+ha)>.01)o.push([c+ha,s1]);return o});
+      poserFenetre({A,P,R,c,e,ha,i,kh,wd})});
+    WALLP[i]=segs.filter(q=>q[1]-q[0]>.01).map(q=>{return morceauMur({E,L0,L1,P,R,e,ea,eb,gapI,i,kh,ne,pe,q})});WALLM[i]=WALLP[i][0];
+    }
+/* ronds : cylindre lisse inscrit dans le polygone, plinthe en retrait de 5 cm et liseré sombre */
+function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,k=Math.cos(Math.PI/24),rx=(Math.max(...xs)-Math.min(...xs))/2*k,rz=(Math.max(...zs)-Math.min(...zs))/2*k;
+    const cy=(ax,az,hh,y,m)=>{const c=BABYLON.MeshBuilder.CreateCylinder('cyl',{diameter:1,height:hh,tessellation:Math.max(96,Math.min(256,Math.round(Math.max(ax,az)*48)))},scene);c.scaling.set(2*ax,1,2*az);c.position.set(cx,y,cz);c.material=m;c.isPickable=false;A(c);return c};
+    const body=cy(rx,rz,h-kh,kh+(h-kh)/2,wmat(loopStart[li]));body.receiveShadows=true;body.metadata={wallsel:loopStart[li]};body.isPickable=true;cy(rx-.05,rz-.05,kh,kh/2,skirt);cy(rx-.045,rz-.045,.005,.0025,skD);
+    E.forEach((e,j)=>{if(e.o===loopStart[li]&&WALLP[j])WALLP[j].push(body)})}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
   room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
@@ -763,62 +825,12 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   GE={pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap};const A=m=>{room.push(m);return m};
   GE.WIN=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0;if(gapI>=0){const di=gapI-1;if(k===di)return;if(k>di)k+=1}if(k!==i)return;const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
   /* Chaque arête = dalle de 3 m d'épaisseur 20 cm, onglets droits ; plinthe grise de 10 cm en léger relief */
-  E.forEach((e,i)=>{const R=A(new BABYLON.TransformNode('e'+i,scene));R.position.set(e.m[0],0,e.m[1]);R.rotation.y=Math.atan2(-e.n[0],-e.n[1]);
-    const P=(m,w,hh,d,x,y,z,fuv)=>{const b=Box(fuv?{width:w,height:hh,depth:d,faceUV:fuv}:{width:w,height:hh,depth:d});b.parent=R;b.position.set(x,y,z);b.material=m;return b};
-    const pe=E[e.o+(e.i+e.c-1)%e.c],ne=E[e.o+(e.i+1)%e.c],ea=(e.d[0]*pe.n[0]+e.d[1]*pe.n[1])>0?.2:0,eb=(ne.d[0]*e.n[0]+ne.d[1]*e.n[1])>0?.2:0;e.wl=e.len+ea+eb;
-    const sx=(ea-eb)/2,L0=sx-e.wl/2,L1=sx+e.wl/2;let segs=[[L0,L1]];
-    /* v99 : fenêtre = le mur est coupé de part et d'autre, avec une allège dessous, un linteau dessus, un cadre et un vitrage */
-    winsFor(i,e).forEach(wd=>{const c=-wd.a,ha=wd.w/2;segs=segs.flatMap(([s0,s1])=>{if(c+ha<=s0||c-ha>=s1)return[[s0,s1]];const o=[];if(c-ha-s0>.01)o.push([s0,c-ha]);if(s1-(c+ha)>.01)o.push([c+ha,s1]);return o});
-      const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b};if(gh<.1)return;
-      GE.WIN.push({wall:i,a:wd.a,hw:ha,y:gy,hh:gh/2});
-      if(sy>kh)T2(P(wmat(i),wd.w,sy-kh,.2,c,kh+(sy-kh)/2,.1));if(h-top>.005)T2(P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1));
-      T2(P(fm,wd.w,fw,.12,c,sy+fw/2,.1));T2(P(fm,wd.w,fw,.12,c,top-fw/2,.1));T2(P(fm,fw,gh,.12,c-ha+fw/2,gy,.1));T2(P(fm,fw,gh,.12,c+ha-fw/2,gy,.1));if(wd.w>1.4)T2(P(fm,Math.max(.03,fw*.8),gh-2*fw,.07,c,gy,.1));
-      const lk=Math.max(0,Math.min(100,+wd.li))/100;T2(P(winGlassMat(lk),wd.w-2*fw,gh-2*fw,.01,c,gy,.1));
-      if(lk>0){const fx=winFX(),cx=e.m[0]+e.d[0]*wd.a,cz=e.m[1]+e.d[1]*wd.a;let nx=e.n[0],nz=e.n[1];if(typeof inRoom==='function'&&!inRoom(cx+nx*.4,cz+nz*.4)){nx=-nx;nz=-nz}const ry=Math.atan2(nx,nz),Lp=Math.min(4.5,1.2+gh*1.3);
-        const fl=A(BABYLON.MeshBuilder.CreatePlane('wpool',{width:wd.w*1.25,height:Lp},scene));fl.rotation.set(Math.PI/2,ry,0);fl.position.set(cx+nx*(Lp/2+.02),.006,cz+nz*(Lp/2+.02));fl.material=winAdd(fx.pool,.6*lk,'p');fl.isPickable=false;
-        const hl=A(BABYLON.MeshBuilder.CreatePlane('whalo',{width:wd.w+1.1,height:gh+1.1},scene));hl.rotation.y=ry;hl.position.set(cx+nx*.012,gy,cz+nz*.012);hl.material=winAdd(fx.halo,.28*lk,'h');hl.isPickable=false;
-        if(GE.WLc<4){const dl=new BABYLON.Color3(1,.98,.95),sp=new BABYLON.SpotLight('wl',V(cx+nx*.15,gy+gh*.3,cz+nz*.15),V(nx,-.6,nz).normalize(),Math.PI*.75,2,scene);sp.intensity=2.6*lk;sp.range=10;sp.diffuse=dl;sp.specular=dl.scale(.6);A(sp);GE.WLc++}}
-      /* v100 : la plinthe continue sous la fenêtre */
-      if(!e.circ){const L=wd.w+.1,V4=(a,b)=>new BABYLON.Vector4(0,0,a,b),b=Box({width:L,height:kh,depth:.15,faceUV:[V4(L,kh),V4(L,kh),V4(.15,kh),V4(.15,kh),V4(L,.15),V4(L,.15)]});b.parent=R;b.position.set(c,kh/2,.125);b.material=skirt;P(skD,L,.005,.15,c,.0025,.12)}});
-    WALLP[i]=segs.filter(q=>q[1]-q[0]>.01).map(q=>{/* v129 : rond = plus de morceaux de plinthe droits par facette (le cylindre lisse suffit) */const cum=(()=>{let c=0;for(let k=0;k<e.i;k++)c+=E[e.o+k].len;return c})(),smx=cum+e.len/2-q[0],smn=cum+e.len/2-q[1],
-        fuv=[0,1,2,3,4,5].map(f=>f===1||f===0?new BABYLON.Vector4(smn/e.wl,0,smx/e.wl,1):(f===2||f===3)?new BABYLON.Vector4(smn/e.wl,0,smn/e.wl+.2/e.wl,1):(f===4||f===5)?new BABYLON.Vector4(smn/e.wl,0,smx/e.wl,.2/Math.max(.5,h-kh)):new BABYLON.Vector4(0,0,1,1));/* v121 : bouts et dessus du mur avec la texture à la même échelle que la face (plus de rayures ni d'effet de rebord) */
-      /* v122 : mur = prisme coupé en onglet exact avec ses voisins (quel que soit l'angle) : plus de bout de dalle qui dépasse, arêtes franches ; texture à l'échelle sur toutes les faces */
-      const prism=(mat,q0,q1,y0,y1,Z0=0,Z1=.2,met=false)=>{const kOf=nb=>{const den=e.d[0]*nb.n[0]+e.d[1]*nb.n[1];if(Math.abs(den)<.05)return 0;return Math.max(-8,Math.min(8,((e.n[0]*nb.n[0]+e.n[1]*nb.n[1])-1)/den))},kA=kOf(pe),kB=kOf(ne),T=Z1,
-          X=(x,t)=>Math.abs(x-L0)<1e-6?-(e.len/2+t*kB):Math.abs(x-L1)<1e-6?(e.len/2-t*kA):x,a0=X(q0,Z0),a1=X(q1,Z0),bb=(()=>{let u=X(q0,T),v=X(q1,T);if((v-u)*(a1-a0)<=0)u=v=(u+v)/2;return [u,v]})(),b0=bb[0],b1=bb[1],
-          pos=[],ind=[],nor=[],uv=[],U=met?x=>-x:x=>(cum+e.len/2-x)/e.wl,Hh=met?1:Math.max(.5,h-kh),Vv=met?y=>y:y=>(y-kh)/Hh,sU=met?1:1/e.wl,
-          quad=(Pq,N,UV)=>{const o=pos.length/3;Pq.forEach(p=>pos.push(p[0],p[1],p[2]));UV.forEach(t=>uv.push(t[0],t[1]));for(let k=0;k<4;k++)nor.push(N[0],N[1],N[2]);
-            const e1=[Pq[1][0]-Pq[0][0],Pq[1][1]-Pq[0][1],Pq[1][2]-Pq[0][2]],e2=[Pq[2][0]-Pq[0][0],Pq[2][1]-Pq[0][1],Pq[2][2]-Pq[0][2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],dt=cr[0]*N[0]+cr[1]*N[1]+cr[2]*N[2];
-            ind.push(...(dt<0?[o,o+1,o+2,o,o+2,o+3]:[o,o+2,o+1,o,o+3,o+2]))},
-          cx=(a0+a1+b0+b1)/4,side=(xa,xb)=>{let px=-(T-Z0),pz=xb-xa;const mx=(xa+xb)/2-cx;if(px*mx<0||(Math.abs(mx)<1e-9&&px<0)){px=-px;pz=-pz}const l=Math.hypot(px,pz)||1;return [px/l,0,pz/l]};
-        quad([[a0,y0,Z0],[a1,y0,Z0],[a1,y1,Z0],[a0,y1,Z0]],[0,0,-1],[[U(a0),Vv(y0)],[U(a1),Vv(y0)],[U(a1),Vv(y1)],[U(a0),Vv(y1)]]);
-        quad([[b0,y0,T],[b1,y0,T],[b1,y1,T],[b0,y1,T]],[0,0,1],[[U(b0),Vv(y0)],[U(b1),Vv(y0)],[U(b1),Vv(y1)],[U(b0),Vv(y1)]]);
-        {const N=side(a0,b0),u0=U(a0),du=Math.hypot(b0-a0,T-Z0)*sU;quad([[a0,y0,Z0],[b0,y0,T],[b0,y1,T],[a0,y1,Z0]],N,[[u0,Vv(y0)],[u0+du,Vv(y0)],[u0+du,Vv(y1)],[u0,Vv(y1)]])}
-        {const N=side(a1,b1),u0=U(a1),du=Math.hypot(b1-a1,T-Z0)*sU;quad([[a1,y0,Z0],[b1,y0,T],[b1,y1,T],[a1,y1,Z0]],N,[[u0,Vv(y0)],[u0+du,Vv(y0)],[u0+du,Vv(y1)],[u0,Vv(y1)]])}
-        quad([[a0,y1,Z0],[a1,y1,Z0],[b1,y1,T],[b0,y1,T]],[0,1,0],[[U(a0),0],[U(a1),0],[U(b1),(T-Z0)/Hh],[U(b0),(T-Z0)/Hh]]);
-        quad([[a0,y0,Z0],[a1,y0,Z0],[b1,y0,T],[b0,y0,T]],[0,-1,0],[[U(a0),0],[U(a1),0],[U(b1),(T-Z0)/Hh],[U(b0),(T-Z0)/Hh]]);
-        const m=new BABYLON.Mesh('wp',scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;vd.normals=nor;vd.uvs=uv;vd.applyToMesh(m,true);m.parent=R;m.material=mat;return m};
-      const w=e.circ?P(wmat(i),q[1]-q[0],h-kh,.2,(q[0]+q[1])/2,kh+(h-kh)/2,.1,fuv):prism(wmat(i),q[0],q[1],kh,h);
-      /* v123 : plinthe coupée en onglet comme le mur (plus de bout qui dépasse ou qui manque dans les angles) */
-      if(!e.circ){if(S.solid){/* v126 : plinthe des formes pleines construite d'un seul tenant plus bas */}else{prism(skirt,q[0],q[1],0,kh,.05,.2,true);prism(skD,q[0],q[1],0,.005,.045,.195,true)}}/* v125 : forme pleine = plinthe peu profonde (les petites formes pointues ne se croisent plus) */
-      {const tA=Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[1]),tB=Math.abs(ne.d[0]*e.n[0]+ne.d[1]*e.n[1]);
-       if(!e.circ&&(tA<.5||tB<.5)&&(tA>.001||tB>.001)){const nm=w.getVerticesData(BABYLON.VertexBuffer.NormalKind).slice(),ps=w.getVerticesData(BABYLON.VertexBuffer.PositionKind),
-         loc=(nb)=>[-(nb.n[0]*e.d[0]+nb.n[1]*e.d[1]),-(nb.n[0]*e.n[0]+nb.n[1]*e.n[1])];
-        for(let v=0;v<nm.length/3;v++){if(nm[v*3+2]>-.9)continue;const left=ps[v*3]<0,nb=left?ne:pe,ok=left?tB<.5:tA<.5;if(!ok)continue;const l=loc(nb);if(l[1]>=0)continue;
-          let x=nm[v*3]*.0+l[0],z=-1+l[1];const k=Math.hypot(x,z)||1;nm[v*3]=x/k;nm[v*3+2]=z/k}
-        w.setVerticesData(BABYLON.VertexBuffer.NormalKind,nm,false)}}const EC=edgeCol(i);if(EC&&!e.circ&&!e.ol&&e.len<=.45){const b=P(edgeM(EC),e.len,h-kh,.004,0,kh+(h-kh)/2,-.002);b.isPickable=false}
-      if(EC&&!e.circ&&!S.solid){const cap=(...a)=>{const b=P(edgeM(EC),...a);b.isPickable=false;return b};cap(q[1]-q[0],.006,.2,(q[0]+q[1])/2,h+.003,.1);
-        if(gapI>=0&&i===gapI-1&&Math.abs(q[0]-L0)<1e-6)cap(.006,h-kh,.2,q[0]-.003,kh+(h-kh)/2,.1);if(gapI>=0&&i===gapI&&Math.abs(q[1]-L1)<1e-6)cap(.006,h-kh,.2,q[1]+.003,kh+(h-kh)/2,.1)}
-      w.metadata={wall:i};w.checkCollisions=true;w.receiveShadows=true;let vis=w;if(e.circ)w.isVisible=false;else if(S.solid){w.isVisible=false;const xa=Math.abs(q[0]-L0)<1e-6?-e.len/2:q[0],xb=Math.abs(q[1]-L1)<1e-6?e.len/2:q[1];/* v125 : face visible d'une forme pleine : exactement d'un sommet à l'autre (plus de dépassement de 20 cm dans les angles) */
-        vis=BABYLON.MeshBuilder.CreatePlane('wq',{width:Math.max(.01,xb-xa),height:h,frontUVs:new BABYLON.Vector4((cum+e.len/2-xb)/e.wl,0,(cum+e.len/2-xa)/e.wl,1),sideOrientation:BABYLON.Mesh.DEFAULTSIDE},scene);vis.parent=R;vis.position.set((xa+xb)/2,h/2,0);vis.material=wmat(i);vis.metadata={wall:i};vis.receiveShadows=true}if(ea>0&&Math.abs(q[1]-L1)<1e-6&&Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[1])>.45)aoStrip(R,e.len/2,-1);if(eb>0&&Math.abs(q[0]-L0)<1e-6&&Math.abs(ne.d[0]*e.n[0]+ne.d[1]*e.n[1])>.45)aoStrip(R,-e.len/2,1);return vis});WALLM[i]=WALLP[i][0];
-    });
+  E.forEach((e,i)=>{murArete({A,E,e,gapI,i,kh,winsFor})});
   /* v127 : pas de plinthe sur les formes pleines (le mur descend jusqu'au sol) */
   floor=A(poly(pts,0,fm,'floor'));floor.receiveShadows=true;
   if(gap){const R=A(new BABYLON.TransformNode('gap',scene));R.position.set(gap.e.m[0]+gap.e.d[0]*gap.a,0,gap.e.m[1]+gap.e.d[1]*gap.a);R.rotation.y=Math.atan2(-gap.e.n[0],-gap.e.n[1]);doorGlow(R,{a:0,w:gap.W})}
   /* Ronds : cylindre parfait (96 facettes) inscrit dans le polygone, plinthe en retrait de 5 cm et liseré sombre */
-  LP.forEach((p,li)=>{if(!circ[li])return;const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,k=Math.cos(Math.PI/24),rx=(Math.max(...xs)-Math.min(...xs))/2*k,rz=(Math.max(...zs)-Math.min(...zs))/2*k;
-    const cy=(ax,az,hh,y,m)=>{const c=BABYLON.MeshBuilder.CreateCylinder('cyl',{diameter:1,height:hh,tessellation:Math.max(96,Math.min(256,Math.round(Math.max(ax,az)*48)))},scene);c.scaling.set(2*ax,1,2*az);c.position.set(cx,y,cz);c.material=m;c.isPickable=false;A(c);return c};
-    const body=cy(rx,rz,h-kh,kh+(h-kh)/2,wmat(loopStart[li]));body.receiveShadows=true;body.metadata={wallsel:loopStart[li]};body.isPickable=true;cy(rx-.05,rz-.05,kh,kh/2,skirt);cy(rx-.045,rz-.045,.005,.0025,skD);
-    E.forEach((e,j)=>{if(e.o===loopStart[li]&&WALLP[j])WALLP[j].push(body)})});
+  LP.forEach((p,li)=>{murRond({A,E,circ,kh,li,loopStart,p})});
   bakeFloor(pts,LP,A);fillSurf();applyAll()}
 /* Ombre de contact précuite : empreinte des murs vue de dessus, floutée en deux passes (large + serrée), plaquée sur le sol */
 function bakeFloor(pts,LP,A){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),mg=2,X0=Math.min(...xs)-mg,X1=Math.max(...xs)+mg,Z0=Math.min(...zs)-mg,Z1=Math.max(...zs)+mg,W=X1-X0,Dp=Z1-Z0,

@@ -774,6 +774,15 @@ Elles sont décrites dans TESTS.md.
 - **Annulation :** `git revert` de ce commit (après celui de la salle et de la
   publication s'ils sont en place).
 
+### 23/12/2026 — Point 3 (M5), 2 sur 3 : la salle
+- **Modifié :** `salle` (12 600 caractères) est répartie en 6 fonctions nommées :
+  un mur, un morceau de mur, le prisme en onglet, le lissage des angles, une
+  fenêtre, un volume rond. Code déplacé tel quel.
+- **Vérifié :** 243 combinaisons identiques, avec fenêtres, colonne ronde et
+  formes pleines. Tests linteaux, plinthes, formes-3d et
+  toits-plan réussis à cette étape ; batterie complète : voir la publication.
+- **Annulation :** `git revert` de ce commit (après celui de la publication).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
