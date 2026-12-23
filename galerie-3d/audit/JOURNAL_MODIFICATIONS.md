@@ -783,6 +783,20 @@ Elles sont décrites dans TESTS.md.
   toits-plan réussis à cette étape ; batterie complète : voir la publication.
 - **Annulation :** `git revert` de ce commit (après celui de la publication).
 
+### 23/12/2026 — Point 3 (M5), 3 sur 3 : la publication
+- **Modifié :** la fenêtre « Publier » (12 000 caractères) est séparée en 5 parties :
+  contenu de la fenêtre, étapes par site, aide par site, mode d'emploi,
+  préparation du dossier. Textes inchangés.
+- **Vérifié :** même fenêtre et mêmes fichiers dans le dossier publié (0, 1 et
+  2 vidéos, WordPress et Joomla, avec et sans optimisation). Seuls changent le
+  code de la page, puisque c'est lui qu'on range, et l'identifiant du banc, tiré
+  au hasard à chaque ouverture. Batterie complète sur les trois découpages réunis :
+  suite principale 54/54, 29 tests ciblés, 408 contrôles.
+- **Laissé entier volontairement :** vignettes des espaces, plantes, raccord
+  murs-toit, halle. Ce sont des suites d'étapes déjà commentées qui partagent
+  presque toutes leurs mesures ; les couper les rendrait moins lisibles.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
