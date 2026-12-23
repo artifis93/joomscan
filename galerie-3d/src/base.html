@@ -1150,13 +1150,15 @@ $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWork
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
 const planChanged=()=>{buildRoom();defChairs();buildChairs();selC=null;buildBlocks();buildTexts();buildWorks();spawn();fillUI();syncPanel()};
+/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre d'un mur disparu passe sur le premier mur */
+const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
 const rebuildAll=()=>{buildRoom();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
 $('svb').onclick=()=>$('svf').click();
 $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let pts=null;try{pts=svgPlan(await f.text())}catch(_){console.warn('[Galerie3D]',_)}
   if(!pts){notify('Aucune forme fermée trouvée dans ce SVG.');return}
   const oc=p=>$('ortho').checked?ortho(p):p,q2=oc(pts.outer);S.plan=q2;if($('solid').checked){const sl=pts.solids.map(oc),xs=sl.flat().map(p=>p[0]),zs=sl.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=.06*Math.max(x1-x0,z1-z0),sp=x1-x0||1;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=sl;S.solid=true;S.rm=false;S.planW=(+$('pw').value||12)*(sp+2*mg)/sp}
-  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);texts=[];selT=null;works.forEach(w=>{if(w.wall>=(S.solid?0:q2.length)+S.holes.reduce((t,q)=>t+q.length,0))w.wall=0});planChanged()};
+  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);texts=[];selT=null;planChanged()};
 $('pbc').oninput=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.c=e.target.value;applyPlinth()};
 $('pbt').onchange=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
 $('pbi').onclick=()=>$('pbf').click();
@@ -1176,8 +1178,8 @@ $('pw').onchange=e=>{S.planW=+e.target.value||12;if(S.plan)planChanged()};
 $('shp').onchange=e=>{const v=e.target.value,arc=(n,a0,a1)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*6,Math.sin(a)*6]});
   const P={rect:null,sq:[[-4,-4],[4,-4],[4,4],[-4,4]],round:arc(36,0,2*Math.PI).slice(0,36),half:arc(18,0,Math.PI),
    pil:[[-6,-4],[-3.4,-4],[-3.4,-3.4],[-2.6,-3.4],[-2.6,-4],[2.6,-4],[2.6,-3.4],[3.4,-3.4],[3.4,-4],[6,-4],[6,4],[3.4,4],[3.4,3.4],[2.6,3.4],[2.6,4],[-2.6,4],[-2.6,3.4],[-3.4,3.4],[-3.4,4],[-6,4]]};
-  S.plan=P[v];S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(S.plan?S.plan.length:4))w.wall=0});planChanged()};
-$('rc').onclick=()=>{S.plan=null;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>3)w.wall=0});planChanged()};
+  poserPlan(P[v])};
+$('rc').onclick=()=>{poserPlan(null)};
 /* ===== v136 : « Choisir un espace » v2 : aperçus détaillés (épaisseur des murs, ombres, fenêtres, charpente), hauteur des murs, fenêtres et toit appliqués ===== */
 {
 const R4=(x,z,w,d)=>[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]],TK=.4;
@@ -1693,7 +1695,7 @@ $('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{o
   ['À renforcements',[[-6,-4],[-3.4,-4],[-3.4,-3.4],[-2.6,-3.4],[-2.6,-4],[2.6,-4],[2.6,-3.4],[3.4,-3.4],[3.4,-4],[6,-4],[6,4],[3.4,4],[3.4,3.4],[2.6,3.4],[2.6,4],[-2.6,4],[-2.6,3.4],[-3.4,3.4],[-3.4,4],[-6,4]]]];
  const g=$('spg');SP.forEach(([nm,pl])=>{const d=document.createElement('div'),c=document.createElement('canvas');c.width=300;c.height=180;d.className='cd';d.append(c,document.createTextNode(nm));g.append(d);
   const x=c.getContext('2d'),P=pl||[[-6,-4],[6,-4],[6,4],[-6,4]];x.fillStyle='#eee';x.strokeStyle='#444';x.lineWidth=3;x.beginPath();P.forEach((p,i)=>x[i?'lineTo':'moveTo'](150+p[0]*20,90+p[1]*20));x.closePath();x.fill();x.stroke();
-  d.onclick=()=>{S.plan=pl?pl.map(p=>p.slice()):null;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(S.plan?S.plan.length:4))w.wall=0});planChanged();$('spm').classList.remove('on')}});
+  d.onclick=()=>{poserPlan(pl?pl.map(p=>p.slice()):null);$('spm').classList.remove('on')}});
  ['#e2e2e2','#f4f4f2','#cfd2d6','#e6dccb','#c9d3c3','#b9c4d0','#d8b9b0','#6b6f75'].forEach(cl=>{const i=document.createElement('i');i.style.background=cl;i.title=cl;i.onclick=()=>{GE.E.forEach((_,k)=>{const q=sf(k);q.c=cl;applySurf(k)});loadSurf()};$('sps').append(i)});
  $('spb').onclick=()=>$('spm').classList.add('on');$('spx').onclick=()=>$('spm').classList.remove('on');$('spm').onclick=e=>{if(e.target.id==='spm')$('spm').classList.remove('on')}}
 {const cur=()=>S.roof||{t:'none'};let tgt='ti';

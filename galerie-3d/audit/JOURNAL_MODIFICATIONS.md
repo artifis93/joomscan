@@ -834,6 +834,14 @@ Elles sont décrites dans TESTS.md.
   accepté, puis l'un des deux est déplacé à la réouverture (règle des 5 cm).
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Changer la forme de la salle : une seule fonction
+- **Modifié :** `poserPlan` remplace trois copies du même code (liste des formes,
+  salle rectangulaire, fenêtre des modèles). Une boucle sans effet est retirée de
+  l'import d'un plan : elle passait après avoir décroché toutes les œuvres.
+- **Vérifié :** mêmes murs et mêmes œuvres pour les 5 formes, les 7 modèles et le
+  retour au rectangle. Suite principale 54/54 et 30 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
