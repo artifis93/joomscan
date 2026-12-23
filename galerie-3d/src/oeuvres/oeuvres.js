@@ -23,7 +23,7 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();BABYLON.VertexData.ComputeNormals(pos,idx,nm);vd.positions=pos;vd.indices=idx;vd.normals=nm;vd.applyToMesh(m);return m}
 
 function buildWorks(){accrocher();etapes('oeuvres')}
-function accrocher(){if(S.ordAuto!==false)autoOrder();
+function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
   try{Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){console.warn('[Galerie3D] vidéo',e)}delete VT[id];delete VTS[id]}})}catch(e){if(!(e instanceof ReferenceError))signale('libérer les vidéos',e)}

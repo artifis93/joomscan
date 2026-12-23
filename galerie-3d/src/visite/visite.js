@@ -5,7 +5,7 @@ function fillCat(){const L=$('clist');if(!L)return;L.innerHTML='';const sl=SL();
 $('cadd').onclick=()=>{pend=null;$('f').click()};
 $('c').ondragover=e=>e.preventDefault();
 $('c').ondrop=e=>{e.preventDefault();const k=works.find(w=>w.id===e.dataTransfer.getData('text/plain'));if(!k)return;
-  const r=$('c').getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),q=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(q){k.wall=q.wall;k.a=q.a;k.y=q.y;buildWorks()}};
+  const r=$('c').getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),q=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(q){delete k.pile;k.wall=q.wall;k.a=q.a;k.y=q.y;buildWorks()}};
 $('e_u').onclick=()=>{const k=works.find(w=>w.id===sel);if(!k)return;k.wall=-1;sel=null;buildWorks();syncPanel()};
 $('lk1').onclick=$('lk2').onclick=()=>$('mode').click();
 const PD={f:0,b:0,l:0,r:0};

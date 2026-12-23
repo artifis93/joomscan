@@ -7,8 +7,8 @@ cd "$(dirname "$0")" && python3 - <<'P'
 import glob,sys
 A='''
 commun/outils rendu/scene salle/geometrie toit/toit salle/fenetres salle/murs-sol mobilier/depart
-oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commun/souris-3d salle/reglages
-salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche salle/formes
+oeuvres/piles oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commun/souris-3d salle/reglages
+salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche oeuvres/superposer salle/formes
 toit/reglages projet/projet plan2d/pathfinder plan2d/plan plan2d/panneaux plan2d/modele
 plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interface/onglets-couleurs
 mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/publier rendu/photo mobilier/objets

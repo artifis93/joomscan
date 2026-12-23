@@ -2,11 +2,12 @@ const SL=()=>{let o=[];const G=Math.max(.3,Math.min(10,+S.slotGap||4));if(S.cros
   if(S.crosses)S.crosses.forEach(c=>{if(GE.E[c.wall])o.push({wall:c.wall,a:c.a,y:c.y||1.5})});
   else GE.E.forEach((e,i)=>{if(i===GE.gapI-1){const f=e.len>=2.4?e.len/2-1.2:0,c=e.len>=2.4?Math.max(1,Math.floor((e.len-1.8)/G)+1):1;for(let k=0;k<c;k++)o.push({wall:i,a:f-G*k,y:1.5});return}const c=(S.solid||!e.ol)&&e.len<1.2?0:Math.max(1,Math.floor(e.len/G));for(let k=0;k<c;k++)o.push({wall:i,a:(k-(c-1)/2)*G,y:1.5})});
   o.sort((p,q)=>q.wall-p.wall||q.a-p.a||q.y-p.y);const N=o.length;let ao=0;if(GE.gapI>=0){const j=o.findIndex(q=>q.wall<=GE.gapI-1);ao=j<0?0:j}SL.ao=ao;const off=N?((((S.off||ao))%N)+N)%N:0;o.forEach((q,i)=>q.n=((i-off+N)%N)+1);return o.sort((p,q)=>p.n-q.n)};
-const slotMatch=(q,w)=>w.wall===q.wall&&Math.abs(w.a-q.a)<.9&&Math.abs((w.y||1.5)-q.y)<.4;
+/* une pile occupe l'emplacement qui se trouve derrière elle, quelle que soit sa hauteur */
+const slotMatch=(q,w)=>{const b=bloc(w);return b.wall===q.wall&&Math.abs(b.a-q.a)<.9&&Math.abs((b.y||1.5)-q.y)<(b instanceof Bloc?Math.max(.4,hx(b).h):.4)};
 const xmat=()=>{if(!S.crosses)S.crosses=SL().map(q=>({wall:q.wall,a:q.a,y:q.y}));S.crossN=GE.E.length};
 /* v71 : chaque tableau accroché a un numéro d'ordre (= ordre de la visite). Par défaut il suit l'ordre de gauche à droite vu depuis la salle, en partant de la croix n° 1 */
 const ON=w=>works.filter(k=>k.wall>=0).indexOf(w)+1;
-function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>q.wall-p.wall||q.a-p.a||(q.y||1.5)-(p.y||1.5);let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
+function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>{const P=bloc(p),Q=bloc(q);return P===Q?q.y-p.y||0:Q.wall-P.wall||Q.a-P.a||(Q.y||1.5)-(P.y||1.5)};let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
   const arr=(q1?[{_m:1,wall:q1.wall,a:q1.a+.9,y:99}]:[]).concat(H).sort(cmp),m=arr.findIndex(o=>o._m),seq=m<0?arr:arr.slice(m+1).concat(arr.slice(0,m));
   works=seq.concat(works.filter(k=>k.wall<0))}
 /* v75 : anti-chevauchement : deux tableaux d'un même mur gardent toujours au moins 5 cm entre leurs cadres */
@@ -15,24 +16,24 @@ const GAP=.05;
 const winR=wi=>((typeof GE!=='undefined'&&GE&&GE.WIN)||[]).filter(o=>o.wall===wi);
 function winHit(wi,a,y,A){const o=winR(wi).find(o=>Math.abs(o.a-a)<A.w+o.hw+GAP-1e-6&&Math.abs(o.y-y)<A.h+o.hh+GAP-1e-6);return o?{wall:wi,a:o.a,y:o.y,w:o.hw*200,h:o.hh*200,cont:1,sc:1,_win:1}:null}
 function hx(k){const s=k.sc||1,fr=k.cont?0:2*((k.m||0)+(k.f||0));return {w:(k.w+fr)/200*s,h:(k.h+fr)/200*s}}
-function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return works.find(o=>{if(o===k||o.wall!==wi)return false;const B=hx(o);return Math.abs(o.a-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})||winHit(wi,a,y,A)}
-function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];works.forEach(o=>{if(o===k||o.wall!==wi)return;const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(o.a-A.w-B.w-GAP-1e-4,o.a+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
+function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return blocs().find(o=>{if(o===k||o.wall!==wi)return false;const B=hx(o);return Math.abs(o.a-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})||winHit(wi,a,y,A)}
+function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];blocs().forEach(o=>{if(o===k||o.wall!==wi)return;const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(o.a-A.w-B.w-GAP-1e-4,o.a+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
   c.sort((p,q)=>Math.abs(p-a)-Math.abs(q-a));for(const x of c)if(Math.abs(x)<=lim&&!hits(k,wi,x,y))return x;return null}
 /* Un tableau change de taille ou de hauteur : il reste en place, ce sont ses voisins qui s'écartent le long du mur, juste assez pour garder 5 cm.
    voisinsEcartes rend la liste [voisin, nouvelle position] pour les dimensions q du tableau k, ou null si la place manque (bout du mur, fenêtre) */
 function voisinsEcartes(k,q){const e=GE.E[k.wall],Q=hx(q),yo=o=>o.y||1.5,poses=winR(k.wall).map(o=>({a:o.a,y:o.y,A:{w:o.hw,h:o.hh}})),R=[];
   const gene=(a,y,A)=>poses.find(b=>Math.abs(b.a-a)<A.w+b.A.w+GAP-1e-6&&Math.abs(b.y-y)<A.h+b.A.h+GAP-1e-6);
   if(gene(q.a,yo(q),Q))return null;poses.push({a:q.a,y:yo(q),A:Q});
-  const L=works.filter(o=>o!==k&&o.wall===k.wall).sort((o,p)=>Math.abs(o.a-q.a)-Math.abs(p.a-q.a));
+  const L=blocs().filter(o=>o!==k&&o.wall===k.wall).sort((o,p)=>Math.abs(o.a-q.a)-Math.abs(p.a-q.a));
   for(const s of [1,-1])for(const o of L){if((o.a>=q.a?1:-1)!==s)continue;const A=hx(o);let a=o.a,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
     if(a!==o.a){if(s*a>e.len/2-.2-A.w)return null;R.push([o,a])}poses.push({a,y:yo(o),A})}
   return R}
 const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['hauteur du centre limitée à',.01]},
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
-function ajusterTaille(k,av){const e=GE.E[k.wall],ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]);if(k.wall<0||!e||!ch.length)return;
-  const large=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0={...k,...av},dl=large(q0),dh=haut(q0),
-   essai=d=>{const q={...k,...d};return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(k,q)};
+function ajusterTaille(k,av){const e=GE.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.si(q)/* dans une pile, c'est la pile entière qui doit tenir */,ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]&&!(p==='y'&&k.pile));if(k.wall<0||!e||!ch.length)return;
+  const large=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0=forme({...k,...av}),dl=large(q0),dh=haut(q0),
+   essai=d=>{const q=forme({...k,...d});return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(B,q)};
   let R=essai({}),msg='';
   if(!R){if(!essai(av))return;const p=ch[0],[nom,pas]=TAILLE[p];
     if(ch.length===1){const plus=k[p]>(av[p]||0),bas=plus?'floor':'ceil';let n0=Math[bas]((av[p]||0)/pas),n1=Math[plus?'ceil':'floor'](k[p]/pas),v=av[p];while(Math.abs(n1-n0)>1){const n=Math.trunc((n0+n1)/2),x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
@@ -44,14 +45,14 @@ function ajusterTaille(k,av){const e=GE.E[k.wall],ch=Object.keys(TAILLE).filter(
   return !!msg}
 /* v75 : ajout sans limite de croix : on cherche une place libre (mur regardé d'abord, puis les autres, puis une 2e rangée) */
 function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
-  for(const y of [1.5,2.3,.9]){if(y+A.h>h-.1||y-A.h<.15)continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=e.len/2-.2-A.w;if(lim<0)continue;
+  const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>h-.1||y-A.h<.15))continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=e.len/2-.2-A.w;if(lim<0)continue;
     for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y))return {wall:wi,a:r,y}}}}return null}
-function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
+function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
 /* v71 : pendant un déplacement, la croix du tableau le suit (elle ne se détache plus) */
 const DX={w:null,c:null};
 function dxBind(w){DX.w=w;DX.c=null;if(w.wall<0)return;try{xmat();let b=null,bd=9;S.crosses.forEach(c=>{if(slotMatch(c,w)){const d=Math.abs(c.a-w.a)+Math.abs((c.y||1.5)-(w.y||1.5));if(d<bd){bd=d;b=c}}});DX.c=b}catch(e){console.warn('[Galerie3D]',e)}}
 function dxDrop(){const c=DX.c,w=DX.w;DX.w=DX.c=null;if(!c||!w||!S.crosses)return;c.wall=w.wall;c.a=w.a;c.y=w.y;
-  S.crosses=S.crosses.filter(z=>z===c||!(z.wall===c.wall&&Math.abs(z.a-c.a)<.9&&Math.abs((z.y||1.5)-c.y)<.4&&!works.some(k=>k!==w&&k.wall>=0&&slotMatch(z,k))))}
+  S.crosses=S.crosses.filter(z=>z===c||!(z.wall===c.wall&&Math.abs(z.a-c.a)<.9&&Math.abs((z.y||1.5)-c.y)<.4&&!blocs().some(k=>k!==w&&k.wall>=0&&slotMatch(z,k))));oterReperes(w,c)}
 const IM2={};function iconMat(t){return IM2[t]||(IM2[t]=(()=>{const c=cnv(64,64),x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.strokeStyle='#2a3d9c';x.lineWidth=4;x.stroke();x.fillStyle='#2a3d9c';x.font='bold 44px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t,32,34);
   const tx=new BABYLON.Texture(c.toDataURL(),scene),m=new BABYLON.StandardMaterial('ic',scene);tx.hasAlpha=true;m.diffuseTexture=tx;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.backFaceCulling=false;return m})())}
 function crossAct(a){xmat();const q=a.q,c=S.crosses.find(z=>z.wall===q.wall&&Math.abs(z.a-q.a)<1e-6&&Math.abs(z.y-q.y)<1e-6);if(!c)return;
@@ -67,7 +68,9 @@ function numMatN(n){return NM[n]||(NM[n]=(()=>{const c=cnv(96,40),x=c.getContext
 /* v71 : l'étiquette « ✕ n » appartient au tableau : toujours présente, placée au moins 6 cm sous le cadre, et déplacée avec lui */
 var LBM=new Map();
 function lblY(w){const s=w.sc||1,hh=(w.cont?w.h/200:w.h/200+(w.m||0)/100+(w.f||0)/100)*s;return Math.max(.07,w.y-hh-.06-.0625)}
-function placeLbl(w){const m=LBM.get(w);if(!m||w.wall<0)return;const e=GE.E[w.wall%GE.E.length],[px,,pz]=pos(w.wall,w.a,1.5);m.position.set(px+e.n[0]*.03,lblY(w),pz+e.n[1]*.03);m.rotation.y=Math.atan2(-e.n[0],-e.n[1])}
+function placeLbl(w){const m=LBM.get(w);if(!m||w.wall<0)return;const e=GE.E[w.wall%GE.E.length],[px,,pz]=pos(w.wall,w.a,1.5);m.position.set(px+e.n[0]*.03,lblY(w),pz+e.n[1]*.03);
+  /* dans une pile, le dessous est pris par le tableau suivant : l'étiquette passe à droite du cadre */
+  if(w.pile&&bloc(w).m.at(-1)!==w){const d=hx(w).w+.2;m.position.set(px+e.n[0]*.03-e.d[0]*d,w.y,pz+e.n[1]*.03-e.d[1]*d)}m.rotation.y=Math.atan2(-e.n[0],-e.n[1])}
 function buildCrosses(){crossN.forEach(n=>n.dispose());crossN=[];LBM=new Map();if(mode!=='edit'||T.hide)return;const HW=works.filter(k=>k.wall>=0);
   HW.forEach((w,i)=>{const m=BABYLON.MeshBuilder.CreatePlane('xs',{width:.3,height:.125},scene);m.material=numMatN(i+1);m.metadata={work:w};LBM.set(w,m);crossN.push(m);placeLbl(w)});
   SL().forEach(q=>{if(HW.some(z=>slotMatch(q,z))||texts.some(t=>t.wall>=0&&slotMatch(q,t)))return;const w=null,e=GE.E[q.wall];let y=q.y,mat=crossMatN(''),meta={slot:q},wd=.5,hd=.69,a=q.a;

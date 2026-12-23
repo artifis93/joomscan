@@ -79,7 +79,7 @@ function suivreCouleurs(av,ap){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q
   [SF,S.wn,S.weW].forEach(o=>{if(!o)return;const v={...o};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
 /* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
 function suivreMurs(av,ap){suivreCouleurs(av,ap);
-  [[works,o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
+  [[blocs(),o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
     ap.forEach((e,i)=>{if(!memeLigne(e,q))return;const t=surMur(e,x,z),c=Math.max(0,Math.abs(t)+w-e.len/2);if(!b||c<b.c-1e-6||(c<b.c+1e-6&&Math.abs(t)<Math.abs(b.t)))b={i,t,c}});
     if(!b)return;o.wall=b.i;if(b.c>1e-6){const l=Math.max(0,ap[b.i].len/2-.2-w);o.a=Math.max(-l,Math.min(l,b.t))}else if(Math.abs(b.t-o.a)>1e-6)o.a=b.t}));
   if(S.crosses)S.crossN=ap.length}
@@ -89,7 +89,7 @@ const bornerY=(y,H)=>2*H>=h?h/2:Math.max(H,Math.min(h-H,y));
 function tenirSurMurs(){const tenir=(o,L,H)=>{if(o.wall<0)return;const e=GE.E[o.wall];if(!e){o.wall=-1;return}
     if(Math.abs(o.a)+L>e.len/2+1e-6){const l=Math.max(0,e.len/2-.2-L);o.a=Math.max(-l,Math.min(l,o.a))}
     const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)};
-  works.forEach(w=>{const A=hx(w);tenir(w,A.w,A.h)});texts.forEach(t=>tenir(t,t.w/200,(t.h||0)/200))}
+  blocs().forEach(w=>{const A=hx(w);tenir(w,A.w,A.h)});texts.forEach(t=>tenir(t,t.w/200,(t.h||0)/200))}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
   room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);

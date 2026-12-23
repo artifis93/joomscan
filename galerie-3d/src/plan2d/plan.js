@@ -1,6 +1,6 @@
 /* ===== Plan 2D (v66+) : éditeur façon Illustrator (outils, règles, repères, calques, alignement, Pathfinder) ===== */
 const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.t==='poly'?q.P.length+(q.base&&GE&&GE.gapI>=0?1:0):PT[q.t||'rect'];
-const wallHolders=()=>[...works,...texts,...(S.crosses||[])];
+const wallHolders=()=>[...blocs(),...texts,...(S.crosses||[])];
 /* Indices d'arêtes de la forme de base : l'ouverture coupe une arête en deux (A1 / A2) */
 const baseK=(j,di,gp)=>!gp||j<di?{k:j,pt:0}:j===di?{k:di,pt:0}:j===di+1?{k:di,pt:1}:{k:j-1,pt:0},baseE=(k,pt,di,gp)=>!gp?k:(k<di?k:k===di?di+pt:k+1);
 /* déplacer l'ouverture : murs notés avant (null si la pièce n'a pas de forme de base), puis tout suit */
@@ -8,7 +8,7 @@ const doorBegin=()=>S.rects&&S.rects[0]&&S.rects[0].base?aretes().E:null;
 function doorEnd(av){if(!av)return;suivreMurs(av,aretes().E);pxApply()}
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
 /* l'historique du plan (Annuler / Rétablir) est tenu par _PXH (plus bas) : plus de pile séparée ; pxSnap reste comme point d'appel */
-const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{};
+const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id,w.pile||null]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{};
 const PX={v:{x:0,z:0,ps:40},sel:null,ms:[],mode:null,st:null,dirty:0,tool:'sel',grid:true,mag:true,rul:true,space:false,mx:0,mz:0,mi:false,open:true,la:'sh',
   lv:{gd:1,sl:1,sh:1,or:1,mb:1},lk:{gd:0,sl:0,sh:0,im:0,or:1,mb:0},hv:null,ss:[],sw:-1},pxc=$('plxc'),pxx=pxc.getContext('2d');
 const RUL=22,rd2=v=>Math.round(v*100)/100,fmN=v=>(Math.round(v*100)/100).toString().replace('.',','),
@@ -68,8 +68,10 @@ function pxRulers(c,W,H){const {major,minor}=rulerSteps();c.save();c.fillStyle='
   if(PX.mi){c.strokeStyle='#e03131';c.beginPath();c.moveTo(sx(PX.mx)+.5,0);c.lineTo(sx(PX.mx)+.5,RUL);c.moveTo(0,sz(PX.mz)+.5);c.lineTo(RUL,sz(PX.mz)+.5);c.stroke()}c.restore()}
 /* ---- Emplacements des tableaux (croix de la 3D) : toujours numérotés ---- */
 const slotsNow=()=>{try{return SL()}catch(_){return []}},skm=(s,z)=>z.wall===s.wall&&Math.abs(z.a-s.a)<1e-6&&Math.abs(z.y-s.y)<1e-6,
-  slotMatches=s=>({w:works.filter(w=>w.wall>=0&&slotMatch(s,w)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
+  slotMatches=s=>({w:blocs().filter(w=>w.wall>=0&&slotMatch(s,w)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
 function slotPts(s,wd){const e=GE.E[s.wall];if(!e)return null;const h=(wd||100)/200,o=4/PX.v.ps,f=t=>{t=Math.max(-e.len/2,Math.min(e.len/2,t));return [e.m[0]+e.d[0]*t+e.n[0]*o,e.m[1]+e.d[1]*t+e.n[1]*o]};return {e,p0:f(s.a-h),p1:f(s.a+h),c:f(s.a)}}
+/* numéro écrit sur le plan : « 3 », ou « 3–5 » pour une pile */
+const numeros=w=>{if(!(w instanceof Bloc))return ON(w);const n=w.m.map(ON),t=Math.min(...n)+'–'+Math.max(...n);return t.length<4?t:Math.min(...n)+'+'};
 function pxSlots(c){if(!GE||!GE.E)return;const all=slotsNow(),used=new Set(),ln=(g,col,lw,dash)=>{c.lineCap='butt';c.setLineDash(dash||[]);c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(sx(g.p0[0]),sz(g.p0[1]));c.lineTo(sx(g.p1[0]),sz(g.p1[1]));c.stroke();c.setLineDash([])};
   all.forEach(s=>{const m=slotMatches(s),w=m.w[0],t=m.t[0];m.w.forEach(x=>used.add(x));const g=slotPts(s,w?w.w:t?t.w:100);if(!g)return;const sel=PX.ss.some(z=>skm(s,z)),col=w?'#ff6a00':t?'#12a37f':'#7b8499';
     if(sel){ln(g,'#e03131',22);/* v80 : emplacement repéré : contour rouge épais + flèche rouge venant de la salle */
@@ -78,9 +80,9 @@ function pxSlots(c){if(!GE||!GE.E)return;const all=slotsNow(),used=new Set(),ln=
       c.strokeStyle='#e03131';c.lineWidth=7;c.beginPath();c.moveTo(cx+nx*t1,cy+ny*t1);c.lineTo(cx+nx*(t0+18),cy+ny*(t0+18));c.stroke();
       c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+nx*26+px*15,hy+ny*26+py*15);c.lineTo(hx+nx*26-px*15,hy+ny*26-py*15);c.closePath();c.fillStyle='#e03131';c.fill();c.lineWidth=2;c.strokeStyle='#fff';c.stroke();c.restore()}ln(g,'#fff',w||t?9:7);ln(g,col,w||t?6:4,w||t?null:[7,5]);
     const X=sx(g.c[0])+g.e.n[0]*17,Y=sz(g.c[1])-g.e.n[1]*17,st=s.n===1;c.beginPath();c.arc(X,Y,10.5,0,7);c.fillStyle=col;c.fill();c.lineWidth=st?3.2:2;c.strokeStyle=st?'#16a34a':'#fff';c.stroke();
-    c.fillStyle='#fff';c.font='bold 11.5px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(w?ON(w):'',X,Y+.5);c.textBaseline='alphabetic';
+    c.fillStyle='#fff';c.font='bold 11.5px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(w?numeros(w):'',X,Y+.5);c.textBaseline='alphabetic';
     if(st){c.fillStyle='#15803d';c.font='bold 10px system-ui';c.lineWidth=3;c.strokeStyle='#fff';const ly=Y-17;c.strokeText('DÉBUT',X,ly);c.fillText('DÉBUT',X,ly)}});
-  works.forEach(w=>{if(w.wall<0||used.has(w))return;const g=slotPts({wall:w.wall,a:w.a},w.w);if(g)ln(g,'#ff6a00',6)});
+  works.forEach(w=>{if(w.wall<0||used.has(bloc(w)))return;const g=slotPts({wall:w.wall,a:w.a},w.w);if(g)ln(g,'#ff6a00',6)});
   texts.forEach(t=>{if(t.wall<0||all.some(s=>slotMatches(s).t.includes(t)))return;const g=slotPts({wall:t.wall,a:t.a},t.w);if(g)ln(g,'#12a37f',6)})}
 function slotHit(X,Y){let best=null,bd=14;slotsNow().forEach(s=>{const w=slotMatches(s).w[0],g=slotPts(s,w?w.w:100);if(!g)return;const a=[sx(g.p0[0]),sz(g.p0[1])],b=[sx(g.p1[0]),sz(g.p1[1])],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((X-a[0])*dx+(Y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(X-a[0]-t*dx,Y-a[1]-t*dy),
       pc=[sx(g.c[0])+g.e.n[0]*17,sz(g.c[1])-g.e.n[1]*17],dd=Math.min(d,Math.hypot(X-pc[0],Y-pc[1])-5);if(dd<bd){bd=dd;best=s}});return best}
@@ -89,14 +91,14 @@ function wallAt(X,Y,maxPx){if(!GE||!GE.E)return null;const gx=wx(X),gz=wz(Y);let
    Les repères trop proches sont écartés (ou répartis également si le mur est trop court) et les tableaux / affiches suivent leur repère. */
 const SPR={over:0};
 function slotSpread(){SPR.over=SPR.moved=SPR.ote=0;if(!S.crosses||!S.crosses.length)return false;const cs=S.crosses,own=new Map();
-  const used=new Set();[...works.filter(k=>k.wall>=0),...texts.filter(t=>t.wall>=0)].forEach(o=>{let b=null,bd=9;cs.forEach(c=>{if(!used.has(c)&&slotMatch(c,o)){const d=Math.abs(c.a-o.a)+Math.abs((c.y||1.5)-(o.y||1.5));if(d<bd){bd=d;b=c}}});if(b){own.set(o,b);used.add(b)}});
+  const used=new Set();[...blocs().filter(k=>k.wall>=0),...texts.filter(t=>t.wall>=0)].forEach(o=>{let b=null,bd=9;cs.forEach(c=>{if(!used.has(c)&&slotMatch(c,o)){const d=Math.abs(c.a-o.a)+Math.abs((c.y||1.5)-(o.y||1.5));if(d<bd){bd=d;b=c}}});if(b){own.set(o,b);used.add(b)}});
   /* œuvre d'un repère, demi-largeur et demi-hauteur réelles (cadre, marge et échelle compris) */
-  const occ=c=>{for(const [o,v] of own)if(v===c)return o;return null},dim=c=>{const o=occ(c);return !o?{w:.3,h:0}:works.includes(o)?hx(o):{w:(+o.w||60)/200,h:(+o.h||20)/200}};let ch=false;
+  const occ=c=>{for(const [o,v] of own)if(v===c)return o;return null},dim=c=>{const o=occ(c);return !o?{w:.3,h:0}:texts.includes(o)?{w:(+o.w||60)/200,h:(+o.h||20)/200}:hx(o)};let ch=false;
   /* deux tableaux : 5 cm entre les cadres, comme dans la salle, et rien s'ils sont l'un au-dessus de l'autre ; avec un repère vide : de quoi y accrocher un tableau de 60 cm */
   const dm=(a,b)=>{const A=dim(a),B=dim(b);return occ(a)&&occ(b)?(Math.abs(a.y-b.y)>=A.h+B.h?0:A.w+B.w+.05):Math.max(.5,Math.max(.3,A.w)+Math.max(.3,B.w)+.08)};
   const poser=(c,a)=>{if(Math.abs(a-c.a)>1e-6){c.a=rd2(a);ch=true}},oter=c=>{cs.splice(cs.indexOf(c),1);ch=true;SPR.ote++};
   const byW={};cs.forEach(c=>{(byW[c.wall]=byW[c.wall]||[]).push(c)});
-  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),lm=c=>occ(c)?Math.max(0,e.len/2-dim(c).w):lim,rows=[];
+  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),lm=c=>occ(c)?Math.max(0,Math.floor((e.len/2-dim(c).w)*100+1e-6)/100):lim,rows=[];
     byW[wk].slice().sort((p,q)=>(p.y||1.5)-(q.y||1.5)).forEach(c=>{const r=rows.find(r=>Math.abs(r[0].y-c.y)<.4);r?r.push(c):rows.push([c])});
     rows.forEach(R=>{R.sort((p,q)=>p.a-q.a);const O=R.filter(occ),V=R.filter(c=>!occ(c)),court=L=>L.length>1&&L.reduce((t,c,i)=>t+(i?dm(L[i-1],c):0),0)>lm(L[0])+lm(L[L.length-1])+1e-6,loin=L=>L.reduce((k,c,i)=>Math.abs(c.a)>=Math.abs(L[k].a)?i:k,0);
       /* mur trop court : les tableaux en trop vont sur un repère libre d'un autre mur */
@@ -111,8 +113,8 @@ function slotSpread(){SPR.over=SPR.moved=SPR.ote=0;if(!S.crosses||!S.crosses.len
       /* puis chaque repère vide dans la place qui reste entre eux ; sans place, il est retiré (avant : il poussait les tableaux) */
       if(O.length){let av=null;V.forEach(c=>{const g=O.filter(o=>o.a<=c.a).pop(),dr=O.find(o=>o.a>c.a);if(!av||(g&&g.a>av.a))av=g;const b0=av?av.a+dm(av,c):-lim,b1=dr?Math.min(lim,dr.a-dm(c,dr)):lim;
         if(b0>b1+1e-6)oter(c);else{poser(c,Math.max(b0,Math.min(b1,c.a)));av=c}})}})});
-  own.forEach((c,o)=>{if(o.wall!==c.wall||Math.abs(o.a-c.a)>1e-6||(o.y||1.5)!==c.y){o.wall=c.wall;o.a=c.a;o.y=c.y;ch=true}});return ch}
-function slotCommit(){S.crossN=GE.E.length;gardeDepart(slotSpread);if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur.');else if(SPR.over)pxMsg('Mur trop court : certains tableaux se touchent. Agrandissez le mur ou déplacez-en un sur un autre mur.',true);else if(SPR.ote)pxMsg(SPR.ote+' emplacement'+(SPR.ote>1?'s':'')+' vide'+(SPR.ote>1?'s':'')+' retiré'+(SPR.ote>1?'s':'')+' : pas assez de place à côté des tableaux.');buildWorks();pxFill();pxDraw()}
+  own.forEach((c,o)=>{if(o.wall!==c.wall||Math.abs(o.a-c.a)>1e-6||(o.y||1.5)!==c.y){o.wall=c.wall;o.a=c.a;o.y=c.y;if(o instanceof Bloc)c.y=o.y/* une pile garde une hauteur qui tient sur le mur */;ch=true}});return ch}
+function slotCommit(){S.crossN=GE.E.length;gardeDepart(slotSpread);if(works.some(k=>k.pile)){const d=[SPR.moved,SPR.over,SPR.ote];winRelocate();slotAdopt();[SPR.moved,SPR.over,SPR.ote]=d}if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur.');else if(SPR.over)pxMsg('Mur trop court : certains tableaux se touchent. Agrandissez le mur ou déplacez-en un sur un autre mur.',true);else if(SPR.ote)pxMsg(SPR.ote+' emplacement'+(SPR.ote>1?'s':'')+' vide'+(SPR.ote>1?'s':'')+' retiré'+(SPR.ote>1?'s':'')+' : pas assez de place à côté des tableaux.');buildWorks();pxFill();pxDraw()}
 function slotAdd(wall,a,y){xmat();const e=GE.E[wall];if(!e)return null;const lim=Math.max(0,e.len/2-.4),c={wall,a:rd2(Math.max(-lim,Math.min(lim,a))),y:y||1.5};S.crosses.push(c);PX.ss=[{...c}];PX.sw=wall;slotCommit();return c}
 function slotDel(list){if(!list.length)return;pxSnap();xmat();S.crosses=S.crosses.filter(c=>!list.some(s=>skm(s,c)));PX.ss=[];slotCommit();pxMsg('Emplacement supprimé : les autres sont renumérotés.')}
 /* le repère donné (issu de slotsNow) devient le n° 1 */
@@ -128,10 +130,10 @@ function slotApplyWall(wl,G){const old=slotsNow(),os=old.filter(s=>s.wall===wl).
   S.crosses=S.crosses.filter(c=>c.wall!==wl);slotRows(wl,G).forEach(a=>S.crosses.push({wall:wl,a,y:y0}));S.crossN=GE.E.length;
   const nw=slotsNow().filter(s=>s.wall===wl).sort((p,q)=>p.n-q.n);ws.forEach((w,i)=>{if(w&&nw[i]){w.wall=wl;w.a=nw[i].a;w.y=nw[i].y}})}
 function slotApply(all){const G=slotG();pxSnap();S.slotGap=G;if(all)slotReorg();else{if(PX.sw===undefined||PX.sw<0){pxMsg('Cliquez d’abord un emplacement (ou un mur avec l’outil Emplacement).',true);return}slotApplyWall(PX.sw,G);PX.ss=[];slotCommit();pxMsg('Mur '+(PX.sw+1)+' : '+slotsNow().filter(s=>s.wall===PX.sw).length+' emplacements, espacés de '+fmN(G)+' m.')}}
-function slotReorg(){const old=slotsNow(),asg=works.map(w=>{const s=old.find(q=>slotMatch(q,w));return s?s.n:0});S.crosses=null;S.crossN=undefined;const nw=slotsNow();
-  works.forEach((w,i)=>{if(asg[i]){const s=nw.find(q=>q.n===asg[i]);if(s){w.wall=s.wall;w.a=s.a;w.y=s.y}}});PX.ss=[];
+function slotReorg(){const old=slotsNow(),T=blocs(),asg=T.map(w=>{const s=old.find(q=>slotMatch(q,w));return s?s.n:0});S.crosses=null;S.crossN=undefined;const nw=slotsNow();
+  T.forEach((w,i)=>{if(asg[i]){const s=nw.find(q=>q.n===asg[i]);if(s){w.wall=s.wall;w.a=s.a;w.y=s.y}}});PX.ss=[];
   /* espacement plus petit que les tableaux : on les écarte et on les garde sur leur mur tout de suite (avant : ils se chevauchaient ou dépassaient du mur jusqu'à la réouverture du projet) */
-  if(works.some(w=>w.wall>=0&&(hits(w,w.wall,w.a,w.y||1.5)||Math.abs(w.a)+hx(w).w>GE.E[w.wall].len/2)))xmat();
+  if(blocs().some(w=>w.wall>=0&&(hits(w,w.wall,w.a,w.y||1.5)||Math.abs(w.a)+hx(w).w>GE.E[w.wall].len/2)))xmat();
   slotCommit();pxMsg('Emplacements réorganisés automatiquement ('+slotsNow().length+', espacement '+fmN(slotG())+' m) ; les tableaux gardent leur numéro.')}
 function slotSpaceSel(){const L=PX.ss.slice();if(L.length<2){pxMsg('Sélectionnez au moins 2 emplacements du même mur (Maj + clic).',true);return}const wl=L[0].wall;if(L.some(s=>s.wall!==wl)){pxMsg('Les emplacements doivent être sur le même mur.',true);return}
   const G=slotG();pxSnap();xmat();const cs=L.map(s=>({s,c:S.crosses.find(c=>skm(s,c)),m:slotMatches(s)})).filter(o=>o.c).sort((p,q)=>p.c.a-q.c.a),mean=cs.reduce((t,o)=>t+o.c.a,0)/cs.length,e=GE.E[wl],lim=e.len/2-.4;

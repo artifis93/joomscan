@@ -15,7 +15,7 @@ function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(
   if(j.S)Object.assign(S,j.S);/* ancien fichier : les tirants de la halle portaient le même nom que l'image du plafond (ti) */if(S.roof&&typeof S.roof.ti==='boolean'){const {ti,...o}=S.roof;S.roof={...o,tir:ti}}
   if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
-  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
+  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});verifierPiles();blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;

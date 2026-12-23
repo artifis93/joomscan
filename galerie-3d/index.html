@@ -113,6 +113,10 @@ body.edit #vm,body.edit #vl,body.edit #hp{display:none!important}
 #ed .tabs{display:flex;gap:4px}#ed .tabs button{flex:1;padding:6px 4px;font-size:12px;border:0;border-bottom:2px solid #ccc;background:none;cursor:pointer}#ed .tabs button.on{border-color:#1a5fd6;color:#1a5fd6;font-weight:600}#ed .pn{display:grid;gap:8px}#ed .pn[hidden]{display:none}#ed .chips{display:flex;gap:4px}#ed .chips button{flex:1;padding:5px 0;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}#ed .cc{display:flex;gap:4px}#ed .cc input[type=color]{width:38px;padding:0}
 #spm{position:fixed;inset:0;background:#0008;z-index:30;display:none;align-items:center;justify-content:center}#spm.on{display:flex}#spm .bx{background:#fff;border-radius:14px;padding:22px;width:min(760px,94vw);max-height:90vh;overflow:auto}#spm h2{margin:0 0 4px;font-size:22px}#spm .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}#spm .cd{border:2px solid #e2e2e2;border-radius:10px;padding:8px;text-align:center;cursor:pointer;background:#fafafa}#spm .cd:hover{border-color:#1a5fd6}#spm canvas{width:100%;height:90px}#spm .sw{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}#spm .sw i{width:38px;height:38px;border-radius:50%;border:2px solid #ccc;cursor:pointer;display:inline-block}#spm .sw i:hover{border-color:#1a5fd6}
 
+/* onglet « Superposer » */
+#sup_o,#sup_r{display:grid;gap:9px}#sup_o[hidden],#sup_r[hidden],#sup_v[hidden]{display:none}#sup_c{width:100%;border-radius:10px;cursor:pointer}#sup_l,#sup_v{display:grid;gap:4px}#sup_v{max-height:260px;overflow:auto;border:1px solid var(--ln);border-radius:11px;padding:4px}
+#ed #sup_o .ci button{width:auto;min-height:34px;min-width:34px;padding:4px 8px;display:inline-flex}#ed #sup_o .ci button:disabled{opacity:.3}#sup_o .ci{align-items:center;grid-template-columns:44px 1fr auto;gap:8px;padding:5px 4px;cursor:pointer}#sup_o .ci img{width:44px;height:44px}#sup_o .ci span{flex-direction:row;gap:3px}#ed #sup_a button[aria-pressed=true]{background:#e6efff;border-color:var(--ac);color:var(--ac);font-weight:600}
+
 /* ===== v34 : interface d'édition ===== */
 :root{--ac:#1a5fd6;--ln:#dfe2e8;--tx:#1b1f27;--mu:#6a7080}
 svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -242,7 +246,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <script>/* v64 : classe d'appareil posée tout de suite, pour que les boutons smartphone s'affichent même si la suite du script rencontre une erreur */try{var _c=matchMedia('(pointer:coarse)').matches,_a=(new URLSearchParams(location.search).get('appareil')||'').toLowerCase(),_m={tel:'phone',telephone:'phone',smartphone:'phone',phone:'phone',tablette:'tablet',tablet:'tablet',ordi:'desktop',ordinateur:'desktop',desktop:'desktop'},_d=_m[_a]||(!_c?'desktop':(Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'phone':'tablet'));document.body.classList.add('dev-'+_d)}catch(_){console.warn('[Galerie3D]',_)}</script>
 <canvas id="c"></canvas><div id="skg"></div>
 <div id="bar"><div id="ttl"></div><button id="add">Ajouter des images…</button><button id="addv">Ajouter une vidéo…</button><input type="file" id="vf" accept="video/*" multiple hidden><input type="color" id="fcg" hidden><button id="spb">Choisir un espace</button><button id="plb">Plan 2D</button><button id="mode">Mode édition</button><button id="fs">Plein écran</button><button id="sv">Enregistrer</button><button id="op">Ouvrir</button><button id="pub">Publier sur un site</button><input type="file" id="jf" accept=".json" hidden><input type="file" id="f" accept="image/*" multiple hidden></div>
-<div id="ed" hidden><div class="tabs"><button id="tab1" class="on" type="button">Informations de base</button><button id="tab2" type="button">Affichage 3D</button></div>
+<div id="ed" hidden><div class="tabs"><button id="tab1" class="on" type="button">Informations de base</button><button id="tab2" type="button">Affichage 3D</button><button id="tab3" type="button">Superposer</button></div>
 <div id="p1" class="pn"><label>Titre<input id="e_t"></label><label>Année<input id="e_yr" type="number" step="1"></label><label>Artiste<input id="e_a"></label>
 <label>Unité<select id="e_un"><option value="1">cm</option><option value="10">mm</option><option value="0.01">m</option><option value="0.3937">pouces</option></select></label>
 <label>Hauteur<input id="e_h" type="number" min="1" step="any"></label><label>Largeur<input id="e_w" type="number" min="1" step="any"></label><label>Profondeur<input id="e_k" type="number" min="0.1" step="any"></label>
@@ -252,10 +256,13 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <label>Cadre (cm)<input id="e_f" type="number" min="0" step=".5"></label><label>Couleur du cadre<span class="cc"><input id="e_c" type="color"><input id="e_ch" maxlength="7"></span></label>
 <b>Passe-partout</b><label>Marge (cm)<input id="e_m" type="number" min="0" step=".5"></label><label>Couleur<span class="cc"><input id="e_mc" type="color" value="#f5f0e1"><input id="e_mh" maxlength="7"></span></label>
 <b>Remplacer les valeurs 3D</b><label>Transparence (%)<input id="e_tr" type="number" min="0" max="90" step="5"></label><label>Facteur d’échelle<input id="e_sc" type="number" min="0.1" max="5" step="0.1"></label><label>Non sélectionnable<input type="checkbox" id="e_np"></label></div>
+<div id="p3" class="pn" hidden><small id="sup_n">Ce tableau est dans le catalogue : accrochez-le d’abord sur un mur.</small><div id="sup_o"><canvas id="sup_c" width="572" height="380" title="Touchez un tableau pour le choisir"></canvas><small id="sup_t"></small><div id="sup_l"></div>
+<button id="sup_b" type="button"></button><div id="sup_v" hidden></div>
+<div id="sup_r"><label>Espace entre les cadres (cm)<input id="sup_g" type="number" min="5" max="100" step="1"></label><label>Hauteur du centre de la pile (cm)<input id="sup_y" type="number" step="1"></label><div id="sup_a" class="chips" role="group" aria-label="Alignement"><button type="button" data-al="g">Gauche</button><button type="button" data-al="c">Centré</button><button type="button" data-al="d">Droite</button></div><button id="sup_s" type="button">Séparer les tableaux</button></div></div></div>
 <button id="e_vr">Charger la vidéo…</button><input type="file" id="e_vf" accept="video/*" hidden><button id="e_cp">Copier les paramètres</button><button id="e_pp">Coller les paramètres</button><button id="e_pa">Coller sur toutes les œuvres</button><button id="e_u">Décrocher (retour au catalogue)</button><button id="e_d" style="background:#b3322b;color:#fff;border-color:#b3322b">Supprimer ce tableau</button></div>
 <div id="spm"><div class="bx"><h2>Choisissez un espace</h2><small>La forme de la pièce et la couleur des murs, modifiables ensuite.</small><div class="gr" id="spg"></div><b>Couleur des murs</b><div class="sw" id="sps"></div><button id="spx" type="button">Fermer</button></div></div>
 <div id="sub"><a id="lk1">← Retour à l’éditeur</a><a id="lk2">Aperçu visiteur →</a></div>
-<div id="rc2"><nav id="rtabs"><button type="button" data-rt="oeuvres" title="Œuvres"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span>Œuvres</span></button><button type="button" data-rt="murs" title="Murs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v5M15 9v5M9 14v6"/></svg><span>Murs</span></button><button type="button" data-rt="structure" title="Salle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h8v9M12 11V4"/></svg><span>Salle</span></button><button type="button" data-rt="toit" title="Toit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8M6 10v9h12v-9M10 19v-5h4v5"/></svg><span>Toit</span></button><button type="button" data-rt="mobilier" title="Mobilier"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V6a2 2 0 012-2h6a2 2 0 012 2v5M5 11h14v5H5zM7 16v4M17 16v4"/></svg><span>Mobilier</span></button><button type="button" data-rt="expo" title="Expo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Expo</span></button></nav><div id="cat"><div class="ct">Déposez une œuvre sur une croix pour l’accrocher.</div><button id="cadd" class="wide">+ Ajouter des images</button><div class="ch">Votre catalogue</div><div id="clist"></div></div>
+<div id="rc2"><nav id="rtabs"><button type="button" data-rt="oeuvres" title="Œuvres"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span>Œuvres</span></button><button type="button" data-rt="murs" title="Murs"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v5M15 9v5M9 14v6"/></svg><span>Murs</span></button><button type="button" data-rt="structure" title="Salle"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 11h8v9M12 11V4"/></svg><span>Salle</span></button><button type="button" data-rt="toit" title="Toit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12l9-8 9 8M6 10v9h12v-9M10 19v-5h4v5"/></svg><span>Toit</span></button><button type="button" data-rt="mobilier" title="Mobilier"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V6a2 2 0 012-2h6a2 2 0 012 2v5M5 11h14v5H5zM7 16v4M17 16v4"/></svg><span>Mobilier</span></button><button type="button" data-rt="expo" title="Expo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Expo</span></button></nav><div id="cat"><div class="ct">Déposez une œuvre sur une croix pour l’accrocher.</div><button id="cadd" class="wide">+ Ajouter des images</button><button id="csup" class="wide" type="button">Superposer des tableaux…</button><div class="ch">Votre catalogue</div><div id="clist"></div></div>
 <div id="sf" hidden>
 <section class="tp" data-t="murs" hidden><p class="ds">Choisissez un mur (ou tous), puis sa couleur et sa texture.</p><div class="cd2"><h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 9h18M3 14h18M9 4v5M15 9v5M9 14v6"/></svg>Murs et surfaces</h4><label>Surface<select id="sfs"></select></label><label>Nom du mur<input id="wnm"></label><label>Tous les murs<input type="checkbox" id="sfall"></label><label>Couleur<input type="color" id="sfc"></label>
 <label>Texture<select id="sft"><option value="none">Unie</option><option value="murblanc">Texture-Mur-Blanc</option><option value="whitewall">Mur blanc (procédural)</option><option value="plaster">Plâtre</option><option value="concrete">Béton</option><option value="brick">Brique</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="">Image perso</option></select></label>
@@ -747,7 +754,7 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
   winUI.fill=fill;fill()}
 setTimeout(()=>{try{winUI()}catch(e){console.warn('[Galerie3D]',e)}},0);
 /* v100 : un tableau qui chevauche une fenêtre ou un autre tableau est déplacé automatiquement vers la place libre la plus proche */
-function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;works.forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;const e=GE.E[k.wall],lim=e?e.len/2-.2-hx(k).w:-1,fa=e&&lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);mv++});if(mv)buildWorks()}
+function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;const e=GE.E[k.wall],lim=e?e.len/2-.2-hx(k).w:-1,fa=e&&lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);mv++});if(mv)buildWorks()}
 function buildRoom(){salle();etapes('salle')}
 /* v122 : fabrique un morceau de mur ou de plinthe : prisme coupé en onglet exact avec les murs voisins, texture à l'échelle sur toutes les faces */
 function prismeMur({L0,L1,R,cum,e,kh,ne,pe}){return (mat,q0,q1,y0,y1,Z0=0,Z1=.2,met=false)=>{const kOf=nb=>{const den=e.d[0]*nb.n[0]+e.d[1]*nb.n[1];if(Math.abs(den)<.05)return 0;return Math.max(-8,Math.min(8,((e.n[0]*nb.n[0]+e.n[1]*nb.n[1])-1)/den))},kA=kOf(pe),kB=kOf(ne),T=Z1,
@@ -829,7 +836,7 @@ function suivreCouleurs(av,ap){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q
   [SF,S.wn,S.weW].forEach(o=>{if(!o)return;const v={...o};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
 /* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
 function suivreMurs(av,ap){suivreCouleurs(av,ap);
-  [[works,o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
+  [[blocs(),o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
     ap.forEach((e,i)=>{if(!memeLigne(e,q))return;const t=surMur(e,x,z),c=Math.max(0,Math.abs(t)+w-e.len/2);if(!b||c<b.c-1e-6||(c<b.c+1e-6&&Math.abs(t)<Math.abs(b.t)))b={i,t,c}});
     if(!b)return;o.wall=b.i;if(b.c>1e-6){const l=Math.max(0,ap[b.i].len/2-.2-w);o.a=Math.max(-l,Math.min(l,b.t))}else if(Math.abs(b.t-o.a)>1e-6)o.a=b.t}));
   if(S.crosses)S.crossN=ap.length}
@@ -839,7 +846,7 @@ const bornerY=(y,H)=>2*H>=h?h/2:Math.max(H,Math.min(h-H,y));
 function tenirSurMurs(){const tenir=(o,L,H)=>{if(o.wall<0)return;const e=GE.E[o.wall];if(!e){o.wall=-1;return}
     if(Math.abs(o.a)+L>e.len/2+1e-6){const l=Math.max(0,e.len/2-.2-L);o.a=Math.max(-l,Math.min(l,o.a))}
     const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)};
-  works.forEach(w=>{const A=hx(w);tenir(w,A.w,A.h)});texts.forEach(t=>tenir(t,t.w/200,(t.h||0)/200))}
+  blocs().forEach(w=>{const A=hx(w);tenir(w,A.w,A.h)});texts.forEach(t=>tenir(t,t.w/200,(t.h||0)/200))}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
   room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
@@ -904,15 +911,86 @@ const shMat=c=>{const m=new BABYLON.StandardMaterial('sh',scene),t=new BABYLON.T
   m.diffuseColor=BABYLON.Color3.Black();m.emissiveColor=BABYLON.Color3.Black();m.specularColor=BABYLON.Color3.Black();m.disableLighting=true;m.alpha=.6;m.backFaceCulling=false;m.zOffset=-2;return m};
 const chSh2=(()=>{const m=shMat(softCv(256,256,76,44));m.zOffset=0;return m})(),pdSh=shMat(softCv(256,256,64,36));pdSh.alpha=.4;pdSh.metadata={keep:1};
 const sunList=()=>{const l=sunSG.getShadowMap().renderList;l.length=0;(typeof roofN!=='undefined'?roofN:[]).forEach(m=>{if(m.material&&m.material._cs&&m.isEnabled())l.push(m)});[...nodes,...chN,...bN].forEach(n=>{if(n.getTotalVertices)l.push(n);n.getChildMeshes().forEach(m=>{if(m.isVisible&&m.name!=='cs'&&m.name!=='ds')l.push(m)})})};
+/* ===== Piles : tableaux accrochés les uns au-dessus des autres =====
+   Une pile est UN SEUL BLOC pour tout ce qui place, écarte, numérote ou déplace (murs, fenêtres, emplacements, plan 2D) : un seul
+   emplacement, une seule largeur, une seule hauteur. Les tableaux ne peuvent donc ni se chevaucher ni se séparer par accident.
+   Chaque tableau de la pile porte la même fiche k.pile = {id, g : espace en cm, al : 'g' | 'c' | 'd', a, y : centre du bloc}.
+   Leur ordre est celui des hauteurs. k.wall, k.a et k.y restent justes : une ancienne version du logiciel les affiche au bon endroit. */
+class Bloc{
+  constructor(id){this.id=id;this.m=[]}
+  get P(){return this.m[0].pile}
+  /* se présente comme un tableau sans cadre, en cm */
+  get cont(){return 1}
+  get sc(){return 1}
+  get w(){return 200*Math.max(...this.m.map(k=>hx(k).w))}
+  get h(){return this.m.reduce((t,k)=>t+200*hx(k).h,0)+this.P.g*(this.m.length-1)}
+  get wall(){return this.m[0].wall}
+  set wall(v){this.m.forEach(k=>k.wall=v)}
+  get a(){return this.P.a}
+  set a(v){this.P.a=v;this.ranger()}
+  get y(){return this.P.y}
+  set y(v){this.P.y=v;this.ranger()}
+  /* place chaque tableau d'après le centre du bloc, de haut en bas */
+  ranger(){const P=this.P,W=this.w/200,H=this.h/200;P.y=bornerY(P.y,H);let t=P.y+H;
+    this.m.forEach(k=>{const A=hx(k),d=W-A.w;k.y=t-A.h;k.a=P.a+(P.al==='g'?d:P.al==='d'?-d:0);t-=2*A.h+P.g/100})}
+  /* encombrement du bloc si le tableau q.id avait les dimensions de q */
+  si(q){const o=this.m.map(k=>k.id===q.id?q:k),h=o.reduce((t,k)=>t+200*hx(k).h,0)+this.P.g*(o.length-1);return {a:this.P.a,y:bornerY(this.P.y,h/200),w:200*Math.max(...o.map(k=>hx(k).w)),h,cont:1}}}
+const BLOCS=new Map();
+/* ce qui occupe les murs : les tableaux seuls et les piles (toujours le même objet pour une même pile) */
+function blocs(){if(!works.some(k=>k.pile))return works;const R=[],vus=new Set();
+  works.forEach(k=>{if(!k.pile){R.push(k);return}const id=k.pile.id;let b=BLOCS.get(id);if(!b)BLOCS.set(id,b=new Bloc(id));if(!vus.has(b)){vus.add(b);b.m=[];R.push(b)}b.m.push(k)});
+  vus.forEach(b=>{b.m.sort((p,q)=>q.y-p.y);const P=b.P;b.m.forEach(k=>k.pile=P)});return R}
+/* le bloc d'un tableau : lui-même s'il est seul */
+function bloc(k){if(!k||!k.pile)return k;let b=BLOCS.get(k.pile.id);if(!b||!b.m.includes(k)||b.P!==k.pile){blocs();b=BLOCS.get(k.pile.id)}return b}
+/* fichier ouvert : une fiche de pile abîmée est retirée, le tableau reste où il est */
+function verifierPiles(){works.forEach(k=>{const P=k.pile;if(P===undefined)return;
+  if(!P||typeof P.id!=='string'||k.wall<0||![P.a,P.y,k.a,k.y].every(Number.isFinite)){delete k.pile;return}
+  P.g=Math.max(5,Math.min(100,+P.g||10));if(!['g','c','d'].includes(P.al))P.al='c'})}
+/* avant chaque construction : un tableau décroché quitte sa pile, les autres se resserrent ; si le mur est devenu trop bas, ceux du bas
+   en sortent ; une pile d'un seul tableau n'en est plus une */
+function tenirPiles(){works.forEach(k=>{if(k.pile&&k.wall<0)delete k.pile});const sortis=[];
+  blocs().forEach(b=>{if(!(b instanceof Bloc))return;const saisie=RT0&&b.m.includes(RT0.k);/* taille en cours de frappe : on attend la valeur finale (ajusterTaille) */
+    while(!saisie&&b.h/100>h+1e-6&&b.m.length>1){const k=b.m.pop();delete k.pile;k.wall=-1;sortis.push(k)}
+    b.wall=b.wall;b.ranger();if(b.m.length<2)b.m.forEach(k=>delete k.pile)});
+  if(sortis.length){sortis.forEach(placeFree);notify('Mur trop bas pour toute la pile : '+(sortis.length>1?sortis.length+' tableaux en sont sortis.':'un tableau en est sorti.'))}}
+/* emplacements vides cachés par une pile */
+const oterReperes=(b,c)=>{if(b instanceof Bloc&&S.crosses){const A=hx(b);S.crosses=S.crosses.filter(z=>z===c||z.wall!==b.wall||Math.abs(z.a-b.a)>=A.w+.25||Math.abs((z.y||1.5)-b.y)>=A.h+.35||blocs().some(k=>k!==b&&k.wall>=0&&slotMatch(z,k)))}};
+const metres=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' m';
+/* fait un changement f sur la pile de k ; les voisins s'écartent. S'il n'y a pas la place : tout est remis comme avant, avec la raison. Rend true si c'est fait */
+function changerPile(k,f){const av=works.map(w=>[w,w.wall,w.a,w.y,w.pile&&{...w.pile}]),cr=JSON.stringify(S.crosses||null),cn=S.crossN;
+  dxBind(bloc(k));const c=DX.c;f();blocs();const B=bloc(k);let msg='';
+  if(B.h/200*2>h+1e-6)msg='Pile trop haute : '+metres(B.h/100)+' pour un mur de '+metres(h)+'. Retirez un tableau, réduisez-en un ou montez les murs.';
+  else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=GE.E[B.wall],lim=e.len/2-.2-hx(B).w;
+    if(!e.circ&&lim<0)msg='Ce mur est trop court pour cette pile.';
+    else{if(!e.circ&&Math.abs(B.a)>lim)B.a=Math.max(-lim,Math.min(lim,B.a));
+      const R=voisinsEcartes(B,{a:B.a,y:B.y,w:B.w,h:B.h,cont:1});
+      if(R)R.forEach(([o,a])=>{dxBind(o);o.a=a;dxDrop()});
+      else{const a=freeA(B,B.wall,B.a,B.y,lim);if(a===null)msg='Pas assez de place sur ce mur : écartez un tableau ou une fenêtre, puis recommencez.';else B.a=a}}}
+  if(msg){av.forEach(([w,wall,a,y,p])=>{w.wall=wall;w.a=a;w.y=y;if(p)w.pile=p;else delete w.pile});blocs();S.crosses=JSON.parse(cr);S.crossN=cn;DX.w=DX.c=null;notify(msg)}
+  else{DX.w=B;DX.c=c;dxDrop();oterReperes(B,c)}
+  buildWorks();syncPanel();return !msg}
+/* pose le tableau o sous la pile de k (la pile naît avec le deuxième tableau) */
+function empiler(k,o){if(!k||k.wall<0||k===o||(k.pile&&o.pile&&k.pile.id===o.pile.id))return false;
+  return changerPile(k,()=>{const P=k.pile||(k.pile={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),g:10,al:'c',a:k.a,y:k.y||1.5}),B=bloc(k);
+    o.wall=B.wall;o.y=Math.min(...B.m.map(w=>w.y))-1;o.pile=P;blocs();
+    /* juste un peu trop haut : l'espace est réduit, sans descendre sous 5 cm */
+    const n=B.m.length-1,trop=B.h-h*100;if(trop>0&&P.g-trop/n>=5)P.g=Math.floor((P.g-trop/n)*10)/10})}
+/* échange un tableau avec celui du dessus (s = -1) ou du dessous (s = 1) */
+function echanger(k,s){const m=bloc(k).m,i=m?m.indexOf(k):-1,o=i<0?null:m[i+s];if(!o)return;changerPile(k,()=>{const y=k.y;k.y=o.y;o.y=y})}
+/* des tableaux quittent leur pile et vont à côté, sur le même mur si possible */
+function sortirDePile(L){const B=bloc(L[0]);if(!(B instanceof Bloc))return;const {wall,a,y}=B;L.forEach(k=>{delete k.pile;k.wall=-1});tenirPiles();
+  const e=GE.E[wall];L.forEach(k=>{const A=hx(k),lim=e.len/2-.2-A.w,yk=bornerY(y,A.h),fa=e.circ||lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);if(fa===null)placeFree(k);else{k.wall=wall;k.a=fa;k.y=yk}});
+  buildWorks();syncPanel()}
 const SL=()=>{let o=[];const G=Math.max(.3,Math.min(10,+S.slotGap||4));if(S.crosses&&S.crosses.length&&(!S.crosses.some(c=>GE.E[c.wall]&&Math.abs(c.a)<=GE.E[c.wall].len/2)||(S.crossN!==undefined&&S.crossN!==GE.E.length)))S.crosses=null;
   if(S.crosses)S.crosses.forEach(c=>{if(GE.E[c.wall])o.push({wall:c.wall,a:c.a,y:c.y||1.5})});
   else GE.E.forEach((e,i)=>{if(i===GE.gapI-1){const f=e.len>=2.4?e.len/2-1.2:0,c=e.len>=2.4?Math.max(1,Math.floor((e.len-1.8)/G)+1):1;for(let k=0;k<c;k++)o.push({wall:i,a:f-G*k,y:1.5});return}const c=(S.solid||!e.ol)&&e.len<1.2?0:Math.max(1,Math.floor(e.len/G));for(let k=0;k<c;k++)o.push({wall:i,a:(k-(c-1)/2)*G,y:1.5})});
   o.sort((p,q)=>q.wall-p.wall||q.a-p.a||q.y-p.y);const N=o.length;let ao=0;if(GE.gapI>=0){const j=o.findIndex(q=>q.wall<=GE.gapI-1);ao=j<0?0:j}SL.ao=ao;const off=N?((((S.off||ao))%N)+N)%N:0;o.forEach((q,i)=>q.n=((i-off+N)%N)+1);return o.sort((p,q)=>p.n-q.n)};
-const slotMatch=(q,w)=>w.wall===q.wall&&Math.abs(w.a-q.a)<.9&&Math.abs((w.y||1.5)-q.y)<.4;
+/* une pile occupe l'emplacement qui se trouve derrière elle, quelle que soit sa hauteur */
+const slotMatch=(q,w)=>{const b=bloc(w);return b.wall===q.wall&&Math.abs(b.a-q.a)<.9&&Math.abs((b.y||1.5)-q.y)<(b instanceof Bloc?Math.max(.4,hx(b).h):.4)};
 const xmat=()=>{if(!S.crosses)S.crosses=SL().map(q=>({wall:q.wall,a:q.a,y:q.y}));S.crossN=GE.E.length};
 /* v71 : chaque tableau accroché a un numéro d'ordre (= ordre de la visite). Par défaut il suit l'ordre de gauche à droite vu depuis la salle, en partant de la croix n° 1 */
 const ON=w=>works.filter(k=>k.wall>=0).indexOf(w)+1;
-function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>q.wall-p.wall||q.a-p.a||(q.y||1.5)-(p.y||1.5);let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
+function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>{const P=bloc(p),Q=bloc(q);return P===Q?q.y-p.y||0:Q.wall-P.wall||Q.a-P.a||(Q.y||1.5)-(P.y||1.5)};let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
   const arr=(q1?[{_m:1,wall:q1.wall,a:q1.a+.9,y:99}]:[]).concat(H).sort(cmp),m=arr.findIndex(o=>o._m),seq=m<0?arr:arr.slice(m+1).concat(arr.slice(0,m));
   works=seq.concat(works.filter(k=>k.wall<0))}
 /* v75 : anti-chevauchement : deux tableaux d'un même mur gardent toujours au moins 5 cm entre leurs cadres */
@@ -921,24 +999,24 @@ const GAP=.05;
 const winR=wi=>((typeof GE!=='undefined'&&GE&&GE.WIN)||[]).filter(o=>o.wall===wi);
 function winHit(wi,a,y,A){const o=winR(wi).find(o=>Math.abs(o.a-a)<A.w+o.hw+GAP-1e-6&&Math.abs(o.y-y)<A.h+o.hh+GAP-1e-6);return o?{wall:wi,a:o.a,y:o.y,w:o.hw*200,h:o.hh*200,cont:1,sc:1,_win:1}:null}
 function hx(k){const s=k.sc||1,fr=k.cont?0:2*((k.m||0)+(k.f||0));return {w:(k.w+fr)/200*s,h:(k.h+fr)/200*s}}
-function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return works.find(o=>{if(o===k||o.wall!==wi)return false;const B=hx(o);return Math.abs(o.a-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})||winHit(wi,a,y,A)}
-function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];works.forEach(o=>{if(o===k||o.wall!==wi)return;const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(o.a-A.w-B.w-GAP-1e-4,o.a+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
+function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return blocs().find(o=>{if(o===k||o.wall!==wi)return false;const B=hx(o);return Math.abs(o.a-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})||winHit(wi,a,y,A)}
+function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];blocs().forEach(o=>{if(o===k||o.wall!==wi)return;const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(o.a-A.w-B.w-GAP-1e-4,o.a+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
   c.sort((p,q)=>Math.abs(p-a)-Math.abs(q-a));for(const x of c)if(Math.abs(x)<=lim&&!hits(k,wi,x,y))return x;return null}
 /* Un tableau change de taille ou de hauteur : il reste en place, ce sont ses voisins qui s'écartent le long du mur, juste assez pour garder 5 cm.
    voisinsEcartes rend la liste [voisin, nouvelle position] pour les dimensions q du tableau k, ou null si la place manque (bout du mur, fenêtre) */
 function voisinsEcartes(k,q){const e=GE.E[k.wall],Q=hx(q),yo=o=>o.y||1.5,poses=winR(k.wall).map(o=>({a:o.a,y:o.y,A:{w:o.hw,h:o.hh}})),R=[];
   const gene=(a,y,A)=>poses.find(b=>Math.abs(b.a-a)<A.w+b.A.w+GAP-1e-6&&Math.abs(b.y-y)<A.h+b.A.h+GAP-1e-6);
   if(gene(q.a,yo(q),Q))return null;poses.push({a:q.a,y:yo(q),A:Q});
-  const L=works.filter(o=>o!==k&&o.wall===k.wall).sort((o,p)=>Math.abs(o.a-q.a)-Math.abs(p.a-q.a));
+  const L=blocs().filter(o=>o!==k&&o.wall===k.wall).sort((o,p)=>Math.abs(o.a-q.a)-Math.abs(p.a-q.a));
   for(const s of [1,-1])for(const o of L){if((o.a>=q.a?1:-1)!==s)continue;const A=hx(o);let a=o.a,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
     if(a!==o.a){if(s*a>e.len/2-.2-A.w)return null;R.push([o,a])}poses.push({a,y:yo(o),A})}
   return R}
 const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['hauteur du centre limitée à',.01]},
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
-function ajusterTaille(k,av){const e=GE.E[k.wall],ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]);if(k.wall<0||!e||!ch.length)return;
-  const large=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0={...k,...av},dl=large(q0),dh=haut(q0),
-   essai=d=>{const q={...k,...d};return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(k,q)};
+function ajusterTaille(k,av){const e=GE.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.si(q)/* dans une pile, c'est la pile entière qui doit tenir */,ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]&&!(p==='y'&&k.pile));if(k.wall<0||!e||!ch.length)return;
+  const large=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0=forme({...k,...av}),dl=large(q0),dh=haut(q0),
+   essai=d=>{const q=forme({...k,...d});return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(B,q)};
   let R=essai({}),msg='';
   if(!R){if(!essai(av))return;const p=ch[0],[nom,pas]=TAILLE[p];
     if(ch.length===1){const plus=k[p]>(av[p]||0),bas=plus?'floor':'ceil';let n0=Math[bas]((av[p]||0)/pas),n1=Math[plus?'ceil':'floor'](k[p]/pas),v=av[p];while(Math.abs(n1-n0)>1){const n=Math.trunc((n0+n1)/2),x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
@@ -950,14 +1028,14 @@ function ajusterTaille(k,av){const e=GE.E[k.wall],ch=Object.keys(TAILLE).filter(
   return !!msg}
 /* v75 : ajout sans limite de croix : on cherche une place libre (mur regardé d'abord, puis les autres, puis une 2e rangée) */
 function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
-  for(const y of [1.5,2.3,.9]){if(y+A.h>h-.1||y-A.h<.15)continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=e.len/2-.2-A.w;if(lim<0)continue;
+  const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>h-.1||y-A.h<.15))continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=e.len/2-.2-A.w;if(lim<0)continue;
     for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y))return {wall:wi,a:r,y}}}}return null}
-function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
+function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
 /* v71 : pendant un déplacement, la croix du tableau le suit (elle ne se détache plus) */
 const DX={w:null,c:null};
 function dxBind(w){DX.w=w;DX.c=null;if(w.wall<0)return;try{xmat();let b=null,bd=9;S.crosses.forEach(c=>{if(slotMatch(c,w)){const d=Math.abs(c.a-w.a)+Math.abs((c.y||1.5)-(w.y||1.5));if(d<bd){bd=d;b=c}}});DX.c=b}catch(e){console.warn('[Galerie3D]',e)}}
 function dxDrop(){const c=DX.c,w=DX.w;DX.w=DX.c=null;if(!c||!w||!S.crosses)return;c.wall=w.wall;c.a=w.a;c.y=w.y;
-  S.crosses=S.crosses.filter(z=>z===c||!(z.wall===c.wall&&Math.abs(z.a-c.a)<.9&&Math.abs((z.y||1.5)-c.y)<.4&&!works.some(k=>k!==w&&k.wall>=0&&slotMatch(z,k))))}
+  S.crosses=S.crosses.filter(z=>z===c||!(z.wall===c.wall&&Math.abs(z.a-c.a)<.9&&Math.abs((z.y||1.5)-c.y)<.4&&!blocs().some(k=>k!==w&&k.wall>=0&&slotMatch(z,k))));oterReperes(w,c)}
 const IM2={};function iconMat(t){return IM2[t]||(IM2[t]=(()=>{const c=cnv(64,64),x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.strokeStyle='#2a3d9c';x.lineWidth=4;x.stroke();x.fillStyle='#2a3d9c';x.font='bold 44px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t,32,34);
   const tx=new BABYLON.Texture(c.toDataURL(),scene),m=new BABYLON.StandardMaterial('ic',scene);tx.hasAlpha=true;m.diffuseTexture=tx;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.backFaceCulling=false;return m})())}
 function crossAct(a){xmat();const q=a.q,c=S.crosses.find(z=>z.wall===q.wall&&Math.abs(z.a-q.a)<1e-6&&Math.abs(z.y-q.y)<1e-6);if(!c)return;
@@ -973,7 +1051,9 @@ function numMatN(n){return NM[n]||(NM[n]=(()=>{const c=cnv(96,40),x=c.getContext
 /* v71 : l'étiquette « ✕ n » appartient au tableau : toujours présente, placée au moins 6 cm sous le cadre, et déplacée avec lui */
 var LBM=new Map();
 function lblY(w){const s=w.sc||1,hh=(w.cont?w.h/200:w.h/200+(w.m||0)/100+(w.f||0)/100)*s;return Math.max(.07,w.y-hh-.06-.0625)}
-function placeLbl(w){const m=LBM.get(w);if(!m||w.wall<0)return;const e=GE.E[w.wall%GE.E.length],[px,,pz]=pos(w.wall,w.a,1.5);m.position.set(px+e.n[0]*.03,lblY(w),pz+e.n[1]*.03);m.rotation.y=Math.atan2(-e.n[0],-e.n[1])}
+function placeLbl(w){const m=LBM.get(w);if(!m||w.wall<0)return;const e=GE.E[w.wall%GE.E.length],[px,,pz]=pos(w.wall,w.a,1.5);m.position.set(px+e.n[0]*.03,lblY(w),pz+e.n[1]*.03);
+  /* dans une pile, le dessous est pris par le tableau suivant : l'étiquette passe à droite du cadre */
+  if(w.pile&&bloc(w).m.at(-1)!==w){const d=hx(w).w+.2;m.position.set(px+e.n[0]*.03-e.d[0]*d,w.y,pz+e.n[1]*.03-e.d[1]*d)}m.rotation.y=Math.atan2(-e.n[0],-e.n[1])}
 function buildCrosses(){crossN.forEach(n=>n.dispose());crossN=[];LBM=new Map();if(mode!=='edit'||T.hide)return;const HW=works.filter(k=>k.wall>=0);
   HW.forEach((w,i)=>{const m=BABYLON.MeshBuilder.CreatePlane('xs',{width:.3,height:.125},scene);m.material=numMatN(i+1);m.metadata={work:w};LBM.set(w,m);crossN.push(m);placeLbl(w)});
   SL().forEach(q=>{if(HW.some(z=>slotMatch(q,z))||texts.some(t=>t.wall>=0&&slotMatch(q,t)))return;const w=null,e=GE.E[q.wall];let y=q.y,mat=crossMatN(''),meta={slot:q},wd=.5,hd=.69,a=q.a;
@@ -1104,7 +1184,7 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();BABYLON.VertexData.ComputeNormals(pos,idx,nm);vd.positions=pos;vd.indices=idx;vd.normals=nm;vd.applyToMesh(m);return m}
 
 function buildWorks(){accrocher();etapes('oeuvres')}
-function accrocher(){if(S.ordAuto!==false)autoOrder();
+function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
   try{Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){console.warn('[Galerie3D] vidéo',e)}delete VT[id];delete VTS[id]}})}catch(e){if(!(e instanceof ReferenceError))signale('libérer les vidéos',e)}
@@ -1244,7 +1324,7 @@ $('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value)
    En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ».
    Un champ quitté vide reprend la valeur qu'il avait (avant : 1 cm, 5 cm ou 0 selon le champ). */
 const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','e_f','e_m','pxx','pxz','pxw','pxd','et_s','et_w','et_hh','et_y','eb_w','eb_h','eb_d','eb_x','eb_z','eb_r',
-  'tb_w','tb_d','tb_h','rzl','rzh','bkd','bkh','bke','m3h','dw','dwa','sfz','hlbs','hlnp','hlcl','hlhr'],AVANT={};
+  'tb_w','tb_d','tb_h','rzl','rzh','bkd','bkh','bke','m3h','dw','dwa','sfz','hlbs','hlnp','hlcl','hlhr','sup_g'],AVANT={};
 const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id))return;if(e.type==='beforeinput'){/* juste avant la première frappe */AVANT[i.id]=AVANT[i.id]||i.value;return}
   const av=AVANT[i.id];if(e.type==='change')delete AVANT[i.id];
   const refaire=v=>{i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
@@ -1390,7 +1470,7 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   S.door=Object.assign({c:'#d2d5da'},S.door||{},{e:s.door||0,a:0,w:3});S.wh=s.hh||3;S.win=(s.win||[]).filter(w=>w[4]+w[3]<S.wh-.15).map(w=>({e:w[0],a:w[1],w:w[2],hh:w[3],y:w[4],c:'#2a2c30',f:5,li:60}));
   if(!keep)works.forEach(w=>w.wall=-1);else works.forEach(w=>{if(w.wall>=0)w.wall=0});
   try{planChanged()}catch(e){console.warn('[Galerie3D]',e)}
-  if(keep)try{works.forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){console.warn('[Galerie3D]',e)}
+  if(keep)try{blocs().forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){console.warn('[Galerie3D]',e)}
   if(s.roof)try{const r=$('rft');if(r&&[...r.options].some(o=>o.value===s.roof)){r.value=s.roof;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))}}catch(e){console.warn('[Galerie3D]',e)}
   try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(e){signale('hauteur des murs',e)}
   if(col)try{GE.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){console.warn('[Galerie3D]',e)}
@@ -1534,7 +1614,7 @@ function fillCat(){const L=$('clist');if(!L)return;L.innerHTML='';const sl=SL();
 $('cadd').onclick=()=>{pend=null;$('f').click()};
 $('c').ondragover=e=>e.preventDefault();
 $('c').ondrop=e=>{e.preventDefault();const k=works.find(w=>w.id===e.dataTransfer.getData('text/plain'));if(!k)return;
-  const r=$('c').getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),q=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(q){k.wall=q.wall;k.a=q.a;k.y=q.y;buildWorks()}};
+  const r=$('c').getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),q=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(q){delete k.pile;k.wall=q.wall;k.a=q.a;k.y=q.y;buildWorks()}};
 $('e_u').onclick=()=>{const k=works.find(w=>w.id===sel);if(!k)return;k.wall=-1;sel=null;buildWorks();syncPanel()};
 $('lk1').onclick=$('lk2').onclick=()=>$('mode').click();
 const PD={f:0,b:0,l:0,r:0};
@@ -1731,8 +1811,9 @@ function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);k._r.positio
 function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined);if(!p.hit)return;
   const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=GE.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;moved++;
   if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
-  const A=drag.slotc?{w:drag.w/200,h:0}:works.includes(drag)?hx(drag):{w:drag.w/200,h:(drag.h||0)/200},lim=Math.max(0,E.len/2-.2-A.w);a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(h-.4,y)),A.h);
-  if(drag.slotc){const c=drag.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}if(works.includes(drag)){const fa=freeA(drag,wi,a,y,lim);if(fa===null)return;a=fa}if(works.includes(drag)&&DX.w!==drag)dxBind(drag);if(DX.c&&DX.w===drag){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}drag.wall=wi;drag.a=a;drag.y=y;place(drag);placeLbl(drag);if(drag.id===sel)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(drag.id===sel)$('e_y').value=Math.round(y*100)}
+  /* un tableau d'une pile emmène la pile entière */const w=works.includes(drag)?bloc(drag):null;if(w){a+=w.a-drag.a;y+=w.y-drag.y}
+  const A=drag.slotc?{w:drag.w/200,h:0}:w?hx(w):{w:drag.w/200,h:(drag.h||0)/200},lim=Math.max(0,E.len/2-.2-A.w);a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(h-.4,y)),A.h);
+  if(drag.slotc){const c=drag.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}const o=w||drag;if(w){const fa=freeA(w,wi,a,y,lim);if(fa===null)return;a=fa}if(w&&DX.w!==w)dxBind(w);if(DX.c&&DX.w===w){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}o.wall=wi;o.a=a;o.y=y;(o.m instanceof Array?o.m:[o]).forEach(k=>{place(k);placeLbl(k)});if(drag.id===sel)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(drag.id===sel)$('e_y').value=Math.round(drag.y*100)}
 function syncPanel(){panneau();etapes('panneau')}
 function panneau(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
   $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_f').value=k.f;$('e_m').value=k.m;$('e_g').value=k.genre||'';$('e_tr').value=k.tr||0;$('e_sc').value=k.sc||1;$('e_np').checked=!!k.np;$('e_ch').value=k.fc||S.fc;$('e_mh').value=k.mc||'#f5f0e1';$('e_y').value=Math.round(k.y*100);$('e_c').value=k.fc||S.fc;$('e_mc').value=k.mc||'#f5f0e1';$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
@@ -1749,7 +1830,7 @@ $('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||(RT0
 const retailler=(k,f)=>{const av=taille(k);f(k);return ajusterTaille(k,av)};
 /* Copier / coller les paramètres d'une œuvre (sauf titre, description et lien web) ; la largeur est copiée, la hauteur suit les proportions de l'image */
 const CPK=['w','f','m','t','fc','mc','y','artist','year','medium','genre','tr','sc','np'];let CPB=null;
-const pasteTo=k=>{if(!CPB)return;CPK.forEach(p=>{if(!(p in CPB))return;if(p==='w'){const r=k.h/k.w;k.w=CPB.w;k.h=Math.round(CPB.w*r)}else k[p]=CPB[p]})};
+const pasteTo=k=>{if(!CPB)return;CPK.forEach(p=>{if(!(p in CPB))return;if(p==='w'){const r=k.h/k.w;k.w=CPB.w;k.h=Math.round(CPB.w*r)}else if(p!=='y'||!k.pile)k[p]=CPB[p]})};
 $('e_cp').onclick=()=>{const k=cur();if(!k)return;CPB={};CPK.forEach(p=>{if(k[p]!==undefined)CPB[p]=k[p]});$('e_cp').textContent='Paramètres copiés ✓';setTimeout(()=>$('e_cp').textContent='Copier les paramètres',1500)};
 $('e_pp').onclick=()=>{const k=cur();if(!k||!CPB)return;retailler(k,pasteTo);buildWorks();syncPanel()};
 $('e_pa').onclick=()=>{if(!CPB)return;const n=works.filter(k=>retailler(k,pasteTo)).length;if(n)notify('Pas assez de place sur les murs : '+(n>1?n+' tableaux gardent leurs dimensions.':'1 tableau garde ses dimensions.'));buildWorks();syncPanel()};
@@ -1758,8 +1839,6 @@ $('e_d').onclick=del;
 addEventListener('keydown',e=>{if(mode==='edit'&&sel&&(e.key==='Delete'||e.key==='Backspace')&&!inField(e)){e.preventDefault();del()}});
 /* panneau Tableau : onglets, unités, valeurs 3D */
 const UN=()=>+$('e_un').value||1,uv=(v)=>Math.round(v*UN()*100)/100;
-$('tab1').onclick=()=>{$('p1').hidden=false;$('p2').hidden=true;$('tab1').className='on';$('tab2').className=''};
-$('tab2').onclick=()=>{$('p1').hidden=true;$('p2').hidden=false;$('tab2').className='on';$('tab1').className=''};
 $('e_un').onchange=()=>syncPanel();
 document.querySelectorAll('#ed .chips button').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;retailler(k,k=>{k.f=+b.dataset.f});buildWorks();syncPanel()});
 [['e_c','e_ch','fc'],['e_mc','e_mh','mc']].forEach(([c,h,key])=>{$(h).oninput=e=>{const v=e.target.value.trim(),k=cur();if(k&&/^#[0-9a-fA-F]{6}$/.test(v)){k[key]=v;$(c).value=v;buildWorks()}};$(h).onchange=()=>{$(h).value=$(c).value};$(c).addEventListener('input',e=>{$(h).value=e.target.value})});
@@ -1769,6 +1848,40 @@ $('e_np').onchange=e=>{const k=cur();if(!k)return;k.np=e.target.checked;buildWor
 /* v71 : choisir le numéro d'ordre d'un tableau (passe en ordre manuel) ; la case remet l'ordre automatique gauche → droite */
 $('e_ord').onchange=e=>{const k=cur();if(!k||k.wall<0)return;const H=works.filter(x=>x.wall>=0),n=Math.max(1,Math.min(H.length,Math.round(+e.target.value||1)));H.splice(H.indexOf(k),1);H.splice(n-1,0,k);works=H.concat(works.filter(x=>x.wall<0));S.ordAuto=false;buildWorks();syncPanel();try{ordAfter()}catch(_){console.warn('[Galerie3D]',_)}};
 $('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{ordAfter()}catch(_){console.warn('[Galerie3D]',_)}};
+/* ===== Fiche d'un tableau, onglet « Superposer » : construire et régler une pile (piles.js) ===== */
+{const IMG=new Map();let choix=false,zones=[];
+ const image=(u,f)=>{let i=IMG.get(u);if(!i){i=new Image;i.onload=()=>dessin();i.src=u;IMG.set(u,i);if(IMG.size>200)IMG.delete(IMG.keys().next().value)}return i.complete&&i.naturalWidth?i:null};
+ const onglet=n=>[1,2,3].forEach(i=>{$('p'+i).hidden=i!==n;$('tab'+i).className=i===n?'on':''});
+ [1,2,3].forEach(i=>$('tab'+i).onclick=()=>{onglet(i);remplir()});
+ /* le mur vu de face, à l'échelle : la pile, le sol, le haut du mur et une silhouette de 1,70 m */
+ function dessin(){const k=cur(),cv=$('sup_c');if(!k||k.wall<0||$('p3').hidden)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height,m=bloc(k).m||[k],A=hx(bloc(k)),B=bloc(k),e=Math.min((H-26)/h,(W-150)/(2*A.w)),X=a=>W/2+30-(a-B.a)*e,Y=y=>H-14-y*e;
+   x.clearRect(0,0,W,H);x.fillStyle='#f3f1ec';x.fillRect(0,Y(h),W,h*e);x.fillStyle='#c9c6bf';x.fillRect(0,Y(0),W,4);x.fillRect(0,Y(h)-3,W,3);
+   x.fillStyle='#b9bdc8';const s=1.7*e,sx0=46;x.beginPath();x.arc(sx0,Y(1.7)+s*.07,s*.07,0,7);x.fill();x.beginPath();x.roundRect(sx0-s*.11,Y(1.7)+s*.16,s*.22,s*.84,s*.07);x.fill();
+   zones=m.map((w,i)=>{const d=hx(w),z=[X(w.a)-d.w*e,Y(w.y+d.h),2*d.w*e,2*d.h*e],im=image(w.img),b=w.cont?0:((w.f||0)+(w.m||0))/100*(w.sc||1)*e;x.fillStyle=w.cont?'#ddd':(w.fc||S.fc);x.fillRect(...z);
+     if(im)x.drawImage(im,z[0]+b,z[1]+b,z[2]-2*b,z[3]-2*b);if(w===k){x.strokeStyle='#1a5fd6';x.lineWidth=5;x.strokeRect(z[0]-3,z[1]-3,z[2]+6,z[3]+6)}
+     x.fillStyle='#1a5fd6';x.beginPath();x.arc(z[0]-20,z[1]+z[3]/2,14,0,7);x.fill();x.fillStyle='#fff';x.font='600 17px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,z[0]-20,z[1]+z[3]/2+1);return [w,...z]})}
+ $('sup_c').onclick=e=>{const c=$('sup_c'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height,z=zones.find(z=>x>=z[1]&&x<=z[1]+z[3]&&y>=z[2]&&y<=z[2]+z[4]);if(z)select(z[0])};
+ const vignette=(w,t,bt)=>'<div class="ci'+(w.id===sel?' on':'')+'" data-id="'+esc(w.id)+'"><img src="'+esc(w.img)+'" alt=""><div><b>'+esc(w.title||'Sans titre')+'</b><br><small>'+t+'</small></div><span>'+bt+'</span></div>';
+ function remplir(){const k=cur();if(!k||mode!=='edit'||$('p3').hidden)return;const seul=k.wall<0,B=bloc(k),m=B.m||[k],pile=m.length>1;
+   $('sup_n').hidden=!seul;$('sup_o').hidden=seul;$('e_y').disabled=!!k.pile;if(seul)return;
+   $('sup_l').innerHTML=m.map((w,i)=>vignette(w,'Centre à '+Math.round(w.y*100)+' cm du sol',pile?'<button data-s="-1" title="Monter" aria-label="Monter"'+(i?'':' disabled')+'>▲</button><button data-s="1" title="Descendre" aria-label="Descendre"'+(i<m.length-1?'':' disabled')+'>▼</button><button data-s="0" title="Sortir de la pile" aria-label="Sortir de la pile">✕</button>':'')).join('');
+   $('sup_t').textContent=pile?'Hauteur totale '+metres(B.h/100)+' · encore '+metres(Math.max(0,h-B.h/100))+' libres sur le mur':'Ajoutez un tableau : il se place sous celui-ci, et les deux restent ensemble.';
+   $('sup_r').hidden=!pile;if(pile){$('sup_g').value=B.P.g;$('sup_y').value=Math.round(B.y*100);document.querySelectorAll('#sup_a button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.al===B.P.al))}
+   const L=works.filter(w=>!m.includes(w)).sort((p,q)=>(p.wall>=0)-(q.wall>=0));$('sup_b').innerHTML=choix?'Terminé':'＋ Ajouter un tableau';$('sup_v').hidden=!choix;
+   if(choix)$('sup_v').innerHTML=L.map(w=>vignette(w,w.wall<0?'Dans le catalogue':w.pile?'Dans une autre pile':'Accroché, n° '+ON(w),'<button data-s="+">Ajouter</button>')).join('')||'<small>Aucun autre tableau : ajoutez d’abord des images.</small>';
+   dessin()}
+ const visé=e=>{const b=e.target.closest('button'),r=e.target.closest('.ci');return [r&&works.find(w=>w.id===r.dataset.id),b&&b.dataset.s]};
+ $('sup_l').onclick=e=>{const [w,s]=visé(e);if(!w)return;if(s===undefined||s===null)select(w);else if(s==='0')sortirDePile([w]);else echanger(w,+s)};
+ $('sup_v').onclick=e=>{const [w,s]=visé(e);if(w&&s)empiler(cur(),w)};
+ $('sup_b').onclick=()=>{choix=!choix;remplir()};
+ const regler=(k,f)=>{if(k&&k.pile)changerPile(k,()=>f(k.pile))};
+ $('sup_g').onchange=e=>{const v=num(e.target.value);regler(cur(),P=>{if(v>=0)P.g=Math.max(5,Math.min(100,v))})};
+ $('sup_y').onchange=e=>{const v=num(e.target.value);regler(cur(),P=>{if(v>0)P.y=v/100})};
+ $('sup_a').onclick=e=>{const b=e.target.closest('button');if(b)regler(cur(),P=>{P.al=b.dataset.al})};
+ $('sup_s').onclick=()=>{const k=cur();if(k&&k.pile)sortirDePile(bloc(k).m.slice(1))};
+ /* bouton du catalogue : ouvre l'onglet sur le tableau choisi, sinon sur le premier accroché */
+ $('csup').onclick=()=>{const k=cur(),q=k&&k.wall>=0?k:works.find(w=>w.wall>=0);if(!q){notify('Accrochez d’abord un tableau : les autres se placeront dessous.');return}onglet(3);choix=true;select(q)};
+ APRES.panneau.push(remplir);APRES.panneau.push(()=>{const k=cur();if(k)$('e_y').disabled=!!k.pile})}
 /* Choisir un espace */
 {const arc=(n,a0,a1,r)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*r,Math.sin(a)*r]});
  const SP=[['Rectangle',null],['Carrée',[[-4,-4],[4,-4],[4,4],[-4,4]]],['Ronde',arc(36,0,2*Math.PI,6).slice(0,36)],['Demi-ronde',arc(18,0,Math.PI,6)],
@@ -1812,7 +1925,7 @@ function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(
   if(j.S)Object.assign(S,j.S);/* ancien fichier : les tirants de la halle portaient le même nom que l'image du plafond (ti) */if(S.roof&&typeof S.roof.ti==='boolean'){const {ti,...o}=S.roof;S.roof={...o,tir:ti}}
   if(j.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,j.SF)}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
-  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
+  [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});verifierPiles();blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6',...b}));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;
@@ -1876,7 +1989,7 @@ return {area,bool,run,orient}})();
 
 /* ===== Plan 2D (v66+) : éditeur façon Illustrator (outils, règles, repères, calques, alignement, Pathfinder) ===== */
 const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.t==='poly'?q.P.length+(q.base&&GE&&GE.gapI>=0?1:0):PT[q.t||'rect'];
-const wallHolders=()=>[...works,...texts,...(S.crosses||[])];
+const wallHolders=()=>[...blocs(),...texts,...(S.crosses||[])];
 /* Indices d'arêtes de la forme de base : l'ouverture coupe une arête en deux (A1 / A2) */
 const baseK=(j,di,gp)=>!gp||j<di?{k:j,pt:0}:j===di?{k:di,pt:0}:j===di+1?{k:di,pt:1}:{k:j-1,pt:0},baseE=(k,pt,di,gp)=>!gp?k:(k<di?k:k===di?di+pt:k+1);
 /* déplacer l'ouverture : murs notés avant (null si la pièce n'a pas de forme de base), puis tout suit */
@@ -1884,7 +1997,7 @@ const doorBegin=()=>S.rects&&S.rects[0]&&S.rects[0].base?aretes().E:null;
 function doorEnd(av){if(!av)return;suivreMurs(av,aretes().E);pxApply()}
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
 /* l'historique du plan (Annuler / Rétablir) est tenu par _PXH (plus bas) : plus de pile séparée ; pxSnap reste comme point d'appel */
-const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{};
+const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:works.map(w=>[w.wall,w.a,w.y,w.id,w.pile||null]),t:texts.map(t=>[t.wall,t.a,t.y]),m:chairs.map(({_n,...c})=>c)}),pxSnap=()=>{};
 const PX={v:{x:0,z:0,ps:40},sel:null,ms:[],mode:null,st:null,dirty:0,tool:'sel',grid:true,mag:true,rul:true,space:false,mx:0,mz:0,mi:false,open:true,la:'sh',
   lv:{gd:1,sl:1,sh:1,or:1,mb:1},lk:{gd:0,sl:0,sh:0,im:0,or:1,mb:0},hv:null,ss:[],sw:-1},pxc=$('plxc'),pxx=pxc.getContext('2d');
 const RUL=22,rd2=v=>Math.round(v*100)/100,fmN=v=>(Math.round(v*100)/100).toString().replace('.',','),
@@ -1944,8 +2057,10 @@ function pxRulers(c,W,H){const {major,minor}=rulerSteps();c.save();c.fillStyle='
   if(PX.mi){c.strokeStyle='#e03131';c.beginPath();c.moveTo(sx(PX.mx)+.5,0);c.lineTo(sx(PX.mx)+.5,RUL);c.moveTo(0,sz(PX.mz)+.5);c.lineTo(RUL,sz(PX.mz)+.5);c.stroke()}c.restore()}
 /* ---- Emplacements des tableaux (croix de la 3D) : toujours numérotés ---- */
 const slotsNow=()=>{try{return SL()}catch(_){return []}},skm=(s,z)=>z.wall===s.wall&&Math.abs(z.a-s.a)<1e-6&&Math.abs(z.y-s.y)<1e-6,
-  slotMatches=s=>({w:works.filter(w=>w.wall>=0&&slotMatch(s,w)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
+  slotMatches=s=>({w:blocs().filter(w=>w.wall>=0&&slotMatch(s,w)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
 function slotPts(s,wd){const e=GE.E[s.wall];if(!e)return null;const h=(wd||100)/200,o=4/PX.v.ps,f=t=>{t=Math.max(-e.len/2,Math.min(e.len/2,t));return [e.m[0]+e.d[0]*t+e.n[0]*o,e.m[1]+e.d[1]*t+e.n[1]*o]};return {e,p0:f(s.a-h),p1:f(s.a+h),c:f(s.a)}}
+/* numéro écrit sur le plan : « 3 », ou « 3–5 » pour une pile */
+const numeros=w=>{if(!(w instanceof Bloc))return ON(w);const n=w.m.map(ON),t=Math.min(...n)+'–'+Math.max(...n);return t.length<4?t:Math.min(...n)+'+'};
 function pxSlots(c){if(!GE||!GE.E)return;const all=slotsNow(),used=new Set(),ln=(g,col,lw,dash)=>{c.lineCap='butt';c.setLineDash(dash||[]);c.strokeStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(sx(g.p0[0]),sz(g.p0[1]));c.lineTo(sx(g.p1[0]),sz(g.p1[1]));c.stroke();c.setLineDash([])};
   all.forEach(s=>{const m=slotMatches(s),w=m.w[0],t=m.t[0];m.w.forEach(x=>used.add(x));const g=slotPts(s,w?w.w:t?t.w:100);if(!g)return;const sel=PX.ss.some(z=>skm(s,z)),col=w?'#ff6a00':t?'#12a37f':'#7b8499';
     if(sel){ln(g,'#e03131',22);/* v80 : emplacement repéré : contour rouge épais + flèche rouge venant de la salle */
@@ -1954,9 +2069,9 @@ function pxSlots(c){if(!GE||!GE.E)return;const all=slotsNow(),used=new Set(),ln=
       c.strokeStyle='#e03131';c.lineWidth=7;c.beginPath();c.moveTo(cx+nx*t1,cy+ny*t1);c.lineTo(cx+nx*(t0+18),cy+ny*(t0+18));c.stroke();
       c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+nx*26+px*15,hy+ny*26+py*15);c.lineTo(hx+nx*26-px*15,hy+ny*26-py*15);c.closePath();c.fillStyle='#e03131';c.fill();c.lineWidth=2;c.strokeStyle='#fff';c.stroke();c.restore()}ln(g,'#fff',w||t?9:7);ln(g,col,w||t?6:4,w||t?null:[7,5]);
     const X=sx(g.c[0])+g.e.n[0]*17,Y=sz(g.c[1])-g.e.n[1]*17,st=s.n===1;c.beginPath();c.arc(X,Y,10.5,0,7);c.fillStyle=col;c.fill();c.lineWidth=st?3.2:2;c.strokeStyle=st?'#16a34a':'#fff';c.stroke();
-    c.fillStyle='#fff';c.font='bold 11.5px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(w?ON(w):'',X,Y+.5);c.textBaseline='alphabetic';
+    c.fillStyle='#fff';c.font='bold 11.5px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(w?numeros(w):'',X,Y+.5);c.textBaseline='alphabetic';
     if(st){c.fillStyle='#15803d';c.font='bold 10px system-ui';c.lineWidth=3;c.strokeStyle='#fff';const ly=Y-17;c.strokeText('DÉBUT',X,ly);c.fillText('DÉBUT',X,ly)}});
-  works.forEach(w=>{if(w.wall<0||used.has(w))return;const g=slotPts({wall:w.wall,a:w.a},w.w);if(g)ln(g,'#ff6a00',6)});
+  works.forEach(w=>{if(w.wall<0||used.has(bloc(w)))return;const g=slotPts({wall:w.wall,a:w.a},w.w);if(g)ln(g,'#ff6a00',6)});
   texts.forEach(t=>{if(t.wall<0||all.some(s=>slotMatches(s).t.includes(t)))return;const g=slotPts({wall:t.wall,a:t.a},t.w);if(g)ln(g,'#12a37f',6)})}
 function slotHit(X,Y){let best=null,bd=14;slotsNow().forEach(s=>{const w=slotMatches(s).w[0],g=slotPts(s,w?w.w:100);if(!g)return;const a=[sx(g.p0[0]),sz(g.p0[1])],b=[sx(g.p1[0]),sz(g.p1[1])],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((X-a[0])*dx+(Y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(X-a[0]-t*dx,Y-a[1]-t*dy),
       pc=[sx(g.c[0])+g.e.n[0]*17,sz(g.c[1])-g.e.n[1]*17],dd=Math.min(d,Math.hypot(X-pc[0],Y-pc[1])-5);if(dd<bd){bd=dd;best=s}});return best}
@@ -1965,14 +2080,14 @@ function wallAt(X,Y,maxPx){if(!GE||!GE.E)return null;const gx=wx(X),gz=wz(Y);let
    Les repères trop proches sont écartés (ou répartis également si le mur est trop court) et les tableaux / affiches suivent leur repère. */
 const SPR={over:0};
 function slotSpread(){SPR.over=SPR.moved=SPR.ote=0;if(!S.crosses||!S.crosses.length)return false;const cs=S.crosses,own=new Map();
-  const used=new Set();[...works.filter(k=>k.wall>=0),...texts.filter(t=>t.wall>=0)].forEach(o=>{let b=null,bd=9;cs.forEach(c=>{if(!used.has(c)&&slotMatch(c,o)){const d=Math.abs(c.a-o.a)+Math.abs((c.y||1.5)-(o.y||1.5));if(d<bd){bd=d;b=c}}});if(b){own.set(o,b);used.add(b)}});
+  const used=new Set();[...blocs().filter(k=>k.wall>=0),...texts.filter(t=>t.wall>=0)].forEach(o=>{let b=null,bd=9;cs.forEach(c=>{if(!used.has(c)&&slotMatch(c,o)){const d=Math.abs(c.a-o.a)+Math.abs((c.y||1.5)-(o.y||1.5));if(d<bd){bd=d;b=c}}});if(b){own.set(o,b);used.add(b)}});
   /* œuvre d'un repère, demi-largeur et demi-hauteur réelles (cadre, marge et échelle compris) */
-  const occ=c=>{for(const [o,v] of own)if(v===c)return o;return null},dim=c=>{const o=occ(c);return !o?{w:.3,h:0}:works.includes(o)?hx(o):{w:(+o.w||60)/200,h:(+o.h||20)/200}};let ch=false;
+  const occ=c=>{for(const [o,v] of own)if(v===c)return o;return null},dim=c=>{const o=occ(c);return !o?{w:.3,h:0}:texts.includes(o)?{w:(+o.w||60)/200,h:(+o.h||20)/200}:hx(o)};let ch=false;
   /* deux tableaux : 5 cm entre les cadres, comme dans la salle, et rien s'ils sont l'un au-dessus de l'autre ; avec un repère vide : de quoi y accrocher un tableau de 60 cm */
   const dm=(a,b)=>{const A=dim(a),B=dim(b);return occ(a)&&occ(b)?(Math.abs(a.y-b.y)>=A.h+B.h?0:A.w+B.w+.05):Math.max(.5,Math.max(.3,A.w)+Math.max(.3,B.w)+.08)};
   const poser=(c,a)=>{if(Math.abs(a-c.a)>1e-6){c.a=rd2(a);ch=true}},oter=c=>{cs.splice(cs.indexOf(c),1);ch=true;SPR.ote++};
   const byW={};cs.forEach(c=>{(byW[c.wall]=byW[c.wall]||[]).push(c)});
-  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),lm=c=>occ(c)?Math.max(0,e.len/2-dim(c).w):lim,rows=[];
+  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),lm=c=>occ(c)?Math.max(0,Math.floor((e.len/2-dim(c).w)*100+1e-6)/100):lim,rows=[];
     byW[wk].slice().sort((p,q)=>(p.y||1.5)-(q.y||1.5)).forEach(c=>{const r=rows.find(r=>Math.abs(r[0].y-c.y)<.4);r?r.push(c):rows.push([c])});
     rows.forEach(R=>{R.sort((p,q)=>p.a-q.a);const O=R.filter(occ),V=R.filter(c=>!occ(c)),court=L=>L.length>1&&L.reduce((t,c,i)=>t+(i?dm(L[i-1],c):0),0)>lm(L[0])+lm(L[L.length-1])+1e-6,loin=L=>L.reduce((k,c,i)=>Math.abs(c.a)>=Math.abs(L[k].a)?i:k,0);
       /* mur trop court : les tableaux en trop vont sur un repère libre d'un autre mur */
@@ -1987,8 +2102,8 @@ function slotSpread(){SPR.over=SPR.moved=SPR.ote=0;if(!S.crosses||!S.crosses.len
       /* puis chaque repère vide dans la place qui reste entre eux ; sans place, il est retiré (avant : il poussait les tableaux) */
       if(O.length){let av=null;V.forEach(c=>{const g=O.filter(o=>o.a<=c.a).pop(),dr=O.find(o=>o.a>c.a);if(!av||(g&&g.a>av.a))av=g;const b0=av?av.a+dm(av,c):-lim,b1=dr?Math.min(lim,dr.a-dm(c,dr)):lim;
         if(b0>b1+1e-6)oter(c);else{poser(c,Math.max(b0,Math.min(b1,c.a)));av=c}})}})});
-  own.forEach((c,o)=>{if(o.wall!==c.wall||Math.abs(o.a-c.a)>1e-6||(o.y||1.5)!==c.y){o.wall=c.wall;o.a=c.a;o.y=c.y;ch=true}});return ch}
-function slotCommit(){S.crossN=GE.E.length;gardeDepart(slotSpread);if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur.');else if(SPR.over)pxMsg('Mur trop court : certains tableaux se touchent. Agrandissez le mur ou déplacez-en un sur un autre mur.',true);else if(SPR.ote)pxMsg(SPR.ote+' emplacement'+(SPR.ote>1?'s':'')+' vide'+(SPR.ote>1?'s':'')+' retiré'+(SPR.ote>1?'s':'')+' : pas assez de place à côté des tableaux.');buildWorks();pxFill();pxDraw()}
+  own.forEach((c,o)=>{if(o.wall!==c.wall||Math.abs(o.a-c.a)>1e-6||(o.y||1.5)!==c.y){o.wall=c.wall;o.a=c.a;o.y=c.y;if(o instanceof Bloc)c.y=o.y/* une pile garde une hauteur qui tient sur le mur */;ch=true}});return ch}
+function slotCommit(){S.crossN=GE.E.length;gardeDepart(slotSpread);if(works.some(k=>k.pile)){const d=[SPR.moved,SPR.over,SPR.ote];winRelocate();slotAdopt();[SPR.moved,SPR.over,SPR.ote]=d}if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur.');else if(SPR.over)pxMsg('Mur trop court : certains tableaux se touchent. Agrandissez le mur ou déplacez-en un sur un autre mur.',true);else if(SPR.ote)pxMsg(SPR.ote+' emplacement'+(SPR.ote>1?'s':'')+' vide'+(SPR.ote>1?'s':'')+' retiré'+(SPR.ote>1?'s':'')+' : pas assez de place à côté des tableaux.');buildWorks();pxFill();pxDraw()}
 function slotAdd(wall,a,y){xmat();const e=GE.E[wall];if(!e)return null;const lim=Math.max(0,e.len/2-.4),c={wall,a:rd2(Math.max(-lim,Math.min(lim,a))),y:y||1.5};S.crosses.push(c);PX.ss=[{...c}];PX.sw=wall;slotCommit();return c}
 function slotDel(list){if(!list.length)return;pxSnap();xmat();S.crosses=S.crosses.filter(c=>!list.some(s=>skm(s,c)));PX.ss=[];slotCommit();pxMsg('Emplacement supprimé : les autres sont renumérotés.')}
 /* le repère donné (issu de slotsNow) devient le n° 1 */
@@ -2004,10 +2119,10 @@ function slotApplyWall(wl,G){const old=slotsNow(),os=old.filter(s=>s.wall===wl).
   S.crosses=S.crosses.filter(c=>c.wall!==wl);slotRows(wl,G).forEach(a=>S.crosses.push({wall:wl,a,y:y0}));S.crossN=GE.E.length;
   const nw=slotsNow().filter(s=>s.wall===wl).sort((p,q)=>p.n-q.n);ws.forEach((w,i)=>{if(w&&nw[i]){w.wall=wl;w.a=nw[i].a;w.y=nw[i].y}})}
 function slotApply(all){const G=slotG();pxSnap();S.slotGap=G;if(all)slotReorg();else{if(PX.sw===undefined||PX.sw<0){pxMsg('Cliquez d’abord un emplacement (ou un mur avec l’outil Emplacement).',true);return}slotApplyWall(PX.sw,G);PX.ss=[];slotCommit();pxMsg('Mur '+(PX.sw+1)+' : '+slotsNow().filter(s=>s.wall===PX.sw).length+' emplacements, espacés de '+fmN(G)+' m.')}}
-function slotReorg(){const old=slotsNow(),asg=works.map(w=>{const s=old.find(q=>slotMatch(q,w));return s?s.n:0});S.crosses=null;S.crossN=undefined;const nw=slotsNow();
-  works.forEach((w,i)=>{if(asg[i]){const s=nw.find(q=>q.n===asg[i]);if(s){w.wall=s.wall;w.a=s.a;w.y=s.y}}});PX.ss=[];
+function slotReorg(){const old=slotsNow(),T=blocs(),asg=T.map(w=>{const s=old.find(q=>slotMatch(q,w));return s?s.n:0});S.crosses=null;S.crossN=undefined;const nw=slotsNow();
+  T.forEach((w,i)=>{if(asg[i]){const s=nw.find(q=>q.n===asg[i]);if(s){w.wall=s.wall;w.a=s.a;w.y=s.y}}});PX.ss=[];
   /* espacement plus petit que les tableaux : on les écarte et on les garde sur leur mur tout de suite (avant : ils se chevauchaient ou dépassaient du mur jusqu'à la réouverture du projet) */
-  if(works.some(w=>w.wall>=0&&(hits(w,w.wall,w.a,w.y||1.5)||Math.abs(w.a)+hx(w).w>GE.E[w.wall].len/2)))xmat();
+  if(blocs().some(w=>w.wall>=0&&(hits(w,w.wall,w.a,w.y||1.5)||Math.abs(w.a)+hx(w).w>GE.E[w.wall].len/2)))xmat();
   slotCommit();pxMsg('Emplacements réorganisés automatiquement ('+slotsNow().length+', espacement '+fmN(slotG())+' m) ; les tableaux gardent leur numéro.')}
 function slotSpaceSel(){const L=PX.ss.slice();if(L.length<2){pxMsg('Sélectionnez au moins 2 emplacements du même mur (Maj + clic).',true);return}const wl=L[0].wall;if(L.some(s=>s.wall!==wl)){pxMsg('Les emplacements doivent être sur le même mur.',true);return}
   const G=slotG();pxSnap();xmat();const cs=L.map(s=>({s,c:S.crosses.find(c=>skm(s,c)),m:slotMatches(s)})).filter(o=>o.c).sort((p,q)=>p.c.a-q.c.a),mean=cs.reduce((t,o)=>t+o.c.a,0)/cs.length,e=GE.E[wl],lim=e.len/2-.4;
@@ -2192,10 +2307,11 @@ function pxApply(){pxEtapes('avant');const R=S.rects||[],bi=R.findIndex(q=>q.bas
 /* Toute œuvre accrochée hors d'un repère reçoit le sien (sinon elle n'aurait pas de numéro) : le repère libre le plus proche vient à elle, ou un nouveau est créé.
    L'œuvre ne bouge pas (avant : ouvrir le plan la déplaçait jusqu'à 90 cm, sur le repère). Le départ de la visite reste au même endroit. */
 function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; on retire celles qui ne servaient qu'à eux */if(S.crosses)S.crosses=S.crosses.filter(c=>works.some(w=>w.wall>=0&&slotMatch(c,w))||!texts.some(t=>t.wall>=0&&slotMatch(c,t)));
-  const sl=slotsNow(),all=works.filter(k=>k.wall>=0),taken=new Set(),ecart=[],lieu=o=>({wall:o.wall,a:o.a,y:o.y||1.5}),
+  const sl=slotsNow(),all=blocs().filter(k=>k.wall>=0),taken=new Set(),ecart=[],lieu=o=>({wall:o.wall,a:o.a,y:o.y||1.5}),
     orph=all.filter(o=>{if(!GE.E[o.wall])return false;const cand=sl.filter(z=>slotMatch(z,o)&&!taken.has(z)).sort((p,q)=>(Math.abs(p.a-o.a)+Math.abs((p.y||1.5)-(o.y||1.5)))-(Math.abs(q.a-o.a)+Math.abs((q.y||1.5)-(o.y||1.5))));if(!cand.length)return true;taken.add(cand[0]);if(!skm(cand[0],lieu(o)))ecart.push([cand[0],o]);return false});
   if(orph.length||ecart.length)xmat();
   gardeDepart(()=>{if(orph.length||ecart.length){ecart.map(([z,o])=>[S.crosses.find(c=>skm(z,c)),o]).forEach(([c,o])=>Object.assign(c,lieu(o)));orph.forEach(o=>S.crosses.push(lieu(o)))}
+    /* un seul emplacement par pile */if(S.crosses)all.forEach(b=>{if(b instanceof Bloc)oterReperes(b,S.crosses.find(c=>skm(c,lieu(b))))});
     slotSpread()});if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur (pas assez de place sur ce mur).')}catch(_){console.warn('[Galerie3D]',_)}}
 function pxRemove(list){[...list].filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(b)-S.rects.indexOf(a)).forEach(q=>{const k=S.rects.indexOf(q);if(k<0)return;const o=S.rects.slice(0,k).reduce((t,p)=>t+pxN(p),0),n=pxN(q);S.rects.splice(k,1);
     const rm=p=>{if(p.wall>=o&&p.wall<o+n)p.wall=-1;else if(p.wall>=o+n)p.wall-=n};wallHolders().forEach(rm)});if(S.crosses)S.crosses=S.crosses.filter(c=>c.wall>=0)}
@@ -2378,7 +2494,7 @@ $('pxsst').onclick=()=>{if(PX.ss.length)slotStart(PX.ss[0])};
 $('pxsdel').onclick=()=>slotDel(PX.ss);
 $('pxssp').onclick=slotSpaceSel;
 $('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=GE.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
-$('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(h-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
+$('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(h-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
 $('pxcg').onclick=()=>{if(!(S.guides||[]).length)return;pxSnap();S.guides=[];pxDraw()};
 $('pxzm').onchange=e=>{const v=e.target.value;if(v==='fit')pxFit();else if(v){PX.v.ps=40*(+v)/100;pxStatus();pxDraw()}e.target.value=''};
 $('pxpan').onclick=()=>{$('pxside').classList.toggle('hid');$('pxpan').classList.toggle('on',!$('pxside').classList.contains('hid'));pxSize();pxDraw()};
@@ -2397,7 +2513,7 @@ $('lyo').oninput=e=>{if(S.layer){S.layer.op=(+e.target.value||5)/100;pxDraw()}};
 $('lyc').onclick=()=>{if(!S.layer)return;PX.cal=PX.cal?null:[];$('lyc').textContent=PX.cal?'Cliquez le 1er point…':'Calibrer l’échelle (2 clics)'};
 $('lyd').onclick=()=>{S.layer=null;PX.lyS=PX.lyI=null;PX.cal=null;lyFill();pxFill();pxDraw()};
 function pxRestore(j){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.stringify((S.rects||[])[0]),b0=bas();S.rects=o.r||[];S.guides=o.g||[];if(o.d)S.door=o.d;if(bas()===b0)suivreCouleurs(av,aretes().E);S.crosses=o.c||null;S.off=o.o||0;S.slotGap=o.sg||0;
-  if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2]}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});if(o.m){const ids=o.m.map(c=>c.id).join('|');if(ids!==chairs.map(c=>c.id).join('|')||o.m.some((c,i)=>JSON.stringify(c)!==JSON.stringify((({_n,...z})=>z)(chairs[i])))){const pos=o.m.every((c,i)=>{const z=chairs[i];if(!z||z.id!==c.id)return false;const{_n,...a}=z;return JSON.stringify({...a,x:0,z:0,ry:0})===JSON.stringify({...c,x:0,z:0,ry:0})});if(pos)o.m.forEach((c,i)=>{const z=chairs[i];z.x=c.x;z.z=c.z;z.ry=c.ry;try{z._n&&placeChair(z)}catch(e){signale('placement',e)}});else{chairs=JSON.parse(JSON.stringify(o.m));try{if(typeof selC!=='undefined')selC=null}catch(e){signale('sélection',e)}buildChairs()}}}
+  if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2];if(v.length>4){if(v[4])k.pile=v[4];else delete k.pile}}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});if(o.m){const ids=o.m.map(c=>c.id).join('|');if(ids!==chairs.map(c=>c.id).join('|')||o.m.some((c,i)=>JSON.stringify(c)!==JSON.stringify((({_n,...z})=>z)(chairs[i])))){const pos=o.m.every((c,i)=>{const z=chairs[i];if(!z||z.id!==c.id)return false;const{_n,...a}=z;return JSON.stringify({...a,x:0,z:0,ry:0})===JSON.stringify({...c,x:0,z:0,ry:0})});if(pos)o.m.forEach((c,i)=>{const z=chairs[i];z.x=c.x;z.z=c.z;z.ry=c.ry;try{z._n&&placeChair(z)}catch(e){signale('placement',e)}});else{chairs=JSON.parse(JSON.stringify(o.m));try{if(typeof selC!=='undefined')selC=null}catch(e){signale('sélection',e)}buildChairs()}}}
   PX.sel=null;PX.ms=[];PX.ss=[];pxApply();pxFill();pxDraw()}
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
 $('pxop').onclick=()=>$('pxjf').click();
@@ -2593,7 +2709,7 @@ tabify($('eb'),'cube',[['Dimensions','dim',['eb_w','eb_h','eb_d']],['Position','
 tabify($('erz'),'mob',[['Modèle','dim',['erz_m']],['Matière','style',['erz_pc','erz_pt','erz_ps','erz_pi','erz_pr']],['Structure','mob',['erz_sc','erz_st','erz_ss','erz_si','erz_sr']],['Actions','copy',['erz_dup','erz_del']]]);
 tabify($('ef'),'fauteuil',[['Assise','style',['ef_uc','ef_ut','ef_us','ef_ui']],['Cadre bois','mob',['ef_wc','ef_wt','ef_wi']],['Actions','copy',['ef_dup','ef_del']]]);
 tabify($('etb'),'table',[['Forme','dim',['tb_s','tb_w','tb_d','tb_h','tb_b']],['Plateau','style',['tb_tc','tb_tt']],['Pied','mob',['tb_bc','tb_bt']],['Actions','copy',['tb_dup','tb_del']]]);
-$('tab1').innerHTML=I('oeuvres')+'<span>Informations</span>';$('tab2').innerHTML=I('frame')+'<span>Affichage 3D</span>';
+$('tab1').innerHTML=I('oeuvres')+'<span>Informations</span>';$('tab2').innerHTML=I('frame')+'<span>Affichage 3D</span>';$('tab3').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="8" rx="1"/><rect x="5" y="13.5" width="14" height="8" rx="1"/></svg><span>Superposer</span>';
 const act=document.createElement('div');act.className='act';[['e_vr','video'],['e_cp','copy'],['e_pp','paste'],['e_pa','paste'],['e_u','unhook'],['e_d','trash']].forEach(([id,ic])=>{const b=$(id);if(!b)return;b.insertAdjacentHTML('afterbegin',I(ic));act.appendChild(b)});$('ed').appendChild(act);
 const deco={sfi:'oeuvres',pbi:'oeuvres',rtxi:'oeuvres',rsxi:'oeuvres',et_im:'oeuvres',svb:'plan',stb:'pin',str:'x',sfxb:'target',sfxr:'reset',pbr:'reset',rc:'reset',etl_add:'plus',et_dup:'copy',et_del:'trash',eb_del:'trash',cd:'trash',tb_dup:'copy',tb_del:'trash',ef_dup:'copy',ef_del:'trash',erz_dup:'copy',erz_del:'trash',erz_pi:'oeuvres',erz_si:'oeuvres',erz_pr:'reset',erz_sr:'reset',ef_ui:'oeuvres',ef_wi:'oeuvres'};
 Object.entries(deco).forEach(([id,ic])=>{const b=$(id);if(b)b.insertAdjacentHTML('afterbegin',I(ic))});

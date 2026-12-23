@@ -992,6 +992,27 @@ Elles sont décrites dans TESTS.md.
   réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Superposer des tableaux (piles) et leur menu
+- **Demande :** mettre des tableaux les uns au-dessus des autres sans créer de bogues, avec
+  un menu dédié.
+- **Principe :** une pile est **un seul bloc** pour tout ce qui place, écarte, numérote ou
+  déplace : un emplacement, une largeur, une hauteur. Classe `Bloc` et fonctions `blocs()`,
+  `bloc(k)` dans `src/oeuvres/piles.js` ; les fonctions existantes (collisions, plan 2D,
+  murs, fenêtres, ouverture) parcourent `blocs()` au lieu de `works`. Sans pile, `blocs()`
+  rend `works` : rien ne change pour les projets existants.
+- **Menu :** onglet « Superposer » de la fiche (`src/oeuvres/superposer.js`) et bouton
+  « Superposer des tableaux… » du catalogue : dessin du mur à l'échelle, ajouter, monter,
+  descendre, sortir, espace, hauteur, alignement, séparer.
+- **Garde-fous :** `changerPile` fait tout ou rien : sans place, tout est remis comme avant,
+  avec la raison. Mur abaissé : les tableaux du bas sortent de la pile. Fiche de pile
+  abîmée dans un fichier : retirée, le tableau reste en place.
+- **Aussi :** l'arrondi au centimètre pouvait faire dépasser un tableau de 5 mm du mur.
+- **Vérifié :** `tests/piles.js` (43 contrôles, dont 400 actions au hasard). Sur la version qui
+  réunit les piles et le bouton vidéo : suite principale 54/54, 34 tests ciblés.
+- **Limites :** une pile est une seule colonne ; les textes ne s'empilent pas. Dans une
+  ancienne version du logiciel, les tableaux restent bien placés mais ne sont plus liés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
