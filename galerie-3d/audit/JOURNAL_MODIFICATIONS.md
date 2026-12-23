@@ -698,6 +698,25 @@ Elles sont décrites dans TESTS.md.
   volontairement faux est bien refusé.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Grandes photos : la mémoire suit la distance (E2)
+- **Origine :** une photo de 3200 × 2400 occupait 41 Mo dans la carte graphique,
+  même vue de l'autre bout de la salle.
+- **Modifié :** section 40 de real8.js. Les niveaux de détail que l'écran ne peut
+  pas lire depuis la position du visiteur sont retirés ; les autres sont recopiés
+  tels quels (aucune image refabriquée). L'original est relu à l'avance quand on
+  s'approche ou qu'on part vers une œuvre. Fichiers et photos d'origine : inchangés.
+- **Mesuré (4 grandes photos et 1 petite, écran 900 × 620) :** 141 Mo avant ;
+  10 Mo de loin, 13 Mo à 2,4 m, 72 Mo à 1 m.
+- **Qualité :** 0 pixel différent sur 6 vues. Format 3:2 (2133 ne se divise pas
+  exactement) : environ 300 valeurs sur 2 millions, contre 350 000 pour un pas
+  d'un millimètre.
+- **Test ajouté :** `grandes-photos.js`, 19 contrôles OK.
+- **Limites :** relire une photo occupe la page environ 80 ms ici, sans carte
+  graphique ; à juger sur un vrai appareil. WebGL 1 : rien ne change. Au
+  chargement, chaque photo passe d'abord par sa pleine définition. Les cubes
+  à photos ne sont pas concernés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
