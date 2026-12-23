@@ -934,6 +934,20 @@ Elles sont décrites dans TESTS.md.
   54/54 et 33 tests ciblés.
 - **Annulation :** `git revert` de ce commit.
 
+### 23/12/2026 — Plan 2D : « Appliquer » partout ne laisse plus de tableaux superposés
+- **Problème :** avec un espacement plus petit que les tableaux (30 ou 50 cm), appliquer à
+  tout le plan les laissait les uns sur les autres ; ils ne s'écartaient, dans le
+  désordre, qu'à la construction suivante de la salle ou à la réouverture.
+  Un grand tableau pouvait aussi dépasser du bout du mur.
+- **Cause :** `slotReorg` repasse aux repères automatiques, que `slotSpread` n'écarte pas.
+- **Modifié :** `slotReorg` (`src/plan2d/plan.js`) garde des repères réels quand des
+  tableaux se touchent ou dépassent du mur ; ils sont écartés tout de suite, dans l'ordre. Le message donne le
+  nombre réel d'emplacements.
+- **Vérifié :** 4 contrôles de plus dans `emplacements-plan.js`, dont 3 en échec sur la
+  version précédente. Sur la version qui
+  réunit cette correction et les suivantes du jour : suite principale 54/54, 33 tests ciblés.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

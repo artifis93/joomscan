@@ -13,6 +13,10 @@ const {ok,ouvrir}=require('./outils');
   for(const [n,o] of [['cadre et marge de 10 cm',{f:10,m:10}],['échelle 1,5',{sc:1.5}],['sans cadre',{f:0,m:0}]]){
     const r=await p.evaluate(async o=>{await poser(o);S.crosses=works.map(w=>({wall:0,a:w.a,y:1.5}));S.crossN=GE.E.length;PX.ss=S.crosses.map(c=>({...c}));S.slotGap=.5;slotSpaceSel();await W(120);const e=ecart(),a=ou();loadProject(JSON.parse(projectText()));await W(200);return {e,a,z:ou()}},o);
     ok('espacement serré, '+n+' : au moins 5 cm entre les cadres',r.e>=5-.11,r);ok('espacement serré, '+n+' : rien ne bouge à la réouverture',r.a===r.z,r.a===r.z?undefined:r)}
+  for(const G of [.3,.5,4]){const r=await p.evaluate(async G=>{await poser();pxApply();xmat();S.slotGap=G;slotApply(true);const e=ecart(),a=ou();await W(60);loadProject(JSON.parse(projectText()));await W(350);return {e,a,z:ou()}},G);
+    ok('« Appliquer » partout, espacement de '+G*100+' cm : pas de chevauchement, rien ne bouge à la réouverture',r.e>=5-.11&&r.a===r.z,r)}
+  const bout=await p.evaluate(async()=>{await poser({w:200});works.length=1;pxApply();xmat();S.slotGap=.3;const s=slotsNow();S.crosses=null;works[0].a=5.85;S.crosses=[{wall:0,a:5.85,y:1.5}];S.off=0;slotApply(true);const r=works.map(w=>[w.wall,w.a,GE.E[w.wall].len/2-Math.abs(w.a)-hx(w).w]);S.crosses=[{wall:0,a:5.6,y:1.5}];S.crossN=GE.E.length;works[0].wall=0;works[0].a=5.6;slotSpread();return [...r,...works.map(w=>[w.wall,w.a,GE.E[w.wall].len/2-Math.abs(w.a)-hx(w).w])]});
+  ok('grand tableau au bout du mur : ramené sur le mur',bout.every(x=>x[2]>=-.006),bout);
   /* ouvrir le plan, y toucher ou rouvrir le projet ne déplace aucun tableau */
   for(const [n,L] of [['entre deux repères',[[-3.3,1.5],[-.6,1.5],[2.7,1.5]]],['serrés',[[-1,1.5],[-.2,1.5],[.6,1.5]]],['l’un au-dessus de l’autre',[[0,1.1],[0,2]]],['hauteurs différentes',[[-3,1.3],[0,1.7],[3,1.55]]]])for(const G of [0,.5]){
     const r=await p.evaluate(async([L,G])=>{$('plx').hidden=true;S.crosses=null;S.slotGap=G;S.off=0;works=L.map(([a,y],i)=>({id:'q'+i,title:'t'+i,w:60,h:50,f:2,m:2,fc:'#222222',mc:'#ffffff',y,wall:0,a,img:works[0].img}));rebuildAll();await W(80);
