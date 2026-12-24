@@ -1181,6 +1181,14 @@ Elles sont décrites dans TESTS.md.
   SVG avec une salle pleine ; il échoue sur la version d'avant. Suite complète : 54/54 ; 42 tests ciblés sur 42.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Images très hautes ou très allongées
+- **Problème :** une image très haute donnait un tableau de plusieurs mètres (jusqu'à 180 m) qui
+  traversait le plafond ; un panorama très allongé, une hauteur de 0 cm, donc invisible.
+- **Modifié :** `src/projet/projet.js` (`tailleDepart`) : 60 cm de large comme avant ; si le
+  tableau dépasse du mur, il est réduit, proportions gardées ; jamais moins de 1 cm.
+- **Vérifié :** `tests/import-images.js` (13 contrôles). Suite complète : 54/54 ; tests ciblés 43 sur 44, le 44e (grandes-photos) réussi après correction du test lui-même.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

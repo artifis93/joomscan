@@ -43,7 +43,7 @@ Commande : `node X.js ../index.html`.
 | Fichier | Contrôles | Domaine |
 |---|---|---|
 | couleurs-barre.js | 15 | Nuancier TSL, couleur courante, barre du haut (meuble, forme, fenêtre), verrous |
-| import-images.js | 12 | Fichiers illisibles : l'import continue, message avec le nom ; œuvres, mur, plinthe, affiche, toit |
+| import-images.js | 13 | Fichiers illisibles : l'import continue, message avec le nom ; œuvres, mur, plinthe, affiche, toit |
 | miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
 | sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
 | grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |

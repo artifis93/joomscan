@@ -20,4 +20,6 @@ await p.setInputFiles('#sff',F('mur.jpg'));ok('texture de mur : une bonne image 
 await p.setInputFiles('#pbf',F('plinthe.jpg'));ok('texture de plinthe : une bonne image est appliquée',await attendre(p,()=>S.pb&&/^data:image/.test(S.pb.img||'')));
 await p.setInputFiles('#et_if',F('affiche.jpg'));ok('affiche : une bonne image est posée',await attendre(p,()=>texts.some(t=>t.kind==='poster'&&t.img)));
 const m2=await msg();ok('aucun message pour les bonnes images',!m2.length,m2);
+/* image très haute : 180 m avant ; panorama très allongé : 0 cm */const im=await p.evaluate(()=>[[20,6000],[600,3600],[6000,20],[600,800]].map(([w,H])=>{const t=tailleDepart(w,H);return [t.w,t.h,1.5+t.h/200<=h&&1.5-t.h/200>=0]}));
+ok('image très haute ou très allongée : le tableau tient sur le mur et reste visible',im.every(x=>x[0]>=1&&x[1]>=1&&x[2])&&im[3][0]===60&&im[3][1]===80&&Math.abs(im[1][1]/im[1][0]-6)<.05,im);
 ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();
