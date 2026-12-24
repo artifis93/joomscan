@@ -1020,6 +1020,18 @@ Elles sont décrites dans TESTS.md.
   réunit les piles et le bouton vidéo : suite principale 54/54, 34 tests ciblés.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Glisser un tableau : il suit de nouveau la souris
+- **Problème :** depuis la v190, un tableau glissé dans la salle restait immobile à l'écran
+  pendant le geste ; il ne sautait à sa place qu'au relâchement.
+- **Cause :** la fonction `place()` de l'aperçu 3D du plan, déclarée dans un bloc, devient
+  globale en JavaScript non strict et écrasait `place(k)`, qui déplace les tableaux. De même
+  `open` et `close` écrasaient celles du navigateur.
+- **Modifié :** `src/plan2d/barre-menus.js` (`placerApercu`, `ouvrirMenu`, `fermerMenu`),
+  `src/plan2d/onglets.js` (`ouvrirOnglet`). Une analyse de tout le code ne trouve plus
+  aucune fonction écrasée.
+- **Vérifié :** `tests/glisser-3d.js` (4 contrôles, échoue sur la version d'avant). Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

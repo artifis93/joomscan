@@ -57,26 +57,26 @@
     const bd=document.createElement('div');bd.className='gxb';const P={};
     g.t.forEach(([k,l,nodes,tt])=>{const b=document.createElement('button');b.type='button';b.dataset.gt=k;b.textContent=l;b.title=tt||l;b.setAttribute('role','tab');bar.appendChild(b);
       const p=document.createElement('div');p.className='gxp';p.dataset.gp=k;nodes.filter(Boolean).forEach(n=>p.appendChild(n));if(!p.children.length)p.innerHTML='<div class="gxe">Rien à régler ici.</div>';bd.appendChild(p);P[k]=p;
-      b.onclick=()=>{if(b.classList.contains('on')&&!el.classList.contains('col')){el.classList.add('col');M[g.id+'c']=1;save();return}open(g.id,k,true)}});
+      b.onclick=()=>{if(b.classList.contains('on')&&!el.classList.contains('col')){el.classList.add('col');M[g.id+'c']=1;save();return}ouvrirOnglet(g.id,k,true)}});
     const c=document.createElement('button');c.type='button';c.className='gxc';c.title='Replier / déplier ce groupe';c.textContent='▾';c.onclick=()=>{const v=!el.classList.contains('col');el.classList.toggle('col',v);M[g.id+'c']=v?1:0;c.textContent=v?'▸':'▾';save()};bar.appendChild(c);
     el.append(bar,bd);groups[g.id]={el,bar,P,c,keys:g.t.map(t=>t[0])}});
-  function open(gid,k,user){const g=groups[gid];if(!g||!g.P[k])return;if(k==='mob'){const mp=$g('pxmob');if(mp&&mp.fill)mp.fill()}g.bar.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===k);b.setAttribute('aria-selected',b.dataset.gt===k)});
+  function ouvrirOnglet(gid,k,user){const g=groups[gid];if(!g||!g.P[k])return;if(k==='mob'){const mp=$g('pxmob');if(mp&&mp.fill)mp.fill()}g.bar.querySelectorAll('[data-gt]').forEach(b=>{b.classList.toggle('on',b.dataset.gt===k);b.setAttribute('aria-selected',b.dataset.gt===k)});
     Object.entries(g.P).forEach(([kk,p])=>p.classList.toggle('on',kk===k));g.el.classList.remove('col');g.c.textContent='▾';M[gid]=k;M[gid+'c']=0;save();
     if(k==='sl'){const ob=oldTabs&&oldTabs.querySelector('[data-pt="'+k+'"]');if(ob&&!ob.classList.contains('on'))ob.click()}
     if(!user)try{const r=g.el.getBoundingClientRect(),R=side.getBoundingClientRect();if(r.top<R.top||r.top>R.bottom-60)side.scrollTop+=r.top-R.top-4}catch(e){signale('défilement du panneau',e)}}
-  window.pxTab=(k)=>{if(k==='pf')k='al';for(const id in groups)if(groups[id].P[k]){open(id,k,true);return true}return false};
+  window.pxTab=(k)=>{if(k==='pf')k='al';for(const id in groups)if(groups[id].P[k]){ouvrirOnglet(id,k,true);return true}return false};
   /* les anciens onglets Alignement / Pathfinder / Emplacements (cachés) restent utilisables par le code : ils ouvrent le bon onglet */
-  if(oldTabs){oldTabs.hidden=true;oldTabs.style.display='none';groups.gxA.el.appendChild(oldTabs);oldTabs.querySelectorAll('[data-pt]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.pt==='pf'?'al':b.dataset.pt,id=k==='sl'?'gxC':'gxA';const g=groups[id];if(g&&!g.P[k].classList.contains('on'))open(id,k,true)}))}
+  if(oldTabs){oldTabs.hidden=true;oldTabs.style.display='none';groups.gxA.el.appendChild(oldTabs);oldTabs.querySelectorAll('[data-pt]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.pt==='pf'?'al':b.dataset.pt,id=k==='sl'?'gxC':'gxA';const g=groups[id];if(g&&!g.P[k].classList.contains('on'))ouvrirOnglet(id,k,true)}))}
   [his,cal,ord,al,prop].forEach(s=>{if(s&&s.parentNode)s.remove()});if(his){his.removeAttribute('id');groups.gxC.P.his.id='pxhis'}
   side.prepend(groups.gxA.el,groups.gxC.el,groups.gxB.el);
-  open('gxA',M.gxA&&groups.gxA.P[M.gxA]?M.gxA:'prop',true);open('gxC',M.gxC&&groups.gxC.P[M.gxC]?M.gxC:'cal',true);open('gxB',M.gxB&&groups.gxB.P[M.gxB]?M.gxB:'ouv',true);
+  ouvrirOnglet('gxA',M.gxA&&groups.gxA.P[M.gxA]?M.gxA:'prop',true);ouvrirOnglet('gxC',M.gxC&&groups.gxC.P[M.gxC]?M.gxC:'cal',true);ouvrirOnglet('gxB',M.gxB&&groups.gxB.P[M.gxB]?M.gxB:'ouv',true);
   for(const id in groups)if(M[id+'c']){groups[id].el.classList.add('col');groups[id].c.textContent='▸'}
   /* onglet ouvert selon l'outil ou la sélection */
   let last='';
   const auto=()=>{let k='';const W=window._winAPI;
     if(PX.tool==='win'||(W&&W.WS>=0))k='fen';else if(PX.tool==='nich')k='ren';else if(PX.tool==='door')k='ouv';else if(['slot','start','addw'].includes(PX.tool)||(PX.ss&&PX.ss.length&&!PX.ms.length))k='sl';
     else if(S.layer&&S.layer.src&&PX.lmv)k='fond';
-    if(k&&k!==last){for(const id in groups)if(groups[id].P[k]){const p=groups[id].P[k];if(!p.classList.contains('on')||groups[id].el.classList.contains('col'))open(id,k,false)}}last=k};
+    if(k&&k!==last){for(const id in groups)if(groups[id].P[k]){const p=groups[id].P[k];if(!p.classList.contains('on')||groups[id].el.classList.contains('col'))ouvrirOnglet(id,k,false)}}last=k};
   PXC.fiche.push(()=>{try{const mp=$g('pxmob');if(mp&&mp.fill&&mp.offsetParent)mp.fill()}catch(e){signale('fiche du mobilier',e)}try{auto()}catch(err){console.warn('[Galerie3D] onglets',err)}});
   const lb=$g('lyim');if(lb)lb.addEventListener('click',()=>{if(window.pxTab)pxTab('fond')});
 }}
