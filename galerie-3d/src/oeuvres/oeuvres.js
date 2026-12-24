@@ -30,9 +30,9 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
   /* de même, l'image d'une œuvre supprimée est libérée (une œuvre seulement décrochée garde la sienne) */
   Object.keys(TX).forEach(id=>{if(!works.some(k=>k.id===id)){TX[id].dispose();delete TX[id]}});
   works.forEach((k,i)=>{if(k.wall<0)return;
-    const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall),th=Math.atan2(-n[0],-n[1]);
+    const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);
     const aw=k.w/100,ah=k.h/100,f=k.f/100,m=k.m/100,d=(k.t||((k.f>0||k.m>0)?2.5:2))/100;
-    const root=new BABYLON.TransformNode('w'+i,scene);root.position.set(px+n[0]*.01,py,pz+n[1]*.01);root.rotation.y=th;
+    const root=k._r=new BABYLON.TransformNode('w'+i,scene);place(k);
     const sh=!!k.cont,tk=(k.t||1.5)/100,rd=sh&&k.cont.every(p=>Math.hypot(p[0],p[1])>.44),fr=rd?BABYLON.MeshBuilder.CreateCylinder('f'+i,{diameter:1,height:1,tessellation:72},scene):sh?side(k,aw,ah,tk,'f'+i):Box({width:aw+2*(m+f),height:ah+2*(m+f),depth:d},'f'+i);fr.parent=root;if(rd){fr.rotation.x=Math.PI/2;fr.scaling.set(aw,tk,ah);fr.position.z=-tk/2}else if(!sh)fr.position.z=-d/2;
     fr.material=pbr(k.fc||S.fc,.45,.2);if(rd){const st=(TX[k.id]||(TX[k.id]=mkTex(k.img))).clone();st.uScale=3;st.vScale=.03;st.vOffset=.5;fr.onDisposeObservable.add(()=>st.dispose());fr.material.albedoTexture=st;fr.material.albedoColor=new BABYLON.Color3(1,1,1)}if(sh){fr.material.backFaceCulling=false;fr.material.twoSidedLighting=true}
     if(mode==='edit'){fr.material.alpha=.6;fr.material.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
@@ -40,15 +40,16 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
     const cv=BABYLON.MeshBuilder.CreatePlane('c'+i,{width:aw,height:ah},scene),cm=pbr('#ffffff',.6);
     if(k.video&&k.vsrc)vidApply(cm,k);else{cm.albedoTexture=TX[k.id]||(TX[k.id]=mkTex(k.img));cm.emissiveTexture=cm.albedoTexture;cm.emissiveColor=new BABYLON.Color3(.3,.3,.3)}cv.parent=root;cv.position.z=-(sh?tk:d)-.004;
     if(sh){cm.albedoTexture.hasAlpha=true;cm.useAlphaFromAlbedoTexture=true;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHATEST;cm.alphaCutOff=.5}cm.zOffset=-3;cv.material=cm;if(mode==='edit'&&!sh){cm.alpha=.6;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
-    cv.metadata=fr.metadata={work:k};nodes.push(root);k._r=root;
+    cv.metadata=fr.metadata={work:k};nodes.push(root);
     if(k.sc&&k.sc!==1)root.scaling.setAll(k.sc);
     if(k.tr>0){const al=1-k.tr/100;[fr.material,cm].forEach(q=>{q.alpha=al;q.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND})}
     if(k.np&&mode!=='edit'){cv.isPickable=false;fr.isPickable=false}
     {const fw=sh?aw:aw+2*(m+f),fh=sh?ah:ah+2*(m+f),ds=BABYLON.MeshBuilder.CreatePlane('ds',{width:fw*2,height:fh*2},scene);ds.parent=root;ds.position.set(.02,-.04,.006);ds.isPickable=false;ds.material=pdSh}
     if(k.id===sel){fr.renderOutline=true;fr.outlineColor=new BABYLON.Color3(.16,.24,.61);fr.outlineWidth=.02}
-    {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]];
+    {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]],
+        /* le mur éclairé ; sur un mur courbe, aussi les pans voisins que la lumière atteint */pans=suiteMur(k.wall%GE.E.length).filter(p=>!p.o||Math.abs(p.o-k.a)<GE.E[p.j].len/2+lat+.5).flatMap(p=>WALLP[p.j]||[WALLM[p.j]]);
       [-1,1].forEach((sg2,j)=>{const lp=V(px+n[0]*d0+dv[0]*sg2*lat,py+d0,pz+n[1]*d0+dv[1]*sg2*lat),sp=new BABYLON.SpotLight('s'+i+'_'+j,lp,V(px,py,pz).subtract(lp).normalize(),1,3,scene);
-        sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...(WALLP[k.wall%GE.E.length]||[WALLM[k.wall%GE.E.length]])];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
+        sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...pans];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
         if(i<3&&j===0){const sg=new BABYLON.ShadowGenerator(1024,sp);sg.useContactHardeningShadow=true;sg.contactHardeningLightSizeUVRatio=.1;sg.bias=.0004;sg.normalBias=.01;sg.setDarkness(.6);sg.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;sg.addShadowCaster(fr);gens.push(sg)}})}
   });buildCrosses();buildWallLabels();buildGuides();buildSelGuides();buildStartMarker();sunList();fillCat();updNav();LKey='';updLights(1)}
 buildWorks();

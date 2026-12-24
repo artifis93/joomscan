@@ -24,7 +24,7 @@ $('f').onchange=async e=>{const files=[...e.target.files],rates=[];e.target.valu
   for(const f of files){const l=await lireImg(f);if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
     
     const n=works.length,ct=contour(c),pl=pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'',w:60,h:Math.round(60*im.height/im.width),
-      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const e=GE.E[k.wall],fa=e?freeA(k,k.wall,k.a,k.y,e.len/2-.2-hx(k).w):null;if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
+      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
   if(!$('plx').hidden){try{slotAdopt()}catch(_){console.warn('[Galerie3D]',_)}}buildWorks();if(!$('plx').hidden){try{pxFill();pxDraw()}catch(_){console.warn('[Galerie3D]',_)}}
   /* un message remplace le précédent : s'il y a plusieurs fichiers en cause, un seul message les nomme tous */
   if(rates.length>1)notify(rates.length+' fichiers sur '+files.length+' n’ont pas pu être ajoutés : '+rates.join(', '))};

@@ -53,6 +53,7 @@ Commande : `node X.js ../index.html`.
 | champs-limites.js | 64 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |
 | piles.js | 44 | Tableaux superposés : menu, ordre, espace, alignement, refus si trop haut, glisser, fenêtre, mur abaissé, plan 2D, annuler, enregistrer et rouvrir, fichiers abîmés, visite, 400 actions au hasard |
 | glisser-3d.js | 4 | Un tableau, puis une pile, suivent la souris pendant le geste ; aucune fonction du navigateur écrasée |
+| murs-courbes.js | 10 | Salles rondes et pans courts : tableaux gardés, cadres hors du mur, pas de chevauchement, textes sur le mur |
 | erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |

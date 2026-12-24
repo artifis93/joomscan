@@ -17,7 +17,7 @@ function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
       else{g.textAlign=al==='justify'?'left':al;g.fillText(l.s,al==='left'||al==='justify'?24:al==='right'?wpx-24:wpx/2,y)}y+=l.lh});
     const tx=new BABYLON.Texture(c.toDataURL(),scene),m=new BABYLON.StandardMaterial('tm',scene);tx.hasAlpha=!poster||!!t.nb;m.emissiveTexture=tx;m.disableLighting=true;m.backFaceCulling=false;if(!poster||t.nb)m.opacityTexture=tx;
     const root=new BABYLON.TransformNode('tt',scene),pl=BABYLON.MeshBuilder.CreatePlane('tx',{width:t.w/100,height:c.height/PX/100},scene);
-    root.position.set(px+n[0]*.012,py,pz+n[1]*.012);root.rotation.y=Math.atan2(-n[0],-n[1]);pl.parent=root;pl.position.z=-.003;pl.material=m;pl.metadata={text:t};t._r=root;tN.push(root);
+    const cr=.012+creuxMur(t.wall,t.a,t.w/200);root.position.set(px+n[0]*cr,py,pz+n[1]*cr);root.rotation.y=Math.atan2(-n[0],-n[1]);pl.parent=root;pl.position.z=-.003;pl.material=m;pl.metadata={text:t};t._r=root;tN.push(root);
     if(t===selT){pl.renderOutline=true;pl.outlineColor=new BABYLON.Color3(.16,.24,.61);pl.outlineWidth=.01}
     if(t===selT&&mode==='edit'){const hh=c.height/PX/100/2,hw=t.w/200;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const hd=BABYLON.MeshBuilder.CreatePlane('th',{size:.08},scene),hm=new BABYLON.StandardMaterial('thm',scene);hm.disableLighting=true;hm.emissiveColor=new BABYLON.Color3(.16,.24,.61);hm.backFaceCulling=false;hd.material=hm;hd.parent=root;hd.position.set(sx*hw,sy*hh,-.008);hd.metadata={thandle:t}})}})}
 function fillText(){const t=selT;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=t.size;$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=t.w;$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
@@ -27,7 +27,7 @@ function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metad
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
   const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {wi:GE.E.indexOf(e),e,a:0}}
 function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};texts.push(o);selText(o)}
-function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.random(),a:selT.a+.3};delete o._r;texts.push(o);selText(o)}
+function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.random(),a:selT.a+.3};delete o._r;if(selT.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=selT.a-.3;tenirTexte(o);texts.push(o);selText(o)}
 [['et_f','font'],['et_s','size'],['et_c','color'],['et_b','bg'],['et_w','w'],['et_hh','h'],['et_y','y']].forEach(([id,k])=>$(id).oninput=e=>{const t=selT;if(!t)return;const v=e.target.value;
   t[k]=(k==='text'||k==='font'||k==='color'||k==='bg')?v:k==='y'?bornerY((+v||0)/100,(t.h||0)/200):+v||1;buildTexts()});
 $('et_y').onchange=()=>fillText();
@@ -39,7 +39,7 @@ $('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';const 
 $('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=Math.min(v,1200/r);t.h=t.w*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
 $('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=Math.min(v,1200/r);t.w=t.h*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
 /* les proportions d'une affiche limitent aussi l'autre côté à 12 m : le champ montre la valeur gardée */
-$('et_w').onchange=$('et_hh').onchange=()=>fillText();
+$('et_w').onchange=$('et_hh').onchange=()=>{if(selT){tenirTexte(selT);buildTexts()}fillText()};
 /* Éditeur de lignes : chaque ligne a son texte, sa police, sa taille, son gras / italique */
 function renderLines(){} /* remplacée par la version de l'éditeur de texte (plus bas) */
 function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=GE.E[t.wall%GE.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;

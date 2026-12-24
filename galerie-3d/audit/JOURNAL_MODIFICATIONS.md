@@ -1032,6 +1032,24 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/glisser-3d.js` (4 contrôles, échoue sur la version d'avant). Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Murs courbes et pans courts : les tableaux y tiennent vraiment
+- **Problèmes :** dans une salle ronde, les tableaux étaient renvoyés au catalogue faute de
+  place, les grands cadres s'enfonçaient dans le mur, et deux tableaux de pans voisins
+  pouvaient se chevaucher. Après un changement de forme, un tableau pouvait rester sur un
+  pan plus étroit que lui et traverser le mur d'à côté. Un texte dupliqué ou élargi au bout
+  d'un mur en sortait.
+- **Cause :** chaque joint entre deux pans d'un mur courbe était traité comme un vrai coin,
+  et la limite « longueur / 2 - 20 cm - demi-largeur » était recopiée à neuf endroits.
+- **Modifié :** `src/salle/geometrie.js` porte la règle, une seule fois : `suiteMur` (pans
+  qui se prolongent), `bordMur` (jusqu'où accrocher), `creuxMur` (décollement dans un
+  creux), `angleRentrant`. Utilisées par emplacements, piles, fiche, œuvres, textes, plan 2D,
+  fenêtres, murs et ouverture de projet. Sur un mur droit, le résultat est le même qu'avant.
+  La lumière d'un tableau éclaire aussi les pans voisins.
+- **Vérifié :** `tests/murs-courbes.js` (10 contrôles, dont 5 échouent sur la version
+  d'avant). Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
+- **Limites :** un tableau plus large que tous les murs est rangé dans le catalogue.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

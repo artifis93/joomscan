@@ -47,11 +47,11 @@ const metres=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' m';
 function changerPile(k,f){const av=works.map(w=>[w,w.wall,w.a,w.y,w.pile&&{...w.pile}]),cr=JSON.stringify(S.crosses||null),cn=S.crossN;
   dxBind(bloc(k));const c=DX.c;f();blocs();const B=bloc(k);let msg='';
   if(B.h/200*2>h+1e-6)msg='Pile trop haute : '+metres(B.h/100)+' pour un mur de '+metres(h)+'. Retirez un tableau, réduisez-en un ou montez les murs.';
-  else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=GE.E[B.wall],lim=e.len/2-.2-hx(B).w;
+  else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=GE.E[B.wall],lim=bordMur(B.wall,hx(B).w);
     if(!e.circ&&lim<0)msg='Ce mur est trop court pour cette pile.';
     else{if(!e.circ&&Math.abs(B.a)>lim)B.a=Math.max(-lim,Math.min(lim,B.a));
       const R=voisinsEcartes(B,{a:B.a,y:B.y,w:B.w,h:B.h,cont:1});
-      if(R)R.forEach(([o,a])=>{dxBind(o);o.a=a;dxDrop()});
+      if(R)R.forEach(([o,a,wall])=>{dxBind(o);o.wall=wall;o.a=a;dxDrop()});
       else{const a=freeA(B,B.wall,B.a,B.y,lim);if(a===null)msg='Pas assez de place sur ce mur : écartez un tableau ou une fenêtre, puis recommencez.';else B.a=a}}}
   if(msg){av.forEach(([w,wall,a,y,p])=>{w.wall=wall;w.a=a;w.y=y;if(p)w.pile=p;else delete w.pile});blocs();S.crosses=JSON.parse(cr);S.crossN=cn;DX.w=DX.c=null;notify(msg)}
   else{DX.w=B;DX.c=c;dxDrop();oterReperes(B,c)}
@@ -66,5 +66,5 @@ function empiler(k,o){if(!k||k.wall<0||k===o||(k.pile&&o.pile&&k.pile.id===o.pil
 function echanger(k,s){const m=bloc(k).m,i=m?m.indexOf(k):-1,o=i<0?null:m[i+s];if(!o)return;changerPile(k,()=>{const y=k.y;k.y=o.y;o.y=y})}
 /* des tableaux quittent leur pile et vont à côté, sur le même mur si possible */
 function sortirDePile(L){const B=bloc(L[0]);if(!(B instanceof Bloc))return;const {wall,a,y}=B;L.forEach(k=>{delete k.pile;k.wall=-1});tenirPiles();
-  const e=GE.E[wall];L.forEach(k=>{const A=hx(k),lim=e.len/2-.2-A.w,yk=bornerY(y,A.h),fa=e.circ||lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);if(fa===null)placeFree(k);else{k.wall=wall;k.a=fa;k.y=yk}});
+  const e=GE.E[wall];L.forEach(k=>{const A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ||lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);if(fa===null)placeFree(k);else{k.wall=wall;k.a=fa;k.y=yk}});
   buildWorks();syncPanel()}

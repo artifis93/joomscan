@@ -500,6 +500,29 @@ let GE,room=[],floor;
 const HL=()=>{if(!(S.plan&&S.holes&&S.holes.length))return [];const xs=S.plan.map(p=>p[0]),k=(S.planW||12)/((Math.max(...xs)-Math.min(...xs))||1);return S.holes.map(q=>q.map(p=>[p[0]*k,p[1]*k]))};
 const PL=()=>{if(S.plan&&S.plan.length>2){const xs=S.plan.map(p=>p[0]),k=(S.planW||12)/((Math.max(...xs)-Math.min(...xs))||1);return S.plan.map(p=>[p[0]*k,p[1]*k])}return [[-6,-4],[6,-4],[6,4],[-6,4]]};
 const nO=w=>GE.E[w%GE.E.length].n,pos=(w,a,y)=>{const e=GE.E[w%GE.E.length];return [e.m[0]+e.d[0]*a,y,e.m[1]+e.d[1]*a]};
+/* ===== Murs courbes =====
+   Une salle ronde ou un angle arrondi est une suite de pans droits presque alignés (moins de 21° d'un pan au suivant). Pour accrocher, ces pans
+   forment un seul mur : un tableau peut déborder sur le pan voisin, et ce qui est accroché sur les pans voisins compte comme obstacle.
+   suiteMur(i) déroule le mur autour du pan i : [{j, o, t}] = pan j, position o de son milieu mesurée le long du mur depuis le milieu du pan i, angle t */
+const SUITES=new WeakMap();
+function suiteMur(i,E=GE.E){let C=SUITES.get(E);if(!C)SUITES.set(E,C=[]);if(C[i])return C[i];const e=E[i],R=[{j:i,o:0,t:0}];R.vif=[true,true];if(!e)return C[i]=R;
+  [1,-1].forEach((s,k)=>{let c=i,o=0,t=0;for(;;){const q=E[c],x=q.m[0]+s*q.d[0]*q.len/2,z=q.m[1]+s*q.d[1]*q.len/2,
+      n=E.findIndex((f,j)=>j!==c&&f.d[0]*q.d[0]+f.d[1]*q.d[1]>.9335&&Math.abs(f.m[0]-s*f.d[0]*f.len/2-x)<.001&&Math.abs(f.m[1]-s*f.d[1]*f.len/2-z)<.001);
+    if(n<0)break;const f=E[n];t+=Math.acos(Math.min(1,f.d[0]*q.d[0]+f.d[1]*q.d[1]));if(t>2.6||R.some(p=>p.j===n)){R.vif[k]=false;break}o+=s*(q.len+f.len)/2;R.push({j:n,o,t});c=n}});return C[i]=R}
+/* position, le long du mur i, d'un objet accroché en a sur le mur j (null : ce n'est pas le même mur) ; et l'inverse : le pan et la position pour x mesuré depuis le pan i */
+const surSuite=(i,j,a)=>{if(i===j)return a;const p=suiteMur(i).find(p=>p.j===j);return p?p.o+a:null},
+ calerSuite=(i,x)=>{const L=suiteMur(i),p=Math.abs(x)<=GE.E[i].len/2+1e-6?L[0]:L.find(p=>Math.abs(x-p.o)<=GE.E[p.j].len/2+1e-6);return p&&{wall:p.j,a:x-p.o}};
+/* jusqu'où le centre d'un objet de demi-largeur w peut aller sur le mur i, à « marge » mètres d'un vrai coin (négatif : trop large pour ce mur) */
+function bordMur(i,w,marge=.2,E=GE.E){const e=E[i];if(!e)return -1;const L=suiteMur(i,E);
+  const bout=s=>{let x=e.len/2,vif=L.vif[s>0?0:1];for(const p of L)if(p.o*s>0){if(p.t>.79){vif=false;break}x=Math.max(x,p.o*s+E[p.j].len/2)}return x-(vif?marge:0)};
+  return Math.min(L.length>1?e.len/2:1e9,bout(1)-w,bout(-1)-w)}
+/* le mur i touche-t-il un autre mur par un vrai angle rentrant (coin de pièce) ? */
+function angleRentrant(i){const e=GE.E[i];if(!e)return false/* mur supprimé du plan */;const bouts=[-1,1].map(s=>[e.m[0]+s*e.d[0]*e.len/2,e.m[1]+s*e.d[1]*e.len/2]);
+  return GE.E.some(f=>[1,-1].some((s,k)=>{const x=f.m[0]+s*f.d[0]*f.len/2-bouts[k][0],z=f.m[1]+s*f.d[1]*f.len/2-bouts[k][1];return f!==e&&Math.abs(x)<.001&&Math.abs(z)<.001&&s*(f.d[0]*e.d[1]-f.d[1]*e.d[0])>.36}))}
+/* décollement du mur : dans un creux, un tableau plat est posé sur ses deux bords au lieu de s'enfoncer dans le mur */
+function creuxMur(i,a,w){i%=GE.E.length;const L=suiteMur(i);if(L.length<2)return 0;const e=GE.E[i];let v=0;
+  L.forEach(p=>{if(p.t>.79||!p.o)return;const f=GE.E[p.j],h=[-1,1].map(s=>{const x=f.m[0]+s*f.d[0]*f.len/2-e.m[0],z=f.m[1]+s*f.d[1]*f.len/2-e.m[1];return [x*e.d[0]+z*e.d[1]-a,x*e.n[0]+z*e.n[1]]});
+    const [p0,p1]=h,y=x=>p0[1]+(p1[1]-p0[1])*(x-p0[0])/((p1[0]-p0[0])||1),b0=Math.max(-w,p0[0]),b1=Math.min(w,p1[0]);if(b0<b1)v=Math.max(v,y(b0),y(b1))});return v}
 function inTri(p,a,b,c){const t=(p1,p2,p3)=>(p1[0]-p3[0])*(p2[1]-p3[1])-(p2[0]-p3[0])*(p1[1]-p3[1]),d1=t(p,a,b),d2=t(p,b,c),d3=t(p,c,a);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))}
 function tri(p){const idx=[],V2=p.map((_,i)=>i),cr=(a,b,c)=>(p[b][0]-p[a][0])*(p[c][1]-p[a][1])-(p[b][1]-p[a][1])*(p[c][0]-p[a][0]);let g=0;
   while(V2.length>3&&g++<2000){let ok=false;for(let i=0;i<V2.length;i++){const a=V2[(i+V2.length-1)%V2.length],b=V2[i],c=V2[(i+1)%V2.length];if(cr(a,b,c)<=0)continue;
@@ -754,7 +777,7 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
   winUI.fill=fill;fill()}
 setTimeout(()=>{try{winUI()}catch(e){console.warn('[Galerie3D]',e)}},0);
 /* v100 : un tableau qui chevauche une fenêtre ou un autre tableau est déplacé automatiquement vers la place libre la plus proche */
-function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;const e=GE.E[k.wall],lim=e?e.len/2-.2-hx(k).w:-1,fa=e&&lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);mv++});if(mv)buildWorks()}
+function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;const lim=bordMur(k.wall,hx(k).w),fa=lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);mv++});if(mv)buildWorks()}
 function buildRoom(){salle();etapes('salle')}
 /* v122 : fabrique un morceau de mur ou de plinthe : prisme coupé en onglet exact avec les murs voisins, texture à l'échelle sur toutes les faces */
 function prismeMur({L0,L1,R,cum,e,kh,ne,pe}){return (mat,q0,q1,y0,y1,Z0=0,Z1=.2,met=false)=>{const kOf=nb=>{const den=e.d[0]*nb.n[0]+e.d[1]*nb.n[1];if(Math.abs(den)<.05)return 0;return Math.max(-8,Math.min(8,((e.n[0]*nb.n[0]+e.n[1]*nb.n[1])-1)/den))},kA=kOf(pe),kB=kOf(ne),T=Z1,
@@ -837,16 +860,20 @@ function suivreCouleurs(av,ap){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q
 /* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
 function suivreMurs(av,ap){suivreCouleurs(av,ap);
   [[blocs(),o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
-    ap.forEach((e,i)=>{if(!memeLigne(e,q))return;const t=surMur(e,x,z),c=Math.max(0,Math.abs(t)+w-e.len/2);if(!b||c<b.c-1e-6||(c<b.c+1e-6&&Math.abs(t)<Math.abs(b.t)))b={i,t,c}});
-    if(!b)return;o.wall=b.i;if(b.c>1e-6){const l=Math.max(0,ap[b.i].len/2-.2-w);o.a=Math.max(-l,Math.min(l,b.t))}else if(Math.abs(b.t-o.a)>1e-6)o.a=b.t}));
+    ap.forEach((e,i)=>{if(!memeLigne(e,q))return;const t=surMur(e,x,z),c=Math.max(0,Math.abs(t)-bordMur(i,w,0,ap));if(!b||c<b.c-1e-6||(c<b.c+1e-6&&Math.abs(t)<Math.abs(b.t)))b={i,t,c}});
+    if(!b)return;o.wall=b.i;if(b.c>1e-6){const l=Math.max(0,bordMur(b.i,w,.2,ap));o.a=Math.max(-l,Math.min(l,b.t))}else if(Math.abs(b.t-o.a)>1e-6)o.a=b.t}));
   if(S.crosses)S.crossN=ap.length}
 /* hauteur du centre pour qu'un objet de demi-hauteur H tienne entre le sol et le haut du mur */
 const bornerY=(y,H)=>2*H>=h?h/2:Math.max(H,Math.min(h-H,y));
 /* mur raccourci, abaissé ou disparu : œuvres et textes ramenés dans le mur ; ce qui tient ne bouge pas */
-function tenirSurMurs(){const tenir=(o,L,H)=>{if(o.wall<0)return;const e=GE.E[o.wall];if(!e){o.wall=-1;return}
-    if(Math.abs(o.a)+L>e.len/2+1e-6){const l=Math.max(0,e.len/2-.2-L);o.a=Math.max(-l,Math.min(l,o.a))}
-    const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)};
-  blocs().forEach(w=>{const A=hx(w);tenir(w,A.w,A.h)});texts.forEach(t=>tenir(t,t.w/200,(t.h||0)/200))}
+function tenirObjet(o,L,H){if(o.wall<0)return;if(!GE.E[o.wall]){o.wall=-1;return}
+    if(Math.abs(o.a)>bordMur(o.wall,L,0)+1e-6){const l=Math.max(0,bordMur(o.wall,L));o.a=Math.max(-l,Math.min(l,o.a))}
+    const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)}
+const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
+/* mur devenu trop étroit pour un tableau, avec un angle rentrant : il traverserait le mur voisin, il va donc sur un autre mur */
+function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&bordMur(w.wall,hx(w).w,0)<0&&angleRentrant(w.wall));sortis.forEach(w=>w.wall=-1);
+  blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(tenirTexte);
+  if(sortis.length){sortis.forEach(placeFree);notify(sortis.length>1?'Mur trop étroit : '+sortis.length+' tableaux changent de mur.':'Mur trop étroit : un tableau change de mur.')}}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
   room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
@@ -960,11 +987,11 @@ const metres=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' m';
 function changerPile(k,f){const av=works.map(w=>[w,w.wall,w.a,w.y,w.pile&&{...w.pile}]),cr=JSON.stringify(S.crosses||null),cn=S.crossN;
   dxBind(bloc(k));const c=DX.c;f();blocs();const B=bloc(k);let msg='';
   if(B.h/200*2>h+1e-6)msg='Pile trop haute : '+metres(B.h/100)+' pour un mur de '+metres(h)+'. Retirez un tableau, réduisez-en un ou montez les murs.';
-  else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=GE.E[B.wall],lim=e.len/2-.2-hx(B).w;
+  else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=GE.E[B.wall],lim=bordMur(B.wall,hx(B).w);
     if(!e.circ&&lim<0)msg='Ce mur est trop court pour cette pile.';
     else{if(!e.circ&&Math.abs(B.a)>lim)B.a=Math.max(-lim,Math.min(lim,B.a));
       const R=voisinsEcartes(B,{a:B.a,y:B.y,w:B.w,h:B.h,cont:1});
-      if(R)R.forEach(([o,a])=>{dxBind(o);o.a=a;dxDrop()});
+      if(R)R.forEach(([o,a,wall])=>{dxBind(o);o.wall=wall;o.a=a;dxDrop()});
       else{const a=freeA(B,B.wall,B.a,B.y,lim);if(a===null)msg='Pas assez de place sur ce mur : écartez un tableau ou une fenêtre, puis recommencez.';else B.a=a}}}
   if(msg){av.forEach(([w,wall,a,y,p])=>{w.wall=wall;w.a=a;w.y=y;if(p)w.pile=p;else delete w.pile});blocs();S.crosses=JSON.parse(cr);S.crossN=cn;DX.w=DX.c=null;notify(msg)}
   else{DX.w=B;DX.c=c;dxDrop();oterReperes(B,c)}
@@ -979,7 +1006,7 @@ function empiler(k,o){if(!k||k.wall<0||k===o||(k.pile&&o.pile&&k.pile.id===o.pil
 function echanger(k,s){const m=bloc(k).m,i=m?m.indexOf(k):-1,o=i<0?null:m[i+s];if(!o)return;changerPile(k,()=>{const y=k.y;k.y=o.y;o.y=y})}
 /* des tableaux quittent leur pile et vont à côté, sur le même mur si possible */
 function sortirDePile(L){const B=bloc(L[0]);if(!(B instanceof Bloc))return;const {wall,a,y}=B;L.forEach(k=>{delete k.pile;k.wall=-1});tenirPiles();
-  const e=GE.E[wall];L.forEach(k=>{const A=hx(k),lim=e.len/2-.2-A.w,yk=bornerY(y,A.h),fa=e.circ||lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);if(fa===null)placeFree(k);else{k.wall=wall;k.a=fa;k.y=yk}});
+  const e=GE.E[wall];L.forEach(k=>{const A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ||lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);if(fa===null)placeFree(k);else{k.wall=wall;k.a=fa;k.y=yk}});
   buildWorks();syncPanel()}
 const SL=()=>{let o=[];const G=Math.max(.3,Math.min(10,+S.slotGap||4));if(S.crosses&&S.crosses.length&&(!S.crosses.some(c=>GE.E[c.wall]&&Math.abs(c.a)<=GE.E[c.wall].len/2)||(S.crossN!==undefined&&S.crossN!==GE.E.length)))S.crosses=null;
   if(S.crosses)S.crosses.forEach(c=>{if(GE.E[c.wall])o.push({wall:c.wall,a:c.a,y:c.y||1.5})});
@@ -996,26 +1023,28 @@ function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;con
 /* v75 : anti-chevauchement : deux tableaux d'un même mur gardent toujours au moins 5 cm entre leurs cadres */
 const GAP=.05;
 /* v100 : les fenêtres comptent comme des obstacles pour les tableaux (5 cm d'écart minimum) */
-const winR=wi=>((typeof GE!=='undefined'&&GE&&GE.WIN)||[]).filter(o=>o.wall===wi);
+const winR=wi=>((typeof GE!=='undefined'&&GE&&GE.WIN)||[]).flatMap(o=>{const a=surSuite(wi,o.wall,o.a);return a===null?[]:[{...o,wall:wi,a}]});
+/* ce qui est accroché au mur wi, sauf k : [œuvre ou pile, position le long de ce mur] */
+const surMemeMur=(k,wi)=>blocs().flatMap(o=>{const a=o===k||o.wall<0?null:surSuite(wi,o.wall,o.a);return a===null?[]:[[o,a]]});
 function winHit(wi,a,y,A){const o=winR(wi).find(o=>Math.abs(o.a-a)<A.w+o.hw+GAP-1e-6&&Math.abs(o.y-y)<A.h+o.hh+GAP-1e-6);return o?{wall:wi,a:o.a,y:o.y,w:o.hw*200,h:o.hh*200,cont:1,sc:1,_win:1}:null}
 function hx(k){const s=k.sc||1,fr=k.cont?0:2*((k.m||0)+(k.f||0));return {w:(k.w+fr)/200*s,h:(k.h+fr)/200*s}}
-function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return blocs().find(o=>{if(o===k||o.wall!==wi)return false;const B=hx(o);return Math.abs(o.a-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})||winHit(wi,a,y,A)}
-function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];blocs().forEach(o=>{if(o===k||o.wall!==wi)return;const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(o.a-A.w-B.w-GAP-1e-4,o.a+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
+function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return surMemeMur(k,wi).find(([o,x])=>{const B=hx(o);return Math.abs(x-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})?.[0]||winHit(wi,a,y,A)}
+function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];surMemeMur(k,wi).forEach(([o,x])=>{const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(x-A.w-B.w-GAP-1e-4,x+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
   c.sort((p,q)=>Math.abs(p-a)-Math.abs(q-a));for(const x of c)if(Math.abs(x)<=lim&&!hits(k,wi,x,y))return x;return null}
 /* Un tableau change de taille ou de hauteur : il reste en place, ce sont ses voisins qui s'écartent le long du mur, juste assez pour garder 5 cm.
-   voisinsEcartes rend la liste [voisin, nouvelle position] pour les dimensions q du tableau k, ou null si la place manque (bout du mur, fenêtre) */
-function voisinsEcartes(k,q){const e=GE.E[k.wall],Q=hx(q),yo=o=>o.y||1.5,poses=winR(k.wall).map(o=>({a:o.a,y:o.y,A:{w:o.hw,h:o.hh}})),R=[];
+   voisinsEcartes rend la liste [voisin, nouvelle position, mur] pour les dimensions q du tableau k, ou null si la place manque (bout du mur, fenêtre) */
+function voisinsEcartes(k,q){const Q=hx(q),yo=o=>o.y||1.5,poses=winR(k.wall).map(o=>({a:o.a,y:o.y,A:{w:o.hw,h:o.hh}})),R=[];
   const gene=(a,y,A)=>poses.find(b=>Math.abs(b.a-a)<A.w+b.A.w+GAP-1e-6&&Math.abs(b.y-y)<A.h+b.A.h+GAP-1e-6);
   if(gene(q.a,yo(q),Q))return null;poses.push({a:q.a,y:yo(q),A:Q});
-  const L=blocs().filter(o=>o!==k&&o.wall===k.wall).sort((o,p)=>Math.abs(o.a-q.a)-Math.abs(p.a-q.a));
-  for(const s of [1,-1])for(const o of L){if((o.a>=q.a?1:-1)!==s)continue;const A=hx(o);let a=o.a,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
-    if(a!==o.a){if(s*a>e.len/2-.2-A.w)return null;R.push([o,a])}poses.push({a,y:yo(o),A})}
+  const L=surMemeMur(k,k.wall).sort((o,p)=>Math.abs(o[1]-q.a)-Math.abs(p[1]-q.a));
+  for(const s of [1,-1])for(const [o,x] of L){if((x>=q.a?1:-1)!==s)continue;const A=hx(o);let a=x,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
+    if(a!==x){const c=calerSuite(k.wall,a);if(!c||s*c.a>bordMur(c.wall,A.w))return null;R.push([o,c.a,c.wall])}poses.push({a,y:yo(o),A})}
   return R}
 const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['hauteur du centre limitée à',.01]},
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
 function ajusterTaille(k,av){const e=GE.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.si(q)/* dans une pile, c'est la pile entière qui doit tenir */,ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]&&!(p==='y'&&k.pile));if(k.wall<0||!e||!ch.length)return;
-  const large=q=>!e.circ&&Math.abs(q.a)+hx(q).w>e.len/2+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0=forme({...k,...av}),dl=large(q0),dh=haut(q0),
+  const large=q=>!e.circ&&Math.abs(q.a)>bordMur(k.wall,hx(q).w,0)+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>h+1e-6},q0=forme({...k,...av}),dl=large(q0),dh=haut(q0),
    essai=d=>{const q=forme({...k,...d});return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(B,q)};
   let R=essai({}),msg='';
   if(!R){if(!essai(av))return;const p=ch[0],[nom,pas]=TAILLE[p];
@@ -1023,12 +1052,12 @@ function ajusterTaille(k,av){const e=GE.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.s
       k[p]=v;const u=$('e_un');msg=nom+' '+String(p==='w'||p==='h'?uv(v):p==='y'?Math.round(v*100):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?u.options[u.selectedIndex].text:'cm'))}
     else{Object.assign(k,av);msg='dimensions inchangées'}
     R=essai({})}
-  R.forEach(([o,a])=>{dxBind(o);o.a=a;dxDrop()});
+  R.forEach(([o,a,wall])=>{dxBind(o);o.wall=wall;o.a=a;dxDrop()});
   if(msg)notify('Pas assez de place sur ce mur : '+msg+'.');else if(R.length)notify(R.length>1?R.length+' tableaux voisins écartés pour garder 5 cm entre les cadres.':'Tableau voisin écarté pour garder 5 cm entre les cadres.');
   return !!msg}
 /* v75 : ajout sans limite de croix : on cherche une place libre (mur regardé d'abord, puis les autres, puis une 2e rangée) */
 function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
-  const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>h-.1||y-A.h<.15))continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=e.len/2-.2-A.w;if(lim<0)continue;
+  const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>h-.1||y-A.h<.15))continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=bordMur(wi,A.w);if(lim<0)continue;
     for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y))return {wall:wi,a:r,y}}}}return null}
 function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
 /* v71 : pendant un déplacement, la croix du tableau le suit (elle ne se détache plus) */
@@ -1051,12 +1080,12 @@ function numMatN(n){return NM[n]||(NM[n]=(()=>{const c=cnv(96,40),x=c.getContext
 /* v71 : l'étiquette « ✕ n » appartient au tableau : toujours présente, placée au moins 6 cm sous le cadre, et déplacée avec lui */
 var LBM=new Map();
 function lblY(w){const s=w.sc||1,hh=(w.cont?w.h/200:w.h/200+(w.m||0)/100+(w.f||0)/100)*s;return Math.max(.07,w.y-hh-.06-.0625)}
-function placeLbl(w){const m=LBM.get(w);if(!m||w.wall<0)return;const e=GE.E[w.wall%GE.E.length],[px,,pz]=pos(w.wall,w.a,1.5);m.position.set(px+e.n[0]*.03,lblY(w),pz+e.n[1]*.03);
+function placeLbl(w){const m=LBM.get(w);if(!m||w.wall<0)return;const e=GE.E[w.wall%GE.E.length],[px,,pz]=pos(w.wall,w.a,1.5);const r=.03+creuxMur(w.wall,w.a,.15);m.position.set(px+e.n[0]*r,lblY(w),pz+e.n[1]*r);
   /* dans une pile, le dessous est pris par le tableau suivant : l'étiquette passe à droite du cadre */
   if(w.pile&&bloc(w).m.at(-1)!==w){const d=hx(w).w+.2;m.position.set(px+e.n[0]*.03-e.d[0]*d,w.y,pz+e.n[1]*.03-e.d[1]*d)}m.rotation.y=Math.atan2(-e.n[0],-e.n[1])}
 function buildCrosses(){crossN.forEach(n=>n.dispose());crossN=[];LBM=new Map();if(mode!=='edit'||T.hide)return;const HW=works.filter(k=>k.wall>=0);
   HW.forEach((w,i)=>{const m=BABYLON.MeshBuilder.CreatePlane('xs',{width:.3,height:.125},scene);m.material=numMatN(i+1);m.metadata={work:w};LBM.set(w,m);crossN.push(m);placeLbl(w)});
-  SL().forEach(q=>{if(HW.some(z=>slotMatch(q,z))||texts.some(t=>t.wall>=0&&slotMatch(q,t)))return;const w=null,e=GE.E[q.wall];let y=q.y,mat=crossMatN(''),meta={slot:q},wd=.5,hd=.69,a=q.a;
+  SL().forEach(q=>{if(HW.some(z=>slotMatch(q,z))||surMemeMur(null,q.wall).some(([o,a])=>o.wall!==q.wall&&Math.abs(a-q.a)<hx(o).w+.25&&Math.abs(o.y-q.y)<hx(o).h+.35)/* cachée par un tableau du pan voisin */||texts.some(t=>t.wall>=0&&slotMatch(q,t)))return;const w=null,e=GE.E[q.wall];let y=q.y,mat=crossMatN(''),meta={slot:q},wd=.5,hd=.69,a=q.a;
     const m=BABYLON.MeshBuilder.CreatePlane('xs',{width:wd,height:hd},scene),[px,,pz]=pos(q.wall,a,1.5);
     m.position.set(px+e.n[0]*.03,y,pz+e.n[1]*.03);m.rotation.y=Math.atan2(-e.n[0],-e.n[1]);m.material=mat;m.metadata=meta;crossN.push(m);
     if(!w){const ic=(dy,dx,txt,add)=>{const p=BABYLON.MeshBuilder.CreatePlane('xi',{size:.13},scene);p.position.set(px+e.n[0]*.035+e.d[0]*dx,y+dy,pz+e.n[1]*.035+e.d[1]*dx);p.rotation.y=m.rotation.y;p.material=iconMat(txt);p.metadata={addx:add};crossN.push(p)};
@@ -1191,9 +1220,9 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
   /* de même, l'image d'une œuvre supprimée est libérée (une œuvre seulement décrochée garde la sienne) */
   Object.keys(TX).forEach(id=>{if(!works.some(k=>k.id===id)){TX[id].dispose();delete TX[id]}});
   works.forEach((k,i)=>{if(k.wall<0)return;
-    const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall),th=Math.atan2(-n[0],-n[1]);
+    const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);
     const aw=k.w/100,ah=k.h/100,f=k.f/100,m=k.m/100,d=(k.t||((k.f>0||k.m>0)?2.5:2))/100;
-    const root=new BABYLON.TransformNode('w'+i,scene);root.position.set(px+n[0]*.01,py,pz+n[1]*.01);root.rotation.y=th;
+    const root=k._r=new BABYLON.TransformNode('w'+i,scene);place(k);
     const sh=!!k.cont,tk=(k.t||1.5)/100,rd=sh&&k.cont.every(p=>Math.hypot(p[0],p[1])>.44),fr=rd?BABYLON.MeshBuilder.CreateCylinder('f'+i,{diameter:1,height:1,tessellation:72},scene):sh?side(k,aw,ah,tk,'f'+i):Box({width:aw+2*(m+f),height:ah+2*(m+f),depth:d},'f'+i);fr.parent=root;if(rd){fr.rotation.x=Math.PI/2;fr.scaling.set(aw,tk,ah);fr.position.z=-tk/2}else if(!sh)fr.position.z=-d/2;
     fr.material=pbr(k.fc||S.fc,.45,.2);if(rd){const st=(TX[k.id]||(TX[k.id]=mkTex(k.img))).clone();st.uScale=3;st.vScale=.03;st.vOffset=.5;fr.onDisposeObservable.add(()=>st.dispose());fr.material.albedoTexture=st;fr.material.albedoColor=new BABYLON.Color3(1,1,1)}if(sh){fr.material.backFaceCulling=false;fr.material.twoSidedLighting=true}
     if(mode==='edit'){fr.material.alpha=.6;fr.material.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
@@ -1201,15 +1230,16 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
     const cv=BABYLON.MeshBuilder.CreatePlane('c'+i,{width:aw,height:ah},scene),cm=pbr('#ffffff',.6);
     if(k.video&&k.vsrc)vidApply(cm,k);else{cm.albedoTexture=TX[k.id]||(TX[k.id]=mkTex(k.img));cm.emissiveTexture=cm.albedoTexture;cm.emissiveColor=new BABYLON.Color3(.3,.3,.3)}cv.parent=root;cv.position.z=-(sh?tk:d)-.004;
     if(sh){cm.albedoTexture.hasAlpha=true;cm.useAlphaFromAlbedoTexture=true;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHATEST;cm.alphaCutOff=.5}cm.zOffset=-3;cv.material=cm;if(mode==='edit'&&!sh){cm.alpha=.6;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
-    cv.metadata=fr.metadata={work:k};nodes.push(root);k._r=root;
+    cv.metadata=fr.metadata={work:k};nodes.push(root);
     if(k.sc&&k.sc!==1)root.scaling.setAll(k.sc);
     if(k.tr>0){const al=1-k.tr/100;[fr.material,cm].forEach(q=>{q.alpha=al;q.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND})}
     if(k.np&&mode!=='edit'){cv.isPickable=false;fr.isPickable=false}
     {const fw=sh?aw:aw+2*(m+f),fh=sh?ah:ah+2*(m+f),ds=BABYLON.MeshBuilder.CreatePlane('ds',{width:fw*2,height:fh*2},scene);ds.parent=root;ds.position.set(.02,-.04,.006);ds.isPickable=false;ds.material=pdSh}
     if(k.id===sel){fr.renderOutline=true;fr.outlineColor=new BABYLON.Color3(.16,.24,.61);fr.outlineWidth=.02}
-    {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]];
+    {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]],
+        /* le mur éclairé ; sur un mur courbe, aussi les pans voisins que la lumière atteint */pans=suiteMur(k.wall%GE.E.length).filter(p=>!p.o||Math.abs(p.o-k.a)<GE.E[p.j].len/2+lat+.5).flatMap(p=>WALLP[p.j]||[WALLM[p.j]]);
       [-1,1].forEach((sg2,j)=>{const lp=V(px+n[0]*d0+dv[0]*sg2*lat,py+d0,pz+n[1]*d0+dv[1]*sg2*lat),sp=new BABYLON.SpotLight('s'+i+'_'+j,lp,V(px,py,pz).subtract(lp).normalize(),1,3,scene);
-        sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...(WALLP[k.wall%GE.E.length]||[WALLM[k.wall%GE.E.length]])];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
+        sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...pans];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
         if(i<3&&j===0){const sg=new BABYLON.ShadowGenerator(1024,sp);sg.useContactHardeningShadow=true;sg.contactHardeningLightSizeUVRatio=.1;sg.bias=.0004;sg.normalBias=.01;sg.setDarkness(.6);sg.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;sg.addShadowCaster(fr);gens.push(sg)}})}
   });buildCrosses();buildWallLabels();buildGuides();buildSelGuides();buildStartMarker();sunList();fillCat();updNav();LKey='';updLights(1)}
 buildWorks();
@@ -1772,7 +1802,7 @@ function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
       else{g.textAlign=al==='justify'?'left':al;g.fillText(l.s,al==='left'||al==='justify'?24:al==='right'?wpx-24:wpx/2,y)}y+=l.lh});
     const tx=new BABYLON.Texture(c.toDataURL(),scene),m=new BABYLON.StandardMaterial('tm',scene);tx.hasAlpha=!poster||!!t.nb;m.emissiveTexture=tx;m.disableLighting=true;m.backFaceCulling=false;if(!poster||t.nb)m.opacityTexture=tx;
     const root=new BABYLON.TransformNode('tt',scene),pl=BABYLON.MeshBuilder.CreatePlane('tx',{width:t.w/100,height:c.height/PX/100},scene);
-    root.position.set(px+n[0]*.012,py,pz+n[1]*.012);root.rotation.y=Math.atan2(-n[0],-n[1]);pl.parent=root;pl.position.z=-.003;pl.material=m;pl.metadata={text:t};t._r=root;tN.push(root);
+    const cr=.012+creuxMur(t.wall,t.a,t.w/200);root.position.set(px+n[0]*cr,py,pz+n[1]*cr);root.rotation.y=Math.atan2(-n[0],-n[1]);pl.parent=root;pl.position.z=-.003;pl.material=m;pl.metadata={text:t};t._r=root;tN.push(root);
     if(t===selT){pl.renderOutline=true;pl.outlineColor=new BABYLON.Color3(.16,.24,.61);pl.outlineWidth=.01}
     if(t===selT&&mode==='edit'){const hh=c.height/PX/100/2,hw=t.w/200;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const hd=BABYLON.MeshBuilder.CreatePlane('th',{size:.08},scene),hm=new BABYLON.StandardMaterial('thm',scene);hm.disableLighting=true;hm.emissiveColor=new BABYLON.Color3(.16,.24,.61);hm.backFaceCulling=false;hd.material=hm;hd.parent=root;hd.position.set(sx*hw,sy*hh,-.008);hd.metadata={thandle:t}})}})}
 function fillText(){const t=selT;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=t.size;$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=t.w;$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
@@ -1782,7 +1812,7 @@ function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metad
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
   const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {wi:GE.E.indexOf(e),e,a:0}}
 function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};texts.push(o);selText(o)}
-function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.random(),a:selT.a+.3};delete o._r;texts.push(o);selText(o)}
+function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.random(),a:selT.a+.3};delete o._r;if(selT.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=selT.a-.3;tenirTexte(o);texts.push(o);selText(o)}
 [['et_f','font'],['et_s','size'],['et_c','color'],['et_b','bg'],['et_w','w'],['et_hh','h'],['et_y','y']].forEach(([id,k])=>$(id).oninput=e=>{const t=selT;if(!t)return;const v=e.target.value;
   t[k]=(k==='text'||k==='font'||k==='color'||k==='bg')?v:k==='y'?bornerY((+v||0)/100,(t.h||0)/200):+v||1;buildTexts()});
 $('et_y').onchange=()=>fillText();
@@ -1794,7 +1824,7 @@ $('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';const 
 $('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=Math.min(v,1200/r);t.h=t.w*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
 $('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=Math.min(v,1200/r);t.w=t.h*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
 /* les proportions d'une affiche limitent aussi l'autre côté à 12 m : le champ montre la valeur gardée */
-$('et_w').onchange=$('et_hh').onchange=()=>fillText();
+$('et_w').onchange=$('et_hh').onchange=()=>{if(selT){tenirTexte(selT);buildTexts()}fillText()};
 /* Éditeur de lignes : chaque ligne a son texte, sa police, sa taille, son gras / italique */
 function renderLines(){} /* remplacée par la version de l'éditeur de texte (plus bas) */
 function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=GE.E[t.wall%GE.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;
@@ -1807,12 +1837,12 @@ addEventListener('keydown',e=>{if(inField(e)||mode!=='edit')return;
 addEventListener('paste',e=>{if(inField(e)||mode!=='edit')return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
 buildTexts();
 const HINT0=$('hint').textContent,cur=()=>works.find(k=>k.id===sel);
-function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);k._r.position.set(px+n[0]*.01,py,pz+n[1]*.01);k._r.rotation.y=Math.atan2(-n[0],-n[1])}
+function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);const r=.01+creuxMur(k.wall,k.a,hx(k).w);k._r.position.set(px+n[0]*r,py,pz+n[1]*r);k._r.rotation.y=Math.atan2(-n[0],-n[1])}
 function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined);if(!p.hit)return;
   const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=GE.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;moved++;
   if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
   /* un tableau d'une pile emmène la pile entière */const w=works.includes(drag)?bloc(drag):null;if(w){a+=w.a-drag.a;y+=w.y-drag.y}
-  const A=drag.slotc?{w:drag.w/200,h:0}:w?hx(w):{w:drag.w/200,h:(drag.h||0)/200},lim=Math.max(0,E.len/2-.2-A.w);a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(h-.4,y)),A.h);
+  const A=drag.slotc?{w:drag.w/200,h:0}:w?hx(w):{w:drag.w/200,h:(drag.h||0)/200},lim=Math.max(0,bordMur(wi,A.w));a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(h-.4,y)),A.h);
   if(drag.slotc){const c=drag.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}const o=w||drag;if(w){const fa=freeA(w,wi,a,y,lim);if(fa===null)return;a=fa}if(w&&DX.w!==w)dxBind(w);if(DX.c&&DX.w===w){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}o.wall=wi;o.a=a;o.y=y;(o.m instanceof Array?o.m:[o]).forEach(k=>{place(k);placeLbl(k)});if(drag.id===sel)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(drag.id===sel)$('e_y').value=Math.round(drag.y*100)}
 function syncPanel(){panneau();etapes('panneau')}
 function panneau(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
@@ -1934,7 +1964,7 @@ $('f').onchange=async e=>{const files=[...e.target.files],rates=[];e.target.valu
   for(const f of files){const l=await lireImg(f);if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
     
     const n=works.length,ct=contour(c),pl=pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'',w:60,h:Math.round(60*im.height/im.width),
-      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const e=GE.E[k.wall],fa=e?freeA(k,k.wall,k.a,k.y,e.len/2-.2-hx(k).w):null;if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
+      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
   if(!$('plx').hidden){try{slotAdopt()}catch(_){console.warn('[Galerie3D]',_)}}buildWorks();if(!$('plx').hidden){try{pxFill();pxDraw()}catch(_){console.warn('[Galerie3D]',_)}}
   /* un message remplace le précédent : s'il y a plusieurs fichiers en cause, un seul message les nomme tous */
   if(rates.length>1)notify(rates.length+' fichiers sur '+files.length+' n’ont pas pu être ajoutés : '+rates.join(', '))};
@@ -2087,7 +2117,7 @@ function slotSpread(){SPR.over=SPR.moved=SPR.ote=0;if(!S.crosses||!S.crosses.len
   const dm=(a,b)=>{const A=dim(a),B=dim(b);return occ(a)&&occ(b)?(Math.abs(a.y-b.y)>=A.h+B.h?0:A.w+B.w+.05):Math.max(.5,Math.max(.3,A.w)+Math.max(.3,B.w)+.08)};
   const poser=(c,a)=>{if(Math.abs(a-c.a)>1e-6){c.a=rd2(a);ch=true}},oter=c=>{cs.splice(cs.indexOf(c),1);ch=true;SPR.ote++};
   const byW={};cs.forEach(c=>{(byW[c.wall]=byW[c.wall]||[]).push(c)});
-  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),lm=c=>occ(c)?Math.max(0,Math.floor((e.len/2-dim(c).w)*100+1e-6)/100):lim,rows=[];
+  Object.keys(byW).forEach(wk=>{const e=GE.E[wk];if(!e)return;const lim=Math.max(0,e.len/2-.4),lm=c=>occ(c)?Math.max(0,Math.floor(bordMur(+wk,dim(c).w,0)*100+1e-6)/100):lim,rows=[];
     byW[wk].slice().sort((p,q)=>(p.y||1.5)-(q.y||1.5)).forEach(c=>{const r=rows.find(r=>Math.abs(r[0].y-c.y)<.4);r?r.push(c):rows.push([c])});
     rows.forEach(R=>{R.sort((p,q)=>p.a-q.a);const O=R.filter(occ),V=R.filter(c=>!occ(c)),court=L=>L.length>1&&L.reduce((t,c,i)=>t+(i?dm(L[i-1],c):0),0)>lm(L[0])+lm(L[L.length-1])+1e-6,loin=L=>L.reduce((k,c,i)=>Math.abs(c.a)>=Math.abs(L[k].a)?i:k,0);
       /* mur trop court : les tableaux en trop vont sur un repère libre d'un autre mur */
@@ -2122,7 +2152,7 @@ function slotApply(all){const G=slotG();pxSnap();S.slotGap=G;if(all)slotReorg();
 function slotReorg(){const old=slotsNow(),T=blocs(),asg=T.map(w=>{const s=old.find(q=>slotMatch(q,w));return s?s.n:0});S.crosses=null;S.crossN=undefined;const nw=slotsNow();
   T.forEach((w,i)=>{if(asg[i]){const s=nw.find(q=>q.n===asg[i]);if(s){w.wall=s.wall;w.a=s.a;w.y=s.y}}});PX.ss=[];
   /* espacement plus petit que les tableaux : on les écarte et on les garde sur leur mur tout de suite (avant : ils se chevauchaient ou dépassaient du mur jusqu'à la réouverture du projet) */
-  if(blocs().some(w=>w.wall>=0&&(hits(w,w.wall,w.a,w.y||1.5)||Math.abs(w.a)+hx(w).w>GE.E[w.wall].len/2)))xmat();
+  if(blocs().some(w=>w.wall>=0&&(hits(w,w.wall,w.a,w.y||1.5)||Math.abs(w.a)>bordMur(w.wall,hx(w).w,0))))xmat();
   slotCommit();pxMsg('Emplacements réorganisés automatiquement ('+slotsNow().length+', espacement '+fmN(slotG())+' m) ; les tableaux gardent leur numéro.')}
 function slotSpaceSel(){const L=PX.ss.slice();if(L.length<2){pxMsg('Sélectionnez au moins 2 emplacements du même mur (Maj + clic).',true);return}const wl=L[0].wall;if(L.some(s=>s.wall!==wl)){pxMsg('Les emplacements doivent être sur le même mur.',true);return}
   const G=slotG();pxSnap();xmat();const cs=L.map(s=>({s,c:S.crosses.find(c=>skm(s,c)),m:slotMatches(s)})).filter(o=>o.c).sort((p,q)=>p.c.a-q.c.a),mean=cs.reduce((t,o)=>t+o.c.a,0)/cs.length,e=GE.E[wl],lim=e.len/2-.4;
