@@ -10,7 +10,7 @@ commun/outils rendu/scene salle/geometrie toit/toit salle/fenetres salle/murs-so
 oeuvres/piles oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commun/souris-3d salle/reglages
 salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche oeuvres/superposer salle/formes
 toit/reglages projet/projet plan2d/pathfinder plan2d/plan plan2d/panneaux plan2d/modele
-plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interface/onglets-couleurs
+plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interface/onglets-couleurs interface/menu-haut
 mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/publier rendu/photo mobilier/objets
 rendu/ambiances mobilier/banc rendu/branchements
 '''.split()

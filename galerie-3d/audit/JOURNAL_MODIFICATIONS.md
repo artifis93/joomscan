@@ -1050,6 +1050,19 @@ Elles sont décrites dans TESTS.md.
 - **Limites :** un tableau plus large que tous les murs est rangé dans le catalogue.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Menu du haut
+- **Demande :** remplacer les boutons du haut par un menu clair et fonctionnel.
+- **Avant :** neuf boutons en ligne ; sur téléphone, « Mode visite », « Enregistrer »,
+  « Ouvrir » et « Publier » étaient hors de l'écran.
+- **Maintenant :** Fichier (ouvrir, enregistrer, publier), Ajouter (images, vidéo, texte,
+  affiche, superposer, mobilier), Choisir un espace, Plan 2D ; à droite plein écran, visite
+  et enregistrer. Sous 760 px, un bouton Menu réunit tout. Clavier : flèches et Échap.
+- **Modifié :** `src/page/page.html`, `src/interface/menu-haut.js` (nouveau : un thème, un
+  fichier), `src/build.sh`. Les boutons gardent leurs identifiants : aucune fonction n'est
+  retirée ni réécrite.
+- **Vérifié :** `tests/menu-haut.js` (24 contrôles, six tailles d'écran). Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
