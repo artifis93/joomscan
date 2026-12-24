@@ -187,7 +187,7 @@ button.dg:hover,.act button.dg:hover,#et .ppn button.dg:hover,#eb .ppn button.dg
 
 #etb{position:fixed;top:68px;left:12px;z-index:3;width:310px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border-radius:16px;background:#fffffa;box-shadow:0 3px 14px #0003;max-height:calc(100vh - 230px);overflow:auto;overflow-x:hidden}#etb[hidden]{display:none}
 #etb>*{min-width:0}#etb label{display:grid;grid-template-columns:1fr 120px;gap:6px;align-items:center}#etb label[hidden]{display:none}
-#etb input:not([type=checkbox]):not([type=color]),#etb select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px;width:100%}
+#etb input:not([type=checkbox]):not([type=color]),#etb select,#eb select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px;width:100%}
 #etb .ppn button{min-height:42px;border:1px solid #cdd1da;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;padding:8px 10px;width:100%}
 #etb .ppn button:hover{background:#f1f5ff;border-color:#9bbcf5}#etb .ppn button.dg{color:#b3322b;border-color:#e5b5b1}#etb .ppn button.dg:hover{background:#b3322b;color:#fff}
 #etb .cws button.sw2{width:25px;height:25px;min-height:0;min-width:0;padding:0;display:block;flex:none;border-radius:7px}
@@ -290,9 +290,9 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <label>Police<select id="et_f"></select></label><label>Taille (cm)<input id="et_s" type="number" min="1" max="200" step=".5"></label><label>Couleur<input type="color" id="et_c"></label>
 <label>Fond (affiche)<input type="color" id="et_b"></label><label>Largeur (cm)<input id="et_w" type="number" min="10" max="1200"></label><label>Hauteur affiche (cm)<input id="et_hh" type="number" min="10" max="1200"></label>
 <label>Hauteur du centre (cm)<input id="et_y" type="number"></label><label>Gras<input type="checkbox" id="et_bo"></label><label>Italique<input type="checkbox" id="et_it"></label><label>Alignement<select id="et_al"><option value="left">Gauche</option><option value="center">Centré</option><option value="right">Droite</option><option value="justify">Justifié</option></select></label><label>Fond transparent<input type="checkbox" id="et_nb"></label><button id="et_im">Ajouter une image (PNG/JPEG)…</button><input type="file" id="et_if" accept="image/png,image/jpeg" hidden><button id="et_dup">Dupliquer (Ctrl+V)</button><button id="et_del" style="background:#b3322b;color:#fff;border-color:#b3322b">Supprimer</button></div>
-<div id="ef" hidden><b>Fauteuil</b><label>Couleur assise / dossier<input type="color" id="ef_uc"></label><label>Matière assise / dossier<select id="ef_ut"><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie</option><option value="img">Image perso…</option></select></label><label>Répétition du motif<input type="number" id="ef_us" min=".5" max="40" step=".5"></label><button id="ef_ui" type="button">Charger une image (assise)…</button><input type="file" id="ef_uif" accept="image/*" hidden><label>Couleur du cadre<input type="color" id="ef_wc"></label><button id="ef_wi" type="button">Charger une image (cadre)…</button><input type="file" id="ef_wif" accept="image/*" hidden><label>Matière du cadre<select id="ef_wt"><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie</option><option value="img">Image perso…</option></select></label><button id="ef_dup">Dupliquer</button><button id="ef_del">Supprimer</button></div>
-<div id="etb" hidden><b>Table</b><label>Forme<select id="tb_s"><option value="round">Ronde</option><option value="rect">Rectangulaire</option></select></label><label id="tb_wl">Largeur / Ø (cm)<input id="tb_w" type="number" min="30" max="400" step="5"></label><label id="tb_dl">Profondeur (cm)<input id="tb_d" type="number" min="30" max="400" step="5"></label><label>Hauteur (cm)<input id="tb_h" type="number" min="20" max="120" step="1"></label><label>Pied<select id="tb_b"><option value="ped">Central</option><option value="leg">4 pieds</option></select></label><label>Couleur du plateau<input type="color" id="tb_tc"></label><label>Texture du plateau<select id="tb_tt"><option value="none">Unie</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="plaster">Plâtre</option></select></label><label>Couleur du pied<input type="color" id="tb_bc"></label><label>Texture du pied<select id="tb_bt"><option value="none">Unie</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="plaster">Plâtre</option></select></label><button id="tb_dup">Dupliquer</button><button id="tb_del">Supprimer</button></div>
-<div id="erz" hidden><b id="erzt">Meuble</b><div id="erz_m"><p id="erz_none" class="erzn">Pas de réglage de modèle pour cet objet : choisissez ses matières dans les onglets suivants.</p></div><label id="erz_pcl">Couleur<input type="color" id="erz_pc"></label><label>Matière<select id="erz_pt"><option value="orig">D’origine</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie (couleur seule)</option><option value="img">Image importée…</option></select></label><label id="erz_psl">Répétition du motif<input type="number" id="erz_ps" min=".5" max="40" step=".5"></label><button id="erz_pi" type="button">Importer une texture (matière principale)…</button><input type="file" id="erz_pif" accept="image/*" hidden><button id="erz_pr" type="button">Revenir aux réglages d’origine</button><label id="erz_scl">Couleur<input type="color" id="erz_sc"></label><label>Matière<select id="erz_st"><option value="orig">D’origine</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie (couleur seule)</option><option value="img">Image importée…</option></select></label><label id="erz_ssl">Répétition du motif<input type="number" id="erz_ss" min=".5" max="40" step=".5"></label><button id="erz_si" type="button">Importer une texture (structure)…</button><input type="file" id="erz_sif" accept="image/*" hidden><button id="erz_sr" type="button">Revenir aux réglages d’origine</button><button id="erz_dup">Dupliquer</button><button id="erz_del">Supprimer</button></div>
+<div id="ef" hidden><b>Fauteuil</b><label>Couleur assise / dossier<input type="color" id="ef_uc"></label><label>Matière assise / dossier<select id="ef_ut"><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie</option><option value="img">Image perso…</option></select></label><label>Répétition du motif<input type="number" id="ef_us" min=".5" max="40" step=".5"></label><button id="ef_ui" type="button">Charger une image (assise)…</button><input type="file" id="ef_uif" accept="image/*" hidden><label>Couleur du cadre<input type="color" id="ef_wc"></label><button id="ef_wi" type="button">Charger une image (cadre)…</button><input type="file" id="ef_wif" accept="image/*" hidden><label>Matière du cadre<select id="ef_wt"><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie</option><option value="img">Image perso…</option></select></label><label>Répétition du motif (cadre)<input id="ef_ws" type="number" min=".5" max="40" step=".5"></label><button id="ef_dup">Dupliquer</button><button id="ef_del">Supprimer</button></div>
+<div id="etb" hidden><b>Table</b><label>Forme<select id="tb_s"><option value="round">Ronde</option><option value="rect">Rectangulaire</option></select></label><label id="tb_wl">Largeur / Ø (cm)<input id="tb_w" type="number" min="30" max="400" step="5"></label><label id="tb_dl">Profondeur (cm)<input id="tb_d" type="number" min="30" max="400" step="5"></label><label>Hauteur (cm)<input id="tb_h" type="number" min="20" max="120" step="1"></label><label>Pied<select id="tb_b"><option value="ped">Central</option><option value="leg">4 pieds</option></select></label><label>Couleur du plateau<input type="color" id="tb_tc"></label><label>Texture du plateau<select id="tb_tt"><option value="none">Unie</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="plaster">Plâtre</option><option value="img">Image importée…</option></select></label><label>Répétition du motif<input type="number" id="tb_ts" min=".5" max="40" step=".5"></label><button id="tb_ti" type="button">Importer une texture (plateau)…</button><input type="file" id="tb_tif" accept="image/*" hidden><label>Couleur du pied<input type="color" id="tb_bc"></label><label>Texture du pied<select id="tb_bt"><option value="none">Unie</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="plaster">Plâtre</option><option value="img">Image importée…</option></select></label><label>Répétition du motif<input type="number" id="tb_bs" min=".5" max="40" step=".5"></label><button id="tb_bi" type="button">Importer une texture (pied)…</button><input type="file" id="tb_bif" accept="image/*" hidden><button id="tb_dup">Dupliquer</button><button id="tb_del">Supprimer</button></div>
+<div id="erz" hidden><b id="erzt">Meuble</b><div id="erz_m"><p id="erz_none" class="erzn">Pas de réglage de modèle pour cet objet : choisissez ses matières dans les onglets suivants.</p></div><label id="erz_pcl">Couleur<input type="color" id="erz_pc"></label><label>Matière<select id="erz_pt"><option value="orig">D’origine</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie (couleur seule)</option><option value="img">Image importée…</option></select></label><label id="erz_psl">Répétition du motif<input type="number" id="erz_ps" min=".5" max="40" step=".5"></label><button id="erz_pi" type="button">Importer une texture (matière principale)…</button><input type="file" id="erz_pif" accept="image/*" hidden><button id="erz_pr" type="button">Revenir aux réglages d’origine</button><label id="erz_scl">Couleur<input type="color" id="erz_sc"></label><label>Matière<select id="erz_st"><option value="orig">D’origine</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie (couleur seule)</option><option value="img">Image importée…</option></select></label><label id="erz_ssl">Répétition du motif<input type="number" id="erz_ss" min=".5" max="40" step=".5"></label><button id="erz_si" type="button">Importer une texture (structure)…</button><input type="file" id="erz_sif" accept="image/*" hidden><button id="erz_sr" type="button">Revenir aux réglages d’origine</button><label id="erz_tcl">Couleur<input type="color" id="erz_tc"></label><label>Matière<select id="erz_tt"><option value="orig">D’origine</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="none">Unie (couleur seule)</option><option value="img">Image importée…</option></select></label><label id="erz_tsl">Répétition du motif<input type="number" id="erz_ts" min=".5" max="40" step=".5"></label><button id="erz_ti" type="button">Importer une texture (tronc)…</button><input type="file" id="erz_tif" accept="image/*" hidden><button id="erz_tr" type="button">Revenir aux réglages d’origine</button><button id="erz_dup">Dupliquer</button><button id="erz_del">Supprimer</button></div>
 <div id="eb" hidden><b>Cube</b>
 <label>Largeur (cm)<input id="eb_w" type="number" min="5" max="2000"></label><label>Hauteur (cm)<input id="eb_h" type="number" min="5" max="1200"></label><label>Profondeur (cm)<input id="eb_d" type="number" min="5" max="2000"></label>
 <label>Position X (m)<input id="eb_x" type="number" step=".1"></label><label>Position Z (m)<input id="eb_z" type="number" step=".1"></label>
@@ -547,7 +547,7 @@ function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
 /* Étapes ajoutées après une fonction centrale : une section complète une fonction avec APRES.<nom>.push(…) au lieu de la remplacer.
    Elles s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. (var : les premiers appels, pendant le chargement, précèdent cette ligne) */
-var APRES={surface:[],salle:[],meubles:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
+var APRES={surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
 function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){console.warn('[Galerie3D] étape « '+n+' »',e)}})}
 function applySurf(key){habiller(key);etapes('surface',key)}
 function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:GE.E[key];if(!isF&&!isD&&!e)return;
@@ -1153,19 +1153,23 @@ function neutCv(cv){if(!cv||!cv.getContext)return cv;let r=NEU.get(cv);if(r)retu
   for(let i=0;i<d.length;i+=4){const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2],v=Math.max(0,Math.min(255,255*(.94+.5*(l/mean-1))));d[i]=d[i+1]=d[i+2]=v}x.putImageData(id,0,0);NEU.set(cv,o);return o}catch(_){return cv}}
 function neutUrl(u,cb){const r=NEUU.get(u);if(typeof r==='string'){cb(r);return}if(r){r.push(cb);return}const L=[cb];NEUU.set(u,L);const done=s=>{NEUU.set(u,s);L.forEach(f=>f(s))},im=new Image();
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);done(neutCv(c).toDataURL())}catch(_){done(u)}};im.onerror=()=>done(u);im.src=u}
-function fmMat(col,t,tube,img,sc){const key='f|'+col+'|'+t+(tube?'|t':'')+'|'+(t==='img'&&img?(IMGI.get(img)||(IMGI.set(img,IMGI.size+1),IMGI.size)):'')+'|'+(sc||'');let m=TBM.get(key);if(m)return m;
+/* répétition du motif quand rien n'est réglé */
+const REPET=t=>t==='fabric'?6:t==='leather'?2.5:2;
+/* feuille : matière découpée d'origine ; la nouvelle matière garde la forme des feuilles */
+function fmMat(col,t,tube,img,sc,feuille){const key='f|'+col+'|'+t+(tube?'|t':'')+'|'+(t==='img'&&img?(IMGI.get(img)||(IMGI.set(img,IMGI.size+1),IMGI.size)):'')+'|'+(sc||'')+(feuille?'|'+feuille.uniqueId:'');let m=TBM.get(key);if(m)return m;
   if(t==='fabric'||t==='leather'||t==='wood'||(t==='img'&&img)){m=pbr(col,t==='leather'?.4:t==='fabric'?.95:t==='img'?.85:.5,0);m.backFaceCulling=false;m.twoSidedLighting=true;
     if(t==='fabric'){const k6=sc||6;m.albedoTexture=tex(FAB_A,k6);neutUrl(FAB_A,s=>{if(s===FAB_A)return;const o=m.albedoTexture;m.albedoTexture=tex(s,k6);if(o&&o!==m.albedoTexture)o.dispose()});m.bumpTexture=tex(FAB_N,sc||6);m.bumpTexture.level=1.1}
     else if(t==='img')m.albedoTexture=tex(img,sc||2);
-    else{const tx=t==='wood'?TT(neutCv(FWC||fabCv('leather')),2,2):TT(neutCv(fabCv('leather')),sc||2.5,sc||2.5);if(t==='wood'&&tube)tx.wAng=Math.PI/2;m.albedoTexture=tx}
+    else{const tx=t==='wood'?TT(neutCv(FWC||fabCv('leather')),sc||2,sc||2):TT(neutCv(fabCv('leather')),sc||2.5,sc||2.5);if(t==='wood'&&tube)tx.wAng=Math.PI/2;m.albedoTexture=tx}
     try{if(t==='fabric'){m.sheen.isEnabled=true;m.sheen.intensity=.5}else if(t==='leather'){m.clearCoat.isEnabled=true;m.clearCoat.intensity=.3;m.clearCoat.roughness=.3}}catch(_){console.warn('[Galerie3D]',_)}}
-  else m=tbMat(col,t==='img'?'none':t);
+  else m=tbMat(col,t==='img'?'none':t,sc);
+  if(feuille){m=m.clone('feuille');m.opacityTexture=feuille.albedoTexture.clone();m.opacityTexture.hasAlpha=true;m.transparencyMode=feuille.transparencyMode;m.alphaCutOff=feuille.alphaCutOff;m.maxSimultaneousLights=feuille.maxSimultaneousLights}
   TBM.set(key,m);return m}
 function wtube(r,c,a,b,d,mat,d2){const dv=b.subtract(a),L=dv.length();if(L<1e-4)return;const u=dv.normalize(),m=BABYLON.MeshBuilder.CreateCylinder('wt',{height:L,diameterBottom:d,diameterTop:d2||d,tessellation:14},scene),ax=BABYLON.Vector3.Cross(V(0,1,0),u);
   m.parent=r;m.material=mat;m.metadata={chair:c};m.position=a.add(b).scale(.5);m.rotationQuaternion=ax.length()<1e-6?(u.y<0?BABYLON.Quaternion.RotationAxis(V(1,0,0),Math.PI):BABYLON.Quaternion.Identity()):BABYLON.Quaternion.RotationAxis(ax.normalize(),Math.acos(Math.max(-1,Math.min(1,u.y))));return m}
 function wball(r,c,p,d,mat){const m=BABYLON.MeshBuilder.CreateSphere('wb',{diameter:d,segments:10},scene);m.parent=r;m.material=mat;m.metadata={chair:c};m.position=p;return m}
-const FD=c=>{const ut=c.ut||'fabric';return {uc:c.uc||'#c7b8a9',ut,us:c.us||(ut==='img'?2:ut==='leather'?2.5:6),wc:c.wc||'#ffffff',wt:c.wt||'wood'}};
-function fauteuil(r,c){const X=V(1,0,0),F=FD(c),UM=fmMat(F.uc,F.ut,false,c.ui,F.us),WM=fmMat(F.wc,F.wt,true,c.wi,2),add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
+const FD=c=>{const ut=c.ut||'fabric';return {uc:c.uc||'#c7b8a9',ut,us:c.us||(ut==='img'?2:ut==='leather'?2.5:6),wc:c.wc||'#ffffff',wt:c.wt||'wood',ws:c.ws||2}};
+function fauteuil(r,c){const X=V(1,0,0),F=FD(c),UM=fmMat(F.uc,F.ut,false,c.ui,F.us),WM=fmMat(F.wc,F.wt,true,c.wi,F.ws),add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
   const rho=.065,N=5,dd=.044,arc=(y0,z0,f)=>[...Array(N+1).keys()].map(i=>f(i/N*Math.PI/2));
   const path=[[.006,-.30],[.60-rho,-.30],...arc(.60-rho,-.30+rho,t=>[.60-rho+rho*Math.sin(t),-.30+rho-rho*Math.cos(t)]),[.60,.20-rho],...arc(.60-rho,.20-rho,t=>[.60-rho+rho*Math.cos(t),.20-rho+rho*Math.sin(t)]),[.30+rho,.20],...arc(.30+rho,.20-rho,t=>[.30+rho-rho*Math.sin(t),.20-rho+rho*Math.cos(t)]),[.30,-.30]];
   const pts=path.filter((p,i)=>i===0||Math.hypot(p[0]-path[i-1][0],p[1]-path[i-1][1])>1e-5);
@@ -1177,11 +1181,11 @@ function fauteuil(r,c){const X=V(1,0,0),F=FD(c),UM=fmMat(F.uc,F.ut,false,c.ui,F.
   bk.rotationQuaternion=q;bk.position=V(0,.66,.275);bk.parent=r;bk.material=UM;bk.metadata={chair:c}}
 /* Table : plateau rond ou rectangulaire, pied central « tulipe » (tour) ou 4 pieds ; couleur et texture (bois, métal, marbre…) séparées pour le plateau et le pied */
 const TBM=new Map();
-function tbMat(col,t){const key=col+'|'+t;let m=TBM.get(key);if(m)return m;
+function tbMat(col,t,sc){sc=sc||2;const key=col+'|'+t+'|'+sc;let m=TBM.get(key);if(m)return m;
   m=pbr(col,t==='none'?.3:t==='metal'?.38:t==='wood'?.55:t==='marble'?.2:.7,t==='metal'?.85:0);m.backFaceCulling=false;m.twoSidedLighting=true;
-  if(t!=='none'&&PRE[t]){try{const q=PC[t]||(PC[t]=PRE[t]());if(q[0])m.albedoTexture=TT(q[0],2,2);if(q[1]){m.bumpTexture=TT(PC[t+'_n']||(PC[t+'_n']=nrm(cp(q[1]),1.6)),2,2);m.bumpTexture.level=.2}}catch(_){console.warn('[Galerie3D]',_)}}
+  if(t!=='none'&&PRE[t]){try{const q=PC[t]||(PC[t]=PRE[t]());if(q[0])m.albedoTexture=TT(q[0],sc,sc);if(q[1]){m.bumpTexture=TT(PC[t+'_n']||(PC[t+'_n']=nrm(cp(q[1]),1.6)),sc,sc);m.bumpTexture.level=.2}}catch(_){console.warn('[Galerie3D]',_)}}
   TBM.set(key,m);return m}
-function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,tM=tbMat(c.tc,c.tt),bM=tbMat(c.bc,c.bt),MB=BABYLON.MeshBuilder,
+function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,tM=fmMat(c.tc,c.tt,false,c.tim,c.trs),bM=fmMat(c.bc,c.bt,false,c.bim,c.brs),MB=BABYLON.MeshBuilder,
   put=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
   put(rd?MB.CreateCylinder('tp',{diameterTop:W,diameterBottom:W*.965,height:T,tessellation:72},scene):Box({width:W,height:T,depth:D}),tM,0,H-T/2,0);
   if(c.bs==='leg'){const hl=H-T,L=(x,z)=>put(MB.CreateCylinder('tl',{diameterTop:.055,diameterBottom:.034,height:hl,tessellation:16},scene),bM,x,hl/2,z);
@@ -1640,16 +1644,25 @@ $('ac').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;
   chairs.push({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
 $('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;chairs.push({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
 addEventListener('keydown',e=>{if(mode==='edit'&&selC&&!inField(e)){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
-function buildBlocks(){bN.forEach(m=>m.dispose(false,true));bN=[];bS.forEach(m=>m.dispose(false,true));bS=[];
-  blocks.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;m.material=pbr(b.c,.8);
+/* motif à l'échelle : un mètre de cube = une fois le motif (× répétition), sans étirement, lu à l'endroit sur chaque face */
+function uvMetres(m,b){const P=m.getVerticesData('position'),N=m.getVerticesData('normal'),U=[],k=b.s||1,W=b.w/200,H=b.h/200,D=b.d/200;
+  for(let i=0;i<P.length;i+=3){const [x,y,z]=[P[i],P[i+1],P[i+2]],[nx,ny,nz]=[N[i],N[i+1],N[i+2]];U.push(k*(Math.abs(nx)>.5?D+z*nx:W+(Math.abs(ny)>.5?x:-x*nz)),k*(Math.abs(ny)>.5?D+z:H+y))}m.setVerticesData('uv',U)}
+function buildBlocks(){cubes();etapes('cubes')}
+function cubes(){bN.forEach(m=>m.dispose(false,m._propre));bN=[];bS.forEach(m=>m.dispose(false,true));bS=[];
+  blocks.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;if(b.t){uvMetres(m,b);m.material=fmMat(b.c,b.t,false,b.im,1)}else m.material=pbr(b.c,.8);
+    m._propre=!b.t;/* matière à lui seul : libérée avec lui ; les matières partagées le sont par la fiche des meubles */
     m.checkCollisions=true;m.receiveShadows=true;m.metadata={block:b};b._n=m;bN.push(m);
     const W=b.w/100+1,D2=b.d/100+1,g=BABYLON.MeshBuilder.CreateGround('bs',{width:W,height:D2},scene);g.position.set(b.x,.004,b.z);g.rotation.y=b.ry||0;g.isPickable=false;
     g.material=shMat(softCv(Math.round(W*48),Math.round(D2*48),24,28));b._s=g;bS.push(g);
     if(b===selB){m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01}});sunList()}
-function fillBlock(){const b=selB;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c}
+function fillBlock(){const b=selB;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c;$('eb_t').value=b.t||'';$('eb_s').value=b.s||1;$('eb_sl').hidden=!b.t||b.t==='none'}
 function selBlock(b){selB=b;selC=null;chairs.forEach(x=>x._n.getChildMeshes().forEach(m=>m.renderOutline=false));buildBlocks();syncPanel();fillBlock()}
 [['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=selB;if(!b)return;
   b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
+$('eb_t').onchange=e=>{const b=selB;if(!b)return;b.t=e.target.value||undefined;buildBlocks();fillBlock();if(b.t==='img'&&!b.im)$('eb_if').click()};
+$('eb_s').onchange=e=>{const b=selB;if(!b)return;b.s=Math.max(.2,Math.min(40,+e.target.value||1));buildBlocks();fillBlock()};
+$('eb_i').onclick=()=>$('eb_if').click();
+$('eb_if').onchange=e=>{const f=e.target.files[0],b=selB;e.target.value='';if(b)fileImg(f,768,.88,src=>{b.im=src;b.t='img';b.c='#ffffff';buildBlocks();fillBlock()})};
 $('eb_del').onclick=()=>{blocks=blocks.filter(b=>b!==selB);selB=null;buildBlocks();syncPanel()};
 $('ab').onclick=()=>{const f=cam.getForwardRay(1).direction,b={id:'b'+Date.now(),x:Math.round((cam.position.x+f.x*2.5)*10)/10,z:Math.round((cam.position.z+f.z*2.5)*10)/10,w:80,h:80,d:80,ry:0,c:'#d9d9d6'};blocks.push(b);selBlock(b)};
 function fillCat(){const L=$('clist');if(!L)return;L.innerHTML='';const sl=SL();
@@ -2763,13 +2776,13 @@ function tabify(p,ico,defs){const hd=p.querySelector(':scope>b');if(hd){hd.class
     b.onclick=()=>{p.dataset.tab=i;panes.forEach((q,j)=>q.hidden=j!==i);[...bar.children].forEach((x,j)=>x.classList.toggle('on',j===i))};bar.appendChild(b)});
   p.appendChild(bar);panes.forEach(q=>p.appendChild(q));[...p.children].forEach(c=>{if(!c.matches('.ph,.ptabs,.ppn'))panes[panes.length-1].appendChild(c)});bar.firstChild.click()}
 tabify($('et'),'text',[['Texte','text',['etl','etl_add','et_f','et_s','et_c','et_bo','et_it','et_al']],['Mise en page','layout',['et_b','et_nb','et_w','et_hh','et_y']],['Actions','copy',['et_im','et_if','et_dup','et_del']]]);
-tabify($('eb'),'cube',[['Dimensions','dim',['eb_w','eb_h','eb_d']],['Position','plan',['eb_x','eb_z','eb_r']],['Style','style',['eb_c','eb_del']]]);
-tabify($('erz'),'mob',[['Modèle','dim',['erz_m']],['Matière','style',['erz_pc','erz_pt','erz_ps','erz_pi','erz_pr']],['Structure','mob',['erz_sc','erz_st','erz_ss','erz_si','erz_sr']],['Actions','copy',['erz_dup','erz_del']]]);
-tabify($('ef'),'fauteuil',[['Assise','style',['ef_uc','ef_ut','ef_us','ef_ui']],['Cadre bois','mob',['ef_wc','ef_wt','ef_wi']],['Actions','copy',['ef_dup','ef_del']]]);
-tabify($('etb'),'table',[['Forme','dim',['tb_s','tb_w','tb_d','tb_h','tb_b']],['Plateau','style',['tb_tc','tb_tt']],['Pied','mob',['tb_bc','tb_bt']],['Actions','copy',['tb_dup','tb_del']]]);
+tabify($('eb'),'cube',[['Dimensions','dim',['eb_w','eb_h','eb_d']],['Position','plan',['eb_x','eb_z','eb_r']],['Style','style',['eb_c','eb_t','eb_s','eb_i','eb_del']]]);
+tabify($('erz'),'mob',[['Modèle','dim',['erz_m']],['Matière','style',['erz_pc','erz_pt','erz_ps','erz_pi','erz_pr']],['Structure','mob',['erz_sc','erz_st','erz_ss','erz_si','erz_sr']],['Tronc','mob',['erz_tc','erz_tt','erz_ts','erz_ti','erz_tr']],['Actions','copy',['erz_dup','erz_del']]]);
+tabify($('ef'),'fauteuil',[['Assise','style',['ef_uc','ef_ut','ef_us','ef_ui']],['Cadre bois','mob',['ef_wc','ef_wt','ef_ws','ef_wi']],['Actions','copy',['ef_dup','ef_del']]]);
+tabify($('etb'),'table',[['Forme','dim',['tb_s','tb_w','tb_d','tb_h','tb_b']],['Plateau','style',['tb_tc','tb_tt','tb_ts','tb_ti']],['Pied','mob',['tb_bc','tb_bt','tb_bs','tb_bi']],['Actions','copy',['tb_dup','tb_del']]]);
 $('tab1').innerHTML=I('oeuvres')+'<span>Informations</span>';$('tab2').innerHTML=I('frame')+'<span>Affichage 3D</span>';$('tab3').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="8" rx="1"/><rect x="5" y="13.5" width="14" height="8" rx="1"/></svg><span>Superposer</span>';
 const act=document.createElement('div');act.className='act';[['e_vr','video'],['e_cp','copy'],['e_pp','paste'],['e_pa','paste'],['e_u','unhook'],['e_d','trash']].forEach(([id,ic])=>{const b=$(id);if(!b)return;b.insertAdjacentHTML('afterbegin',I(ic));act.appendChild(b)});$('ed').appendChild(act);
-const deco={sfi:'oeuvres',pbi:'oeuvres',rtxi:'oeuvres',rsxi:'oeuvres',et_im:'oeuvres',svb:'plan',stb:'pin',str:'x',sfxb:'target',sfxr:'reset',pbr:'reset',rc:'reset',etl_add:'plus',et_dup:'copy',et_del:'trash',eb_del:'trash',cd:'trash',tb_dup:'copy',tb_del:'trash',ef_dup:'copy',ef_del:'trash',erz_dup:'copy',erz_del:'trash',erz_pi:'oeuvres',erz_si:'oeuvres',erz_pr:'reset',erz_sr:'reset',ef_ui:'oeuvres',ef_wi:'oeuvres'};
+const deco={sfi:'oeuvres',pbi:'oeuvres',rtxi:'oeuvres',rsxi:'oeuvres',et_im:'oeuvres',svb:'plan',stb:'pin',str:'x',sfxb:'target',sfxr:'reset',pbr:'reset',rc:'reset',etl_add:'plus',et_dup:'copy',et_del:'trash',eb_del:'trash',cd:'trash',tb_dup:'copy',tb_del:'trash',ef_dup:'copy',ef_del:'trash',erz_dup:'copy',erz_del:'trash',erz_pi:'oeuvres',erz_si:'oeuvres',erz_ti:'oeuvres',erz_tr:'reset',eb_i:'oeuvres',tb_ti:'oeuvres',tb_bi:'oeuvres',erz_pr:'reset',erz_sr:'reset',ef_ui:'oeuvres',ef_wi:'oeuvres'};
 Object.entries(deco).forEach(([id,ic])=>{const b=$(id);if(b)b.insertAdjacentHTML('afterbegin',I(ic))});
 ['e_d','et_del','eb_del','cd','tb_del','ef_del','erz_del'].forEach(id=>{const b=$(id);if(b){b.classList.add('dg');b.style.background='';b.style.color='';b.style.borderColor=''}});['stb','sfxb','svb'].forEach(id=>{const b=$(id);if(b)b.classList.add('pri')});
 document.querySelectorAll('#sf label,#ed label,#et label,#eb label').forEach(l=>{if(l.querySelector('input[type=checkbox]'))l.classList.add('ck')});
@@ -2818,13 +2831,16 @@ document.querySelectorAll('input[type=color]').forEach(colorWidget);
 /* ===== v35 : table (mobilier) ===== */
 const tbF=()=>selC&&selC.k==='t'?selC:null;
 function tbLoad(){const c=tbF();if(!c)return;$('tb_s').value=c.sh;$('tb_w').value=Math.round(c.tw*100);$('tb_d').value=Math.round(c.td*100);$('tb_h').value=Math.round(c.th*100);$('tb_b').value=c.bs;
-  $('tb_tc').value=c.tc;$('tb_tt').value=c.tt;$('tb_bc').value=c.bc;$('tb_bt').value=c.bt;$('tb_wl').firstChild.textContent=c.sh==='round'?'Diamètre (cm)':'Largeur (cm)';$('tb_dl').hidden=c.sh==='round'}
+  $('tb_tc').value=c.tc;$('tb_tt').value=c.tt;$('tb_bc').value=c.bc;$('tb_bt').value=c.bt;[['tb_ts','trs','tt'],['tb_bs','brs','bt']].forEach(([id,k,t])=>{const m=c[t];$(id).value=c[k]||REPET(m);$(id).parentNode.hidden=m==='none'});$('tb_wl').firstChild.textContent=c.sh==='round'?'Diamètre (cm)':'Largeur (cm)';$('tb_dl').hidden=c.sh==='round'}
 function tbApply(fn){const c=tbF();if(!c)return;fn(c);buildChairs();selChair(c)}
 $('tb_s').onchange=e=>tbApply(c=>{c.sh=e.target.value;if(c.sh==='rect'&&Math.abs(c.td-c.tw)<.01)c.td=Math.max(.5,c.tw*.6)});
 [['tb_w','tw',30,400],['tb_d','td',30,400],['tb_h','th',20,120]].forEach(([id,k,a,b])=>$(id).onchange=e=>tbApply(c=>{c[k]=Math.max(a,Math.min(b,+e.target.value||a))/100}));
 $('tb_b').onchange=e=>tbApply(c=>{c.bs=e.target.value});
 [['tb_tc','tc'],['tb_bc','bc']].forEach(([id,k])=>$(id).oninput=e=>tbApply(c=>{c[k]=e.target.value}));
-[['tb_tt','tt'],['tb_bt','bt']].forEach(([id,k])=>$(id).onchange=e=>tbApply(c=>{c[k]=e.target.value}));
+[['tt','tb_tt','tc','tim','tb_ti','tb_tif','trs','tb_ts'],['bt','tb_bt','bc','bim','tb_bi','tb_bif','brs','tb_bs']].forEach(([k,id,co,im,bt,fi,rp,rs])=>{
+  $(id).onchange=e=>{tbApply(c=>{c[k]=e.target.value;delete c[rp]});const c=tbF();if(c&&c[k]==='img'&&!c[im])$(fi).click()};
+  $(rs).onchange=e=>tbApply(c=>{c[rp]=Math.max(.5,Math.min(40,+e.target.value||2))});$(bt).onclick=()=>$(fi).click();
+  $(fi).onchange=e=>{const f=e.target.files[0];e.target.value='';fileImg(f,768,.88,src=>tbApply(c=>{c[im]=src;c[k]='img';c[co]='#ffffff'}))}});
 $('tb_del').onclick=()=>$('cd').click();
 $('tb_dup').onclick=()=>{const c=tbF();if(!c)return;const n={...c,id:'c'+Date.now(),x:c.x+.6,z:c.z+.6};delete n._n;chairs.push(n);buildChairs();selChair(n)};
 $('atb').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,w=1.2;chairs.push({id:'c'+Date.now(),k:'t',sh:'round',tw:w,td:w,th:.75,bs:'ped',tc:'#ffffff',tt:'none',bc:'#ffffff',bt:'none',x:e.m[0]+e.d[0]*a+e.n[0]*(w/2+.6),z:e.m[1]+e.d[1]*a+e.n[1]*(w/2+.6),ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
@@ -2853,12 +2869,13 @@ async function ecrire(text,def,desc){def=cleanName(lastSaveName&&desc==='Galerie
 
 /* ===== v38 : fauteuil tapissé paramétrable ===== */
 const efF=()=>selC&&selC.k==='f'?selC:null;
-function efLoad(){const c=efF();if(!c)return;const F=FD(c);$('ef_uc').value=F.uc;$('ef_ut').value=F.ut;$('ef_us').value=F.us;$('ef_wc').value=F.wc;$('ef_wt').value=F.wt}
+function efLoad(){const c=efF();if(!c)return;const F=FD(c);$('ef_uc').value=F.uc;$('ef_ut').value=F.ut;$('ef_us').value=F.us;$('ef_wc').value=F.wc;$('ef_wt').value=F.wt;$('ef_ws').value=F.ws}
 function efApply(fn){const c=efF();if(!c)return;fn(c);buildChairs();selChair(c)}
 /* v109 : chaque sélecteur ne modifie que sa propre partie (assise = uc, cadre = wc), quel que soit l'élément qui déclenche l'événement */
 [['ef_uc','uc'],['ef_wc','wc']].forEach(([id,k])=>{const inp=$(id);inp.oninput=()=>efApply(c=>{c[k]=inp.value})});
 [['ef_ut','ut','ui','ef_uif'],['ef_wt','wt','wi','ef_wif']].forEach(([id,k,im,fi])=>$(id).onchange=e=>{efApply(c=>{c[k]=e.target.value});const c=efF();if(c&&c[k]==='img'&&!c[im])$(fi).click()});
 $('ef_us').onchange=e=>efApply(c=>{c.us=Math.max(.5,Math.min(40,+e.target.value||6))});
+$('ef_ws').onchange=e=>efApply(c=>{c.ws=Math.max(.5,Math.min(40,+e.target.value||2))});
 function efImg(inp,key,tk){inp.onchange=e=>{const f=e.target.files[0];e.target.value='';fileImg(f,768,.88,src=>efApply(c=>{c[key]=src;c[tk]='img'}))}}
 efImg($('ef_uif'),'ui','ut');efImg($('ef_wif'),'wi','wt');$('ef_ui').onclick=()=>$('ef_uif').click();$('ef_wi').onclick=()=>$('ef_wif').click();
 $('ef_del').onclick=()=>$('cd').click();
@@ -3073,7 +3090,7 @@ function rzCanvases(){if(rzLeger()){try{works.forEach(k=>{const r=k._r;if(r)r.ge
  try{if(!RZ.on)return;works.forEach(k=>{const r=k._r;if(!r||k.video||k.cont)return;r.getChildMeshes(true).forEach(m=>{if(!/^c\d/.test(m.name)||!m.material||m.material.bumpTexture)return;const t=rzWeave().clone(),aw=k.w/100,ah=k.h/100;t.uScale=aw/.03;t.vScale=ah/.03;m.material.bumpTexture=t;t.level=.22;m.material.onDisposeObservable.addOnce(()=>{try{t.dispose()}catch(e){signale('libération de mémoire',e)}})})})}catch(e){console.warn('[Galerie3D] toile',e)}}
 
 /* -- 7. Mobilier et scénographie réalistes : banc capitonné, banc monolithe, socle + sculpture, olivier en pot, potelets à cordon, banque d'accueil, vitrine -- */
-const RZM={};const rzMat=(k,f)=>RZM[k]||(RZM[k]=f());
+const RZM={};const rzMat=(k,f)=>{if(!RZM[k]){RZM[k]=f();RZM[k]._piece=k/* sert à savoir de quelle pièce il s'agit (fiche.js) */}return RZM[k]};
 const rzP=(h,r,m,o)=>{const x=new BABYLON.PBRMaterial('rz',scene);x.albedoColor=col(h);x.roughness=r;x.metallic=m||0;x.environmentIntensity=.9;Object.assign(x,o||{});return x};
 function rzLeatherN(){return rzMat('lthN',()=>{const S=256,B=rzN(S,3,48),c=gry(S,B,0,255);return TT(nrm(c,1.2))})}
 const RZC={bn:{v:'noir',vs:{noir:['#18181a','Cuir noir'],cognac:['#7a3f1d','Cuir cognac'],gris:['#6d6a66','Cuir gris'],creme:['#d9ccb6','Cuir crème']},fr:{chrome:'Chrome',laiton:'Laiton',noir:'Acier noir'},L:1.6},
@@ -3110,9 +3127,9 @@ function rzBench(r,c){const L=c.L||1.6,D=.56,v=RZC.bn.vs[c.v]||RZC.bn.vs.noir,fr
   xs.forEach(x=>zs.forEach(z=>rzTube(r,c,V(x,0,z),V(x,y,z),t,fr)));
   zs.forEach(z=>{rzTube(r,c,V(xs[0],y-.01,z),V(xs[1],y-.01,z),t,fr);rzTube(r,c,V(xs[0],.012,z),V(xs[1],.012,z),t,fr)});xs.forEach(x=>{rzTube(r,c,V(x,y-.01,zs[0]),V(x,y-.01,zs[1]),t,fr);rzTube(r,c,V(x,.012,zs[0]),V(x,.012,zs[1]),t,fr)})}
 function rzMono(r,c){const L=c.L||1.8,v=c.v||'blanc',hx=(RZC.bm.vs[v]||RZC.bm.vs.blanc)[0],m=rzMat('mono'+v,()=>{const q=rzP(hx,v==='noir'?.45:.82,0);const tk=v==='beton'?'concrete':v==='chene'?'wood':null;if(tk){const t=PC[tk]||(PC[tk]=PRE[tk]());q.albedoTexture=TT(t[0],1.2,1.2);q.albedoColor=new BABYLON.Color3(1,1,1);if(v==='chene')q.albedoColor=col('#f4e2c8')}return q});
-  const top=Box({width:L,height:.08,depth:.5},'rzb');top.parent=r;top.position.y=.4;top.material=m;top.metadata={chair:c};
-  [-1,1].forEach(s=>{const k=Box({width:.08,height:.36,depth:.5},'rzb');k.parent=r;k.position.set(s*(L/2-.04),.18,0);k.material=m;k.metadata={chair:c}});
-  if(v==='blanc'||v==='beton'){const k=Box({width:L-.16,height:.3,depth:.06},'rzb');k.parent=r;k.position.set(0,.2,0);k.material=m;k.metadata={chair:c}}}
+  const top=Box({width:L,height:.08,depth:.5},'rzb');top.parent=r;top.position.y=.4;top.material=m;top.metadata={chair:c,role:'p'};
+  [-1,1].forEach(s=>{const k=Box({width:.08,height:.36,depth:.5},'rzb');k.parent=r;k.position.set(s*(L/2-.04),.18,0);k.material=m;k.metadata={chair:c,role:'s'}});
+  if(v==='blanc'||v==='beton'){const k=Box({width:L-.16,height:.3,depth:.06},'rzb');k.parent=r;k.position.set(0,.2,0);k.material=m;k.metadata={chair:c,role:'s'}}}
 function rzPlinth(r,c){const ph=c.ph||1,w=.5,pm=rzMat('plw',()=>rzP('#efeeeb',.85,0));const b=Box({width:w,height:ph-.02,depth:w},'rzb');b.parent=r;b.position.y=.02+(ph-.02)/2;b.material=pm;b.metadata={chair:c};
   const sg=Box({width:w-.03,height:.02,depth:w-.03},'rzb');sg.parent=r;sg.position.y=.01;sg.material=rzMat('gap',()=>rzP('#2a2a2c',.8,0));sg.metadata={chair:c};
   const v=c.v||'torsade',add=(m,mat)=>{m.parent=r;m.material=mat;m.metadata={chair:c};return m};
@@ -3720,9 +3737,9 @@ function plModele(r,c){if(c.v!=='import')return;r.getChildMeshes().filter(m=>m.n
   if(!c.mdl){const k=BABYLON.MeshBuilder.CreateBox('rzs',{size:.22},scene);k.parent=r;k.position.y=ph+.11;k.rotation.y=.6;k.material=rzMat('m3ph',()=>{const q=rzP('#cfd3da',.5,0);q.alpha=.55;return q});k.metadata={chair:c};return}
   const hold=new BABYLON.TransformNode('m3h',scene);hold.parent=r;
   m3Load(c).then(mk=>{if(c._n!==r||r.isDisposed())return;const inner=new BABYLON.TransformNode('m3i',scene);inner.parent=hold;inner.rotation.x=-(c.mrx||0)*Math.PI/2;const ms=mk(inner);
-    hold.computeWorldMatrix(true);ms.forEach(m=>{m.metadata={chair:c};m.isPickable=true;m.receiveShadows=true;if(c.mm&&c.mm!=='orig'){m.useVertexColors=false;m.material=m3Mat(c.mm);if(!['glb','gltf','babylon'].includes(c.mx)){m.material.backFaceCulling=false;m.material.twoSidedLighting=true}}});
+    hold.computeWorldMatrix(true);ms.forEach(m=>{m.metadata={chair:c,role:'s'};m.isPickable=true;m.receiveShadows=true;if(c.mm&&c.mm!=='orig'){m.useVertexColors=false;m.material=m3Mat(c.mm);if(!['glb','gltf','babylon'].includes(c.mx)){m.material.backFaceCulling=false;m.material.twoSidedLighting=true}}});
     r.computeWorldMatrix(true);const inv=BABYLON.Matrix.Invert(r.getWorldMatrix());let mn=V(1e9,1e9,1e9),mx=V(-1e9,-1e9,-1e9);ms.forEach(m=>{m.computeWorldMatrix(true);const bi=m.getBoundingInfo();bi.update(m.getWorldMatrix());bi.boundingBox.vectorsWorld.forEach(w=>{const v=BABYLON.Vector3.TransformCoordinates(w,inv);mn=BABYLON.Vector3.Minimize(mn,v);mx=BABYLON.Vector3.Maximize(mx,v)})});
-    const sz=mx.subtract(mn);if(!(sz.y>0))return;const H=c.mh||.6,sc=Math.min(H/sz.y,1.2/Math.max(sz.x,sz.z,1e-6));hold.scaling.setAll(sc);hold.position.set(-(mn.x+mx.x)/2*sc,ph-mn.y*sc,-(mn.z+mx.z)/2*sc);try{sunList()}catch(e){signale('ombres',e)}})
+    const sz=mx.subtract(mn);if(!(sz.y>0))return;const H=c.mh||.6,sc=Math.min(H/sz.y,1.2/Math.max(sz.x,sz.z,1e-6));hold.scaling.setAll(sc);hold.position.set(-(mn.x+mx.x)/2*sc,ph-mn.y*sc,-(mn.z+mx.z)/2*sc);window.pxMatieres?.(c);try{sunList()}catch(e){signale('ombres',e)}})
   .catch(e=>{console.warn('[Galerie3D] forme 3D',e);notify('Impossible de lire la forme 3D : '+(e&&e.message||e))})}
 async function m3Import(files){const c=selC;if(!c||c.k!=='pl')return;files=[...files];const rd=async f=>{const u=await lireFic(f);if(!u)throw new Error('« '+f.name+' » n’a pas pu être lu.');return u},ex=f=>(f.name.split('.').pop()||'').toLowerCase(),OK=['glb','gltf','obj','stl','ply','off','babylon','3ds'];
   let main=files.find(f=>['glb','gltf','babylon'].includes(ex(f)))||files.find(f=>OK.includes(ex(f)));
@@ -5042,39 +5059,42 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
   const $e=$;
   /* -- b. les réglages de modèle (Modèle, Structure, Longueur…) passent de la barre du bas à la fiche -- */
   const mvOp=()=>{const op=$e('rzop'),hm=$e('erz_m');if(op&&hm&&op.parentNode!==hm)hm.appendChild(op);return op};mvOp();
-  /* -- c. rôles des pièces : « p » = matière principale (assise, coque, plateau…), « s » = structure (pieds, cadre) -- */
+  /* -- c. rôles des pièces : « p » = matière principale (assise, coque, plateau…), « s » = structure (pieds, cadre), « t » = tronc et tiges, « - » = garde son aspect (terre, galets, joint creux, écran) -- */
+  const ROLES=['p','s','t'],PIECE=[[/^(soil|pebble|spine|gap|scr|spath|pet[wo]|potsh)$/,'-'],[/^(pgl|leaf|tleaf)/,'s'],[/^(pot|oakleg)/,'p'],[/^(dtop|sfoak)/,'s']];
+  const piece=m=>{const k=(m.metadata.origMat||m.material)._piece,f=k&&PIECE.find(q=>q[0].test(k));return f?f[1]:''};
   const LAB={'':['Assise et dossier','Pieds'],c:['Assise et dossier','Pieds'],lf:['Coussins','Cadre bois'],ct:['Coque','Pieds'],tv:['Plateau','Pieds'],tb:['Plateau','Pieds'],
-    bn:['Assise','Pieds'],bm:['Banc','Détails'],bk:['Cuir','Pieds'],sf:['Revêtement','Pieds'],pl:['Socle','Sculpture'],tr:['Pot','Plante'],po:['Cordon','Potelets'],dk:['Meuble','Plateau et détails'],vt:['Socle','Cadre']};
+    bn:['Assise','Pieds'],bm:['Assise','Pieds'],bk:['Cuir','Pieds'],sf:['Revêtement','Pieds'],pl:['Socle','Sculpture'],tr:['Pot','Feuillage','Tronc'],po:['Cordon','Potelets'],dk:['Meuble','Plateau'],vt:['Socle','Cadre']};
   const labs=c=>LAB[c.k||'']||['Matière principale','Structure'];
-  const parts=c=>!c||!c._n?[]:c._n.getChildMeshes(false).filter(m=>m.metadata&&m.metadata.chair===c&&m.material&&m.isVisible!==false&&!(m.thinInstanceCount>0)&&!(m.material.alpha<1)&&m.name!=='cs'&&!/^sel/.test(m.name));
-  const roleOf=(m,c)=>{const md=m.metadata;if(md.role)return md.role;const mt=md.origMat||m.material;if(!c.k||c.k==='c')return mt===chW?'p':'s';return (mt.metallic||0)>=.5?'s':'p'};
+  const parts=c=>!c||!c._n?[]:c._n.getChildMeshes(false).filter(m=>m.metadata&&m.metadata.chair===c&&m.material&&m.isVisible!==false&&!(m.thinInstanceCount>0&&piece(m)!=='s')&&!(m.material.alpha<1)&&m.name!=='cs'&&!/^sel/.test(m.name));
+  const roleOf=(m,c)=>{const md=m.metadata;if(md.role)return md.role;const mt=md.origMat||m.material,q=piece(m);if(q)return q;if(c.k==='tr')return 't';if(c.k==='pl')return m.name==='rzs'?'s':'p';if(!c.k||c.k==='c')return mt===chW?'p':'s';return (mt.metallic||0)>=.5?'s':'p'};
   const hexOf=mt=>{try{const k=mt.albedoColor||mt.diffuseColor;return k?k.toHexString().toLowerCase():'#cccccc'}catch(_){return '#cccccc'}};
-  const TC=new Map();const tint=(mt,hex)=>{const key=mt.uniqueId+'|'+hex;let q=TC.get(key);if(q&&!q.isDisposed?.())return q;q=mt.clone('rztint');if(q.albedoColor)q.albedoColor=col(hex);else if(q.diffuseColor)q.diffuseColor=col(hex);TC.set(key,q);return q};
+  const TC=new Map();const tint=(mt,hex)=>{const key=mt.uniqueId+'|'+hex;let q=TC.get(key);if(q&&!q.isDisposed?.())return q;q=mt.clone('rztint');if(q.albedoColor)q.albedoColor=col(hex);else if(q.diffuseColor)q.diffuseColor=col(hex);if(piece({metadata:{},material:mt})==='s'&&mt.albedoTexture?.url)neutUrl(mt.albedoTexture.url,s=>{/* feuillage : nervures gardées, vert d'origine retiré, sinon toute couleur vire au brun */if(q.isDisposed?.())return;const o=q.albedoTexture,n=new BABYLON.Texture(s,scene);n.hasAlpha=o.hasAlpha;n.uScale=o.uScale;n.vScale=o.vScale;q.albedoTexture=n;o.dispose()});TC.set(key,q);return q};
   const applyMo=c=>{const ms=parts(c);ms.forEach(m=>{if(!m.metadata.origMat)m.metadata.origMat=m.material});if(!c.mo)return;
-    ['p','s'].forEach(x=>{const o=c.mo[x];if(!o)return;ms.filter(m=>roleOf(m,c)===x).forEach(m=>{const om=m.metadata.origMat;
-      if(!o.t||o.t==='orig'){if(o.c)m.material=tint(om,o.c)}else m.material=fmMat(o.c||hexOf(om),o.t,false,o.i,o.s)})})};
+    ROLES.forEach(x=>{const o=c.mo[x]||(x==='s'&&c.k==='bm'?c.mo.p/* banc d'un seul bloc : les pieds suivent l'assise tant qu'ils n'ont pas leur réglage */:null);if(!o)return;ms.filter(m=>roleOf(m,c)===x).forEach(m=>{const om=m.metadata.origMat;
+      if(!o.t||o.t==='orig'){if(o.c)m.material=tint(om,o.c)}else m.material=fmMat(o.c||hexOf(om),o.t,false,o.i,o.s,om.useAlphaFromAlbedoTexture?om:null)})})};
+  window.pxMatieres=c=>{applyMo(c);if(c===cur())fill()};
   APRES.meubles.push(()=>chairs.forEach(c=>{try{applyMo(c)}catch(e){console.warn('[Galerie3D] matières meuble',e)}}));
   /* chaque couleur essayée (glisser le sélecteur) créait une matière et ses textures, gardées pour toujours en cache : après une pause, libérer celles qu'aucun objet n'utilise plus */
   {let pg=0;const purge=()=>{const used=new Set();scene.meshes.forEach(m=>{if(m.material){used.add(m.material);(m.material.subMaterials||[]).forEach(x=>used.add(x))}const o=m.metadata&&m.metadata.origMat;if(o)used.add(o)});
       try{Object.values(RZM).forEach(x=>used.add(x))}catch(e){signale('matières',e)}
       [TC,TBM].forEach(M=>M.forEach((mt,k)=>{if(used.has(mt))return;M.delete(k);try{if(!mt.isDisposed?.())mt.dispose(false,true)}catch(e){signale('libération de mémoire',e)}}))};
-    APRES.meubles.push(()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500)})}
+    const plusTard=()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500)};APRES.meubles.push(plusTard);APRES.cubes.push(plusTard)}
   /* -- d. la fiche -- */
   const cur=()=>{try{return mode==='edit'&&selC&&selC.k!=='t'&&selC.k!=='f'?selC:null}catch(_){return null}};
   const tabs=()=>[...document.querySelectorAll('#erz>.ptabs>button')];
   const fill=()=>{const c=cur(),P=$e('erz');if(!P)return;P.hidden=!c;if(!c)return;mvOp();
     try{$e('erzt').lastChild.nodeValue=(window.pxFurnName?window.pxFurnName(c):'Meuble')}catch(e){signale('fiche du mobilier',e)}
     const op=$e('rzop'),hasM=!!op&&!op.hidden&&[...op.querySelectorAll('label')].some(l=>!l.hidden);$e('erz_none').hidden=hasM;
-    const ms=parts(c),has={p:ms.some(m=>roleOf(m,c)==='p'),s:ms.some(m=>roleOf(m,c)==='s')},L=labs(c),T=tabs();
-    if(T.length>=4){T[1].querySelector('span').textContent=L[0];T[2].querySelector('span').textContent=L[1];T[0].hidden=!hasM;T[1].hidden=!has.p;T[2].hidden=!has.s;
+    const ms=parts(c),L=labs(c),T=tabs();
+    if(T.length>=5){T[0].hidden=!hasM;ROLES.forEach((x,i)=>{T[i+1].querySelector('span').textContent=L[i]||'';T[i+1].hidden=!ms.some(m=>roleOf(m,c)===x)});
       const on=T.findIndex(b=>b.classList.contains('on'));if(on<0||T[on].hidden){const f=T.find(b=>!b.hidden);if(f)f.click()}}
-    ['p','s'].forEach(x=>{const o=(c.mo&&c.mo[x])||{},m=ms.find(q=>roleOf(q,c)===x),om=m&&(m.metadata.origMat||m.material);
+    ROLES.forEach(x=>{const o=(c.mo&&c.mo[x])||{},m=ms.find(q=>roleOf(q,c)===x),om=m&&(m.metadata.origMat||m.material);
       const t=o.t||'orig';$e('erz_'+x+'t').value=t;if(document.activeElement!==$e('erz_'+x+'c'))$e('erz_'+x+'c').value=o.c||(om?hexOf(om):'#cccccc');
-      $e('erz_'+x+'s').value=o.s||(t==='img'?2:t==='leather'?2.5:6);$e('erz_'+x+'sl').hidden=t==='orig'||t==='none';$e('erz_'+x+'r').hidden=!c.mo||!c.mo[x]})};
+      $e('erz_'+x+'s').value=o.s||REPET(t);$e('erz_'+x+'sl').hidden=t==='orig'||t==='none';$e('erz_'+x+'r').hidden=!c.mo||!c.mo[x]})};
   window.pxFicheFill=fill;
   APRES.panneau.push(fill);
   const upd=(x,fn)=>{const c=cur();if(!c)return;c.mo=c.mo||{};c.mo[x]=c.mo[x]||{};fn(c.mo[x]);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}};
-  ['p','s'].forEach(x=>{const ci=$e('erz_'+x+'c'),ti=$e('erz_'+x+'t'),si=$e('erz_'+x+'s'),fi=$e('erz_'+x+'if');
+  ROLES.forEach(x=>{const ci=$e('erz_'+x+'c'),ti=$e('erz_'+x+'t'),si=$e('erz_'+x+'s'),fi=$e('erz_'+x+'if');
     ci.addEventListener('input',()=>upd(x,o=>{o.c=ci.value;if(!o.t)o.t='orig'}));
     ti.onchange=()=>{const v=ti.value;upd(x,o=>{o.t=v});const c=cur();if(v==='img'&&c&&!(c.mo[x]&&c.mo[x].i))fi.click()};
     si.onchange=()=>upd(x,o=>{o.s=Math.max(.5,Math.min(40,+String(si.value).replace(',','.')||2))});

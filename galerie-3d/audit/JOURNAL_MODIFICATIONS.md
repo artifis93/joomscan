@@ -1100,6 +1100,27 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/matieres-objets.js` (ajouté au commit suivant). Batterie complète sur la version finale, qui réunit les trois corrections : 54/54 et 39 tests ciblés sur 39 (commandes-visibles relancé après correction de son attente de départ : il commençait pendant l'écran de chargement).
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Couleur, matières et image importée pour tous les objets
+- **Contrôle demandé :** les 100 modèles du catalogue, partie par partie.
+- **Manques trouvés :** cube (couleur seule) ; table (ni tissu, ni cuir, ni image) ; plantes
+  (le pot recolorait aussi le tronc, feuillage non réglable) ; pieds en bois des canapés teints
+  avec le tissu ; banc design, banque d'accueil, socle avec vase ou galets : une seule matière ;
+  forme 3D importée : réglage perdu, car elle se charge après la fiche ; « Répétition du motif »
+  sans effet sur bois, métal, marbre et béton ; pas de répétition pour le cadre du fauteuil.
+- **Cause :** le partage « matière principale / structure » se devinait au métal ; ce qui n'est
+  pas métallique tombait dans la même partie.
+- **Modifié :** `fiche.js` (partie reconnue d'après la matière d'origine ; troisième partie
+  « Tronc » ; terre, galets et écran gardent leur aspect), `chaises-tables.js` (répétition
+  partout, matière qui garde la découpe des feuilles), `deplacer.js` (cube : motif à l'échelle du
+  mètre, sans étirement), `table.js`, `fauteuil.js`, `formes-importees.js`, `objets.js`,
+  `geometrie.js`, `onglets-couleurs.js`, `page.html`.
+- **Projets existants :** sans réglage, rien ne change. Banc design déjà réglé : ses pieds suivent
+  l'assise jusqu'à leur propre réglage. Banque, socle et plante déjà réglés : le réglage
+  n'agit plus que sur le meuble, le socle ou le pot.
+- **Vérifié :** `tests/matieres-objets.js`, 16 contrôles, dont réouverture, mémoire et cube remis
+  en « Unie » (la première écriture détruisait alors une matière partagée). Batterie complète sur la version finale, qui réunit les trois corrections : 54/54 et 39 tests ciblés sur 39 (commandes-visibles relancé après correction de son attente de départ : il commençait pendant l'écran de chargement).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

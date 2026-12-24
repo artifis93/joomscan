@@ -37,7 +37,7 @@ function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
 /* Étapes ajoutées après une fonction centrale : une section complète une fonction avec APRES.<nom>.push(…) au lieu de la remplacer.
    Elles s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. (var : les premiers appels, pendant le chargement, précèdent cette ligne) */
-var APRES={surface:[],salle:[],meubles:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
+var APRES={surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
 function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){console.warn('[Galerie3D] étape « '+n+' »',e)}})}
 function applySurf(key){habiller(key);etapes('surface',key)}
 function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:GE.E[key];if(!isF&&!isD&&!e)return;

@@ -18,15 +18,24 @@ $('ac').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;
   chairs.push({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
 $('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;chairs.push({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
 addEventListener('keydown',e=>{if(mode==='edit'&&selC&&!inField(e)){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
-function buildBlocks(){bN.forEach(m=>m.dispose(false,true));bN=[];bS.forEach(m=>m.dispose(false,true));bS=[];
-  blocks.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;m.material=pbr(b.c,.8);
+/* motif à l'échelle : un mètre de cube = une fois le motif (× répétition), sans étirement, lu à l'endroit sur chaque face */
+function uvMetres(m,b){const P=m.getVerticesData('position'),N=m.getVerticesData('normal'),U=[],k=b.s||1,W=b.w/200,H=b.h/200,D=b.d/200;
+  for(let i=0;i<P.length;i+=3){const [x,y,z]=[P[i],P[i+1],P[i+2]],[nx,ny,nz]=[N[i],N[i+1],N[i+2]];U.push(k*(Math.abs(nx)>.5?D+z*nx:W+(Math.abs(ny)>.5?x:-x*nz)),k*(Math.abs(ny)>.5?D+z:H+y))}m.setVerticesData('uv',U)}
+function buildBlocks(){cubes();etapes('cubes')}
+function cubes(){bN.forEach(m=>m.dispose(false,m._propre));bN=[];bS.forEach(m=>m.dispose(false,true));bS=[];
+  blocks.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;if(b.t){uvMetres(m,b);m.material=fmMat(b.c,b.t,false,b.im,1)}else m.material=pbr(b.c,.8);
+    m._propre=!b.t;/* matière à lui seul : libérée avec lui ; les matières partagées le sont par la fiche des meubles */
     m.checkCollisions=true;m.receiveShadows=true;m.metadata={block:b};b._n=m;bN.push(m);
     const W=b.w/100+1,D2=b.d/100+1,g=BABYLON.MeshBuilder.CreateGround('bs',{width:W,height:D2},scene);g.position.set(b.x,.004,b.z);g.rotation.y=b.ry||0;g.isPickable=false;
     g.material=shMat(softCv(Math.round(W*48),Math.round(D2*48),24,28));b._s=g;bS.push(g);
     if(b===selB){m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01}});sunList()}
-function fillBlock(){const b=selB;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c}
+function fillBlock(){const b=selB;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c;$('eb_t').value=b.t||'';$('eb_s').value=b.s||1;$('eb_sl').hidden=!b.t||b.t==='none'}
 function selBlock(b){selB=b;selC=null;chairs.forEach(x=>x._n.getChildMeshes().forEach(m=>m.renderOutline=false));buildBlocks();syncPanel();fillBlock()}
 [['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=selB;if(!b)return;
   b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
+$('eb_t').onchange=e=>{const b=selB;if(!b)return;b.t=e.target.value||undefined;buildBlocks();fillBlock();if(b.t==='img'&&!b.im)$('eb_if').click()};
+$('eb_s').onchange=e=>{const b=selB;if(!b)return;b.s=Math.max(.2,Math.min(40,+e.target.value||1));buildBlocks();fillBlock()};
+$('eb_i').onclick=()=>$('eb_if').click();
+$('eb_if').onchange=e=>{const f=e.target.files[0],b=selB;e.target.value='';if(b)fileImg(f,768,.88,src=>{b.im=src;b.t='img';b.c='#ffffff';buildBlocks();fillBlock()})};
 $('eb_del').onclick=()=>{blocks=blocks.filter(b=>b!==selB);selB=null;buildBlocks();syncPanel()};
 $('ab').onclick=()=>{const f=cam.getForwardRay(1).direction,b={id:'b'+Date.now(),x:Math.round((cam.position.x+f.x*2.5)*10)/10,z:Math.round((cam.position.z+f.z*2.5)*10)/10,w:80,h:80,d:80,ry:0,c:'#d9d9d6'};blocks.push(b);selBlock(b)};

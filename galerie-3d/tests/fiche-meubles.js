@@ -13,7 +13,7 @@ await p.evaluate(()=>{if(mode!=='edit')$('mode').click();selChair(chairs.find(c=
 const f1=await p.evaluate(()=>{const P=$('erz'),r=P.getBoundingClientRect(),T=[...P.querySelectorAll('.ptabs>button')].map(b=>(b.hidden?'-':'')+b.textContent.trim());
   const ec=$('ec'),vis=[...ec.querySelectorAll('select,input')].filter(e=>e.getBoundingClientRect().width>0).length;return {hid:P.hidden,left:Math.round(r.left),w:Math.round(r.width),T,title:$('erzt').textContent,ecFields:vis}});
 ok('chaise : fiche visible à gauche, titre « Chaise n »',!f1.hid&&f1.left<40&&f1.w>250&&/Chaise \d/.test(f1.title),f1);
-ok('onglets : Assise et dossier + Pieds + Actions (Modèle caché, rien à régler)',f1.T.join('|')==='-Modèle|Assise et dossier|Pieds|Actions',f1.T);
+ok('onglets : Assise et dossier + Pieds + Actions (Modèle et Tronc cachés, rien à régler)',f1.T.join('|')==='-Modèle|Assise et dossier|Pieds|-|Actions',f1.T);
 ok('barre du bas sans champs vides (Modèle, Longueur… sont dans la fiche)',f1.ecFields===0,f1.ecFields);
 // 3. couleur unie sur l'assise
 await p.evaluate(()=>{const s=$('erz_pt');s.value='none';s.dispatchEvent(new Event('change'))});await p.waitForTimeout(300);

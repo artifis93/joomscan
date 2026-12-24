@@ -47,19 +47,23 @@ function neutCv(cv){if(!cv||!cv.getContext)return cv;let r=NEU.get(cv);if(r)retu
   for(let i=0;i<d.length;i+=4){const l=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2],v=Math.max(0,Math.min(255,255*(.94+.5*(l/mean-1))));d[i]=d[i+1]=d[i+2]=v}x.putImageData(id,0,0);NEU.set(cv,o);return o}catch(_){return cv}}
 function neutUrl(u,cb){const r=NEUU.get(u);if(typeof r==='string'){cb(r);return}if(r){r.push(cb);return}const L=[cb];NEUU.set(u,L);const done=s=>{NEUU.set(u,s);L.forEach(f=>f(s))},im=new Image();
   im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);done(neutCv(c).toDataURL())}catch(_){done(u)}};im.onerror=()=>done(u);im.src=u}
-function fmMat(col,t,tube,img,sc){const key='f|'+col+'|'+t+(tube?'|t':'')+'|'+(t==='img'&&img?(IMGI.get(img)||(IMGI.set(img,IMGI.size+1),IMGI.size)):'')+'|'+(sc||'');let m=TBM.get(key);if(m)return m;
+/* répétition du motif quand rien n'est réglé */
+const REPET=t=>t==='fabric'?6:t==='leather'?2.5:2;
+/* feuille : matière découpée d'origine ; la nouvelle matière garde la forme des feuilles */
+function fmMat(col,t,tube,img,sc,feuille){const key='f|'+col+'|'+t+(tube?'|t':'')+'|'+(t==='img'&&img?(IMGI.get(img)||(IMGI.set(img,IMGI.size+1),IMGI.size)):'')+'|'+(sc||'')+(feuille?'|'+feuille.uniqueId:'');let m=TBM.get(key);if(m)return m;
   if(t==='fabric'||t==='leather'||t==='wood'||(t==='img'&&img)){m=pbr(col,t==='leather'?.4:t==='fabric'?.95:t==='img'?.85:.5,0);m.backFaceCulling=false;m.twoSidedLighting=true;
     if(t==='fabric'){const k6=sc||6;m.albedoTexture=tex(FAB_A,k6);neutUrl(FAB_A,s=>{if(s===FAB_A)return;const o=m.albedoTexture;m.albedoTexture=tex(s,k6);if(o&&o!==m.albedoTexture)o.dispose()});m.bumpTexture=tex(FAB_N,sc||6);m.bumpTexture.level=1.1}
     else if(t==='img')m.albedoTexture=tex(img,sc||2);
-    else{const tx=t==='wood'?TT(neutCv(FWC||fabCv('leather')),2,2):TT(neutCv(fabCv('leather')),sc||2.5,sc||2.5);if(t==='wood'&&tube)tx.wAng=Math.PI/2;m.albedoTexture=tx}
+    else{const tx=t==='wood'?TT(neutCv(FWC||fabCv('leather')),sc||2,sc||2):TT(neutCv(fabCv('leather')),sc||2.5,sc||2.5);if(t==='wood'&&tube)tx.wAng=Math.PI/2;m.albedoTexture=tx}
     try{if(t==='fabric'){m.sheen.isEnabled=true;m.sheen.intensity=.5}else if(t==='leather'){m.clearCoat.isEnabled=true;m.clearCoat.intensity=.3;m.clearCoat.roughness=.3}}catch(_){console.warn('[Galerie3D]',_)}}
-  else m=tbMat(col,t==='img'?'none':t);
+  else m=tbMat(col,t==='img'?'none':t,sc);
+  if(feuille){m=m.clone('feuille');m.opacityTexture=feuille.albedoTexture.clone();m.opacityTexture.hasAlpha=true;m.transparencyMode=feuille.transparencyMode;m.alphaCutOff=feuille.alphaCutOff;m.maxSimultaneousLights=feuille.maxSimultaneousLights}
   TBM.set(key,m);return m}
 function wtube(r,c,a,b,d,mat,d2){const dv=b.subtract(a),L=dv.length();if(L<1e-4)return;const u=dv.normalize(),m=BABYLON.MeshBuilder.CreateCylinder('wt',{height:L,diameterBottom:d,diameterTop:d2||d,tessellation:14},scene),ax=BABYLON.Vector3.Cross(V(0,1,0),u);
   m.parent=r;m.material=mat;m.metadata={chair:c};m.position=a.add(b).scale(.5);m.rotationQuaternion=ax.length()<1e-6?(u.y<0?BABYLON.Quaternion.RotationAxis(V(1,0,0),Math.PI):BABYLON.Quaternion.Identity()):BABYLON.Quaternion.RotationAxis(ax.normalize(),Math.acos(Math.max(-1,Math.min(1,u.y))));return m}
 function wball(r,c,p,d,mat){const m=BABYLON.MeshBuilder.CreateSphere('wb',{diameter:d,segments:10},scene);m.parent=r;m.material=mat;m.metadata={chair:c};m.position=p;return m}
-const FD=c=>{const ut=c.ut||'fabric';return {uc:c.uc||'#c7b8a9',ut,us:c.us||(ut==='img'?2:ut==='leather'?2.5:6),wc:c.wc||'#ffffff',wt:c.wt||'wood'}};
-function fauteuil(r,c){const X=V(1,0,0),F=FD(c),UM=fmMat(F.uc,F.ut,false,c.ui,F.us),WM=fmMat(F.wc,F.wt,true,c.wi,2),add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
+const FD=c=>{const ut=c.ut||'fabric';return {uc:c.uc||'#c7b8a9',ut,us:c.us||(ut==='img'?2:ut==='leather'?2.5:6),wc:c.wc||'#ffffff',wt:c.wt||'wood',ws:c.ws||2}};
+function fauteuil(r,c){const X=V(1,0,0),F=FD(c),UM=fmMat(F.uc,F.ut,false,c.ui,F.us),WM=fmMat(F.wc,F.wt,true,c.wi,F.ws),add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
   const rho=.065,N=5,dd=.044,arc=(y0,z0,f)=>[...Array(N+1).keys()].map(i=>f(i/N*Math.PI/2));
   const path=[[.006,-.30],[.60-rho,-.30],...arc(.60-rho,-.30+rho,t=>[.60-rho+rho*Math.sin(t),-.30+rho-rho*Math.cos(t)]),[.60,.20-rho],...arc(.60-rho,.20-rho,t=>[.60-rho+rho*Math.cos(t),.20-rho+rho*Math.sin(t)]),[.30+rho,.20],...arc(.30+rho,.20-rho,t=>[.30+rho-rho*Math.sin(t),.20-rho+rho*Math.cos(t)]),[.30,-.30]];
   const pts=path.filter((p,i)=>i===0||Math.hypot(p[0]-path[i-1][0],p[1]-path[i-1][1])>1e-5);
@@ -71,11 +75,11 @@ function fauteuil(r,c){const X=V(1,0,0),F=FD(c),UM=fmMat(F.uc,F.ut,false,c.ui,F.
   bk.rotationQuaternion=q;bk.position=V(0,.66,.275);bk.parent=r;bk.material=UM;bk.metadata={chair:c}}
 /* Table : plateau rond ou rectangulaire, pied central « tulipe » (tour) ou 4 pieds ; couleur et texture (bois, métal, marbre…) séparées pour le plateau et le pied */
 const TBM=new Map();
-function tbMat(col,t){const key=col+'|'+t;let m=TBM.get(key);if(m)return m;
+function tbMat(col,t,sc){sc=sc||2;const key=col+'|'+t+'|'+sc;let m=TBM.get(key);if(m)return m;
   m=pbr(col,t==='none'?.3:t==='metal'?.38:t==='wood'?.55:t==='marble'?.2:.7,t==='metal'?.85:0);m.backFaceCulling=false;m.twoSidedLighting=true;
-  if(t!=='none'&&PRE[t]){try{const q=PC[t]||(PC[t]=PRE[t]());if(q[0])m.albedoTexture=TT(q[0],2,2);if(q[1]){m.bumpTexture=TT(PC[t+'_n']||(PC[t+'_n']=nrm(cp(q[1]),1.6)),2,2);m.bumpTexture.level=.2}}catch(_){console.warn('[Galerie3D]',_)}}
+  if(t!=='none'&&PRE[t]){try{const q=PC[t]||(PC[t]=PRE[t]());if(q[0])m.albedoTexture=TT(q[0],sc,sc);if(q[1]){m.bumpTexture=TT(PC[t+'_n']||(PC[t+'_n']=nrm(cp(q[1]),1.6)),sc,sc);m.bumpTexture.level=.2}}catch(_){console.warn('[Galerie3D]',_)}}
   TBM.set(key,m);return m}
-function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,tM=tbMat(c.tc,c.tt),bM=tbMat(c.bc,c.bt),MB=BABYLON.MeshBuilder,
+function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,tM=fmMat(c.tc,c.tt,false,c.tim,c.trs),bM=fmMat(c.bc,c.bt,false,c.bim,c.brs),MB=BABYLON.MeshBuilder,
   put=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
   put(rd?MB.CreateCylinder('tp',{diameterTop:W,diameterBottom:W*.965,height:T,tessellation:72},scene):Box({width:W,height:T,depth:D}),tM,0,H-T/2,0);
   if(c.bs==='leg'){const hl=H-T,L=(x,z)=>put(MB.CreateCylinder('tl',{diameterTop:.055,diameterBottom:.034,height:hl,tessellation:16},scene),bM,x,hl/2,z);

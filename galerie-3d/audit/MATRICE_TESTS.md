@@ -55,6 +55,7 @@ Commande : `node X.js ../index.html`.
 | glisser-3d.js | 4 | Un tableau, puis une pile, suivent la souris pendant le geste ; aucune fonction du navigateur écrasée |
 | murs-courbes.js | 10 | Salles rondes et pans courts : tableaux gardés, cadres hors du mur, pas de chevauchement, textes sur le mur |
 | menu-haut.js | 24 | Menu du haut : chaque commande, clavier, six tailles d'écran, exposition publiée |
+| matieres-objets.js | 16 | Les 100 modèles du catalogue, cube et table : couleur, 7 matières et image importée sur chaque partie ; réouverture ; mémoire ; noms de plantes |
 | erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
 | cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |

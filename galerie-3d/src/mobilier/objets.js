@@ -1,5 +1,5 @@
 /* -- 7. Mobilier et scénographie réalistes : banc capitonné, banc monolithe, socle + sculpture, olivier en pot, potelets à cordon, banque d'accueil, vitrine -- */
-const RZM={};const rzMat=(k,f)=>RZM[k]||(RZM[k]=f());
+const RZM={};const rzMat=(k,f)=>{if(!RZM[k]){RZM[k]=f();RZM[k]._piece=k/* sert à savoir de quelle pièce il s'agit (fiche.js) */}return RZM[k]};
 const rzP=(h,r,m,o)=>{const x=new BABYLON.PBRMaterial('rz',scene);x.albedoColor=col(h);x.roughness=r;x.metallic=m||0;x.environmentIntensity=.9;Object.assign(x,o||{});return x};
 function rzLeatherN(){return rzMat('lthN',()=>{const S=256,B=rzN(S,3,48),c=gry(S,B,0,255);return TT(nrm(c,1.2))})}
 const RZC={bn:{v:'noir',vs:{noir:['#18181a','Cuir noir'],cognac:['#7a3f1d','Cuir cognac'],gris:['#6d6a66','Cuir gris'],creme:['#d9ccb6','Cuir crème']},fr:{chrome:'Chrome',laiton:'Laiton',noir:'Acier noir'},L:1.6},
@@ -36,9 +36,9 @@ function rzBench(r,c){const L=c.L||1.6,D=.56,v=RZC.bn.vs[c.v]||RZC.bn.vs.noir,fr
   xs.forEach(x=>zs.forEach(z=>rzTube(r,c,V(x,0,z),V(x,y,z),t,fr)));
   zs.forEach(z=>{rzTube(r,c,V(xs[0],y-.01,z),V(xs[1],y-.01,z),t,fr);rzTube(r,c,V(xs[0],.012,z),V(xs[1],.012,z),t,fr)});xs.forEach(x=>{rzTube(r,c,V(x,y-.01,zs[0]),V(x,y-.01,zs[1]),t,fr);rzTube(r,c,V(x,.012,zs[0]),V(x,.012,zs[1]),t,fr)})}
 function rzMono(r,c){const L=c.L||1.8,v=c.v||'blanc',hx=(RZC.bm.vs[v]||RZC.bm.vs.blanc)[0],m=rzMat('mono'+v,()=>{const q=rzP(hx,v==='noir'?.45:.82,0);const tk=v==='beton'?'concrete':v==='chene'?'wood':null;if(tk){const t=PC[tk]||(PC[tk]=PRE[tk]());q.albedoTexture=TT(t[0],1.2,1.2);q.albedoColor=new BABYLON.Color3(1,1,1);if(v==='chene')q.albedoColor=col('#f4e2c8')}return q});
-  const top=Box({width:L,height:.08,depth:.5},'rzb');top.parent=r;top.position.y=.4;top.material=m;top.metadata={chair:c};
-  [-1,1].forEach(s=>{const k=Box({width:.08,height:.36,depth:.5},'rzb');k.parent=r;k.position.set(s*(L/2-.04),.18,0);k.material=m;k.metadata={chair:c}});
-  if(v==='blanc'||v==='beton'){const k=Box({width:L-.16,height:.3,depth:.06},'rzb');k.parent=r;k.position.set(0,.2,0);k.material=m;k.metadata={chair:c}}}
+  const top=Box({width:L,height:.08,depth:.5},'rzb');top.parent=r;top.position.y=.4;top.material=m;top.metadata={chair:c,role:'p'};
+  [-1,1].forEach(s=>{const k=Box({width:.08,height:.36,depth:.5},'rzb');k.parent=r;k.position.set(s*(L/2-.04),.18,0);k.material=m;k.metadata={chair:c,role:'s'}});
+  if(v==='blanc'||v==='beton'){const k=Box({width:L-.16,height:.3,depth:.06},'rzb');k.parent=r;k.position.set(0,.2,0);k.material=m;k.metadata={chair:c,role:'s'}}}
 function rzPlinth(r,c){const ph=c.ph||1,w=.5,pm=rzMat('plw',()=>rzP('#efeeeb',.85,0));const b=Box({width:w,height:ph-.02,depth:w},'rzb');b.parent=r;b.position.y=.02+(ph-.02)/2;b.material=pm;b.metadata={chair:c};
   const sg=Box({width:w-.03,height:.02,depth:w-.03},'rzb');sg.parent=r;sg.position.y=.01;sg.material=rzMat('gap',()=>rzP('#2a2a2c',.8,0));sg.metadata={chair:c};
   const v=c.v||'torsade',add=(m,mat)=>{m.parent=r;m.material=mat;m.metadata={chair:c};return m};
