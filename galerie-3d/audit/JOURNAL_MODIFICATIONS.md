@@ -1157,6 +1157,15 @@ Elles sont décrites dans TESTS.md.
   textes et des projecteurs ; il échoue sur la version d'avant. Batterie complète sur la version qui réunit les deux corrections : 54/54 et 41 tests ciblés sur 41.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Publier : les tableaux non accrochés ne partent plus sur le site
+- **Problème :** les images rangées dans le catalogue, qu'aucun visiteur ne voit, étaient mises
+  dans le dossier publié : téléchargeables par tous, et plus de poids à charger.
+- **Modifié :** `src/projet/publier.js` : seuls les tableaux accrochés sont publiés. Le projet
+  de l'éditeur garde tout. Le nombre de vidéos annoncé suit la même règle.
+- **Vérifié :** `tests/publication.js` (nouveau) : publie, ouvre le dossier comme un visiteur,
+  compare l'exposition à celle de l'éditeur et contrôle les images. Batterie complète sur la version qui réunit les deux corrections : 54/54 et 41 tests ciblés sur 41.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
