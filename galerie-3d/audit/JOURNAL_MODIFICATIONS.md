@@ -1189,6 +1189,18 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/import-images.js` (13 contrôles). Suite complète : 54/54 ; tests ciblés 43 sur 44, le 44e (grandes-photos) réussi après correction du test lui-même.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Reflets de la salle : murs manquants, trop sombres, perdus sur réseau lent
+- **Problème :** sans le fichier de reflets en ligne, la galerie capte la salle elle-même. Les
+  murs manquaient dans cette image (erreur `Feedback loop` de la carte graphique), le reste se
+  reflétait trop sombre, et un échec tardif du fichier supprimait tous les reflets.
+- **Cause :** pendant la prise de vue, les matières lisaient l'image en cours de dessin ; image
+  écrite en lumière linéaire et relue en gamma ; `environmentTexture=null` sans condition.
+- **Modifié :** `src/rendu/photo.js` (`rzEnv` : image vide pendant la prise de vue, échelle
+  linéaire), `src/rendu/scene.js` (`sansFichier`). Avec le fichier en ligne, rien ne change.
+- **Vérifié :** `tests/reflets-salle.js` (nouveau, 6 contrôles ; 4 échouent sur la version
+  d'avant), images comparées avec trois sphères témoins. Suite complète : 54/54 ; tests ciblés 43 sur 44, le 44e (grandes-photos) réussi après correction du test lui-même.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

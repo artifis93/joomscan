@@ -9,7 +9,9 @@ cam.keysUp=[90,87,38];cam.keysDown=[83,40];cam.keysLeft=[65,37];cam.keysRight=[6
 
 /* Lumière d'ambiance + environnement réel (reflets) */
 const hemi=new BABYLON.HemisphericLight('h',V(0,1,0),scene);hemi.intensity=.8;hemi.diffuse=new BABYLON.Color3(1,1,1);hemi.groundColor=new BABYLON.Color3(1,1,1);
-try{const EU='https://assets.babylonjs.com/environments/environmentSpecular.env';fetch(EU).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(()=>{const t=BABYLON.CubeTexture.CreateFromPrefilteredData(EU,scene);scene.environmentTexture=t;scene.environmentIntensity=.35;setTimeout(()=>{if(!t.isReady())scene.environmentTexture=null},8000)}).catch(()=>{scene.environmentTexture=null})}catch(e){console.warn('[Galerie3D]',e)}
+/* fichier de reflets indisponible, même tard (réseau lent) : la salle captée par rzEnv reste en place */
+const sansFichier=()=>{const p=RZ.probe;scene.environmentTexture=p?p.cubeTexture:null;if(p)scene.environmentIntensity=.6};
+try{const EU='https://assets.babylonjs.com/environments/environmentSpecular.env';fetch(EU).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(()=>{const t=BABYLON.CubeTexture.CreateFromPrefilteredData(EU,scene);scene.environmentTexture=t;scene.environmentIntensity=.35;setTimeout(()=>{if(!t.isReady())sansFichier()},8000)}).catch(sansFichier)}catch(e){console.warn('[Galerie3D]',e)}
 
 /* Salle : polygone (rectangle 12 × 8 m ou plan SVG), surfaces indépendantes, porte, chaises, cubes */
 const sun=new BABYLON.DirectionalLight('sun',V(.5,-1,.3),scene);sun.position=V(0,9,0);sun.intensity=.22;

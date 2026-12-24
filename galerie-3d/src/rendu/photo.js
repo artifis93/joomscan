@@ -76,8 +76,11 @@ function rzPipe(){try{const q=DEVQ(),cams=[cam];
  }catch(e){console.warn('[Galerie3D] effets',e)}}
 
 /* -- 4. Environnement de reflets : la salle elle-même, captée une fois (chromes, verres, cuirs) -- */
-function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe){const pr=new BABYLON.ReflectionProbe('rzp',128,scene,true,true);pr.refreshRate=BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;pr.position=V(0,1.6,0);RZ.probe=pr;
-    pr.renderList=null;pr.cubeTexture.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&(room.includes(m)||m.name==='floor'||(typeof roofN!=='undefined'&&roofN.includes(m))||(m.parent&&room.includes(m.parent)));scene.environmentTexture=pr.cubeTexture;scene.environmentIntensity=.6}
+function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe){const pr=new BABYLON.ReflectionProbe('rzp',128,scene,true,true,true/* lumière linéaire, comme la scène : lue autrement, la salle se reflétait bien plus sombre qu'elle n'est */);pr.refreshRate=BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;pr.position=V(0,1.6,0);RZ.probe=pr;
+    pr.renderList=null;pr.cubeTexture.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&(room.includes(m)||m.name==='floor'||(typeof roofN!=='undefined'&&roofN.includes(m))||(m.parent&&room.includes(m.parent)));scene.environmentTexture=pr.cubeTexture;scene.environmentIntensity=.6;
+    /* pendant la prise de vue, les matières lisent une image vide : une texture ne peut pas être lue et dessinée à la fois, les murs manquaient dans les reflets */
+    const vide=new BABYLON.ReflectionProbe('rzv',128,scene,true,true,true).cubeTexture;vide.refreshRate=0;vide.renderList=[];let av=null;
+    pr.cubeTexture.onBeforeBindObservable.add(()=>{av=scene.environmentTexture;if(av===pr.cubeTexture)scene.environmentTexture=vide});pr.cubeTexture.onAfterUnbindObservable.add(()=>{scene.environmentTexture=av})}
   const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);RZ.probe.position.set((Math.min(...xs)+Math.max(...xs))/2,Math.min(1.7,h*.55),(Math.min(...zs)+Math.max(...zs))/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){console.warn('[Galerie3D] environnement',e)}}
 
 /* -- 5. Gorges lumineuses : bandeau LED caché au plafond qui lave le haut des murs -- */
