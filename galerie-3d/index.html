@@ -120,6 +120,18 @@ kbd{border:1px solid #999;border-radius:4px;padding:2px 7px;font-size:12px}#ab2{
 #cm{text-align:justify}
 #ed{max-height:calc(100vh - 84px);overflow:auto;overflow-x:hidden}#ed *{min-width:0}
 body.edit #mmw{left:auto;right:12px;bottom:12px}body.edit #rc2{max-height:calc(100vh - 250px)}
+/* fiches des meubles */
+#etb,#ef,#erz{position:fixed;top:68px;left:12px;z-index:5;width:310px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border-radius:16px;background:#fffffa;box-shadow:0 3px 14px #0003;max-height:calc(100vh - 230px);overflow:auto;overflow-x:hidden}
+/* édition : rien ne se recouvre. Mini-plan en bas à droite, centrage à côté (et non sur le panneau) */
+body.edit #mmw{grid-auto-flow:column}
+/* fenêtre basse (petit portable, téléphone couché) : mini-plan à gauche près des flèches, le panneau prend toute la hauteur */
+@media(max-height:700px) and (min-width:701px){body.edit #mmw{right:auto;left:192px}body.edit #rc2{max-height:calc(100vh - 80px)}body.edit #hint{top:66px;bottom:auto;left:calc((100% - 352px)/2);max-width:calc(100% - 380px)}}
+/* …et étroite : barre d'outils à gauche, barre de l'objet à droite, flèches et mini-plan entre la fiche et la barre d'outils */
+@media(max-height:700px) and (min-width:701px) and (max-width:1100px){body.edit #tb{left:10px;transform:none}body.edit #ec{left:auto;right:12px;bottom:6px;transform:none}body.edit #rc2{max-height:calc(100vh - 134px)}body.edit #pad,body.edit #mmw{bottom:62px!important}body.edit #mmw{left:166px}body.edit.dev-tablet #mmw{left:208px}#mm{width:140px;height:105px}body.edit #ed,body.edit #et,body.edit #eb,body.edit #erz,body.edit #etb,body.edit #ef{max-height:calc(100vh - 256px)}}
+/* téléphone couché : la fiche ouverte prend toute la hauteur */
+@media(max-height:480px) and (min-width:701px){body.edit #ed,body.edit #et,body.edit #eb,body.edit #erz,body.edit #etb,body.edit #ef{max-height:calc(100vh - 80px)}}
+/* téléphone debout : barre d'outils en bas, flèches et mini-plan au-dessus, aide entre eux et le panneau */
+@media(max-width:700px){body.edit #pad,body.edit #mmw{bottom:68px!important}#mm{width:128px;height:96px}body.edit #hint{bottom:174px;width:calc(100% - 24px);box-sizing:border-box;padding:6px 10px;font-size:13px}body.edit #rc2{max-height:calc(100vh - 310px)}}
 body.edit #vm,body.edit #vl,body.edit #hp{display:none!important}
 #etl .ln{display:flex;gap:3px;align-items:center;margin-bottom:3px}#etl .ln input.lt{flex:1;min-width:0}#etl .ln select{width:72px}#etl .ln input.ls{width:46px}#etl .ln button{padding:2px 6px}#etl .ln button.on{background:#2a3d9c;color:#fff}
 #ed .tabs{display:flex;gap:4px}#ed .tabs button{flex:1;padding:6px 4px;font-size:12px;border:0;border-bottom:2px solid #ccc;background:none;cursor:pointer}#ed .tabs button.on{border-color:#1a5fd6;color:#1a5fd6;font-weight:600}#ed .pn{display:grid;gap:8px}#ed .pn[hidden]{display:none}#ed .chips{display:flex;gap:4px}#ed .chips button{flex:1;padding:5px 0;border:1px solid #bbb;border-radius:6px;background:#fff;cursor:pointer}#ed .cc{display:flex;gap:4px}#ed .cc input[type=color]{width:38px;padding:0}
@@ -185,7 +197,7 @@ button.dg:hover,.act button.dg:hover,#et .ppn button.dg:hover,#eb .ppn button.dg
 
 .cw,.cwr,.cws,label.cl{min-width:0;max-width:100%}.cwr input{min-width:0}.cwr input.cwh{width:80px!important}.cwr{flex-wrap:nowrap}
 
-#etb{position:fixed;top:68px;left:12px;z-index:3;width:310px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border-radius:16px;background:#fffffa;box-shadow:0 3px 14px #0003;max-height:calc(100vh - 230px);overflow:auto;overflow-x:hidden}#etb[hidden]{display:none}
+#etb[hidden]{display:none}
 #etb>*{min-width:0}#etb label{display:grid;grid-template-columns:1fr 120px;gap:6px;align-items:center}#etb label[hidden]{display:none}
 #etb input:not([type=checkbox]):not([type=color]),#etb select,#eb select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px;width:100%}
 #etb .ppn button{min-height:42px;border:1px solid #cdd1da;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;padding:8px 10px;width:100%}
@@ -198,13 +210,13 @@ button.dg:hover,.act button.dg:hover,#et .ppn button.dg:hover,#eb .ppn button.dg
 .nmd input{border:1px solid #cdd1da;border-radius:10px;padding:10px 12px;font:inherit;width:100%}.nmd input:focus{outline:2px solid #9bbcf5;border-color:#1a5fd6}
 .nmd .rw2{display:flex;gap:8px;justify-content:flex-end}.nmd button{min-height:42px;border-radius:11px;padding:8px 18px;border:1px solid #cdd1da;background:#fff;cursor:pointer}.nmd button.pri{background:#1a5fd6;border-color:#1a5fd6;color:#fff;font-weight:600}
 
-#ef{position:fixed;top:68px;left:12px;z-index:3;width:310px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border-radius:16px;background:#fffffa;box-shadow:0 3px 14px #0003;max-height:calc(100vh - 230px);overflow:auto;overflow-x:hidden}#ef[hidden]{display:none}
+#ef[hidden]{display:none}
 #ef>*{min-width:0}#ef label{display:grid;grid-template-columns:1fr 120px;gap:6px;align-items:center}#ef label[hidden]{display:none}
 #ef input:not([type=checkbox]):not([type=color]),#ef select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px;width:100%}
 #ef .ppn button{min-height:42px;border:1px solid #cdd1da;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;padding:8px 10px;width:100%}
 #ef .ppn button:hover{background:#f1f5ff;border-color:#9bbcf5}#ef .ppn button.dg{color:#b3322b;border-color:#e5b5b1}#ef .ppn button.dg:hover{background:#b3322b;color:#fff}
 #ef .cws button.sw2{width:25px;height:25px;min-height:0;min-width:0;padding:0;display:block;flex:none;border-radius:7px}
-#erz{position:fixed;top:68px;left:12px;z-index:3;width:310px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:12px;border-radius:16px;background:#fffffa;box-shadow:0 3px 14px #0003;max-height:calc(100vh - 230px);overflow:auto;overflow-x:hidden}#erz[hidden]{display:none}
+#erz[hidden]{display:none}
 #erz>*{min-width:0}#erz label{display:grid;grid-template-columns:1fr 120px;gap:6px;align-items:center}#erz label[hidden]{display:none}
 #erz input:not([type=checkbox]):not([type=color]),#erz select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px;width:100%}
 #erz .ppn button{min-height:42px;border:1px solid #cdd1da;border-radius:11px;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;padding:8px 10px;width:100%}
@@ -296,7 +308,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <div id="eb" hidden><b>Cube</b>
 <label>Largeur (cm)<input id="eb_w" type="number" min="5" max="2000"></label><label>Hauteur (cm)<input id="eb_h" type="number" min="5" max="1200"></label><label>Profondeur (cm)<input id="eb_d" type="number" min="5" max="2000"></label>
 <label>Position X (m)<input id="eb_x" type="number" step=".1"></label><label>Position Z (m)<input id="eb_z" type="number" step=".1"></label>
-<label>Rotation (°)<input id="eb_r" type="number" step="5"></label><label>Couleur<input id="eb_c" type="color"></label>
+<label>Rotation (°)<input id="eb_r" type="number" step="5"></label><label>Couleur<input id="eb_c" type="color"></label><label>Matière<select id="eb_t"><option value="">Unie (couleur seule)</option><option value="fabric">Tissu</option><option value="leather">Cuir</option><option value="wood">Bois</option><option value="metal">Métal brossé</option><option value="marble">Marbre</option><option value="concrete">Béton</option><option value="img">Image importée…</option></select></label><label id="eb_sl">Répétition par mètre<input id="eb_s" type="number" min=".2" max="40" step=".2"></label><button id="eb_i" type="button">Importer une texture…</button><input type="file" id="eb_if" accept="image/*" hidden>
 <button id="eb_del" style="background:#b3322b;color:#fff;border-color:#b3322b">Supprimer ce cube</button></div>
 <div id="vui"><button class="rb" id="vfs" aria-label="Plein écran">⤢</button><button class="rb" id="vmn" aria-label="Menu">☰</button></div>
 <style>/* v111 : menu compact : une colonne d'icônes, le libellé apparaît en bulle au survol */

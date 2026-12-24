@@ -1121,6 +1121,17 @@ Elles sont décrites dans TESTS.md.
   en « Unie » (la première écriture détruisait alors une matière partagée). Batterie complète sur la version finale, qui réunit les trois corrections : 54/54 et 39 tests ciblés sur 39 (commandes-visibles relancé après correction de son attente de départ : il commençait pendant l'écran de chargement).
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Aucune commande cachée, quelle que soit la taille de l'écran
+- **Problème :** mini-plan, flèches et bouton de centrage passaient sur le panneau ou sur la
+  fiche ouverte (téléphone, tablette couchée, petit portable).
+- **Cause :** places fixes prévues pour un grand écran ; fiches des meubles sous les flèches
+  dans l'ordre d'empilement ; leur règle, copiée trois fois, annulait les réglages des petits
+  écrans.
+- **Modifié :** `src/page/page.html` seulement (styles). Une seule règle pour les trois fiches.
+- **Vérifié :** `tests/commandes-visibles.js`, 7 tailles d'écran : édition, chaque onglet, chaque
+  fiche et visite. Il échoue sur la version d'avant. Contrôle fait dans Chromium, pas sur de vrais appareils. Batterie complète sur la version finale, qui réunit les trois corrections : 54/54 et 39 tests ciblés sur 39 (commandes-visibles relancé après correction de son attente de départ : il commençait pendant l'écran de chargement).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
