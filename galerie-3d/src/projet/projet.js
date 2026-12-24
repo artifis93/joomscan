@@ -11,6 +11,8 @@ var OUVRIR={apres:[]};
 /* meuble ou cube d'un fichier abîmé : une valeur illisible (texte à la place d'un nombre, couleur manquante) reprend sa valeur par défaut, au lieu d'empêcher l'ouverture de tout le projet
    ou de rendre l'objet introuvable ; une valeur correcte n'est jamais modifiée. Limites : plus larges que celles des fiches. */
 const LIMITES_OBJET={x:[-1e3,1e3],z:[-1e3,1e3],ry:[-1e4,1e4],tw:[.05,20],td:[.05,20],th:[.05,10],sz:[.1,10],L:[.1,20],ph:[.05,5],mh:[.05,10],s:[.05,100],us:[.05,100],ws:[.05,100],trs:[.05,100],brs:[.05,100]},TEINTES=['c','tc','bc','uc','wc'],
+  /* cm : w, h, f (cadre), m (passe-partout), t (épaisseur), size ; m : a, y */LIMITES_MUR={a:[-1e3,1e3],y:[-100,100],w:[1,5e3],h:[1,5e3],f:[0,500],m:[0,500],t:[0,500],sc:[.01,100],tr:[0,100],size:[.1,1e3]},
+  OEUVRE_NEUVE={w:60,h:60,a:0,y:1.5,f:0,m:0},TEXTE_NEUF={font:'Georgia',size:8,color:'#222222',bg:'#f3efe4',w:120,h:80,a:0,y:1.6},
   CUBE_NEUF={x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6'},TABLE_NEUVE={sh:'round',tw:1.2,td:1.2,th:.75,bs:'ped',tc:'#ffffff',tt:'none',bc:'#ffffff',bt:'none'};
 function sain(o,def,bornes){const r={...o};for(const k in r){const b=bornes[k];if(b){const n=typeof r[k]==='string'&&r[k].trim()!==''?+r[k]:r[k];if(typeof n==='number'&&isFinite(n))r[k]=Math.max(b[0],Math.min(b[1],n));else delete r[k]}
     else if(TEINTES.includes(k)&&!teinte(r[k]))delete r[k]}
@@ -25,7 +27,7 @@ function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(
   if(objet(j.S))Object.assign(S,salleSaine(j.S));/* ancien fichier : les tirants de la halle portaient le même nom que l'image du plafond (ti) */if(S.roof&&typeof S.roof.ti==='boolean'){const {ti,...o}=S.roof;S.roof={...o,tir:ti}}
   if(objet(j.SF)){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,surfacesSaines(j.SF))}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
-  works=works.map(k=>sans(k,(n,v)=>n==='img'&&typeof v!=='string'));texts=texts.map(t=>sans(t,(n,v)=>n==='lines'&&!Array.isArray(v)));
+  works=works.map(k=>sain(sans(k,(n,v)=>n==='img'?typeof v!=='string':['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR));/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */texts=texts.map(t=>sain(sans(t,(n,v)=>n==='lines'?!Array.isArray(v):['color','bg'].includes(n)&&!teinte(v)),TEXTE_NEUF,LIMITES_MUR));
   [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});verifierPiles();blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),...sain(b,CUBE_NEUF,{...LIMITES_OBJET,w:[1,5e3],h:[1,5e3],d:[1,5e3]})}));chairs=chairs.map(c=>sain(c,{x:0,z:0,ry:0,...(c.k==='t'?TABLE_NEUVE:{})},LIMITES_OBJET));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;

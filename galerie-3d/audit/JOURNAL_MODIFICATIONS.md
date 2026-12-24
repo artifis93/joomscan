@@ -1146,6 +1146,17 @@ Elles sont décrites dans TESTS.md.
   donnée perdue ; coïncidence reproduite exprès, puis périodique suspendue pendant cette étape.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Tableaux et textes incomplets : visibles
+- **Problème :** un tableau sans largeur de cadre ou de passe-partout dans le fichier s'ouvrait
+  invisible, et les murs perdaient leur matière.
+- **Cause :** ces nombres manquants donnaient aux projecteurs du tableau une position « pas un
+  nombre ». L'application les écrit toujours : seul un fichier ancien ou modifié est concerné.
+- **Modifié :** `src/projet/projet.js` : à l'ouverture, tableaux et textes suivent la même règle
+  que les meubles (valeur absente ou illisible = valeur normale).
+- **Vérifié :** `tests/mobilier-abime.js`, 318 cas, contrôle aussi la place des tableaux, des
+  textes et des projecteurs ; il échoue sur la version d'avant. Batterie complète sur la version qui réunit les deux corrections : 54/54 et 41 tests ciblés sur 41.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
