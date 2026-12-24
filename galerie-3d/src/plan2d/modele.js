@@ -10,9 +10,12 @@ function pxApply(){pxEtapes('avant');const R=S.rects||[],bi=R.findIndex(q=>q.bas
   buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
 /* Toute œuvre accrochée hors d'un repère reçoit le sien (sinon elle n'aurait pas de numéro) : le repère libre le plus proche vient à elle, ou un nouveau est créé.
    L'œuvre ne bouge pas (avant : ouvrir le plan la déplaçait jusqu'à 90 cm, sur le repère). Le départ de la visite reste au même endroit. */
+const lieu=o=>({wall:o.wall,a:o.a,y:o.y||1.5});
+/* chaque œuvre et son propre repère : orph = sans repère à elle, ecart = [repère, œuvre] quand il n'est pas exactement derrière elle */
+function reperesAFaire(){const sl=slotsNow(),all=blocs().filter(k=>k.wall>=0),taken=new Set(),ecart=[],
+    orph=all.filter(o=>{if(!GE.E[o.wall])return false;const cand=sl.filter(z=>slotMatch(z,o)&&!taken.has(z)).sort((p,q)=>(Math.abs(p.a-o.a)+Math.abs((p.y||1.5)-(o.y||1.5)))-(Math.abs(q.a-o.a)+Math.abs((q.y||1.5)-(o.y||1.5))));if(!cand.length)return true;taken.add(cand[0]);if(!skm(cand[0],lieu(o)))ecart.push([cand[0],o]);return false});return {all,orph,ecart}}
 function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; on retire celles qui ne servaient qu'à eux */if(S.crosses)S.crosses=S.crosses.filter(c=>works.some(w=>w.wall>=0&&slotMatch(c,w))||!texts.some(t=>t.wall>=0&&slotMatch(c,t)));
-  const sl=slotsNow(),all=blocs().filter(k=>k.wall>=0),taken=new Set(),ecart=[],lieu=o=>({wall:o.wall,a:o.a,y:o.y||1.5}),
-    orph=all.filter(o=>{if(!GE.E[o.wall])return false;const cand=sl.filter(z=>slotMatch(z,o)&&!taken.has(z)).sort((p,q)=>(Math.abs(p.a-o.a)+Math.abs((p.y||1.5)-(o.y||1.5)))-(Math.abs(q.a-o.a)+Math.abs((q.y||1.5)-(o.y||1.5))));if(!cand.length)return true;taken.add(cand[0]);if(!skm(cand[0],lieu(o)))ecart.push([cand[0],o]);return false});
+  const {all,orph,ecart}=reperesAFaire();
   if(orph.length||ecart.length)xmat();
   gardeDepart(()=>{if(orph.length||ecart.length){ecart.map(([z,o])=>[S.crosses.find(c=>skm(z,c)),o]).forEach(([c,o])=>Object.assign(c,lieu(o)));orph.forEach(o=>S.crosses.push(lieu(o)))}
     /* un seul emplacement par pile */if(S.crosses)all.forEach(b=>{if(b instanceof Bloc)oterReperes(b,S.crosses.find(c=>skm(c,lieu(b))))});

@@ -1063,6 +1063,23 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/menu-haut.js` (24 contrôles, six tailles d'écran). Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Emplacements : « Réorganiser » et l'espacement ne dérèglent plus rien
+- **Problèmes :** « Réorganiser automatiquement » pouvait poser deux petits tableaux l'un
+  sur l'autre, ou un grand tableau sur un mur plus étroit que lui ; à la réouverture du
+  projet, les repères et parfois un tableau changeaient de place. Taper un espacement sans
+  « Appliquer » déplaçait déjà les repères automatiques.
+- **Cause :** deux tableaux voisins recevaient le numéro du même repère ; la largeur du
+  mur d'arrivée n'était pas vérifiée ; le champ agissait avant le bouton.
+- **Modifié :** `src/plan2d/plan.js` (`slotReorg` : un repère par tableau, le plus proche ;
+  `aRanger` : tout est remis en ordre tout de suite et non à la réouverture),
+  `src/plan2d/modele.js` (`reperesAFaire`, règle partagée), `src/plan2d/champs.js`,
+  `src/salle/fenetres.js` (le repère suit le tableau écarté), `src/salle/geometrie.js` et
+  `murs-sol.js` (`tropEtroit`, règle unique).
+- **Vérifié :** `tests/emplacements-plan.js`, 4 nouveaux contrôles, dont 3 échouent sur la
+  version d'avant ; le 4e (mur supprimé du plan) protège une erreur trouvée et corrigée
+  pendant ce travail. Quatre séries d'actions au hasard sans écart à la réouverture. Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

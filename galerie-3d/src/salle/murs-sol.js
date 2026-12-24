@@ -90,8 +90,8 @@ function tenirObjet(o,L,H){if(o.wall<0)return;if(!GE.E[o.wall]){o.wall=-1;return
     if(Math.abs(o.a)>bordMur(o.wall,L,0)+1e-6){const l=Math.max(0,bordMur(o.wall,L));o.a=Math.max(-l,Math.min(l,o.a))}
     const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)}
 const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
-/* mur devenu trop étroit pour un tableau, avec un angle rentrant : il traverserait le mur voisin, il va donc sur un autre mur */
-function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&bordMur(w.wall,hx(w).w,0)<0&&angleRentrant(w.wall));sortis.forEach(w=>w.wall=-1);
+/* mur devenu trop étroit pour un tableau : il va sur un autre mur */
+function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
   blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(tenirTexte);
   if(sortis.length){sortis.forEach(placeFree);notify(sortis.length>1?'Mur trop étroit : '+sortis.length+' tableaux changent de mur.':'Mur trop étroit : un tableau change de mur.')}}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */

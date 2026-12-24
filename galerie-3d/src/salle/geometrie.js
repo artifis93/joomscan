@@ -21,6 +21,8 @@ function bordMur(i,w,marge=.2,E=GE.E){const e=E[i];if(!e)return -1;const L=suite
 /* le mur i touche-t-il un autre mur par un vrai angle rentrant (coin de pièce) ? */
 function angleRentrant(i){const e=GE.E[i];if(!e)return false/* mur supprimé du plan */;const bouts=[-1,1].map(s=>[e.m[0]+s*e.d[0]*e.len/2,e.m[1]+s*e.d[1]*e.len/2]);
   return GE.E.some(f=>[1,-1].some((s,k)=>{const x=f.m[0]+s*f.d[0]*f.len/2-bouts[k][0],z=f.m[1]+s*f.d[1]*f.len/2-bouts[k][1];return f!==e&&Math.abs(x)<.001&&Math.abs(z)<.001&&s*(f.d[0]*e.d[1]-f.d[1]*e.d[0])>.36}))}
+/* tableau de demi-largeur w plus large que le mur i, qui a un angle rentrant : il traverserait le mur voisin */
+const tropEtroit=(i,w)=>bordMur(i,w,0)<0&&angleRentrant(i);
 /* décollement du mur : dans un creux, un tableau plat est posé sur ses deux bords au lieu de s'enfoncer dans le mur */
 function creuxMur(i,a,w){i%=GE.E.length;const L=suiteMur(i);if(L.length<2)return 0;const e=GE.E[i];let v=0;
   L.forEach(p=>{if(p.t>.79||!p.o)return;const f=GE.E[p.j],h=[-1,1].map(s=>{const x=f.m[0]+s*f.d[0]*f.len/2-e.m[0],z=f.m[1]+s*f.d[1]*f.len/2-e.m[1];return [x*e.d[0]+z*e.d[1]-a,x*e.n[0]+z*e.n[1]]});

@@ -29,7 +29,8 @@ $('pxda').onchange=e=>{const b=S.rects[0];if(!b||!b.base)return;pxSnap();doorMut
 $('pxdc').onclick=()=>{pxSnap();doorMut(()=>{S.door.a=0});pxFill();pxDraw()};
 $('pxdx').onclick=()=>{const b=S.rects[0];if(!b||!b.base)return;pxSnap();const g=doorSeg(b);doorMut(()=>{if(g&&g.closed){S.door.w=3.5;doorClamp()}else S.door.w=.4});pxFill();pxDraw()};
 /* Emplacements */
-$('pxsg').onchange=e=>{S.slotGap=Math.max(.3,Math.min(10,+e.target.value||4));pxFill()};
+/* l'espacement tapé ne vaut qu'après « Appliquer » (avant : les repères automatiques changeaient aussitôt et des tableaux perdaient le leur) */
+$('pxsg').onchange=e=>{xmat();S.slotGap=Math.max(.3,Math.min(10,+e.target.value||4));pxFill()};
 $('pxsap').onclick=()=>slotApply($('pxsscope').value==='all');
 $('pxsre').onclick=()=>{slotApply(true)};
 $('pxsst').onclick=()=>{if(PX.ss.length)slotStart(PX.ss[0])};

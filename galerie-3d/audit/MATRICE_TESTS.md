@@ -47,7 +47,7 @@ Commande : `node X.js ../index.html`.
 | miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
 | sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
 | grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |
-| emplacements-plan.js | 24 | Ouvrir le plan 2D ne déplace aucun tableau ni le départ de la visite ; espacement des emplacements avec cadre, marge et échelle ; rien ne bouge à la réouverture ; départ de visite sur un emplacement disparu refusé |
+| emplacements-plan.js | 28 | Ouvrir le plan 2D ne déplace aucun tableau ni le départ de la visite ; espacement des emplacements avec cadre, marge et échelle ; rien ne bouge à la réouverture ; départ de visite sur un emplacement disparu refusé ; réorganiser sans superposer ni choisir un mur trop étroit ; espacement tapé sans effet avant « Appliquer » ; mur supprimé du plan |
 | murs-suivis.js | 29 | Ouverture déplacée, salle rétrécie, murs abaissés : tableaux, textes, croix, couleurs et noms suivent leur mur ; champs d'un tableau limités au mur |
 | tableaux-ecartes.js | 27 | Tableau agrandi : il reste en place, les voisins s'écartent, message si la place manque, rien ne bouge à la réouverture |
 | champs-limites.js | 64 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |

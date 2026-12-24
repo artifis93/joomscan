@@ -30,4 +30,20 @@ const {ok,ouvrir}=require('./outils');
   ok('ouvrir le plan : le départ de la visite reste sur le même repère'+(auto?' (repères automatiques)':''),dep.mur===0&&Math.abs(dep.avant-dep.apres)<.006,dep)}
   const r=await p.evaluate(async()=>{await poser();pxApply();const av=S.off,s=slotsNow()[0];const o={};slotStart({wall:s.wall,a:s.a+.37,y:s.y});o.disparu={av,ap:S.off,num:slotsNow().every(z=>Number.isFinite(z.n))};const t=slotsNow()[2];slotStart(t);o.bon=slotsNow().find(z=>z.wall===t.wall&&Math.abs(z.a-t.a)<1e-6).n;return o});
   ok('départ sur un emplacement disparu : refusé, numéros gardés',r.disparu.av===r.disparu.ap&&r.disparu.num,r);ok('départ sur un emplacement réel : il devient le n° 1',r.bon===1,r);
+  /* « Réorganiser » : un repère par tableau, jamais sur un mur trop étroit, et la réouverture ne change rien */
+  const rg=await p.evaluate(async()=>{const seul=()=>{const T=works.filter(w=>w.wall>=0),pris=new Set();return T.every(w=>{const s=slotsNow().find(s=>!pris.has(s.n)&&s.wall===w.wall&&Math.abs(s.a-w.a)<.006);if(s)pris.add(s.n);return !!s})},etat=()=>JSON.stringify([S.crosses,works.map(w=>[w.id,w.wall,w.a,w.y]).sort()]),rouvrir=async()=>{loadProject(JSON.parse(projectText()));await W(350)};const R={};
+    /* deux petits tableaux serrés autour du même repère */
+    await poser({w:40,h:30,f:1,m:0});works[0].a=0;works[1].a=-.6;works[2].a=.6;works[3].a=4;S.crosses=null;S.slotGap=4;slotApply(true);await W(80);R.memeRepere={hits:works.some(w=>hits(w,w.wall,w.a,w.y)),seul:seul(),poses:works.filter(w=>w.wall>=0).length};let a=etat();await rouvrir();R.memeRepere.pareil=a===etat();
+    /* taper un espacement sans l'appliquer */
+    await poser();S.crosses=null;S.slotGap=4;const n=slotsNow().map(s=>[s.wall,s.a]);$('pxsg').value='10';$('pxsg').dispatchEvent(new Event('change'));R.saisie=JSON.stringify(slotsNow().map(s=>[s.wall,s.a]))===JSON.stringify(n);
+    /* une alcôve de 90 cm, entre deux coins, tableaux de 1,20 m */
+    S.rects=[{...newPoly([[-6,-4],[6,-4],[6,4],[.45,4],[.45,6],[-.45,6],[-.45,4],[-6,4]]),base:true}];S.crosses=null;S.slotGap=4;pxApply();works.forEach((w,i)=>{w.w=120;w.wall=-1});works.length=4;const E=GE.E.map((e,i)=>i).filter(i=>GE.E[i].len>2);works.forEach((w,i)=>{w.wall=E[i%E.length];w.a=0});S.crosses=null;slotApply(true);await W(80);const et=()=>works.filter(w=>w.wall>=0&&GE.E[w.wall].len<1).length;
+/* repères faits à la main, départ de la visite à chaque numéro : la réorganisation propose tour à tour le pan étroit */
+    S.crosses=null;const N=slotsNow().length;R.etroit=0;R.change=0;for(let t=1;t<=N;t++){works.forEach((w,i)=>{w.wall=E[i%E.length];w.a=0;w.y=1.5});S.crosses=works.map(w=>({wall:w.wall,a:0,y:1.5}));S.crossN=GE.E.length;S.off=t;slotApply(true);R.etroit+=et();const x=etat();tenirSurMurs();if(x!==etat())R.change++}a=etat();await rouvrir();R.etroitPareil=a===etat();
+    /* un mur du plan disparaît : ses tableaux restent utilisables */
+    works.forEach(w=>{w.wall=GE.E.length-1});S.rects=[{x:0,z:0,w:10,d:6,t:'rect',th:.3,r:0,base:true}];pxApply();R.murOte=works.length===4&&works.every(w=>w.wall<GE.E.length);return R});
+  ok('réorganiser : deux tableaux du même repère ne se retrouvent plus l’un sur l’autre',!rg.memeRepere.hits&&rg.memeRepere.seul&&rg.memeRepere.poses===4&&rg.memeRepere.pareil,rg.memeRepere);
+  ok('taper un espacement sans « Appliquer » : les repères ne bougent pas',rg.saisie);
+  ok('réorganiser : aucun tableau sur un mur plus étroit que lui, rien ne change à la réouverture',!rg.etroit&&!rg.change&&rg.etroitPareil,rg);
+  ok('mur supprimé du plan : ses tableaux vont ailleurs, sans erreur',rg.murOte);
   ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();
