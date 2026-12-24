@@ -27,10 +27,12 @@ await p.evaluate(()=>{works.pop();buildWorks()});await sauver();ok('image retir�
 const f=await p.evaluate(async()=>{const x=JSON.stringify(JSON.parse(projectText()));etapes('enregistre',x,'Galerie 3D');await new Promise(z=>setTimeout(z,600));const a=_autoSave.state().dirty;S.title='Trois';const c=_autoSave.state().dirty;S.title='Deux';return [a,c,_autoSave.state().dirty]});
 ok('pastille : éteinte après enregistrement, allumée si on modifie, éteinte si on revient',!f[0]&&f[1]&&!f[2],f);
 // 4. coupure au milieu
+// la sauvegarde périodique (30 s) est suspendue ici : tombée au même instant, elle prenait la coupure, et l'essai voulu réussissait
+await p.evaluate(()=>Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true}));
 const c4=await p.evaluate(async()=>{S.title='Avant coupure';await _autoSave.tick(true);const avant=projectText();__T.oeuvres(5);S.title='Pendant';__ECR.length=0;window.__PANNE=3;await _autoSave.tick(true);const d=await __T.cles();const r=await _autoSave.get();return {ecritures:__ECR.length,cles:d.length,relu:r&&r.title,perdues:r&&r.perdues,identique:!!r&&JSON.stringify(r.j)===avant,local:!!localStorage.getItem('g3dAuto')}});
-ok('écriture interrompue : rien n’est perdu',c4.ecritures>=3&&c4.perdues===0&&(c4.identique||(c4.local&&c4.relu==='Pendant')),c4);
+ok('écriture interrompue : rien n’est perdu',c4.ecritures===3&&c4.perdues===0&&(c4.identique||(c4.local&&c4.relu==='Pendant')),c4);
 await p.evaluate(()=>localStorage.removeItem('g3dAuto'));ok('… et l’ancienne sauvegarde de la base est entière',await p.evaluate(async()=>{const r=await _autoSave.get();return !!r&&r.title==='Avant coupure'&&r.perdues===0&&r.j.works.every(k=>/^data:image/.test(k.img))}));
-await sauver();ok('sauvegarde suivante normale',await p.evaluate(()=>__T.egal()));
+await p.evaluate(()=>{delete document.visibilityState});await sauver();ok('sauvegarde suivante normale',await p.evaluate(()=>__T.egal()));
 {const r=await p.evaluate(async()=>{S.title='Première';const a=_autoSave.tick(true);await new Promise(z=>setTimeout(z,0));S.title='Seconde';await _autoSave.tick();const r=await _autoSave.get();return r.title});ok('demande faite pendant une écriture : prise en compte',r==='Seconde',r)}
 // 5. deux onglets
 const q=await ctx.newPage();q.setDefaultTimeout(90000);await q.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await q.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());

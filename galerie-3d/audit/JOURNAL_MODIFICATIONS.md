@@ -1132,6 +1132,20 @@ Elles sont décrites dans TESTS.md.
   fiche et visite. Il échoue sur la version d'avant. Contrôle fait dans Chromium, pas sur de vrais appareils. Batterie complète sur la version finale, qui réunit les trois corrections : 54/54 et 39 tests ciblés sur 39 (commandes-visibles relancé après correction de son attente de départ : il commençait pendant l'écran de chargement).
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Un fichier abîmé s'ouvre quand même
+- **Problème :** une seule valeur illisible (couleur manquante sur une table, texte à la place
+  d'un nombre) empêchait d'ouvrir tout le projet, ou rendait l'objet introuvable.
+- **Cause :** l'ouverture complétait les valeurs absentes, mais ne contrôlait pas les valeurs
+  présentes et fausses.
+- **Modifié :** `src/projet/projet.js`. Meubles, cubes, surfaces, réglages de salle, tableaux
+  et textes : la valeur illisible reprend son défaut, une valeur correcte n'est pas touchée. Un
+  plan de salle illisible reste refusé, avec retour au projet précédent.
+- **Vérifié :** `tests/mobilier-abime.js`, 240 fichiers abîmés. Batterie complète sur cette version : 54/54 et 40 tests ciblés sur 40 (sauvegarde-images relancé après sa correction, voir ci-dessous).
+- **Test fiabilisé :** `sauvegarde-images.js` échouait quand la sauvegarde périodique (30 s)
+  tombait pile sur la coupure simulée : elle la prenait, et l'essai voulu réussissait. Aucune
+  donnée perdue ; coïncidence reproduite exprès, puis périodique suspendue pendant cette étape.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
