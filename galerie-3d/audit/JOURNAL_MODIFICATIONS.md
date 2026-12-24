@@ -1091,6 +1091,15 @@ Elles sont décrites dans TESTS.md.
   d'avant. Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Plantes : noms simples
+- **Demande :** noms savants trop compliqués dans le catalogue et la fiche.
+- **Modifié :** `src/mobilier/plantes-detaillees.js`. Oiseau de paradis, Figuier lyre,
+  Sansevière, Caoutchouc, Palmier, Cactus (Olivier et Ficus inchangés). Le nom savant reste
+  trouvé par la recherche. Les projets enregistrés ne changent pas : ils gardent un code, pas
+  le nom.
+- **Vérifié :** `tests/matieres-objets.js` (ajouté au commit suivant). Batterie complète sur la version finale, qui réunit les trois corrections : 54/54 et 39 tests ciblés sur 39 (commandes-visibles relancé après correction de son attente de départ : il commençait pendant l'écran de chargement).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

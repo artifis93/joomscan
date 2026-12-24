@@ -3504,12 +3504,12 @@ function pgLeafTex(k){return rzMat('pgl'+k,()=>{const W=256,H=512,c=cnv(W,H),x=c
 const pgStemM=k=>rzMat('pgs'+k,()=>{const q=rzP(k==='kentia'?'#6b7a3e':k==='strelitzia'?'#6f7d55':k==='elastica'?'#5a3a2c':'#7b6a55',.7,0);const B=rzN(256,4,3,1,10);q.bumpTexture=TT(nrm(gry(256,B,0,255),1.6),1,3);q.bumpTexture.level=.5;q.maxSimultaneousLights=12;return q});
 /* ----- espèces ----- */
 const PGS={
-  strelitzia:{n:'Strelitzia nicolai (oiseau de paradis géant)',sz:2.6,pot:'cyl',w:.55},
-  lyrata:{n:'Ficus lyrata',sz:1.9,pot:'cannele',w:.5},
-  sansevieria:{n:'Sansevieria cylindrica',sz:1.1,pot:'cube',w:.32},
-  elastica:{n:'Ficus elastica Burgundy',sz:1.6,pot:'bol',w:.45},
-  kentia:{n:'Kentia (Howea forsteriana)',sz:2.2,pot:'rotin',w:.6},
-  euphorbia:{n:'Euphorbia ingens',sz:2.0,pot:'colonne',w:.4},
+  strelitzia:{n:'Oiseau de paradis',l:'Strelitzia nicolai',sz:2.6,pot:'cyl',w:.55},
+  lyrata:{n:'Figuier lyre',l:'Ficus lyrata',sz:1.9,pot:'cannele',w:.5},
+  sansevieria:{n:'Sansevière',l:'Sansevieria cylindrica',sz:1.1,pot:'cube',w:.32},
+  elastica:{n:'Caoutchouc',l:'Ficus elastica Burgundy',sz:1.6,pot:'bol',w:.45},
+  kentia:{n:'Palmier',l:'Kentia Howea forsteriana',sz:2.2,pot:'rotin',w:.6},
+  euphorbia:{n:'Cactus',l:'Euphorbia ingens',sz:2.0,pot:'colonne',w:.4},
   olivier:{n:'Olivier',sz:2.3,pot:'beton0',w:.5},ficus:{n:'Ficus',sz:2.3,pot:'beton0',w:.5}};
 function pgPlant(r,c,top,rIn,H){const R=rzRand(c.seed||(c.seed=(Math.random()*1e9)|0)),k=c.v,L=pgAcc(),S=pgAcc(),EX=pgAcc(),s=H/2;
   const up=V(0,1,0),O=V(0,top,0);
@@ -3597,7 +3597,7 @@ RZF.push(c=>{const t=c&&c.k==='tr',g=$;if(!g('pgpl'))return;g('pgpl').hidden=!t;
 /* onglet Mobilier : une tuile par plante */
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('pgtl')){const ico='<path d="M8 21h8l1-6H7zM12 15V5M12 9q-4-1-5-5M12 7q4-1 5-4M12 11q3 0 5-3"/>';
   const hd=document.createElement('div');hd.id='pgtl';hd.style.cssText='grid-column:1/-1;font-size:12px;opacity:.75;margin:8px 0 2px';hd.textContent='Plantes d\'intérieur';tl.appendChild(hd);
-  ['strelitzia','lyrata','sansevieria','elastica','kentia','euphorbia'].forEach(k=>{const b=document.createElement('button');b.className='tile';b.type='button';const nm=PGS[k].n.replace(/ \(.*\)/,'');b.title=PGS[k].n+' — hauteur et pot réglables';
+  ['strelitzia','lyrata','sansevieria','elastica','kentia','euphorbia'].forEach(k=>{const b=document.createElement('button');b.className='tile';b.type='button';const nm=PGS[k].n;b.title=nm+' — hauteur et pot réglables';b.dataset.kw='plante '+PGS[k].l/* le nom savant reste trouvé par la recherche */;
     b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ico+'</svg><span>'+nm+'</span>';
     b.onclick=()=>{try{const VT=viewTarget(),e=VT.e,a=VT.a;let x=e.m[0]+e.d[0]*a+e.n[0]*1.1,z=e.m[1]+e.d[1]*a+e.n[1]*1.1;if(!rzFree(x,z,.7)){const C=rzCenter();for(let i=0;i<40;i++){const X=C.cx+(Math.random()-.5)*6,Z=C.cz+(Math.random()-.5)*6;if(rzFree(X,Z,.8)){x=X;z=Z;break}}}const c={id:'c'+Date.now(),k:'tr',v:k,sz:PGS[k].sz,pot:PGS[k].pot,x,z,ry:Math.random()*6.28};chairs.push(c);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}notify(PGS[k].n+' ajouté : réglez sa hauteur et son pot dans la barre de l\'objet.')}catch(e){console.warn('[Galerie3D] plante',e)}};tl.appendChild(b)})}}
 
