@@ -9,5 +9,5 @@
     let w=.55,d=.55;try{if(RZK&&RZK[c.k]){const D=RZD(c);w=D[0];d=D[1]}else if(c.k==='t'){w=c.tw;d=c.sh==='round'?c.tw:c.td}else if(c.k==='f'){w=.72;d=.8}}catch(e){signale('taille du meuble',e)}w+=.14;d+=.14;const t=.025,P=[];
     [[0,-d/2,w,t],[0,d/2,w,t],[-w/2,0,t,d],[w/2,0,t,d]].forEach(([x,z,a,b])=>{const k=Box({width:a,height:.004,depth:b},'selr');k.position.set(x,.006,z);P.push(k)});const m=BABYLON.Mesh.MergeMeshes(P,true,true);m.parent=c._n;m.material=ringM();m.isPickable=false;SR.m=m})}
 /* -- 3. Ombres portées plus marquées en mode photo (le « soleil » zénithal pèse plus, l'ambiance un peu moins) -- */
-function rzShadows(){try{const hl=scene.getLightByName('h');if(RZ.on){sun.intensity=.5;if(hl)hl.intensity=.62;sunSG.setDarkness(.12);sunSG.contactHardeningLightSizeUVRatio=.08}else{sun.intensity=.22;if(hl)hl.intensity=.8;sunSG.setDarkness(.65)}}catch(e){signale('lumière',e)}}
+function rzShadows(){try{lumiereJour();if(RZ.on){sun.intensity=.5;sunSG.setDarkness(.12);sunSG.contactHardeningLightSizeUVRatio=.08}else{sun.intensity=.22;sunSG.setDarkness(.65)}}catch(e){signale('lumière',e)}}
 rzShadows();{const o=document.getElementById('rzon');if(o)o.addEventListener('change',()=>setTimeout(rzShadows,0))}

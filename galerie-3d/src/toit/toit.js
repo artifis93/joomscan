@@ -17,6 +17,7 @@ function buildRoof(){const T=TOIT||{},avant=new Set(scene.materials),etape=(n,..
   if(!etape('detaille'))toitDeBase();/* modèles détaillés (cat*), sinon formes simples */
   etape('reglagesHalle');            /* panneau : réglages de la halle */
   etape('reglages');                 /* panneau : réglages utiles à la forme choisie */
+  etape('jour');                     /* lumière des verrières */
   etape('details');                  /* boulons, tirants, caissons */
   etape('matieres',avant);           /* libère les matières créées pour rien */
   etape('finitions')}                /* toits proposés, raccord des murs, linteau, positions figées */

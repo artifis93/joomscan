@@ -9,6 +9,10 @@ cam.keysUp=[90,87,38];cam.keysDown=[83,40];cam.keysLeft=[65,37];cam.keysRight=[6
 
 /* Lumière d'ambiance + environnement réel (reflets) */
 const hemi=new BABYLON.HemisphericLight('h',V(0,1,0),scene);hemi.intensity=.8;hemi.diffuse=new BABYLON.Color3(1,1,1);hemi.groundColor=new BABYLON.Color3(1,1,1);
+/* Lumière des verrières (S.roof.lj, 0 à 1, 0 = éteinte) : la lumière ambiante, égale partout, vient d'en haut ; dessus plus clairs, côtés et dessous plus sombres. Aucune lampe en plus */
+const laisseJour=R=>/^(cat|catoct|cathall|glass|gablegl|vault|coffer|lantern)$/.test(R.t)||(!!R.t&&R.t!=='none'&&(!!R.sk||+R.rg>0||+R.bd>0||R.pm==='glass'));
+function lumiereJour(){const R=S.roof||{},v=laisseJour(R)?Math.max(0,Math.min(1,+R.lj||0)):0,g=1-.8*v;hemi.intensity=(RZ.on?.62:.8)*(1+.35*v);hemi.groundColor.set(g,g,g)}
+
 /* fichier de reflets indisponible, même tard (réseau lent) : la salle captée par rzEnv reste en place */
 const sansFichier=()=>{const p=RZ.probe;scene.environmentTexture=p?p.cubeTexture:null;if(p)scene.environmentIntensity=.6};
 try{const EU='https://assets.babylonjs.com/environments/environmentSpecular.env';fetch(EU).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(()=>{const t=BABYLON.CubeTexture.CreateFromPrefilteredData(EU,scene);scene.environmentTexture=t;scene.environmentIntensity=.35;setTimeout(()=>{if(!t.isReady())sansFichier()},8000)}).catch(sansFichier)}catch(e){console.warn('[Galerie3D]',e)}

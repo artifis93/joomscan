@@ -1201,6 +1201,19 @@ Elles sont décrites dans TESTS.md.
   d'avant), images comparées avec trois sphères témoins. Suite complète : 54/54 ; tests ciblés 43 sur 44, le 44e (grandes-photos) réussi après correction du test lui-même.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Réglage « Lumière des verrières »
+- **Demande :** un éclairage plus réaliste sous les verrières, en option, sans changer Babylon.js.
+- **Ajouté :** un curseur dans Toit → Lumière du jour (`S.roof.lj`, 0 à 1, 0 par défaut : rendu
+  identique à avant). Il n'apparaît que si le toit laisse passer le jour.
+- **Méthode :** la lumière ambiante, égale partout, vient d'en haut (`lumiereJour`,
+  `src/rendu/scene.js`). Écarté après essai : une lampe par verrière (même relief, image 15 à
+  20 % plus lente, et certains meubles ne tiennent compte que de 4 lampes) et les lumières
+  rectangulaires de Babylon 9.40 (même relief, téléchargement presque doublé).
+- **Modifié :** `scene.js`, `chaises-bois.js` (`rzShadows`), `toit.js`, `reglages.js`,
+  `formes-realistes.js`, `page.html`.
+- **Vérifié :** `tests/lumiere-verrieres.js` (nouveau, 10 contrôles). Suite complète : 54/54 ; tests ciblés 43 sur 44, le 44e (grandes-photos) réussi après correction du test lui-même.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
