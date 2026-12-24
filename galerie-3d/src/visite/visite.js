@@ -35,10 +35,10 @@ const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
 function applyLang(){document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.style.fontWeight=a.dataset.l===LANG?'700':'400';a.classList.toggle('on',a.dataset.l===LANG)})}
 const solidHit=(x,z)=>GE.H.some(p=>{let c=false,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return c||m<.3});
-const inRoom=(x,z)=>{let c=false;const p=GE.pts;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;
-  if(!c)return false;if(S.solid)return !solidHit(x,z);
+const dansPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+const inRoom=(x,z)=>{if(!dansPoly(GE.pts,x,z))return false;if(S.solid)return !solidHit(x,z);
   /* v142 : à l'intérieur d'une colonne / d'un volume = hors salle ; la marge de 22 cm devant un mur ne vaut que près du mur (et non sur toute la bande derrière lui) */
-  const hl=GE.__hl||(GE.__hl=HL());for(const q of hl){let h=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if((q[i][1]>z)!==(q[j][1]>z)&&x<(q[j][0]-q[i][0])*(z-q[i][1])/(q[j][1]-q[i][1])+q[i][0])h=!h;if(h)return false}
+  const hl=GE.__hl||(GE.__hl=HL());for(const q of hl)if(dansPoly(q,x,z))return false;
   return GE.E.every(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(inRoom(x,z))lastOK={x,z};else if(lastOK){cam.position.x=lastOK.x;cam.position.z=lastOK.z;cam.cameraDirection.scaleInPlace(0);goal=null}else spawn();

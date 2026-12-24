@@ -42,16 +42,17 @@ $('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=
 $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWorks();syncPanel()};
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
-const planChanged=()=>{buildRoom();tenirSurMurs();defChairs();buildChairs();selC=null;buildBlocks();buildTexts();buildWorks();spawn();fillUI();syncPanel()};
-/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre ou un texte d'un mur disparu passe sur le premier mur */
-const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;[...works,...texts].forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
+const planChanged=()=>{const dedans=[...chairs,...blocks].filter(o=>dansPoly(GE.pts,o.x,o.z));buildRoom();tenirSurMurs();meublesNouvelleSalle();const n=ramenerDansLaSalle(dedans);if(n)notify(n>1?n+' meubles étaient hors des nouveaux murs : ils ont été ramenés dans la salle.':'Un meuble était hors des nouveaux murs : il a été ramené dans la salle.');
+  if(S.start&&!inRoom(S.start.x,S.start.z))S.start=null;/* point de départ hors des nouveaux murs : celui par défaut */buildChairs();selC=null;buildBlocks();buildTexts();/* murs raccourcis : deux tableaux ramenés au même endroit sont séparés */blocs().forEach(k=>{if(k.wall>=0&&hits(k,k.wall,k.a,k.y||1.5))placeFree(k)});buildWorks();spawn();fillUI();syncPanel()};
+/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre d'un mur disparu passe sur le premier mur, ou ailleurs s'il est pris (planChanged) ; les textes : reposerTexte */
+const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
 const rebuildAll=tenir=>{buildRoom();if(tenir===true)tenirSurMurs();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
 $('svb').onclick=()=>$('svf').click();
 $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let pts=null;try{pts=svgPlan(await f.text())}catch(_){console.warn('[Galerie3D]',_)}
   if(!pts){notify('Aucune forme fermée trouvée dans ce SVG.');return}
   const oc=p=>$('ortho').checked?ortho(p):p,q2=oc(pts.outer);S.plan=q2;if($('solid').checked){const sl=pts.solids.map(oc),xs=sl.flat().map(p=>p[0]),zs=sl.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=.06*Math.max(x1-x0,z1-z0),sp=x1-x0||1;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=sl;S.solid=true;S.rm=false;S.planW=(+$('pw').value||12)*(sp+2*mg)/sp}
-  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);texts=[];selT=null;planChanged()};
+  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);selT=null;planChanged()};
 $('pbc').oninput=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.c=e.target.value;applyPlinth()};
 $('pbt').onchange=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
 $('pbi').onclick=()=>$('pbf').click();

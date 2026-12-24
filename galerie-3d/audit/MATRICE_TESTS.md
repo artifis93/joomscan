@@ -64,6 +64,7 @@ Commande : `node X.js ../index.html`.
 | fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
 | mobilier-abime.js | 4 | 318 fichiers aux valeurs illisibles : le projet s'ouvre, l'objet est là, les valeurs correctes sont gardées |
 | publication.js | 7 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
+| changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
 | fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
 | lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
 | menu-plan.js | 28 | Barre de menus, clavier, Formes (créer, percer), aperçu 3D, aide, Ctrl+S |

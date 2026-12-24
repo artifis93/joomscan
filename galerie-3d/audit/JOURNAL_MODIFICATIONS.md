@@ -1166,6 +1166,21 @@ Elles sont décrites dans TESTS.md.
   compare l'exposition à celle de l'éditeur et contrôle les images. Batterie complète sur la version qui réunit les deux corrections : 54/54 et 41 tests ciblés sur 41.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Changer de salle ne détruit plus le travail
+- **Problème :** choisir un espace, une forme, une largeur ou importer un plan SVG effaçait tous
+  les meubles (remplacés par trois chaises de départ), laissait des cubes hors des murs,
+  superposait des tableaux, perdait les textes des murs disparus (tous, avec un SVG) et pouvait
+  faire démarrer la visite dans une cloison ou hors de la salle.
+- **Cause :** `planChanged()` datait d'avant le mobilier : elle appelait `defChairs()` à chaque
+  fois. Un texte sans mur était décroché alors qu'il n'a pas de catalogue.
+- **Modifié :** `chaises-tables.js` (les meubles posés par le logiciel et jamais touchés suivent
+  la salle, les autres sont gardés ; ce qui sort des murs revient à la place libre la plus
+  proche), `reglages.js`, `murs-sol.js` (`reposerTexte`), `geometrie.js` (départ),
+  `emplacements.js`, `visite.js`, `plafonds-detailles.js`, `projet.js`.
+- **Vérifié :** `tests/changer-salle.js` (nouveau) : 2 largeurs, 5 formes, 15 espaces, 2 plans
+  SVG avec une salle pleine ; il échoue sur la version d'avant. Suite complète : 54/54 ; 42 tests ciblés sur 42.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

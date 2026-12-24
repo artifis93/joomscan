@@ -46,9 +46,9 @@ function ajusterTaille(k,av){const e=GE.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.s
   if(msg)notify('Pas assez de place sur ce mur : '+msg+'.');else if(R.length)notify(R.length>1?R.length+' tableaux voisins écartés pour garder 5 cm entre les cadres.':'Tableau voisin écarté pour garder 5 cm entre les cadres.');
   return !!msg}
 /* v75 : ajout sans limite de croix : on cherche une place libre (mur regardé d'abord, puis les autres, puis une 2e rangée) */
-function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
+function freeSpot(k,pris){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
   const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>h-.1||y-A.h<.15))continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=bordMur(wi,A.w);if(lim<0)continue;
-    for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y))return {wall:wi,a:r,y}}}}return null}
+    for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y)&&!(pris&&pris(wi,r,y)))return {wall:wi,a:r,y}}}}return null}
 function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
 /* v71 : pendant un déplacement, la croix du tableau le suit (elle ne se détache plus) */
 const DX={w:null,c:null};

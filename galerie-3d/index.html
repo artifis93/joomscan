@@ -573,7 +573,7 @@ const applyAll=()=>{applySurf('f');applySurf('d');GE.E.forEach((_,i)=>applySurf(
 function fillSurf(){const el=$('sfs'),v=el.value||'f';el.innerHTML='<option value="f">Sol</option>'+GE.E.map((_,i)=>`<option value="${i}">${esc(wallName(i))}</option>`).join('');
   el.value=[...el.options].some(o=>o.value===v)?v:'f';loadSurf()}
 function loadSurf(){const k=$('sfs').value,s=sf(k==='f'||k==='d'?k:+k);$('wnm').disabled=(k==='f'||k==='d');$('wnm').value=(k==='f'||k==='d')?'':wallName(+k);$('sfc').value=s.c;$('sft').value=s.img?'':s.t;$('sfz').value=s.z;if($('wec'))$('wec').value=((k==='f'||k==='d')?S.we:edgeCol(+k))||'#e2e2e2'}
-function spawn(){if(S.start){cam.position.set(S.start.x,1.7,S.start.z);cam.rotation.set(0,S.start.ry,0);return}const L=[...GE.E].sort((a,b)=>b.len-a.len);let e=L[0];if(S.solid)e=L.find(q=>inRoom(q.m[0]+q.n[0]*1.6,q.m[1]+q.n[1]*1.6))||e;cam.position.set(e.m[0]+e.n[0]*1.6,1.7,e.m[1]+e.n[1]*1.6);cam.rotation.set(0,Math.atan2(e.n[0],e.n[1]),0)}
+function spawn(){if(S.start){cam.position.set(S.start.x,1.7,S.start.z);cam.rotation.set(0,S.start.ry,0);return}const L=[...GE.E].sort((a,b)=>b.len-a.len);let e=L[0];/* pas dans une cloison ni une colonne */if(S.solid||S.holes)e=L.find(q=>inRoom(q.m[0]+q.n[0]*1.6,q.m[1]+q.n[1]*1.6))||e;cam.position.set(e.m[0]+e.n[0]*1.6,1.7,e.m[1]+e.n[1]*1.6);cam.rotation.set(0,Math.atan2(e.n[0],e.n[1]),0)}
 const ish=(w,h)=>{const t=h*.14,x=w/2,y=h/2,b=w*.05;return [[-x,y],[x,y],[x,y-t],[b,y-t],[b,-y+t],[x,-y+t],[x,-y],[-x,-y],[-x,-y+t],[-b,-y+t],[-b,y-t],[-x,y-t]].map(q=>V(q[0],q[1],0))};
 const aoMat=(()=>{const m=new BABYLON.StandardMaterial('aom',scene);m.diffuseColor=m.specularColor=m.emissiveColor=BABYLON.Color3.Black();m.disableLighting=true;m.backFaceCulling=false;m.zOffset=-2;return m})();
 const glowMat=(()=>{const m=new BABYLON.StandardMaterial('glm',scene);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.backFaceCulling=false;m.zOffset=-4;return m})();
@@ -898,8 +898,11 @@ function tenirObjet(o,L,H){if(o.wall<0)return;if(!GE.E[o.wall]){o.wall=-1;return
 const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
 /* mur devenu trop étroit pour un tableau : il va sur un autre mur */
 function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
-  blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(tenirTexte);
-  if(sortis.length){sortis.forEach(placeFree);notify(sortis.length>1?'Mur trop étroit : '+sortis.length+' tableaux changent de mur.':'Mur trop étroit : un tableau change de mur.')}}
+  const orphelins=texts.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});
+  if(sortis.length){sortis.forEach(placeFree);notify(sortis.length>1?'Mur trop étroit : '+sortis.length+' tableaux changent de mur.':'Mur trop étroit : un tableau change de mur.')}orphelins.forEach(reposerTexte)}
+/* texte ou affiche dont le mur n'existe plus : place libre sur un autre mur, sinon le plus long. Un texte n'a pas de catalogue : décroché, il était invisible et perdu */
+function reposerTexte(t){t.wall=-1;const T={w:t.w,h:t.h||40},A=hx(T),q=freeSpot(T,(wi,a,y)=>texts.some(o=>o!==t&&o.wall===wi&&Math.abs(o.a-a)<A.w+o.w/200+GAP&&Math.abs(o.y-y)<A.h+(o.h||40)/200+GAP));
+  if(q){t.wall=q.wall;t.a=q.a;t.y=q.y}else{t.wall=GE.E.reduce((b,e,i,E)=>e.len>E[b].len?i:b,0);t.a=0;tenirTexte(t)}}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
   room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
@@ -1082,9 +1085,9 @@ function ajusterTaille(k,av){const e=GE.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.s
   if(msg)notify('Pas assez de place sur ce mur : '+msg+'.');else if(R.length)notify(R.length>1?R.length+' tableaux voisins écartés pour garder 5 cm entre les cadres.':'Tableau voisin écarté pour garder 5 cm entre les cadres.');
   return !!msg}
 /* v75 : ajout sans limite de croix : on cherche une place libre (mur regardé d'abord, puis les autres, puis une 2e rangée) */
-function freeSpot(k){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
+function freeSpot(k,pris){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur visé',e)}const ord=[vt,...GE.E.map((_,i)=>i).filter(i=>i!==vt)],A=hx(k);
   const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>h-.1||y-A.h<.15))continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=bordMur(wi,A.w);if(lim<0)continue;
-    for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y))return {wall:wi,a:r,y}}}}return null}
+    for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y)&&!(pris&&pris(wi,r,y)))return {wall:wi,a:r,y}}}}return null}
 function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
 /* v71 : pendant un déplacement, la croix du tableau le suit (elle ne se détache plus) */
 const DX={w:null,c:null};
@@ -1212,11 +1215,24 @@ function meubles(){chN.forEach(n=>n.dispose());chN=[];
     [-1,1].forEach(sx=>{const x=sx*.19;tube(r,c,V(x,.43,.05),V(sx*.21,0,-.3),.03,.016);tube(r,c,V(x,.43,-.05),V(sx*.21,0,.3),.03,.016);tube(r,c,V(sx*.17,.4,.215),V(sx*.17,.8,.255),.026,.018);tube(r,c,V(sx*.17,.4,.215),V(sx*.19,.4,0),.022,.022)});
     tube(r,c,V(-.19,.36,0),V(.19,.36,0),.014,.014)}
     const _rz=RZK&&RZK[c.k]?RZD(c):null;if(_rz)sg0.scaling.set((_rz[0]+.5)/1.3,1,(_rz[1]+.5)/1.3);const cl=Box(_rz?{width:_rz[0],height:_rz[2],depth:_rz[1]}:c.k==='t'?{width:c.tw,height:c.th,depth:c.sh==='round'?c.tw:c.td}:{width:c.k==='f'?.72:.5,height:.9,depth:c.k==='f'?.8:.5});cl.parent=r;cl.position.y=_rz?_rz[2]/2:c.k==='t'?c.th/2:.45;cl.isVisible=false;cl.checkCollisions=true;placeChair(c)});sunList()}
+/* Meubles posés par le logiciel (chaises de départ, banc d'un espace) : identifiant → état. Tant qu'aucun n'a été touché, ils sont refaits pour la nouvelle salle ;
+   tout le reste est le mobilier de l'utilisateur : gardé quand la salle change (avant : effacé et remplacé par trois chaises) */
+let POSES=null;const etatMeuble=({_n,...c})=>JSON.stringify(c),noterPoses=L=>L.forEach(c=>(POSES||(POSES=new Map())).set(c.id,etatMeuble(c)));
+function meublesNouvelleSalle(){if(!POSES||![...POSES].every(([id,t])=>chairs.some(c=>c.id===id&&etatMeuble(c)===t)))return;
+  const siens=chairs.filter(c=>!POSES.has(c.id));defChairs();chairs=[...siens,...chairs.filter(c=>siens.every(o=>Math.hypot(o.x-c.x,o.z-c.z)>rayonAuSol(o)+.4))];POSES=new Map;noterPoses(chairs.filter(c=>!siens.includes(c)))}
+/* un meuble ou un cube qui était dans la salle et ne l'est plus revient à la place libre la plus proche ; renvoie leur nombre */
+const rayonAuSol=o=>{if(blocks.includes(o))return Math.hypot(o.w,o.d)/200;const [w,d]=o.k==='t'?[o.tw,o.sh==='round'?o.tw:o.td]:RZD(o);return o.sh==='round'?w/2:Math.hypot(w,d)/2};
+function ramenerDansLaSalle(etaientDedans){const perdus=etaientDedans.filter(o=>(chairs.includes(o)||blocks.includes(o))&&!inRoom(o.x,o.z));if(!perdus.length)return 0;
+  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),C=[];for(let x=Math.min(...xs)+.3;x<Math.max(...xs);x+=.3)for(let z=Math.min(...zs)+.3;z<Math.max(...zs);z+=.3)if(inRoom(x,z))C.push([x,z]);
+  perdus.forEach(o=>{const r=rayonAuSol(o),autres=[...chairs,...blocks].filter(q=>q!==o&&(!perdus.includes(q)||q._ok)),L=C.map(([x,z])=>[Math.hypot(x-o.x,z-o.z),x,z]).sort((a,b)=>a[0]-b[0]),
+      tient=([,x,z])=>[[r,0],[-r,0],[0,r],[0,-r]].every(([u,v])=>inRoom(x+u,z+v)),libre=([,x,z])=>autres.every(q=>Math.hypot(q.x-x,q.z-z)>=r+rayonAuSol(q)),
+      q=L.find(c=>tient(c)&&libre(c))||L.find(tient)||L[0];if(q){o.x=q[1];o.z=q[2]}o._ok=1});
+  perdus.forEach(o=>delete o._ok);return perdus.length}
 function defChairs(){if(S.solid){chairs=[];return}const E=GE.E,e=E.reduce((a,b)=>b.len>=a.len?b:a),f=(e,a)=>({id:'c'+Math.random(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});
   chairs=[f(e,-2.2),f(e,2.2)];const e2=E.filter(x=>x!==e&&x.len>3).sort((a,b)=>b.len-a.len)[0];if(e2)chairs.push(f(e2,0))}
 const fillUI=()=>{$('dw').value=S.door.w||3.5;$('dwe').value=S.door.e+1;$('dwa').value=S.door.a;$('fcg').value=S.fc;$('ccw').value=S.chW;$('ccm').value=S.chM;$('pw').value=S.planW;$('pt').value=S.title||'';$('pa').value=S.about||'';$('pbc').value=(S.pb&&S.pb.c)||'#d2d2d2';$('pbh').value=Math.round(SKH()*100);$('pbt').value=S.pb?(S.pb.img?'':S.pb.t||'none'):'none';$('pn').value=S.artist||'';$('py').value=S.year||'';updTitle();
   doorM.albedoColor=col(sf('d').c);chW.albedoColor=col(S.chW);faTint();chM.albedoColor=col(S.chM)};
-buildRoom();defChairs();buildChairs();spawn();fillUI();
+buildRoom();defChairs();POSES=new Map;noterPoses(chairs);buildChairs();spawn();fillUI();
 
 /* Œuvres */
 let works=[]; /* aucun tableau au départ */
@@ -1361,16 +1377,17 @@ $('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=
 $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWorks();syncPanel()};
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
-const planChanged=()=>{buildRoom();tenirSurMurs();defChairs();buildChairs();selC=null;buildBlocks();buildTexts();buildWorks();spawn();fillUI();syncPanel()};
-/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre ou un texte d'un mur disparu passe sur le premier mur */
-const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;[...works,...texts].forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
+const planChanged=()=>{const dedans=[...chairs,...blocks].filter(o=>dansPoly(GE.pts,o.x,o.z));buildRoom();tenirSurMurs();meublesNouvelleSalle();const n=ramenerDansLaSalle(dedans);if(n)notify(n>1?n+' meubles étaient hors des nouveaux murs : ils ont été ramenés dans la salle.':'Un meuble était hors des nouveaux murs : il a été ramené dans la salle.');
+  if(S.start&&!inRoom(S.start.x,S.start.z))S.start=null;/* point de départ hors des nouveaux murs : celui par défaut */buildChairs();selC=null;buildBlocks();buildTexts();/* murs raccourcis : deux tableaux ramenés au même endroit sont séparés */blocs().forEach(k=>{if(k.wall>=0&&hits(k,k.wall,k.a,k.y||1.5))placeFree(k)});buildWorks();spawn();fillUI();syncPanel()};
+/* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre d'un mur disparu passe sur le premier mur, ou ailleurs s'il est pris (planChanged) ; les textes : reposerTexte */
+const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
 const rebuildAll=tenir=>{buildRoom();if(tenir===true)tenirSurMurs();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
 $('svb').onclick=()=>$('svf').click();
 $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let pts=null;try{pts=svgPlan(await f.text())}catch(_){console.warn('[Galerie3D]',_)}
   if(!pts){notify('Aucune forme fermée trouvée dans ce SVG.');return}
   const oc=p=>$('ortho').checked?ortho(p):p,q2=oc(pts.outer);S.plan=q2;if($('solid').checked){const sl=pts.solids.map(oc),xs=sl.flat().map(p=>p[0]),zs=sl.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=.06*Math.max(x1-x0,z1-z0),sp=x1-x0||1;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=sl;S.solid=true;S.rm=false;S.planW=(+$('pw').value||12)*(sp+2*mg)/sp}
-  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);texts=[];selT=null;planChanged()};
+  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);selT=null;planChanged()};
 $('pbc').oninput=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.c=e.target.value;applyPlinth()};
 $('pbt').onchange=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
 $('pbi').onclick=()=>$('pbf').click();
@@ -1714,10 +1731,10 @@ const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
 function applyLang(){document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.style.fontWeight=a.dataset.l===LANG?'700':'400';a.classList.toggle('on',a.dataset.l===LANG)})}
 const solidHit=(x,z)=>GE.H.some(p=>{let c=false,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return c||m<.3});
-const inRoom=(x,z)=>{let c=false;const p=GE.pts;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;
-  if(!c)return false;if(S.solid)return !solidHit(x,z);
+const dansPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+const inRoom=(x,z)=>{if(!dansPoly(GE.pts,x,z))return false;if(S.solid)return !solidHit(x,z);
   /* v142 : à l'intérieur d'une colonne / d'un volume = hors salle ; la marge de 22 cm devant un mur ne vaut que près du mur (et non sur toute la bande derrière lui) */
-  const hl=GE.__hl||(GE.__hl=HL());for(const q of hl){let h=false;for(let i=0,j=q.length-1;i<q.length;j=i++)if((q[i][1]>z)!==(q[j][1]>z)&&x<(q[j][0]-q[i][0])*(z-q[i][1])/(q[j][1]-q[i][1])+q[i][0])h=!h;if(h)return false}
+  const hl=GE.__hl||(GE.__hl=HL());for(const q of hl)if(dansPoly(q,x,z))return false;
   return GE.E.every(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(inRoom(x,z))lastOK={x,z};else if(lastOK){cam.position.x=lastOK.x;cam.position.z=lastOK.z;cam.cameraDirection.scaleInPlace(0);goal=null}else spawn();
@@ -2005,7 +2022,7 @@ function loadProject(j){const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
   OUVRIR.apres.forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] après ouverture',e)}})}
 function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
   if(objet(j.S))Object.assign(S,salleSaine(j.S));/* ancien fichier : les tirants de la halle portaient le même nom que l'image du plafond (ti) */if(S.roof&&typeof S.roof.ti==='boolean'){const {ti,...o}=S.roof;S.roof={...o,tir:ti}}
-  if(objet(j.SF)){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,surfacesSaines(j.SF))}if(j.chairs)chairs=j.chairs;blocks=j.blocks||[];texts=j.texts||[];
+  if(objet(j.SF)){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,surfacesSaines(j.SF))}if(j.chairs)chairs=j.chairs;POSES=null;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
   works=works.map(k=>sain(sans(k,(n,v)=>n==='img'?typeof v!=='string':['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR));/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */texts=texts.map(t=>sain(sans(t,(n,v)=>n==='lines'?!Array.isArray(v):['color','bg'].includes(n)&&!teinte(v)),TEXTE_NEUF,LIMITES_MUR));
   [...works,...texts].forEach(k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1});verifierPiles();blocks=blocks.map(b=>({id:'b'+Math.random().toString(36).slice(2),...sain(b,CUBE_NEUF,{...LIMITES_OBJET,w:[1,5e3],h:[1,5e3],d:[1,5e3]})}));chairs=chairs.map(c=>sain(c,{x:0,z:0,ry:0,...(c.k==='t'?TABLE_NEUVE:{})},LIMITES_OBJET));Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
@@ -3503,7 +3520,7 @@ window.rzSpaceApply=function(s,ix){try{const FL=['polished','oak','polished','oa
   if(s.neutral){S.roof={t:'none'};buildRoof();return}
   S.roof={t:s.beams?'cathall':s.roof==='lantern'?'catoct':'cat',bs:Math.max(4.5,s.beams||4.5),lt:'rail',lc:'#fff0d6'};buildRoof();
   const f=FL[ix%FL.length],ff=sf('f');if(!ff.img){ff.t=f;ff.c=f==='polished'?'#dadada':'#ffffff';ff.z=RZZ[f]||ff.z;applySurf('f')}
-  const A=Math.abs(aireP(GE.pts));if(A>90&&!chairs.some(c=>/^(bn|bm|bk)$/.test(c.k))){const C=rzCenter();if(rzFree(C.cx,C.cz,1.2)){chairs.push({id:'c'+Date.now(),k:'bm',v:'blanc',L:1.9,x:C.cx,z:C.cz,ry:C.ry});buildChairs()}}}catch(e){console.warn('[Galerie3D] espace',e)}};
+  const A=Math.abs(aireP(GE.pts));if(A>90&&!chairs.some(c=>/^(bn|bm|bk)$/.test(c.k))){const C=rzCenter();if(rzFree(C.cx,C.cz,1.2)){chairs.push({id:'c'+Date.now(),k:'bm',v:'blanc',L:1.9,x:C.cx,z:C.cz,ry:C.ry});noterPoses(chairs.slice(-1));buildChairs()}}}catch(e){console.warn('[Galerie3D] espace',e)}};
 
 
 /* ===== v146 : plantes d'intérieur détaillées (6 espèces), taille réglable, 10 pots design ===== */
