@@ -1080,6 +1080,17 @@ Elles sont décrites dans TESTS.md.
   pendant ce travail. Quatre séries d'actions au hasard sans écart à la réouverture. Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — « Largeur du plan » gardée avec des murs pleins
+- **Problème :** plan 2D fait de murs pleins : changer « Largeur du plan », puis ouvrir le
+  plan 2D, rendait l'ancienne largeur (15 m redevenaient 10 m).
+- **Cause :** les formes du plan 2D n'étaient mises à l'échelle qu'à l'ouverture, et
+  seulement pour une pièce.
+- **Modifié :** `src/salle/reglages.js` (les formes suivent aussitôt), `src/plan2d/champs.js`
+  (`echelleFormes`, partagée).
+- **Vérifié :** `tests/emplacements-plan.js`, 1 contrôle de plus, qui échoue sur la version
+  d'avant. Batterie complète sur la version finale (qui réunit les cinq corrections du jour) : 54/54 et 37 tests ciblés sur 37.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

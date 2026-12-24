@@ -45,5 +45,9 @@ const {ok,ouvrir}=require('./outils');
   ok('réorganiser : deux tableaux du même repère ne se retrouvent plus l’un sur l’autre',!rg.memeRepere.hits&&rg.memeRepere.seul&&rg.memeRepere.poses===4&&rg.memeRepere.pareil,rg.memeRepere);
   ok('taper un espacement sans « Appliquer » : les repères ne bougent pas',rg.saisie);
   ok('réorganiser : aucun tableau sur un mur plus étroit que lui, rien ne change à la réouverture',!rg.etroit&&!rg.change&&rg.etroitPareil,rg);
+  /* « Largeur du plan » (panneau Salle) : la salle garde la nouvelle largeur quand on ouvre puis quitte le plan 2D */
+  const la=await p.evaluate(async()=>{const R={},lg=()=>{const x=GE.E.flatMap(e=>[e.m[0]-e.d[0]*e.len/2,e.m[0]+e.d[0]*e.len/2]);return +(Math.max(...x)-Math.min(...x)).toFixed(2)};
+    for(const plein of [false,true]){$('plx').hidden=true;S.rects=[{x:0,z:0,w:10,d:6,t:'rect',th:.3,r:0,...(plein?{}:{base:true})}];pxApply();const a=[lg()];$('pw').value=S.planW*1.5;$('pw').onchange({target:$('pw')});await W(80);a.push(lg());$('plb').click();await W(300);pxApply();a.push(lg());R[plein?'pleins':'piece']=a}return R});
+  ok('largeur du plan changée : gardée à l’ouverture du plan 2D (pièce, murs pleins)',Object.values(la).every(a=>a+''==='10,15,15'),la);
   ok('mur supprimé du plan : ses tableaux vont ailleurs, sans erreur',rg.murOte);
   ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();

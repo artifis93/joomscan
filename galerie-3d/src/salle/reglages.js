@@ -73,7 +73,8 @@ const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id))return;if(e.type
   if(i.max!==''&&+i.value>+i.max)i.value=i.max;else if(e.type==='change'&&i.min!==''&&+i.value<+i.min)refaire(i.min)};
 ['beforeinput','input','change'].forEach(t=>addEventListener(t,borner,true));
 /* salle de départ (aucun plan enregistré) : son rectangle devient le plan, sinon la largeur tapée resterait sans effet */
-$('pw').onchange=e=>{if(!S.plan)S.plan=PL();S.planW=+e.target.value||12;planChanged()};
+/* les formes du plan 2D suivent aussitôt (avant : avec des murs pleins, rouvrir le plan 2D rendait l'ancienne largeur) */
+$('pw').onchange=e=>{if(!S.plan)S.plan=PL();const v=+e.target.value||12,k=v/(S.planW||12);S.planW=v;if(S.rects&&S.rects.length)echelleFormes(k);planChanged()};
 $('shp').onchange=e=>{const v=e.target.value,arc=(n,a0,a1)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*6,Math.sin(a)*6]});
   const P={rect:null,sq:[[-4,-4],[4,-4],[4,4],[-4,4]],round:arc(36,0,2*Math.PI).slice(0,36),half:arc(18,0,Math.PI),
    pil:[[-6,-4],[-3.4,-4],[-3.4,-3.4],[-2.6,-3.4],[-2.6,-4],[2.6,-4],[2.6,-3.4],[3.4,-3.4],[3.4,-4],[6,-4],[6,4],[3.4,4],[3.4,3.4],[2.6,3.4],[2.6,4],[-2.6,4],[-2.6,3.4],[-3.4,3.4],[-3.4,4],[-6,4]]};
