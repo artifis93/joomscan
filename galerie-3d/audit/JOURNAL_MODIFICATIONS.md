@@ -1450,6 +1450,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/signal-etat.js`. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Signal « état modifié » (4/4) : nom du document et point rouge
+- **Converti :** le nom affiché en haut du plan et son point rouge « non enregistré » (`barre-menus.js`, `sauvegarde-auto.js`).
+- **Minuteries répétées : de 11 à 4.** Les quatre restantes mesurent ou sauvegardent, elles ne rafraîchissent pas un panneau :
+  fluidité (1 s), qualité d'image à l'arrêt (0,3 s), panneau de diagnostic, sauvegarde automatique (30 s).
+- **Vérifié :** `tests/signal-etat.js` (nouveau, 10 contrôles ; 6 échouent sur l'ancienne version). Environ 1 500 actions
+  au hasard : aucun panneau périmé ; le même essai avec le signal coupé en trouve, il sait donc les voir. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

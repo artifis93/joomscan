@@ -102,7 +102,8 @@ Commande : `node X.js ../index.html`.
 | superposer-passe-partout.js | 5 | Onglet « Superposer » sur un tableau à passe-partout |
 | fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
 | copies.js | 7 | Copier ou dupliquer : copie complète, originale intacte, objet toujours dans la salle |
-| **Total (60 fichiers)** | **825** | |
+| signal-etat.js | 10 | Panneaux prévenus aussitôt d'un changement, sans minuterie |
+| **Total (61 fichiers)** | **835** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

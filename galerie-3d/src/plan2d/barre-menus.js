@@ -15,20 +15,20 @@
   const zoom=k=>zoomAt(k,W_()/2,H_()/2);
 
   /* ---------- Fichier : Enregistrer (réécrit le fichier ouvert ou déjà enregistré) / Enregistrer sous… ---------- */
-  let fh=null,reuse=null;const sp0=window.showSaveFilePicker;
+  let fh=null,reuse=null;const fichier=f=>{fh=f;etatModifie()};const sp0=window.showSaveFilePicker;
   let wrote=false;
   /* « Enregistrer » réutilise le fichier choisi ; wrote ne passe à vrai que si l'écriture dans ce fichier aboutit */
-  const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return {name:r.name,createWritable:async()=>{const w=await r.createWritable();return {write:t=>w.write(t),close:async()=>{await w.close();wrote=true}}}}}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fh=r}catch(e){signale('enregistrement',e)}return r}:null;
+  const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return {name:r.name,createWritable:async()=>{const w=await r.createWritable();return {write:t=>w.write(t),close:async()=>{await w.close();wrote=true}}}}}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fichier(r)}catch(e){signale('enregistrement',e)}return r}:null;
   if(spW)window.showSaveFilePicker=spW;
   const fname=()=>fh?fh.name:((S.title||'Sans titre')+'.json');
   async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;wrote=false;const f=fh,r=enregistrerProjet();reuse=null;if(!await r)return;
-      if(wrote)notify('Enregistré dans « '+f.name+' ».');else{fh=null;notify('« '+f.name+' » n’est plus accessible : l’exposition a été téléchargée à la place.')}return}
+      if(wrote)notify('Enregistré dans « '+f.name+' ».');else{fichier(null);notify('« '+f.name+' » n’est plus accessible : l’exposition a été téléchargée à la place.')}return}
     enregistrerProjet()}
   const saveNew=()=>{reuse=null;enregistrerProjet()};
   async function openFile(){if(!window.showOpenFilePicker){clk('op');return}let hd;try{[hd]=await window.showOpenFilePicker({types:[{description:'Galerie 3D',accept:{'application/json':['.json']}}]})}catch(_){return}
-    let f;try{f=await hd.getFile()}catch(e){signale('ouverture du projet',e);notify('« '+hd.name+' » n’est plus accessible.');return}if(await ouvrirFichier(f))fh=hd}
+    let f;try{f=await hd.getFile()}catch(e){signale('ouverture du projet',e);notify('« '+hd.name+' » n’est plus accessible.');return}if(await ouvrirFichier(f))fichier(hd)}
   /* ouvert sans accès au fichier : « Enregistrer » redemandera où écrire ; ouverture refusée ou abandonnée : rien ne change */
-  OUVRIR.apres.push(()=>{fh=null});
+  OUVRIR.apres.push(()=>fichier(null));
   /* une exposition ouverte pendant que le plan est affiché : le plan est relu */
   OUVRIR.apres.push(()=>{if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0)});
 
@@ -98,7 +98,7 @@
   plx.insertBefore(bar,plx.firstChild);
   const kb=document.createElement('input');kb.id='pxmk';kb.readOnly=true;kb.setAttribute('inputmode','none');kb.tabIndex=-1;kb.setAttribute('aria-hidden','true');document.body.appendChild(kb);
   const name=()=>{const d=$('sv').classList.contains('dirty');$('pxmbn').innerHTML=esc(fname())+(d?' <i title="Modifications non enregistrées">●</i>':'')};
-  setInterval(()=>{if(!plx.hidden)name()},1500);
+  APRES.etat.push(()=>{if(!plx.hidden)name()});
   let cur=-1;const dd=[];
   const items=x=>(typeof x==='function'?x():x)||[];
   function build(list,x,y,lvl){const d=document.createElement('div');d.className='pxdd';d.setAttribute('role','menu');d._it=list;d._hi=-1;

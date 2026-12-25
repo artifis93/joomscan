@@ -9,7 +9,7 @@ sont dans les autres documents du dossier `audit/`.
 |---|---|---|
 | Audit, cartographie, dépendances, doublons | Fait, cartographie refaite le 25/12/2026 | AUDIT_TECHNIQUE, CARTOGRAPHIE_FONCTIONS, DETECTION_DOUBLONS, AUDIT_BABYLON |
 | Fonctions inutilisées | Aucune : 795 noms globaux, tous lus ailleurs qu'à leur définition | CARTOGRAPHIE § 5 |
-| Tests fonctionnels Playwright | Fait : suite de 54 contrôles et 60 tests ciblés | MATRICE_TESTS, `tests/lancer-tout.sh` |
+| Tests fonctionnels Playwright | Fait : suite de 54 contrôles et 61 tests ciblés | MATRICE_TESTS, `tests/lancer-tout.sh` |
 | Tests unitaires de géométrie | Fait : `unitaires-geometrie.js`, 2 secondes, sans navigateur | `tests/` |
 | Tests d'enregistrement et de restauration | Fait : `format-projet`, `reprise-auto`, `sauvegarde-images`, `enregistrer-fichier`, `fichier-incomplet`, `mobilier-abime` | `tests/` |
 | Tests de performances | Fait pour ce qui ne dépend pas de la machine : `performances.js`, `memoire-3d.js` | § 3 |
@@ -59,12 +59,11 @@ mesurée** : le rendu se fait ici sur processeur.
 | La galerie publiée charge Babylon.js depuis des serveurs tiers | Une panne ou un blocage de ces serveurs arrête la galerie | Moyenne |
 | Projet enregistré en un seul fichier avec ses images | Limite de taille du navigateur (un message l'explique) | Moyenne |
 | Portée commune à tous les modules, 47 passages par `window.*` | Les modules ne sont pas étanches ; `build.sh` refuse déjà deux fonctions du même nom | Moyenne |
-| 11 minuteries relisent l'état pour rafraîchir l'interface | Mise à jour jusqu'à 1,5 s après un changement | Faible |
 | 157 attentes fixes dans les tests | Échecs possibles sur une machine très chargée | Faible |
 
 ## 5. Architecture : la suite conseillée
 
-1. Remplacer les minuteries par un signal « état modifié », un panneau à la fois.
+1. ~~Remplacer les minuteries par un signal « état modifié », un panneau à la fois.~~ Fait (`APRES.etat`, `tests/signal-etat.js`).
 2. Passer les échanges par `window.*` à des objets nommés par module.
 3. Seulement ensuite, envisager des modules ES6. Avant, le risque de régression dépasse le gain.
 

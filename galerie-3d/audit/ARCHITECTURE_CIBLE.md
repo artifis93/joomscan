@@ -81,6 +81,10 @@ changée.
 
 ### 3.2 Signal « état modifié » au lieu des minuteries
 
+**Fait le 25/12/2026**, sous une forme plus simple : un seul signal,
+`APRES.etat`, émis par `etatModifie()`. Ce qui suit est l'analyse
+d'origine.
+
 Aujourd'hui, 11 `setInterval` relisent l'état toutes les 0,3 à 30 s pour
 mettre l'interface à jour : panneaux, nom du document, visite guidée,
 qualité…
