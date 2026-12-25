@@ -1,900 +1,708 @@
-# Cartographie des fonctions — Galerie 3D v190
+# Cartographie — Galerie 3D v190
 
-Audit fait le 21/12/2026. Aucun code n'a été modifié pour cet audit.
+Refaite le 25/12/2026 après le découpage par thème (la précédente, faite sur `base.html` et
+`real5` à `real9`, est dans l'historique git). Les tableaux des § 4 et 5 sont calculés à partir
+de l'arbre syntaxique des sources.
 
-## 1. Comment le programme est assemblé
+## 1. Assemblage et démarrage
 
-- `index.html` (1,1 Mo) est **généré** par `src/build.sh`. Il ne faut pas
-  le modifier à la main.
-- `src/base.html` : page, CSS (≈ 33 Ko) et 2 530 lignes de script.
-  - `src/overlay.html` est collé au début du `<body>`.
-  - `src/ins_block.js` est collé au milieu du script, avant le bloc « v136 :
-    hauteur des murs ».
-  - `src/real5.js` à `real9.js` sont collés à la suite, à la fin du script.
-- Le script principal est dans `<script id="main" type="text/plain">` :
-  il n'est **pas** exécuté directement. Un petit chargeur essaie
-  successivement 3 CDN de Babylon.js 6.49 (cdnjs, jsdelivr,
-  cdn.babylonjs.com). Dès que `BABYLON` existe, il recopie le texte du
-  script dans une vraie balise `<script>`.
-- Deux autres petits scripts tournent avant :
-  - l'écran de chargement (`__ldr`, `__ldrDone`, et une sortie forcée au
-    bout de 45 s) ;
-  - la classe d'appareil (`dev-phone`, `dev-tablet` ou `dev-desktop`).
-- **Pas de Three.js, pas de Tailwind, pas de Lucide.** Moteur Babylon.js,
-  CSS et icônes SVG écrits à la main. Une seule autre ressource externe,
-  optionnelle : la carte d'environnement `environmentSpecular.env`
-  (assets.babylonjs.com).
+- `index.html` est **généré** par `sh src/build.sh` : ne pas le modifier à la main. La liste
+  ordonnée des fichiers est dans `build.sh` ; un fichier oublié arrête l'assemblage.
+- `src/page/page.html` (page et styles) reçoit `src/overlay.html` (écran de chargement et de panne).
+- Le programme est dans `<script id="main" type="text/plain">`. `src/page/fin.html` charge
+  Babylon.js 6.49.0 (trois adresses de secours), puis l'exécute. Ce bloc n'est ni inactif ni tronqué.
+- Ordre : `commun/outils` (copie de la page d'origine, moteur) → scène → fonctions de
+  construction → `rebuildAll()` → boucle de rendu (`rendu/repos.js`) → étapes de
+  `page/chargement.js` → fin de l'écran de chargement → reprise de la sauvegarde automatique.
+- Tous les fichiers partagent la même portée. Un module complète un autre par `APRES.<nom>`,
+  `OUVRIR.apres` ou `PXC.dessin`, sans remplacer ses fonctions.
 
-## 2. Séquence de démarrage
+## 2. Données
 
-1. Chargeur, puis Babylon.js, puis exécution du script principal.
-2. `base.html:365` : `eng = new BABYLON.Engine(#c)` et
-   `scene = new BABYLON.Scene(eng)`. Ensuite : aides communes (`col`,
-   `num`, `ptIn`, `pbr`, `imgOf`, `fitCv`, `notify`, `esc`…), caméra
-   `cam` (UniversalCamera), lumières.
-3. État par défaut `S`, puis définition de toutes les fonctions de
-   construction.
-4. `rebuildAll()` → `buildRoom` (qui lance `buildRoof` en différé) →
-   `buildChairs` → `buildBlocks` → `buildTexts` → `buildWorks` → `fillUI`.
-5. `base.html:2378` : `eng.runRenderLoop(() => scene.render())`, l'unique
-   boucle de rendu de la galerie.
-6. `real5.js` à `real9.js` s'exécutent ensuite et **remplacent** des
-   fonctions déjà définies (voir DETECTION_DOUBLONS § 3).
-7. La sauvegarde automatique (real8 § 29) attend la fin de l'animation
-   d'ouverture, puis propose de reprendre une exposition non enregistrée.
+Fichier de projet (`projet()`, `src/projet/projet.js`) : `v` (format), `S` (salle, plan, toit),
+`SF` (matières des murs et du sol), `works`, `chairs`, `blocks`, `texts`. Les champs qui
+commencent par `_` sont des objets 3D : jamais enregistrés.
+États de travail non enregistrés : `GE` (géométrie des murs), `PX` (plan 2D), `TX` (textures),
+`sel`, `selC`, `selB`, `selT` (sélections), `mode`.
 
-Un second moteur Babylon, hors écran, sert aux vignettes des espaces
-(`sprEngine`, base.html:1263). Il crée et détruit une scène par vignette.
-
-## 3. Modèle de données
-
-L'exposition enregistrée (`projectText`, base.html:1648) contient
-6 éléments :
-
-| Clé | Type | Contenu |
-|---|---|---|
-| `S` | objet | Réglages de la salle et de l'expo. Clés les plus utilisées : `rects` (formes du plan, 93 accès), `door`, `crosses`, `solid`, `layer`, `plan`, `roof`, `win`, `start`, `pb`, `title`, `guides`, `rm`, `holes`, `about`/`aboutH`, `wh` (hauteur des murs), `weW`… |
-| `SF` | objet | Réglages des matières des murs et du sol |
-| `works` | tableau | Œuvres : `img` (data-URL), `w`, `h` en cm, `wall`, `a` (position sur le mur), `y`, cadre `f` / `m` / `fc`, `cont` (contour détouré), `video` |
-| `chairs` | tableau | Mobilier : `k` (type), `x`, `z`, `ry`, `mo` (matières par partie)… Le maillage `_n` n'est pas enregistré. |
-| `blocks` | tableau | Cubes : `w`, `h`, `d` en cm, `x`, `z`, `ry`, `c` |
-| `texts` | tableau | Textes et affiches : `kind`, `text`, `font`, `size`, `color`, `bg`, `wall`, `a`, `y` |
-
-États de travail non enregistrés :
-
-- `PX` : état du plan 2D (vue, sélection, outil…) ;
-- `TX` : cache des textures de murs ;
-- `GE` : géométrie calculée des murs ;
-- `sel`, `selC`, `selB`, `selT` : sélections en 3D ;
-- `mode` : `'visit'` ou `'edit'`.
-
-**Points de vigilance :**
-
-- **Pas de point d'entrée unique pour modifier l'état.** Il est modifié
-  directement par plus de 300 endroits, ce qui explique les 11 minuteries
-  qui relisent l'état pour rafraîchir l'interface.
-- **Pas de numéro de version de format** dans le fichier enregistré. La
-  compatibilité ascendante repose sur des valeurs par défaut dispersées.
-
-## 4. Chaînes d'appels principales
+## 3. Chaînes principales
 
 | Action | Chaîne |
 |---|---|
-| Ouvrir un projet | `#jf` change, Ctrl+O (`openFile`, real9) ou reprise auto → `loadProject` ×5 couches : base (normalise, `rebuildAll`), base:2877 `rzSet`, real8 § 29 (état « enregistré »), real8 (contrôle des tableaux), real9 (réouvre le plan si visible) |
-| Enregistrer | bouton `#sv` → `saveAs()` directement ; menu Fichier et Ctrl+S → `save()` (real9), qui réutilise le fichier choisi, → `saveAs()` (base:2449) ×2 couches (real8 : marque l'état enregistré) → `showSaveFilePicker` (enveloppé par real9) ou téléchargement |
-| Modifier le plan 2D | pointeur sur `#pxc` → outils (`PX.tool`) → `S.rects` modifié → `pxApply()` (reconstruit la salle 3D) → `pxFill()` ×4 (panneaux) → `pxDraw()` ×9 (dessin). Historique : `_PXH` (real8 § 31) enregistre un instantané au relâchement du pointeur. |
-| Ajouter une œuvre | `#f` change → `imgOf` → `fitCv` → `contour` → `works.push` → `placeFree` → `buildWorks` ×3 |
-| Changer d'espace | `sp3Pick` ×2 → `sp3Apply` ×2 → `S.rects` / `S.roof`… → `rebuildAll` |
-| Publier | `pb_zip` → `projectText` → `optImgs` (facultatif) → `splitImgs` → ZIP |
+| Ouvrir un projet | `ouvrirFichier` → `loadProject` : `migrer` → `OUVRIR.verifier` → `OUVRIR.completer` → `chargerProjet` → `rebuildAll` → `OUVRIR.apres` ; en cas d'échec, retour à l'exposition précédente |
+| Enregistrer | `enregistrerProjet` → `texteAEnregistrer` → `saveAs` → `etapes('enregistre')` |
+| Modifier le plan | souris → `S.rects` → `pxApply` (reconstruit la salle) → `pxFill`, `pxDraw` |
+| Modifier le toit | champ → `applyRoofState` → `S.roof` → `buildRoof` (une fois par image au plus) |
+| Publier | `telechargerDossier` → `optImgs` → `splitImgs` → `makeZip`, page `PRISTINE` |
+| Erreur | `signale(sujet, erreur)` → console, compteurs, journal → `diagnostic()` |
 
-## 5. Index des fonctions de niveau principal
+## 4. Dépendances entre modules
 
-751 fonctions nommées au niveau principal ou dans les blocs `{…}` de
-premier niveau. Il y a 1 045 fonctions nommées en tout ; les 294 autres
-sont internes à d'autres fonctions.
+Une ligne utilise des noms définis dans la colonne (nombre d'utilisations distinctes, par fichier).
 
-Colonnes :
+| utilise → | commun | interface | mobilier | oeuvres | page | plan2d | projet | rendu | salle | toit | visite |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **commun** | — |  | 8 | 25 |  | 1 |  | 4 | 3 |  | 6 |
+| **interface** | 9 | — |  | 13 |  | 3 |  | 5 | 1 |  | 5 |
+| **mobilier** | 101 |  | — | 34 |  | 25 |  | 78 | 12 | 2 | 5 |
+| **oeuvres** | 40 |  | 12 | — |  | 5 |  | 20 | 38 |  | 5 |
+| **page** | 2 |  | 1 |  | — |  |  | 4 |  |  |  |
+| **plan2d** | 65 |  | 26 | 55 |  | — | 4 | 40 | 29 |  | 17 |
+| **projet** | 17 |  | 8 | 24 |  | 5 | — | 9 | 7 |  | 4 |
+| **rendu** | 38 |  | 11 | 10 |  | 3 | 2 | — | 13 | 3 | 5 |
+| **salle** | 44 |  | 19 | 49 |  | 10 |  | 36 | — | 1 | 7 |
+| **toit** | 46 |  | 15 | 24 |  | 7 |  | 40 | 16 | — |  |
+| **visite** | 21 |  | 7 | 37 |  | 1 |  | 6 | 11 |  | — |
 
-- **Zone** : domaine fonctionnel. Pour `base.html`, découpage fait à la
-  main d'après le contenu (ses commentaires sont des notes de version,
-  pas des titres). Pour `real*.js`, dernier titre de section `/* ===== … */`
-  ou `/* -- … */` qui précède la fonction.
-- **Taille** : en caractères.
-- **Réf.** : nombre de références au nom dans tout le script, hors
-  déclaration. 0 = jamais appelée ; un nom court partagé par plusieurs
-  portées est compté globalement.
-- **Redéf.** : nombre de remplacements par une surcharge ultérieure.
-- **Effets** (repérés automatiquement dans le corps de la fonction) :
-  - `S`, `works`, `chairs`, `blocks`, `texts`, `PX` : modifie ces données ;
-  - `3D+` : crée des objets Babylon ;
-  - `3D−` : libère des objets Babylon ;
-  - `DOM` : modifie la page ;
-  - `stockage` : localStorage ou IndexedDB.
+Lecture : `commun`, `rendu` et `salle` forment le socle. Les dépendances en boucle
+(`salle` ↔ `oeuvres`, `rendu` ↔ `mobilier`) sont le principal obstacle à des modules
+étanches : un mur doit écarter ses tableaux, un tableau doit connaître son mur.
+47 noms passent encore par `window.*`.
 
-**Limite** : les rôles et les appelants détaillés sont donnés au § 4 pour
-les fonctions centrales. Pour les autres, la section d'origine indique le
-rôle. Une liste exhaustive des appelants de 751 fonctions serait illisible.
+## 5. Noms globaux : 795, dont 587 fonctions
 
+Aucun n'est inutilisé : chacun est lu ailleurs qu'à sa définition.
+« Utilisé par » : autres modules seulement.
 
+### commun — Outils partagés : nombres, géométrie, notifications, journal des erreurs, souris 3D
 
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `$` | outils.js:11 | 33 | interface, mobilier, oeuvres, plan2d, projet, rendu, salle, toit, visite |
+| `notify` | outils.js:11 | 612 | mobilier, oeuvres, plan2d, projet, rendu, salle, toit |
+| `esc` | outils.js:11 | 64 | interface, oeuvres, plan2d, projet, salle, visite |
+| `signale` | outils.js:13 | 272 | interface, mobilier, oeuvres, page, plan2d, projet, rendu, salle, toit, visite |
+| `diagnostic` | outils.js:20 | 1129 |  |
+| `copierDiagnostic` | outils.js:24 | 396 | interface |
+| `refusLecture` | outils.js:27 | 114 | oeuvres |
+| `V` | outils.js:30 | 37 | mobilier, oeuvres, plan2d, rendu, salle, toit, visite |
+| `col` | outils.js:30 | 54 | mobilier, plan2d, rendu, salle, toit |
+| `ptIn` | outils.js:32 | 168 | plan2d, toit |
+| `aireP` | outils.js:34 | 106 | plan2d, salle, toit |
+| `mixP` | outils.js:35 | 53 | salle, toit |
+| `coupeP` | outils.js:36 | 276 | toit |
+| `decaleP` | outils.js:37 | 339 | salle |
+| `inField` | outils.js:39 | 85 | mobilier, oeuvres, plan2d, visite |
+| `pxAct` | outils.js:41 | 80 | mobilier, plan2d |
+| `num` | outils.js:43 | 45 | mobilier, oeuvres, plan2d, salle, toit |
+| `rd3` | outils.js:43 | 30 | plan2d |
+| `imgOf` | outils.js:45 | 92 | projet |
+| `badImg` | outils.js:45 | 104 |  |
+| `lireFic` | outils.js:47 | 117 | mobilier |
+| `lireImg` | outils.js:49 | 275 | oeuvres, projet, salle, toit |
+| `fileImg` | outils.js:51 | 152 | mobilier, plan2d |
+| `fitCv` | outils.js:53 | 256 | oeuvres, projet, toit |
+| `pbr` | outils.js:54 | 119 | mobilier, oeuvres, rendu, salle, toit |
+| `Box` | outils.js:55 | 55 | mobilier, oeuvres, rendu, salle, toit |
+| `cnv` | outils.js:56 | 83 | mobilier, oeuvres, rendu, salle, toit |
+| `nrm` | outils.js:57 | 442 | mobilier, rendu, salle, toit |
+| `TT` | outils.js:61 | 137 | mobilier, oeuvres, rendu, salle, toit |
+| `grain` | outils.js:62 | 323 | mobilier, rendu |
+| `contour` | outils.js:64 | 483 | projet |
 
-### base.html
+### interface — Menu du haut, onglets, couleurs, éditeur de texte
 
-| Fonction | Ligne | Zone | Taille | Param. | Réf. | Redéf. | Effets |
-|---|---|---|---|---|---|---|---|
-| `$` | 364 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 31 | 1 | 687 |  |  |
-| `notify` | 364 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 594 | 1 | 36 |  | DOM |
-| `esc` | 364 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 60 | 1 | 57 |  |  |
-| `V` | 367 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 35 | 3 | 252 |  | 3D+ |
-| `col` | 367 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 50 | 1 | 84 |  |  |
-| `ptIn` | 369 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 163 | 3 | 16 |  |  |
-| `inField` | 371 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 77 | 1 | 12 |  |  |
-| `pxAct` | 373 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 51 | 1 | 6 |  |  |
-| `num` | 375 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 41 | 1 | 14 |  |  |
-| `rd3` | 375 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 26 | 1 | 7 |  |  |
-| `imgOf` | 377 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 86 | 1 | 5 |  |  |
-| `badImg` | 377 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 97 | 1 | 4 |  |  |
-| `fileImg` | 379 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 238 | 4 | 3 |  |  |
-| `fitCv` | 381 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 250 | 2 | 4 |  |  |
-| `pbr` | 382 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 115 | 3 | 31 |  | 3D+ |
-| `Box` | 383 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 51 | 2 | 52 |  | 3D+ |
-| `cnv` | 384 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 79 | 2 | 40 |  |  |
-| `nrm` | 385 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 442 | 2 | 20 |  |  |
-| `TT` | 389 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 134 | 3 | 60 |  | 3D+ |
-| `grain` | 390 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 323 | 4 | 10 |  |  |
-| `contour` | 392 | Utilitaires communs (DOM, nombres, couleurs, images, matériaux de base) | 483 | 1 | 2 |  |  |
-| `sf` | 414 | Matières des murs et du sol (textures procédurales) | 118 | 1 | 24 |  |  |
-| `cp` | 415 | Matières des murs et du sol (textures procédurales) | 79 | 1 | 21 |  |  |
-| `tnoise` | 424 | Matières des murs et du sol (textures procédurales) | 551 | 4 | 1 |  |  |
-| `fbm` | 427 | Matières des murs et du sol (textures procédurales) | 318 | 5 | 14 |  |  |
-| `toC` | 428 | Matières des murs et du sol (textures procédurales) | 217 | 2 | 25 |  |  |
-| `gry` | 429 | Matières des murs et du sol (textures procédurales) | 89 | 4 | 24 |  |  |
-| `wmat` | 443 | Matières des murs et du sol (textures procédurales) | 114 | 1 | 11 |  |  |
-| `HL` | 458 | Matières des murs et du sol (textures procédurales) | 186 | 0 | 7 |  |  |
-| `PL` | 459 | Matières des murs et du sol (textures procédurales) | 192 | 0 | 11 |  |  |
-| `nO` | 460 | Matières des murs et du sol (textures procédurales) | 24 | 1 | 4 |  |  |
-| `pos` | 460 | Matières des murs et du sol (textures procédurales) | 81 | 3 | 75 |  |  |
-| `inTri` | 461 | Matières des murs et du sol (textures procédurales) | 185 | 4 | 1 |  |  |
-| `tri` | 462 | Matières des murs et du sol (textures procédurales) | 500 | 1 | 12 |  |  |
-| `poly` | 466 | Matières des murs et du sol (textures procédurales) | 467 | 4 | 22 |  | 3D+ |
-| `applySurf` | 469 | Surfaces, point de départ, aides du toit | 1021 | 1 | 15 | 2 | 3D+ 3D− |
-| `applyAll` | 476 | Surfaces, point de départ, aides du toit | 83 | 0 | 2 |  |  |
-| `fillSurf` | 477 | Surfaces, point de départ, aides du toit | 244 | 0 | 2 |  | DOM |
-| `loadSurf` | 479 | Surfaces, point de départ, aides du toit | 300 | 0 | 8 |  |  |
-| `spawn` | 480 | Surfaces, point de départ, aides du toit | 342 | 0 | 6 |  |  |
-| `ish` | 481 | Surfaces, point de départ, aides du toit | 174 | 2 | 1 |  |  |
-| `vaMesh` | 484 | Surfaces, point de départ, aides du toit | 287 | 5 | 3 |  | 3D+ |
-| `aoStrip` | 486 | Surfaces, point de départ, aides du toit | 152 | 3 | 2 |  |  |
-| `doorGlow` | 488 | Surfaces, point de départ, aides du toit | 485 | 2 | 1 |  |  |
-| `roofPoly` | 495 | Surfaces, point de départ, aides du toit | 501 | 3 | 7 |  | 3D+ |
-| `clipHP` | 497 | Surfaces, point de départ, aides du toit | 314 | 2 | 6 |  |  |
-| `defStC` | 503 | Surfaces, point de départ, aides du toit | 55 | 1 | 4 |  |  |
-| `buildRoof` | 504 | Toits et éclairage du plafond | 25104 | 0 | 23 | 5 | 3D+ 3D− |
-| `winFrameMat` | 644 | Fenêtres | 35 | 1 | 1 |  |  |
-| `winGlassMat` | 644 | Fenêtres | 342 | 1 | 1 |  | 3D+ |
-| `winFX` | 646 | Fenêtres | 996 | 0 | 1 |  | 3D+ |
-| `winAdd` | 649 | Fenêtres | 413 | 3 | 2 |  | 3D+ |
-| `winUI` | 650 | Fenêtres | 4423 | 0 | 8 |  | S DOM |
-| `winRelocate` | 675 | Fenêtres | 340 | 0 | 1 |  | works |
-| `buildRoom` | 676 | Salle : murs, sol, plan SVG, ombres | 14153 | 0 | 14 | 1 | 3D+ 3D− |
-| `bakeFloor` | 759 | Salle : murs, sol, plan SVG, ombres | 1550 | 3 | 1 |  | 3D+ 3D− |
-| `linePts` | 769 | Salle : murs, sol, plan SVG, ombres | 612 | 1 | 1 |  |  |
-| `curvePts` | 776 | Salle : murs, sol, plan SVG, ombres | 414 | 1 | 1 |  |  |
-| `svgPlan` | 779 | Salle : murs, sol, plan SVG, ombres | 2352 | 1 | 1 |  |  |
-| `softCv` | 802 | Salle : murs, sol, plan SVG, ombres | 180 | 4 | 3 |  |  |
-| `shMat` | 803 | Salle : murs, sol, plan SVG, ombres | 364 | 1 | 4 |  | 3D+ |
-| `sunList` | 806 | Salle : murs, sol, plan SVG, ombres | 321 | 0 | 8 |  |  |
-| `SL` | 807 | Salle : murs, sol, plan SVG, ombres | 905 | 0 | 45 |  | S |
-| `slotMatch` | 811 | Salle : murs, sol, plan SVG, ombres | 73 | 2 | 18 |  |  |
-| `xmat` | 812 | Salle : murs, sol, plan SVG, ombres | 91 | 0 | 12 |  | S |
-| `ON` | 814 | Œuvres : ordre, place libre, emplacements (croix) | 42 | 1 | 3 |  |  |
-| `autoOrder` | 815 | Œuvres : ordre, place libre, emplacements (croix) | 391 | 0 | 1 |  | works |
-| `winR` | 821 | Œuvres : ordre, place libre, emplacements (croix) | 70 | 1 | 2 |  |  |
-| `winHit` | 822 | Œuvres : ordre, place libre, emplacements (croix) | 198 | 4 | 1 |  |  |
-| `hx` | 823 | Œuvres : ordre, place libre, emplacements (croix) | 108 | 1 | 78 |  |  |
-| `hits` | 824 | Œuvres : ordre, place libre, emplacements (croix) | 230 | 4 | 8 |  |  |
-| `freeA` | 825 | Œuvres : ordre, place libre, emplacements (croix) | 455 | 5 | 3 |  |  |
-| `freeSpot` | 828 | Œuvres : ordre, place libre, emplacements (croix) | 447 | 1 | 1 |  |  |
-| `placeFree` | 831 | Œuvres : ordre, place libre, emplacements (croix) | 253 | 1 | 5 |  |  |
-| `dxBind` | 834 | Œuvres : ordre, place libre, emplacements (croix) | 250 | 1 | 1 |  |  |
-| `dxDrop` | 835 | Œuvres : ordre, place libre, emplacements (croix) | 273 | 0 | 1 |  | S |
-| `iconMat` | 837 | Œuvres : ordre, place libre, emplacements (croix) | 586 | 1 | 1 |  | 3D+ |
-| `crossAct` | 839 | Œuvres : ordre, place libre, emplacements (croix) | 293 | 1 | 1 |  |  |
-| `crossMatN` | 842 | Œuvres : ordre, place libre, emplacements (croix) | 653 | 1 | 1 |  | 3D+ |
-| `numMatN` | 846 | Œuvres : ordre, place libre, emplacements (croix) | 545 | 1 | 1 |  | 3D+ |
-| `lblY` | 851 | Œuvres : ordre, place libre, emplacements (croix) | 127 | 1 | 1 |  |  |
-| `placeLbl` | 852 | Œuvres : ordre, place libre, emplacements (croix) | 218 | 1 | 2 |  |  |
-| `buildCrosses` | 853 | Œuvres : ordre, place libre, emplacements (croix) | 1108 | 0 | 3 |  | 3D+ 3D− |
-| `plate` | 860 | Œuvres : ordre, place libre, emplacements (croix) | 711 | 4 | 2 |  | 3D+ |
-| `tube` | 864 | Œuvres : ordre, place libre, emplacements (croix) | 468 | 6 | 15 |  | 3D+ |
-| `placeChair` | 867 | Mobilier : chaises, fauteuil, table | 54 | 1 | 6 |  |  |
-| `faTint` | 882 | Mobilier : chaises, fauteuil, table | 166 | 0 | 3 |  | 3D+ |
-| `pillow` | 884 | Mobilier : chaises, fauteuil, table | 1643 | 6 | 2 |  | 3D+ |
-| `fabCv` | 895 | Mobilier : chaises, fauteuil, table | 1263 | 1 | 2 |  |  |
-| `tex` | 902 | Mobilier : chaises, fauteuil, table | 74 | 2 | 4 |  | 3D+ |
-| `neutCv` | 905 | Mobilier : chaises, fauteuil, table | 585 | 1 | 3 |  |  |
-| `neutUrl` | 907 | Mobilier : chaises, fauteuil, table | 410 | 2 | 1 |  |  |
-| `fmMat` | 909 | Mobilier : chaises, fauteuil, table | 1128 | 5 | 4 |  | 3D− |
-| `wtube` | 917 | Mobilier : chaises, fauteuil, table | 561 | 7 | 4 |  | 3D+ |
-| `wball` | 919 | Mobilier : chaises, fauteuil, table | 175 | 5 | 3 |  | 3D+ |
-| `FD` | 920 | Mobilier : chaises, fauteuil, table | 139 | 1 | 2 |  |  |
-| `fauteuil` | 921 | Mobilier : chaises, fauteuil, table | 1496 | 2 | 1 |  |  |
-| `tbMat` | 933 | Mobilier : chaises, fauteuil, table | 483 | 2 | 3 |  |  |
-| `table` | 937 | Mobilier : chaises, fauteuil, table | 1047 | 2 | 1 |  | 3D+ |
-| `buildChairs` | 944 | Mobilier : chaises, fauteuil, table | 1638 | 0 | 47 | 3 | 3D+ 3D− |
-| `defChairs` | 951 | Mobilier : chaises, fauteuil, table | 343 | 0 | 2 |  | chairs |
-| `fillUI` | 953 | Interface d’édition, matières des œuvres | 478 | 0 | 6 |  |  |
-| `mul` | 958 | Interface d’édition, matières des œuvres | 124 | 1 | 7 |  |  |
-| `art` | 959 | Interface d’édition, matières des œuvres | 897 | 4 | 0 |  |  |
-| `applyPlinth` | 972 | Interface d’édition, matières des œuvres | 789 | 0 | 6 |  | 3D− |
-| `rich` | 979 | Interface d’édition, matières des œuvres | 91 | 1 | 1 |  |  |
-| `updTitle` | 980 | Interface d’édition, matières des œuvres | 193 | 0 | 11 | 2 | DOM |
-| `mkTex` | 981 | Interface d’édition, matières des œuvres | 131 | 1 | 2 |  | 3D+ |
-| `side` | 982 | Interface d’édition, matières des œuvres | 399 | 5 | 27 |  | 3D+ |
-| `buildWorks` | 987 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 3765 | 0 | 39 | 2 | 3D+ 3D− |
-| `updLights` | 1014 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 645 | 1 | 2 |  |  |
-| `sk` | 1056 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 57 | 0 | 8 |  |  |
-| `ks` | 1057 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 88 | 0 | 7 |  |  |
-| `wallName` | 1059 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 60 | 1 | 4 |  |  |
-| `selWall` | 1061 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 167 | 1 | 1 |  |  |
-| `buildGuides` | 1064 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 514 | 0 | 1 |  | 3D+ 3D− |
-| `buildSelGuides` | 1066 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 468 | 0 | 2 |  | 3D+ 3D− |
-| `buildStartMarker` | 1069 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 732 | 0 | 3 |  | 3D+ 3D− |
-| `buildWallLabels` | 1074 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 993 | 0 | 4 |  | 3D+ 3D− |
-| `edgeM` | 1085 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 110 | 1 | 2 |  | S |
-| `edgeCol` | 1086 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 57 | 1 | 2 |  |  |
-| `weRe` | 1087 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 74 | 0 | 1 |  |  |
-| `weSet` | 1088 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 260 | 1 | 2 |  | S |
-| `planChanged` | 1097 | Œuvres en 3D, éclairage des œuvres, murs (sélection, repères) | 122 | 0 | 6 |  |  |
-| `rebuildAll` | 1098 | Reconstruction générale | 100 | 0 | 4 |  |  |
-| `R4` | 1120 | Espaces : catalogue et vignettes 3D | 68 | 4 | 37 |  |  |
-| `sar` | 1121 | Espaces : catalogue et vignettes 3D | 106 | 1 | 5 |  |  |
-| `sccw` | 1122 | Espaces : catalogue et vignettes 3D | 34 | 1 | 2 |  |  |
-| `scw` | 1122 | Espaces : catalogue et vignettes 3D | 34 | 1 | 1 |  |  |
-| `sngon` | 1123 | Espaces : catalogue et vignettes 3D | 130 | 3 | 1 |  |  |
-| `wr` | 1124 | Espaces : catalogue et vignettes 3D | 85 | 6 | 14 |  |  |
-| `hx` | 1144 | Espaces : catalogue et vignettes 3D | 83 | 1 | 78 |  |  |
-| `spDraw` | 1145 | Espaces : catalogue et vignettes 3D | 8390 | 3 | 7 | 1 | S |
-| `card` | 1234 | Espaces : catalogue et vignettes 3D | 679 | 1 | 6 |  | DOM |
-| `redraw` | 1239 | Espaces : catalogue et vignettes 3D | 90 | 0 | 3 |  |  |
-| `sp3Pick` | 1240 | Espaces : catalogue et vignettes 3D | 618 | 1 | 6 | 1 | DOM |
-| `sp3Apply` | 1244 | Espaces : catalogue et vignettes 3D | 1340 | 0 | 6 | 1 | S |
-| `sp3Open` | 1254 | Espaces : catalogue et vignettes 3D | 144 | 0 | 2 |  | DOM |
-| `sp3Close` | 1255 | Espaces : catalogue et vignettes 3D | 45 | 0 | 3 |  | DOM |
-| `sprEngine` | 1263 | Espaces : catalogue et vignettes 3D | 586 | 0 | 1 |  | 3D+ |
-| `sprTex` | 1266 | Espaces : catalogue et vignettes 3D | 1023 | 2 | 2 |  | 3D+ |
-| `sprEar` | 1272 | Espaces : catalogue et vignettes 3D | 567 | 1 | 1 |  |  |
-| `sprMesh` | 1275 | Espaces : catalogue et vignettes 3D | 805 | 5 | 3 |  | 3D+ |
-| `sprPrism` | 1280 | Espaces : catalogue et vignettes 3D | 505 | 3 | 2 |  |  |
-| `sprBuild` | 1284 | Espaces : catalogue et vignettes 3D | 5492 | 3 | 1 |  | 3D+ |
-| `sprRender` | 1324 | Espaces : catalogue et vignettes 3D | 406 | 3 | 1 |  |  |
-| `sprPump` | 1326 | Espaces : catalogue et vignettes 3D | 308 | 0 | 2 |  |  |
-| `sprOne` | 1327 | Espaces : catalogue et vignettes 3D | 2232 | 2 | 1 |  | 3D+ 3D− |
-| `spPhoto` | 1342 | Espaces : catalogue et vignettes 3D | 701 | 3 | 2 |  | DOM |
-| `selChair` | 1352 | Meubles et cubes : sélection, déplacement | 105 | 1 | 20 |  |  |
-| `groundPt` | 1354 | Meubles et cubes : sélection, déplacement | 269 | 0 | 3 |  |  |
-| `moveChair` | 1355 | Meubles et cubes : sélection, déplacement | 873 | 0 | 3 | 1 |  |
-| `rot` | 1361 | Meubles et cubes : sélection, déplacement | 42 | 1 | 5 |  |  |
-| `buildBlocks` | 1368 | Meubles et cubes : sélection, déplacement | 740 | 0 | 11 |  | 3D+ 3D− |
-| `fillBlock` | 1374 | Meubles et cubes : sélection, déplacement | 217 | 0 | 2 |  |  |
-| `selBlock` | 1375 | Meubles et cubes : sélection, déplacement | 151 | 1 | 2 |  |  |
-| `fillCat` | 1380 | Catalogue, langue | 1026 | 0 | 2 |  | works DOM |
-| `tr` | 1414 | Catalogue, langue | 39 | 1 | 21 |  |  |
-| `applyLang` | 1415 | Catalogue, langue | 332 | 0 | 3 |  | DOM |
-| `solidHit` | 1417 | Visite : caméra, navigation, plan de situation, visite guidée | 338 | 2 | 1 |  |  |
-| `inRoom` | 1418 | Visite : caméra, navigation, plan de situation, visite guidée | 826 | 2 | 19 |  |  |
-| `toWork` | 1428 | Visite : caméra, navigation, plan de situation, visite guidée | 1501 | 2 | 8 |  |  |
-| `tour` | 1437 | Visite : caméra, navigation, plan de situation, visite guidée | 392 | 1 | 14 | 1 |  |
-| `fsT` | 1439 | Visite : caméra, navigation, plan de situation, visite guidée | 346 | 0 | 4 |  |  |
-| `fsAlt` | 1443 | Visite : caméra, navigation, plan de situation, visite guidée | 555 | 0 | 2 |  | DOM |
-| `showCard` | 1448 | Visite : caméra, navigation, plan de situation, visite guidée | 457 | 1 | 4 |  | DOM |
-| `fillVL` | 1452 | Visite : caméra, navigation, plan de situation, visite guidée | 383 | 0 | 2 |  | DOM |
-| `pickVisible` | 1454 | Visite : caméra, navigation, plan de situation, visite guidée | 322 | 0 | 1 |  |  |
-| `centerPoint` | 1476 | Visite : caméra, navigation, plan de situation, visite guidée | 322 | 0 | 4 |  |  |
-| `freeNear` | 1478 | Visite : caméra, navigation, plan de situation, visite guidée | 168 | 2 | 3 |  |  |
-| `jumpTo` | 1479 | Visite : caméra, navigation, plan de situation, visite guidée | 171 | 2 | 2 |  |  |
-| `updNav` | 1486 | Visite : caméra, navigation, plan de situation, visite guidée | 293 | 0 | 8 |  | DOM |
-| `stepW` | 1488 | Visite : caméra, navigation, plan de situation, visite guidée | 151 | 1 | 4 |  |  |
-| `faceSurface` | 1495 | Visite : caméra, navigation, plan de situation, visite guidée | 403 | 1 | 1 |  |  |
-| `ortho` | 1497 | Visite : caméra, navigation, plan de situation, visite guidée | 476 | 1 | 1 |  |  |
-| `mmMap` | 1501 | Visite : caméra, navigation, plan de situation, visite guidée | 289 | 0 | 3 |  |  |
-| `toW` | 1525 | Visite : caméra, navigation, plan de situation, visite guidée | 162 | 1 | 5 |  |  |
-| `IM` | 1538 | Textes et affiches, sélection en édition | 109 | 1 | 1 |  |  |
-| `buildTexts` | 1539 | Textes et affiches, sélection en édition | 3097 | 0 | 22 |  | 3D+ 3D− |
-| `fillText` | 1557 | Textes et affiches, sélection en édition | 350 | 0 | 8 |  |  |
-| `selText` | 1558 | Textes et affiches, sélection en édition | 85 | 1 | 5 |  |  |
-| `viewTarget` | 1560 | Textes et affiches, sélection en édition | 399 | 0 | 12 |  |  |
-| `newText` | 1563 | Textes et affiches, sélection en édition | 315 | 2 | 4 |  | texts |
-| `dupText` | 1564 | Textes et affiches, sélection en édition | 134 | 0 | 2 |  | texts |
-| `renderLines` | 1576 | Textes et affiches, sélection en édition | 24 | 0 | 2 | 1 |  |
-| `trMove` | 1577 | Textes et affiches, sélection en édition | 420 | 0 | 1 |  |  |
-| `cur` | 1586 | Textes et affiches, sélection en édition | 29 | 0 | 115 |  |  |
-| `place` | 1587 | Textes et affiches, sélection en édition | 154 | 1 | 8 |  |  |
-| `dragMove` | 1588 | Textes et affiches, sélection en édition | 1004 | 0 | 1 |  | DOM |
-| `syncPanel` | 1593 | Textes et affiches, sélection en édition | 988 | 0 | 32 | 2 | DOM |
-| `select` | 1595 | Textes et affiches, sélection en édition | 100 | 1 | 3 |  |  |
-| `del` | 1596 | Textes et affiches, sélection en édition | 105 | 0 | 5 |  | works |
-| `pasteTo` | 1602 | Textes et affiches, sélection en édition | 138 | 1 | 2 |  |  |
-| `UN` | 1610 | Textes et affiches, sélection en édition | 23 | 0 | 2 |  |  |
-| `uv` | 1610 | Textes et affiches, sélection en édition | 31 | 1 | 45 |  |  |
-| `arc` | 1623 | Ordre des tableaux, rail de spots | 105 | 4 | 12 |  |  |
-| `cur` | 1632 | Ordre des tableaux, rail de spots | 22 | 0 | 115 |  |  |
-| `up` | 1633 | Ordre des tableaux, rail de spots | 514 | 0 | 38 |  | S |
-| `rcGo` | 1639 | Ordre des tableaux, rail de spots | 306 | 0 | 2 |  | S |
-| `projectText` | 1648 | Enregistrement et ouverture | 184 | 0 | 8 |  |  |
-| `loadProject` | 1653 | Enregistrement et ouverture | 1143 | 1 | 12 | 4 | S works chairs blocks texts PX 3D− |
-| `pxN` | 1717 | Plan 2D (éditeur) | 71 | 1 | 8 |  |  |
-| `wallHolders` | 1718 | Plan 2D (éditeur) | 42 | 0 | 7 |  |  |
-| `baseK` | 1720 | Plan 2D (éditeur) | 84 | 3 | 2 |  |  |
-| `baseE` | 1720 | Plan 2D (éditeur) | 45 | 4 | 2 |  |  |
-| `gapPred` | 1721 | Plan 2D (éditeur) | 399 | 0 | 1 |  |  |
-| `doorBegin` | 1723 | Plan 2D (éditeur) | 299 | 0 | 3 |  |  |
-| `doorEnd` | 1725 | Plan 2D (éditeur) | 184 | 1 | 2 |  |  |
-| `doorMut` | 1726 | Plan 2D (éditeur) | 43 | 1 | 4 |  |  |
-| `pxState` | 1728 | Plan 2D (éditeur) | 210 | 0 | 2 |  |  |
-| `pxSnap` | 1728 | Plan 2D (éditeur) | 6 | 0 | 34 |  |  |
-| `rd2` | 1731 | Plan 2D (éditeur) | 24 | 1 | 52 |  |  |
-| `fmN` | 1731 | Plan 2D (éditeur) | 54 | 1 | 33 |  |  |
-| `W_` | 1732 | Plan 2D (éditeur) | 19 | 0 | 11 |  |  |
-| `H_` | 1732 | Plan 2D (éditeur) | 20 | 0 | 10 |  |  |
-| `sx` | 1733 | Plan 2D (éditeur) | 28 | 1 | 139 |  |  |
-| `sz` | 1733 | Plan 2D (éditeur) | 28 | 1 | 145 |  |  |
-| `wx` | 1733 | Plan 2D (éditeur) | 28 | 1 | 55 |  |  |
-| `wz` | 1733 | Plan 2D (éditeur) | 29 | 1 | 52 |  |  |
-| `pxSize` | 1734 | Plan 2D (éditeur) | 127 | 0 | 7 |  |  |
-| `shName` | 1736 | Plan 2D (éditeur) | 98 | 1 | 3 |  |  |
-| `shapeBase` | 1738 | Plan 2D (éditeur) | 968 | 1 | 1 |  |  |
-| `shapePoly` | 1747 | Plan 2D (éditeur) | 43 | 1 | 50 |  |  |
-| `bboxOf` | 1748 | Plan 2D (éditeur) | 153 | 1 | 6 |  |  |
-| `setPts` | 1749 | Plan 2D (éditeur) | 185 | 2 | 11 |  |  |
-| `toPoly` | 1750 | Plan 2D (éditeur) | 52 | 1 | 7 |  |  |
-| `newPoly` | 1751 | Plan 2D (éditeur) | 73 | 1 | 9 |  |  |
-| `snapV` | 1753 | Plan 2D (éditeur) | 231 | 2 | 10 |  |  |
-| `snapMove` | 1755 | Plan 2D (éditeur) | 412 | 3 | 1 |  |  |
-| `selBox` | 1758 | Plan 2D (éditeur) | 181 | 0 | 1 |  |  |
-| `pxHandles` | 1759 | Plan 2D (éditeur) | 226 | 1 | 5 |  |  |
-| `inPoly` | 1761 | Plan 2D (éditeur) | 24 | 3 | 2 |  |  |
-| `segDist` | 1762 | Plan 2D (éditeur) | 168 | 4 | 4 |  |  |
-| `pxHit` | 1763 | Plan 2D (éditeur) | 307 | 2 | 3 |  |  |
-| `edgeHit` | 1764 | Plan 2D (éditeur) | 374 | 3 | 4 |  |  |
-| `vtxHit` | 1766 | Plan 2D (éditeur) | 176 | 2 | 5 |  |  |
-| `guideHit` | 1767 | Plan 2D (éditeur) | 149 | 2 | 2 |  |  |
-| `pxCapOrig` | 1769 | Plan 2D (éditeur) | 295 | 0 | 1 |  | S |
-| `lyImg` | 1771 | Plan 2D (éditeur) | 202 | 0 | 1 |  | PX |
-| `pathP` | 1773 | Plan 2D (éditeur) | 116 | 2 | 6 |  |  |
-| `rulerSteps` | 1775 | Plan 2D (éditeur) | 126 | 0 | 1 |  |  |
-| `pxRulers` | 1776 | Plan 2D (éditeur) | 1303 | 3 | 1 |  |  |
-| `slotsNow` | 1785 | Plan 2D (éditeur) | 41 | 0 | 15 |  |  |
-| `skm` | 1785 | Plan 2D (éditeur) | 70 | 2 | 18 |  |  |
-| `slotMatches` | 1786 | Plan 2D (éditeur) | 108 | 1 | 11 |  |  |
-| `slotPts` | 1787 | Plan 2D (éditeur) | 247 | 2 | 5 |  |  |
-| `pxSlots` | 1788 | Plan 2D (éditeur) | 2107 | 1 | 1 |  |  |
-| `slotHit` | 1800 | Plan 2D (éditeur) | 465 | 2 | 3 |  |  |
-| `wallAt` | 1802 | Plan 2D (éditeur) | 332 | 3 | 3 |  |  |
-| `slotSpread` | 1806 | Plan 2D (éditeur) | 2299 | 0 | 2 |  |  |
-| `slotCommit` | 1824 | Plan 2D (éditeur) | 354 | 0 | 9 |  | S |
-| `slotAdd` | 1825 | Plan 2D (éditeur) | 226 | 3 | 1 |  | PX |
-| `slotDel` | 1826 | Plan 2D (éditeur) | 200 | 1 | 2 |  | S PX |
-| `slotStart` | 1827 | Plan 2D (éditeur) | 294 | 1 | 2 |  | S PX |
-| `slotG` | 1828 | Plan 2D (éditeur) | 48 | 0 | 5 |  |  |
-| `slotRows` | 1829 | Plan 2D (éditeur) | 199 | 2 | 1 |  |  |
-| `slotApplyWall` | 1830 | Plan 2D (éditeur) | 436 | 2 | 1 |  | S |
-| `slotApply` | 1833 | Plan 2D (éditeur) | 368 | 1 | 2 |  | S PX |
-| `slotReorg` | 1834 | Plan 2D (éditeur) | 431 | 0 | 1 |  | S PX |
-| `slotSpaceSel` | 1836 | Plan 2D (éditeur) | 738 | 0 | 1 |  | PX |
-| `lumOf` | 1840 | Plan 2D (éditeur) | 156 | 1 | 1 |  |  |
-| `doorSeg` | 1841 | Plan 2D (éditeur) | 509 | 1 | 5 |  |  |
-| `pxDoorDraw` | 1844 | Plan 2D (éditeur) | 832 | 2 | 1 |  |  |
-| `pxOrigDraw` | 1848 | Plan 2D (éditeur) | 840 | 1 | 1 |  |  |
-| `pxDraw` | 1854 | Plan 2D (éditeur) | 3982 | 0 | 113 | 8 |  |
-| `pxRedraw` | 1879 | Plan 2D (éditeur) | 73 | 0 | 21 |  |  |
-| `thumb` | 1884 | Plan 2D (éditeur) | 313 | 1 | 6 |  |  |
-| `pxLayers` | 1885 | Plan 2D (éditeur) | 1659 | 0 | 1 |  | DOM |
-| `lyFill` | 1894 | Plan 2D (éditeur) | 362 | 0 | 6 |  | DOM |
-| `polyArea` | 1896 | Plan 2D (éditeur) | 23 | 1 | 4 |  |  |
-| `hexOk` | 1898 | Plan 2D (éditeur) | 183 | 1 | 11 |  |  |
-| `toRGB` | 1899 | Plan 2D (éditeur) | 70 | 1 | 1 |  |  |
-| `fromRGB` | 1899 | Plan 2D (éditeur) | 110 | 3 | 1 |  |  |
-| `pxSetColor` | 1900 | Plan 2D (éditeur) | 245 | 1 | 6 |  |  |
-| `colFill` | 1901 | Plan 2D (éditeur) | 450 | 0 | 3 |  | DOM |
-| `ordFill` | 1905 | Plan 2D (éditeur) | 1091 | 1 | 2 |  | DOM |
-| `ordMove` | 1908 | Plan 2D (éditeur) | 258 | 3 | 3 |  | S works |
-| `ordAfter` | 1909 | Plan 2D (éditeur) | 168 | 0 | 4 |  |  |
-| `pxFill` | 1910 | Plan 2D (éditeur) | 1265 | 0 | 70 | 3 | DOM |
-| `doorFill` | 1922 | Plan 2D (éditeur) | 567 | 0 | 1 |  | DOM |
-| `slFill` | 1925 | Plan 2D (éditeur) | 788 | 0 | 1 |  | DOM |
-| `pxMsg` | 1935 | Plan 2D (éditeur) | 157 | 2 | 51 |  | DOM |
-| `pxStatus` | 1936 | Plan 2D (éditeur) | 311 | 0 | 8 |  | DOM |
-| `pxCursor` | 1937 | Plan 2D (éditeur) | 216 | 0 | 7 |  |  |
-| `setTool` | 1938 | Plan 2D (éditeur) | 70 | 1 | 18 | 3 | PX |
-| `pdPt` | 1951 | Plan 2D (éditeur) | 280 | 3 | 3 |  |  |
-| `pdFinish` | 1952 | Plan 2D (éditeur) | 658 | 0 | 3 |  | S PX |
-| `selBB` | 1978 | Plan 2D (éditeur) | 81 | 0 | 3 |  |  |
-| `end` | 1992 | Plan 2D (éditeur) | 232 | 0 | 12 |  |  |
-| `colors3D` | 2000 | Plan 2D (éditeur) | 162 | 0 | 1 |  |  |
-| `pxApply` | 2001 | Plan 2D (éditeur) | 1220 | 0 | 35 | 1 | S |
-| `slotAdopt` | 2011 | Plan 2D (éditeur) | 921 | 0 | 2 |  | S |
-| `pxRemove` | 2015 | Plan 2D (éditeur) | 405 | 1 | 3 |  | S |
-| `orLk` | 2018 | Plan 2D (éditeur) | 185 | 1 | 17 |  |  |
-| `shLk` | 2019 | Plan 2D (éditeur) | 96 | 0 | 7 |  |  |
-| `orMsg` | 2020 | Plan 2D (éditeur) | 296 | 0 | 14 |  |  |
-| `pxDelete` | 2021 | Plan 2D (éditeur) | 264 | 0 | 3 |  | PX |
-| `pxCreate` | 2022 | Plan 2D (éditeur) | 133 | 5 | 2 |  | PX |
-| `remapEdges` | 2025 | Plan 2D (éditeur) | 242 | 3 | 2 |  |  |
-| `baseRemap` | 2027 | Plan 2D (éditeur) | 351 | 2 | 4 |  |  |
-| `addVertex` | 2030 | Plan 2D (éditeur) | 227 | 1 | 1 |  | PX |
-| `delVertex` | 2031 | Plan 2D (éditeur) | 299 | 2 | 1 |  |  |
-| `pxPath` | 2034 | Plan 2D (éditeur) | 1040 | 1 | 1 |  | PX |
-| `pxAlign` | 2040 | Plan 2D (éditeur) | 1265 | 1 | 1 |  |  |
-| `pxRot` | 2047 | Plan 2D (éditeur) | 258 | 1 | 4 | 1 |  |
-| `pxFlip` | 2048 | Plan 2D (éditeur) | 521 | 1 | 2 |  |  |
-| `pxRep` | 2051 | Plan 2D (éditeur) | 492 | 3 | 2 |  | PX |
-| `pxDup` | 2054 | Plan 2D (éditeur) | 33 | 0 | 4 |  |  |
-| `pxFit` | 2055 | Plan 2D (éditeur) | 463 | 0 | 8 |  | PX |
-| `zoomAt` | 2058 | Plan 2D (éditeur) | 171 | 3 | 7 |  |  |
-| `doorFromPoint2` | 2061 | Plan 2D (éditeur) | 368 | 2 | 1 |  |  |
-| `doorClamp` | 2062 | Plan 2D (éditeur) | 142 | 0 | 6 |  |  |
-| `doorFromPoint` | 2063 | Plan 2D (éditeur) | 472 | 2 | 1 |  | S |
-| `pxMarquee` | 2065 | Plan 2D (éditeur) | 802 | 2 | 3 | 1 | PX |
-| `lyLoad` | 2205 | Plan 2D (éditeur) | 198 | 1 | 1 |  | S PX |
-| `pxRestore` | 2212 | Plan 2D (éditeur) | 980 | 1 | 1 |  | S chairs PX |
-| `pxEnter` | 2226 | Plan 2D (éditeur) | 347 | 0 | 1 |  | S PX |
-| `fmt` | 2261 | Vidéos | 80 | 1 | 4 |  |  |
-| `vidApply` | 2262 | Vidéos | 369 | 2 | 1 |  | S 3D+ 3D− |
-| `vidOf` | 2265 | Vidéos | 40 | 0 | 2 |  |  |
-| `addVideos` | 2266 | Vidéos | 1383 | 2 | 2 |  | works |
-| `vpTick` | 2280 | Vidéos | 1668 | 0 | 1 |  | DOM |
-| `vidK` | 2293 | Vidéos | 17 | 0 | 2 |  |  |
-| `vidV` | 2293 | Vidéos | 55 | 0 | 3 |  |  |
-| `vidFrame` | 2294 | Vidéos | 145 | 1 | 1 |  |  |
-| `devAuto` | 2304 | Appareils, gestes tactiles, boucle de rendu | 213 | 0 | 1 |  |  |
-| `setDev` | 2306 | Appareils, gestes tactiles, boucle de rendu | 142 | 1 | 3 |  | DOM |
-| `clampF` | 2308 | Appareils, gestes tactiles, boucle de rendu | 32 | 1 | 2 |  |  |
-| `dist` | 2309 | Appareils, gestes tactiles, boucle de rendu | 89 | 0 | 5 |  |  |
-| `up` | 2314 | Appareils, gestes tactiles, boucle de rendu | 203 | 1 | 38 |  |  |
-| `dblTap` | 2322 | Appareils, gestes tactiles, boucle de rendu | 353 | 1 | 1 |  |  |
-| `exNow` | 2329 | Appareils, gestes tactiles, boucle de rendu | 752 | 0 | 3 |  |  |
-| `bump` | 2369 | Appareils, gestes tactiles, boucle de rendu | 44 | 1 | 3 |  |  |
-| `tbF` | 2422 | Interface d’édition (onglets), table | 32 | 0 | 3 |  |  |
-| `tbLoad` | 2423 | Interface d’édition (onglets), table | 402 | 0 | 1 |  | DOM |
-| `tbApply` | 2425 | Interface d’édition (onglets), table | 80 | 1 | 5 |  |  |
-| `askName` | 2437 | Enregistrer sous | 1136 | 2 | 1 |  | DOM |
-| `cleanName` | 2442 | Enregistrer sous | 103 | 1 | 3 |  |  |
-| `inViewer` | 2444 | Enregistrer sous | 60 | 0 | 4 |  |  |
-| `dlNS` | 2445 | Enregistrer sous | 117 | 0 | 2 |  |  |
-| `dlSave` | 2446 | Enregistrer sous | 579 | 2 | 2 |  |  |
-| `saveAs` | 2449 | Enregistrer sous | 1039 | 3 | 7 | 1 |  |
-| `efF` | 2456 | Fauteuil tapissé | 32 | 0 | 4 |  |  |
-| `efLoad` | 2457 | Fauteuil tapissé | 169 | 0 | 1 |  |  |
-| `efApply` | 2458 | Fauteuil tapissé | 80 | 1 | 4 |  |  |
-| `efImg` | 2463 | Fauteuil tapissé | 150 | 3 | 2 |  |  |
-| `crc32` | 2469 | Publier (ZIP, code d’intégration) | 265 | 1 | 3 |  |  |
-| `makeZip` | 2470 | Publier (ZIP, code d’intégration) | 1294 | 1 | 1 |  |  |
-| `wpCode` | 2476 | Publier (ZIP, code d’intégration) | 1096 | 3 | 2 |  |  |
-| `joCode` | 2486 | Publier (ZIP, code d’intégration) | 1062 | 3 | 2 |  |  |
-| `optImgs` | 2491 | Publier (ZIP, code d’intégration) | 1289 | 3 | 1 |  |  |
-| `splitImgs` | 2502 | Publier (ZIP, code d’intégration) | 679 | 1 | 1 |  |  |
-| `rzRand` | 2563 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 93 | 1 | 13 |  |  |
-| `rzN` | 2564 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 60 | 5 | 36 |  |  |
-| `rzClamp` | 2565 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 20 | 1 | 27 |  |  |
-| `add` | 2607 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 196 | 3 | 104 |  | DOM |
-| `rzFloorGloss` | 2612 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 73 | 0 | 1 |  |  |
-| `rzFloor` | 2613 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 916 | 0 | 6 |  | 3D+ 3D− |
-| `DEVQ` | 2620 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 110 | 0 | 4 |  |  |
-| `rzPipe` | 2623 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1353 | 0 | 8 | 2 | 3D+ 3D− |
-| `rzEnv` | 2636 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 797 | 0 | 4 |  | 3D+ |
-| `rzCove` | 2641 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1699 | 0 | 6 | 1 | 3D+ |
-| `rzWeave` | 2655 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 334 | 0 | 1 |  |  |
-| `rzCanvases` | 2658 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 447 | 0 | 6 | 1 | 3D− |
-| `rzMat` | 2661 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 27 | 2 | 66 |  |  |
-| `rzP` | 2662 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 165 | 4 | 77 |  | 3D+ |
-| `rzLeatherN` | 2663 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 114 | 0 | 2 |  |  |
-| `RZD` | 2672 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 185 | 1 | 18 | 6 |  |
-| `rzFrame` | 2673 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 107 | 1 | 5 |  |  |
-| `rzTube` | 2674 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 413 | 6 | 6 |  | 3D+ |
-| `rzMesh` | 2676 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 275 | 6 | 3 |  | 3D+ |
-| `rzCushion` | 2678 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1644 | 8 | 1 |  |  |
-| `rzLeather` | 2687 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 294 | 1 | 1 |  |  |
-| `rzBench` | 2688 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 691 | 2 | 1 |  | 3D+ |
-| `rzMono` | 2694 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 807 | 2 | 1 |  | 3D+ |
-| `rzPlinth` | 2698 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 2288 | 2 | 2 |  | 3D+ |
-| `rzLeafTex` | 2706 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 953 | 1 | 1 |  | 3D+ |
-| `rzTree` | 2710 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 2464 | 2 | 2 |  | 3D+ |
-| `rzPosts` | 2722 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1071 | 2 | 1 |  | 3D+ |
-| `rzDesk` | 2727 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1180 | 2 | 1 |  | 3D+ |
-| `rzVitrine` | 2733 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 725 | 2 | 1 |  | 3D+ |
-| `rzCenter` | 2747 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 247 | 0 | 4 |  |  |
-| `rzFree` | 2748 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 237 | 3 | 9 |  |  |
-| `rzAmb` | 2749 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1367 | 1 | 1 |  | S chairs |
-| `rzEnvRefresh` | 2758 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 61 | 0 | 1 |  |  |
-| `rzUI` | 2761 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 394 | 0 | 2 |  |  |
-| `rzSet` | 2764 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 71 | 0 | 4 |  |  |
-| `cv` | 2781 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 89 | 0 | 127 |  | S |
-| `rb` | 2784 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 175 | 0 | 28 |  | 3D+ |
-| `rb` | 2784 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 175 | 0 | 28 |  | 3D+ |
-| `rb` | 2784 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 175 | 0 | 28 |  | 3D+ |
-| `rzSel` | 2787 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 580 | 0 | 18 | 7 | DOM |
-| `bkGrain` | 2802 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 968 | 0 | 1 |  |  |
-| `bkFine` | 2810 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 127 | 0 | 3 |  |  |
-| `bkMat` | 2811 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 836 | 2 | 1 |  | 3D+ |
-| `bkFrame` | 2819 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 229 | 1 | 1 |  |  |
-| `bkOak` | 2820 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 107 | 0 | 1 |  |  |
-| `bkRBox` | 2822 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1848 | 9 | 1 |  | 3D+ |
-| `bkHex` | 2836 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 67 | 1 | 2 |  |  |
-| `bkThread` | 2837 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 310 | 1 | 1 |  | 3D+ |
-| `rzBenchK` | 2838 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 1597 | 2 | 1 |  | 3D+ |
-| `K` | 2858 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 33 | 0 | 57 |  |  |
-| `num` | 2858 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 100 | 4 | 14 |  |  |
-| `bkSel` | 2866 | Rendu photoréaliste, mobilier haut de gamme (rz*, bk*) | 459 | 0 | 2 |  | DOM |
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `rtClean` | editeur-texte.js:2 | 1462 |  |
+| `rtText` | editeur-texte.js:10 | 267 |  |
+| `aboutHTML` | editeur-texte.js:11 | 79 |  |
 
-### real5.js
+### mobilier — Meubles, plantes, cubes, formes 3D importées, matières par partie
 
-| Fonction | Ligne | Zone | Taille | Param. | Réf. | Redéf. | Effets |
-|---|---|---|---|---|---|---|---|
-| `ctConv` | 13 | v146 : toits détaillés des espaces du catalogue (plafond à p | 151 | 0 | 2 |  |  |
-| `ctMesh` | 14 | v146 : toits détaillés des espaces du catalogue (plafond à p | 986 | 4 | 6 |  | 3D+ |
-| `ctArea` | 20 | v146 : toits détaillés des espaces du catalogue (plafond à p | 106 | 1 | 6 |  |  |
-| `ctOff` | 21 | v146 : toits détaillés des espaces du catalogue (plafond à p | 339 | 2 | 1 |  |  |
-| `ctSlab` | 24 | v146 : toits détaillés des espaces du catalogue (plafond à p | 879 | 6 | 1 |  |  |
-| `ctBeam` | 29 | v146 : toits détaillés des espaces du catalogue (plafond à p | 329 | 6 | 11 |  | 3D+ |
-| `ctMat` | 30 | v146 : toits détaillés des espaces du catalogue (plafond à p | 69 | 2 | 14 |  |  |
-| `ctPlaster` | 31 | v146 : toits détaillés des espaces du catalogue (plafond à p | 366 | 0 | 1 |  | 3D+ |
-| `ctBlack` | 32 | v146 : toits détaillés des espaces du catalogue (plafond à p | 110 | 0 | 2 |  |  |
-| `ctGlowM` | 33 | v146 : toits détaillés des espaces du catalogue (plafond à p | 296 | 0 | 1 |  | 3D+ |
-| `ctSkies` | 35 | v146 : toits détaillés des espaces du catalogue (plafond à p | 1093 | 3 | 1 |  |  |
-| `ctSpot` | 42 | v146 : toits détaillés des espaces du catalogue (plafond à p | 1472 | 6 | 1 |  | 3D+ |
-| `ctLens` | 51 | v146 : toits détaillés des espaces du catalogue (plafond à p | 148 | 0 | 2 |  | 3D+ |
-| `ctSpotBlack` | 52 | v146 : toits détaillés des espaces du catalogue (plafond à p | 163 | 0 | 2 |  |  |
-| `ctScallopM` | 54 | v146 : toits détaillés des espaces du catalogue (plafond à p | 920 | 0 | 1 |  | 3D+ |
-| `ctHaloM` | 58 | v146 : toits détaillés des espaces du catalogue (plafond à p | 708 | 0 | 1 |  | 3D+ |
-| `ctLights` | 60 | v146 : toits détaillés des espaces du catalogue (plafond à p | 3094 | 6 | 2 |  | 3D+ |
-| `ctRails` | 78 | v146 : toits détaillés des espaces du catalogue (plafond à p | 2130 | 4 | 1 |  | 3D+ |
-| `ctLantern` | 91 | v146 : toits détaillés des espaces du catalogue (plafond à p | 2118 | 3 | 1 |  | 3D+ |
-| `ctPlafond` | 101 | v146 : toits détaillés des espaces du catalogue (plafond à p | 2493 | 2 | 1 |  | 3D+ |
-| `ctHalle` | 115 | v146 : toits détaillés des espaces du catalogue (plafond à p | 6893 | 2 | 1 |  | 3D+ |
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `bkGrain` | banc.js:6 | 968 |  |
+| `bkFine` | banc.js:14 | 127 |  |
+| `bkMat` | banc.js:15 | 836 |  |
+| `bkFrame` | banc.js:23 | 229 |  |
+| `bkOak` | banc.js:24 | 113 |  |
+| `bkRBox` | banc.js:26 | 1848 |  |
+| `bkHex` | banc.js:40 | 67 |  |
+| `bkThread` | banc.js:41 | 310 |  |
+| `rzBenchK` | banc.js:42 | 1673 |  |
+| `bkSel` | banc.js:66 | 459 |  |
+| `rbox` | canapes.js:2 | 1128 |  |
+| `sfMat` | canapes.js:7 | 1014 |  |
+| `rzSofa` | canapes.js:12 | 2225 |  |
+| `rzShadows` | chaises-bois.js:12 | 210 |  |
+| `plate` | chaises-tables.js:1 | 711 |  |
+| `tube` | chaises-tables.js:5 | 468 |  |
+| `placeChair` | chaises-tables.js:8 | 65 | plan2d |
+| `faTint` | chaises-tables.js:23 | 173 | salle |
+| `pillow` | chaises-tables.js:25 | 1643 |  |
+| `fabCv` | chaises-tables.js:36 | 1263 |  |
+| `tex` | chaises-tables.js:43 | 78 | rendu |
+| `neutCv` | chaises-tables.js:46 | 585 |  |
+| `neutUrl` | chaises-tables.js:48 | 410 |  |
+| `REPET` | chaises-tables.js:51 | 43 |  |
+| `fmMat` | chaises-tables.js:53 | 1419 |  |
+| `wtube` | chaises-tables.js:62 | 561 |  |
+| `wball` | chaises-tables.js:64 | 175 |  |
+| `FD` | chaises-tables.js:65 | 153 |  |
+| `fauteuil` | chaises-tables.js:66 | 1499 |  |
+| `tbMat` | chaises-tables.js:78 | 498 |  |
+| `table` | chaises-tables.js:82 | 1083 |  |
+| `buildChairs` | chaises-tables.js:89 | 51 | plan2d, rendu, salle, toit |
+| `meubles` | chaises-tables.js:90 | 1634 |  |
+| `etatMeuble` | chaises-tables.js:99 | 41 |  |
+| `noterPoses` | chaises-tables.js:99 | 78 | toit |
+| `meublesNouvelleSalle` | chaises-tables.js:100 | 349 | salle |
+| `rayonAuSol` | chaises-tables.js:103 | 173 |  |
+| `ramenerDansLaSalle` | chaises-tables.js:104 | 860 | salle |
+| `defChairs` | chaises-tables.js:110 | 343 |  |
+| `fillUI` | chaises-tables.js:112 | 522 | plan2d, projet, salle |
+| `softCv` | depart.js:8 | 187 |  |
+| `shMat` | depart.js:9 | 370 | salle |
+| `sunList` | depart.js:12 | 329 | oeuvres, toit |
+| `selChair` | deplacer.js:1 | 105 | commun, rendu |
+| `groundPt` | deplacer.js:3 | 269 | commun |
+| `moveChair` | deplacer.js:5 | 949 | commun |
+| `glisserMeuble` | deplacer.js:11 | 417 |  |
+| `rot` | deplacer.js:14 | 46 |  |
+| `uvMetres` | deplacer.js:22 | 351 |  |
+| `buildBlocks` | deplacer.js:24 | 47 | plan2d, salle, toit |
+| `cubes` | deplacer.js:25 | 926 |  |
+| `fillBlock` | deplacer.js:32 | 301 |  |
+| `selBlock` | deplacer.js:33 | 151 | commun |
+| `efF` | fauteuil.js:2 | 36 |  |
+| `efLoad` | fauteuil.js:3 | 191 |  |
+| `efApply` | fauteuil.js:4 | 80 |  |
+| `efImg` | fauteuil.js:10 | 150 |  |
+| `lounge` | fauteuils-chaises-v188.js:22 | 1090 |  |
+| `shellChair` | fauteuils-chaises-v188.js:30 | 2723 |  |
+| `canteen` | fauteuils-chaises-v188.js:50 | 513 |  |
+| `woodTable` | fauteuils-chaises-v188.js:54 | 501 |  |
+| `m3Loaders` | formes-importees.js:4 | 791 |  |
+| `m3B64` | formes-importees.js:7 | 141 |  |
+| `m3Parse` | formes-importees.js:8 | 3697 |  |
+| `m3Load` | formes-importees.js:22 | 1134 |  |
+| `m3Mat` | formes-importees.js:29 | 469 |  |
+| `plModele` | formes-importees.js:32 | 1689 |  |
+| `m3Import` | formes-importees.js:40 | 2005 |  |
+| `m3Parse3ds` | formes-importees.js:54 | 2558 |  |
+| `plForme` | formes-importees.js:72 | 777 |  |
+| `rzMat` | objets.js:2 | 123 |  |
+| `rzP` | objets.js:3 | 169 |  |
+| `rzLeatherN` | objets.js:4 | 114 |  |
+| `rzL` | objets.js:14 | 31 |  |
+| `RZD` | objets.js:16 | 58 | plan2d, visite |
+| `rzFrame` | objets.js:17 | 115 |  |
+| `rzTube` | objets.js:18 | 413 |  |
+| `rzMesh` | objets.js:20 | 275 |  |
+| `rzCushion` | objets.js:22 | 1644 |  |
+| `rzLeather` | objets.js:31 | 294 |  |
+| `rzBench` | objets.js:32 | 691 |  |
+| `rzMono` | objets.js:38 | 834 |  |
+| `rzPlinth` | objets.js:42 | 2288 |  |
+| `rzLeafTex` | objets.js:50 | 953 |  |
+| `rzTree` | objets.js:54 | 2464 |  |
+| `rzPosts` | objets.js:66 | 1071 |  |
+| `rzDesk` | objets.js:71 | 1180 |  |
+| `rzVitrine` | objets.js:77 | 725 |  |
+| `pgAcc` | plantes-detaillees.js:4 | 41 |  |
+| `pgMesh` | plantes-detaillees.js:5 | 300 |  |
+| `pgBlade` | plantes-detaillees.js:7 | 587 |  |
+| `pgTube` | plantes-detaillees.js:12 | 987 |  |
+| `pgLathe` | plantes-detaillees.js:19 | 499 |  |
+| `pgM` | plantes-detaillees.js:22 | 136 |  |
+| `pgLeafTex` | plantes-detaillees.js:24 | 3186 | page |
+| `pgStemM` | plantes-detaillees.js:39 | 267 |  |
+| `pgPlant` | plantes-detaillees.js:49 | 7355 |  |
+| `pgPotM` | plantes-detaillees.js:84 | 2081 |  |
+| `pgPot` | plantes-detaillees.js:98 | 4523 |  |
+| `rzPlant` | plantes-detaillees.js:119 | 680 |  |
+| `pgTreeLeafMesh` | plantes.js:4 | 1110 |  |
+| `pgTree` | plantes.js:9 | 3708 |  |
+| `pgArbre` | plantes.js:28 | 201 |  |
+| `tbF` | table.js:2 | 36 |  |
+| `tbLoad` | table.js:3 | 544 |  |
+| `tbApply` | table.js:5 | 80 |  |
 
-### real6.js
+### oeuvres — Tableaux, piles, emplacements, vidéos, textes, fiches
 
-| Fonction | Ligne | Zone | Taille | Param. | Réf. | Redéf. | Effets |
-|---|---|---|---|---|---|---|---|
-| `pgAcc` | 4 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 41 | 0 | 27 |  |  |
-| `pgMesh` | 5 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 300 | 4 | 12 |  | 3D+ |
-| `pgBlade` | 7 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 587 | 6 | 4 |  |  |
-| `pgTube` | 12 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 987 | 6 | 20 |  |  |
-| `pgLathe` | 19 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 499 | 5 | 9 |  |  |
-| `pgM` | 22 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 132 | 5 | 3 |  |  |
-| `pgLeafTex` | 24 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 3186 | 1 | 3 |  | 3D+ |
-| `pgStemM` | 39 | v146 : plantes d'intérieur détaillées (6 espèces), taille ré | 259 | 1 | 2 |  |  |
-| `pgPlant` | 49 | --- espèces | 7355 | 5 | 1 |  | 3D+ |
-| `pgPotM` | 84 | --- 10 pots design | 2074 | 1 | 4 |  |  |
-| `pgPot` | 98 | --- 10 pots design | 4523 | 4 | 3 |  | 3D+ |
-| `rzPlant` | 118 | --- 10 pots design | 626 | 2 | 4 | 1 | S 3D+ 3D− |
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `SL` | emplacements.js:1 | 908 | plan2d, projet, salle, toit, visite |
+| `slotMatch` | emplacements.js:6 | 149 | plan2d, projet, salle, visite |
+| `xmat` | emplacements.js:7 | 96 | commun, plan2d |
+| `ON` | emplacements.js:9 | 45 | plan2d, visite |
+| `autoOrder` | emplacements.js:10 | 468 |  |
+| `winR` | emplacements.js:16 | 136 |  |
+| `surMemeMur` | emplacements.js:18 | 120 |  |
+| `winHit` | emplacements.js:19 | 198 |  |
+| `hx` | emplacements.js:20 | 108 | interface, mobilier, plan2d, projet, rendu, salle, toit |
+| `hits` | emplacements.js:21 | 215 | plan2d, projet, salle, visite |
+| `freeA` | emplacements.js:22 | 439 | plan2d, projet, salle |
+| `voisinsEcartes` | emplacements.js:26 | 690 |  |
+| `taille` | emplacements.js:34 | 66 |  |
+| `ajusterTaille` | emplacements.js:36 | 1483 |  |
+| `freeSpot` | emplacements.js:49 | 559 | salle |
+| `placeFree` | emplacements.js:52 | 438 | plan2d, projet, salle, visite |
+| `dxBind` | emplacements.js:55 | 240 | salle |
+| `dxDrop` | emplacements.js:56 | 292 | commun, salle |
+| `iconMat` | emplacements.js:58 | 586 |  |
+| `crossAct` | emplacements.js:60 | 293 | commun |
+| `crossMatN` | emplacements.js:63 | 653 |  |
+| `numMatN` | emplacements.js:67 | 545 |  |
+| `lblY` | emplacements.js:72 | 127 |  |
+| `placeLbl` | emplacements.js:73 | 476 |  |
+| `buildCrosses` | emplacements.js:76 | 1265 | visite |
+| `cur` | fiche.js:1 | 33 | mobilier, plan2d, salle, toit, visite |
+| `place` | fiche.js:2 | 191 |  |
+| `dragMove` | fiche.js:3 | 1229 | commun |
+| `syncPanel` | fiche.js:9 | 49 | commun, mobilier, plan2d, projet, salle, toit, visite |
+| `panneau` | fiche.js:10 | 986 |  |
+| `select` | fiche.js:12 | 100 | commun, visite |
+| `oterOeuvre` | fiche.js:13 | 100 | visite |
+| `del` | fiche.js:14 | 48 | projet |
+| `finTaille` | fiche.js:19 | 225 |  |
+| `retailler` | fiche.js:22 | 69 |  |
+| `pasteTo` | fiche.js:25 | 166 |  |
+| `UN` | fiche.js:33 | 26 |  |
+| `uv` | fiche.js:33 | 34 | mobilier, salle, toit |
+| `SKH` | oeuvres.js:8 | 56 | mobilier, salle, toit |
+| `applyPlinth` | oeuvres.js:9 | 789 | salle |
+| `rich` | oeuvres.js:16 | 91 | visite |
+| `updTitle` | oeuvres.js:17 | 44 | interface, mobilier, visite |
+| `titre` | oeuvres.js:18 | 190 |  |
+| `mkTex` | oeuvres.js:19 | 137 |  |
+| `side` | oeuvres.js:20 | 399 | mobilier, plan2d, salle, toit |
+| `buildWorks` | oeuvres.js:25 | 52 | commun, plan2d, projet, salle, toit, visite |
+| `accrocher` | oeuvres.js:26 | 4541 |  |
+| `updLights` | oeuvres.js:58 | 696 |  |
+| `Bloc` | piles.js:6 | 1072 | plan2d |
+| `blocs` | piles.js:27 | 355 | plan2d, salle |
+| `bloc` | piles.js:31 | 147 | plan2d |
+| `verifierPiles` | piles.js:33 | 276 | projet |
+| `tenirPiles` | piles.js:38 | 625 |  |
+| `oterReperes` | piles.js:44 | 236 | plan2d |
+| `metres` | piles.js:45 | 66 |  |
+| `changerPile` | piles.js:47 | 1172 |  |
+| `empiler` | piles.js:60 | 518 |  |
+| `echanger` | piles.js:66 | 139 |  |
+| `sortirDePile` | piles.js:68 | 399 |  |
+| `dessin` | superposer.js:7 | 1157 |  |
+| `remplir` | superposer.js:15 | 1464 | projet |
+| `IM` | textes.js:4 | 109 |  |
+| `buildTexts` | textes.js:5 | 3136 | commun, interface, plan2d, salle, toit |
+| `fillText` | textes.js:23 | 350 | commun, interface |
+| `selText` | textes.js:24 | 85 | commun, interface |
+| `viewTarget` | textes.js:26 | 399 | mobilier, rendu, salle |
+| `newText` | textes.js:29 | 315 |  |
+| `dupText` | textes.js:30 | 207 |  |
+| `renderLines` | textes.js:44 | 24 | interface |
+| `trMove` | textes.js:45 | 420 | commun |
+| `fmt` | videos.js:2 | 84 | mobilier |
+| `vidApply` | videos.js:3 | 369 |  |
+| `vidOf` | videos.js:6 | 46 |  |
+| `addVideos` | videos.js:7 | 1383 |  |
+| `vpTick` | videos.js:21 | 1668 |  |
+| `vidK` | videos.js:34 | 22 |  |
+| `vidV` | videos.js:34 | 60 |  |
+| `vidFrame` | videos.js:35 | 145 |  |
 
-### real8.js
+### page — Page HTML et styles, démarrage
 
-| Fonction | Ligne | Zone | Taille | Param. | Réf. | Redéf. | Effets |
-|---|---|---|---|---|---|---|---|
-| `pgTreeLeafMesh` | 4 | 1. Olivier et ficus : tronc, charpentières, rameaux, feuille | 1110 | 3 | 1 |  | 3D+ |
-| `pgTree` | 9 | 1. Olivier et ficus : tronc, charpentières, rameaux, feuille | 3708 | 5 | 1 |  |  |
-| `OFF` | 34 | 2. Chaises : contreplaqué de chêne naturel (veinage marqué,  | 129 | 1 | 5 |  |  |
-| `ringM` | 36 | 2. Chaises : contreplaqué de chêne naturel (veinage marqué,  | 163 | 0 | 1 |  | 3D+ |
-| `rzShadows` | 41 | 3. Ombres portées plus marquées en mode photo (le « soleil » | 256 | 0 | 2 |  |  |
-| `rbox` | 44 | 4. Canapé (cuir, tissu ou velours ; pieds ; longueur ; coule | 1139 | 7 | 32 |  |  |
-| `sfMat` | 49 | 4. Canapé (cuir, tissu ou velours ; pieds ; longueur ; coule | 1014 | 1 | 7 |  |  |
-| `rzSofa` | 54 | 4. Canapé (cuir, tissu ou velours ; pieds ; longueur ; coule | 2225 | 2 | 1 |  |  |
-| `m3Loaders` | 82 | 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, | 791 | 0 | 1 |  |  |
-| `m3B64` | 85 | 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, | 135 | 1 | 1 |  |  |
-| `m3Parse` | 86 | 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, | 3597 | 2 | 3 | 1 |  |
-| `m3Load` | 99 | 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, | 1134 | 1 | 1 |  | 3D+ |
-| `m3Mat` | 106 | 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, | 463 | 1 | 1 |  |  |
-| `m3Import` | 115 | 5. Socle + forme 3D importée (3DS, GLB, glTF, OBJ, STL, PLY, | 1982 | 1 | 1 |  |  |
-| `m3Parse3ds` | 129 | 6. Format .3ds (3ds Max / 3D Studio) : objets, couleurs des  | 2558 | 1 | 1 |  |  |
-| `num` | 168 | 8. Grande halle : structure métallique paramétrable (profilé | 120 | 4 | 14 |  |  |
-| `sync` | 169 | 8. Grande halle : structure métallique paramétrable (profilé | 326 | 0 | 22 |  | DOM |
-| `set` | 170 | 8. Grande halle : structure métallique paramétrable (profilé | 61 | 2 | 21 |  | S |
-| `sync` | 176 | 9. Fiche d'une œuvre ouverte : la barre de boutons (menu ☰ e | 188 | 0 | 22 |  | DOM |
-| `fix` | 183 | 10. Flèches de déplacement et boutons œuvre précédente / sui | 935 | 0 | 2 |  | DOM |
-| `sync` | 194 | 10. Flèches de déplacement et boutons œuvre précédente / sui | 341 | 0 | 22 |  | DOM |
-| `swap` | 197 | 13. Positions de caméra interverties : « Retour » (menu) ⇄ b | 483 | 0 | 3 |  |  |
-| `rtClean` | 202 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 1462 | 1 | 3 |  | DOM |
-| `rtText` | 210 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 260 | 1 | 1 |  | DOM |
-| `aboutHTML` | 211 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 69 | 0 | 4 |  |  |
-| `q` | 237 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 21 | 1 | 1515 |  |  |
-| `cnt` | 237 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 125 | 0 | 25 |  | DOM |
-| `st` | 238 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 879 | 0 | 222 |  | DOM |
-| `hx` | 242 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 142 | 1 | 78 |  |  |
-| `fam` | 243 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 51 | 1 | 4 |  |  |
-| `lineHTML` | 244 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 399 | 2 | 1 |  |  |
-| `parseLines` | 245 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 1495 | 1 | 2 |  |  |
-| `live` | 256 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 188 | 0 | 16 |  |  |
-| `open` | 257 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 474 | 0 | 33 |  | DOM |
-| `close` | 263 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 166 | 1 | 24 |  | DOM |
-| `selLine` | 269 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 233 | 0 | 2 |  |  |
-| `keepSel` | 270 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 108 | 0 | 2 |  |  |
-| `putSel` | 270 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 88 | 0 | 2 |  |  |
-| `sync` | 283 | 14. Présentation de l'exposition : icône ⓘ à côté du titre + | 79 | 0 | 22 |  |  |
-| `isP` | 315 | 17. v164 : taille de l'affiche dans l'éditeur — saisie en cm | 29 | 1 | 4 |  |  |
-| `lay` | 316 | 17. v164 : taille de l'affiche dans l'éditeur — saisie en cm | 600 | 0 | 4 |  | DOM |
-| `reb` | 319 | 17. v164 : taille de l'affiche dans l'éditeur — saisie en cm | 74 | 0 | 3 |  |  |
-| `restore` | 321 | 17. v164 : taille de l'affiche dans l'éditeur — saisie en cm | 61 | 0 | 4 |  |  |
-| `setW` | 324 | 17. v164 : taille de l'affiche dans l'éditeur — saisie en cm | 145 | 2 | 3 |  |  |
-| `setH` | 325 | 17. v164 : taille de l'affiche dans l'éditeur — saisie en cm | 93 | 1 | 3 |  |  |
-| `TY` | 335 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 116 | 6 | 25 |  |  |
-| `sL` | 336 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 44 | 1 | 7 |  |  |
-| `fMat` | 337 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 199 | 1 | 5 |  |  |
-| `fin` | 338 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 74 | 4 | 15 |  |  |
-| `nSeat` | 339 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 21 | 1 | 3 |  |  |
-| `cushions` | 341 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 352 | 16 | 3 |  |  |
-| `lounge` | 345 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 915 | 2 | 3 |  |  |
-| `scandi` | 354 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 653 | 2 | 1 |  |  |
-| `modu` | 361 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 434 | 2 | 1 |  |  |
-| `angle` | 366 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 855 | 2 | 1 |  |  |
-| `cube` | 374 | 18. v164 : canapés design — 6 styles (box cuir, lounge bas,  | 843 | 2 | 1 |  |  |
-| `nW` | 440 | 20. v165 : fenêtre « À propos » mieux mise en page + champ P | 37 | 0 | 1 |  |  |
-| `wl` | 440 | 20. v165 : fenêtre « À propos » mieux mise en page + champ P | 89 | 1 | 34 |  |  |
-| `go` | 449 | 20. v165 : fenêtre « À propos » mieux mise en page + champ P | 75 | 0 | 9 |  |  |
-| `rf` | 450 | 20. v165 : fenêtre « À propos » mieux mise en page + champ P | 258 | 0 | 8 |  | DOM |
-| `L` | 462 | 21. v165 : onglet Toit — formes retirées (pyramide, dôme, vo | 53 | 1 | 515 |  |  |
-| `grp` | 466 | 21. v165 : onglet Toit — formes retirées (pyramide, dôme, vo | 166 | 3 | 4 |  | DOM |
-| `lbl` | 471 | 21. v165 : onglet Toit — formes retirées (pyramide, dôme, vo | 125 | 2 | 12 |  |  |
-| `IN` | 472 | 21. v165 : onglet Toit — formes retirées (pyramide, dôme, vo | 20 | 2 | 13 |  |  |
-| `DS` | 472 | 21. v165 : onglet Toit — formes retirées (pyramide, dôme, vo | 176 | 3 | 4 |  | DOM |
-| `show` | 472 | 21. v165 : onglet Toit — formes retirées (pyramide, dôme, vo | 21 | 2 | 27 |  |  |
-| `mat` | 500 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 25 | 2 | 70 |  |  |
-| `roofDetails` | 501 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 7161 | 0 | 1 |  | 3D+ |
-| `base` | 542 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 54 | 0 | 39 |  |  |
-| `poly` | 542 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 47 | 0 | 22 |  |  |
-| `sigOf` | 542 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 58 | 1 | 2 |  |  |
-| `dI` | 543 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 72 | 0 | 3 |  |  |
-| `wins` | 544 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 41 | 0 | 19 |  | S |
-| `isW` | 544 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 19 | 0 | 8 |  |  |
-| `seg` | 545 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 451 | 1 | 33 |  |  |
-| `nearWall` | 547 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 413 | 2 | 3 |  |  |
-| `model` | 549 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 45 | 0 | 2 |  |  |
-| `newW` | 550 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 310 | 1 | 2 |  |  |
-| `lwOf` | 552 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 41 | 1 | 1 |  |  |
-| `fill` | 572 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 822 | 0 | 38 |  | DOM |
-| `show` | 576 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 234 | 0 | 27 |  | DOM |
-| `commit` | 577 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 78 | 0 | 10 |  |  |
-| `hit` | 580 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 462 | 2 | 19 |  |  |
-| `XY` | 582 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 81 | 1 | 15 |  |  |
-| `XY` | 582 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 81 | 1 | 15 |  |  |
-| `mv` | 589 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 811 | 1 | 18 |  |  |
-| `up` | 595 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 143 | 1 | 38 |  |  |
-| `sync` | 600 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 1216 | 0 | 22 |  |  |
-| `memo` | 606 | 22. v165 : toits plus réalistes — bac acier nervuré, tirants | 108 | 0 | 2 |  |  |
-| `bOf` | 617 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 114 | 0 | 2 |  |  |
-| `pack` | 619 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 138 | 1 | 1 |  |  |
-| `unpack` | 619 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 50 | 1 | 1 |  |  |
-| `stOf` | 620 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 59 | 0 | 3 |  |  |
-| `thumb` | 621 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 295 | 0 | 6 |  |  |
-| `hm` | 622 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 111 | 0 | 32 |  |  |
-| `name` | 626 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 1064 | 2 | 18 |  |  |
-| `ico` | 630 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 210 | 1 | 12 |  |  |
-| `record` | 631 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 295 | 1 | 4 |  |  |
-| `later` | 633 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 118 | 2 | 4 |  |  |
-| `go` | 634 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 1120 | 2 | 9 |  | S blocks |
-| `reset` | 636 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 93 | 1 | 3 |  |  |
-| `draw` | 644 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 872 | 0 | 17 |  | DOM |
-| `flush` | 661 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 89 | 0 | 4 |  |  |
-| `base` | 672 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 68 | 0 | 39 |  |  |
-| `un` | 673 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 63 | 1 | 3 |  |  |
-| `sub` | 673 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 28 | 2 | 12 |  |  |
-| `dot` | 673 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 26 | 2 | 13 |  |  |
-| `ad` | 673 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 34 | 3 | 21 |  |  |
-| `isN` | 675 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 20 | 0 | 7 |  |  |
-| `doorE` | 676 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 26 | 0 | 2 |  |  |
-| `rec` | 678 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 709 | 1 | 22 |  |  |
-| `recOfEdge` | 682 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 73 | 1 | 2 |  |  |
-| `nearE` | 683 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 351 | 2 | 2 |  |  |
-| `outN` | 684 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 115 | 2 | 3 |  |  |
-| `capH` | 686 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 158 | 0 | 4 |  |  |
-| `fixH` | 687 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 479 | 1 | 4 |  |  |
-| `done` | 689 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 44 | 0 | 32 |  |  |
-| `create` | 690 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 647 | 2 | 3 |  |  |
-| `update` | 694 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 563 | 4 | 4 |  |  |
-| `remove` | 698 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 315 | 1 | 1 |  |  |
-| `fill` | 716 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 809 | 0 | 38 |  | DOM |
-| `sideOf` | 719 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 64 | 1 | 2 |  |  |
-| `save` | 720 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 71 | 0 | 12 |  | stockage |
-| `along` | 729 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 32 | 3 | 34 |  |  |
-| `up` | 736 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 124 | 1 | 38 |  |  |
-| `curKs` | 741 | 24. v168 : panneau « Historique » du plan 2D (façon Photosho | 41 | 0 | 1 |  |  |
-| `touchDev` | 758 | 27. v171 : animation d'ouverture — titre de l'exposition à l | 95 | 0 | 1 |  |  |
-| `low` | 772 | - scintillement | 71 | 0 | 3 |  |  |
-| `aniso` | 776 | - scintillement | 183 | 0 | 2 |  |  |
-| `isPub` | 784 | - scintillement | 84 | 0 | 1 |  | DOM |
-| `idb` | 787 | - scintillement | 200 | 0 | 3 |  | stockage |
-| `put` | 788 | - scintillement | 511 | 1 | 13 |  | stockage |
-| `get` | 790 | - scintillement | 303 | 0 | 2 |  | stockage |
-| `del` | 791 | - scintillement | 146 | 0 | 5 |  | stockage |
-| `now` | 792 | - scintillement | 52 | 0 | 15 |  |  |
-| `hm` | 793 | - scintillement | 163 | 1 | 32 |  |  |
-| `mark` | 797 | - scintillement | 372 | 1 | 8 |  | DOM |
-| `tick` | 799 | - scintillement | 291 | 2 | 12 |  |  |
-| `soon` | 800 | - scintillement | 55 | 0 | 1 |  |  |
-| `restore` | 810 | - scintillement | 314 | 1 | 4 |  |  |
-| `boot` | 812 | - scintillement | 1036 | 0 | 1 |  | DOM |
-| `wait` | 820 | - scintillement | 153 | 0 | 5 |  | DOM |
-| `cote` | 828 | - scintillement | 1133 | 8 | 1 |  |  |
-| `feats` | 837 | - scintillement | 611 | 3 | 2 |  |  |
-| `both` | 842 | - scintillement | 496 | 8 | 2 |  |  |
-| `fp` | 864 | - scintillement | 189 | 1 | 14 |  |  |
-| `round` | 866 | - scintillement | 42 | 1 | 6 |  |  |
-| `kn` | 868 | - scintillement | 20 | 1 | 2 |  |  |
-| `vis` | 872 | - scintillement | 16 | 0 | 15 |  |  |
-| `lk` | 872 | - scintillement | 14 | 0 | 17 |  |  |
-| `live` | 873 | - scintillement | 53 | 1 | 16 |  |  |
-| `deg` | 874 | - scintillement | 50 | 1 | 3 |  |  |
-| `toW` | 876 | - scintillement | 100 | 3 | 5 |  |  |
-| `inside` | 877 | - scintillement | 234 | 4 | 3 |  |  |
-| `hit` | 879 | - scintillement | 236 | 2 | 19 |  | chairs |
-| `rotH` | 881 | - scintillement | 139 | 1 | 3 |  |  |
-| `showRot` | 882 | - scintillement | 40 | 0 | 3 |  |  |
-| `move` | 884 | - scintillement | 39 | 1 | 7 |  |  |
-| `famOf` | 889 | - scintillement | 48 | 1 | 2 |  |  |
-| `h2r` | 893 | - scintillement | 143 | 1 | 3 |  |  |
-| `mix` | 894 | - scintillement | 122 | 3 | 13 |  |  |
-| `lum` | 895 | - scintillement | 59 | 1 | 4 |  |  |
-| `hideTip` | 937 | - scintillement | 30 | 0 | 4 |  |  |
-| `plx` | 938 | - scintillement | 34 | 0 | 36 |  |  |
-| `XY` | 939 | - scintillement | 82 | 1 | 15 |  |  |
-| `XY` | 939 | - scintillement | 82 | 1 | 15 |  |  |
-| `XY` | 939 | - scintillement | 82 | 1 | 15 |  |  |
-| `lkMsg` | 940 | - scintillement | 138 | 0 | 3 |  |  |
-| `v2` | 986 | - scintillement | 55 | 1 | 26 |  |  |
-| `v2` | 986 | - scintillement | 55 | 1 | 26 |  |  |
-| `fire` | 987 | - scintillement | 132 | 2 | 10 |  |  |
-| `render` | 989 | - scintillement | 1072 | 3 | 1 |  | DOM |
-| `furnParts` | 996 | - scintillement | 1117 | 1 | 1 |  |  |
-| `topInfo` | 1004 | - scintillement | 2458 | 0 | 3 |  | DOM |
-| `hex2rgb` | 1031 | - scintillement | 77 | 1 | 2 |  |  |
-| `rgb2hex` | 1032 | - scintillement | 106 | 3 | 1 |  |  |
-| `hsl2hex` | 1033 | - scintillement | 158 | 3 | 2 |  |  |
-| `hex2hsl` | 1034 | - scintillement | 290 | 1 | 2 |  |  |
-| `savePal` | 1038 | - scintillement | 71 | 0 | 1 |  | stockage |
-| `drawPal` | 1039 | - scintillement | 250 | 0 | 2 |  | DOM |
-| `showFC` | 1050 | - scintillement | 160 | 0 | 2 |  | DOM |
-| `setFC` | 1051 | - scintillement | 123 | 1 | 3 |  | stockage |
-| `openTSL` | 1055 | - scintillement | 4094 | 2 | 3 |  | DOM |
-| `closeTSL` | 1076 | - scintillement | 99 | 1 | 5 |  |  |
-| `ori` | 1097 | - scintillement | 45 | 1 | 4 |  |  |
-| `norm` | 1098 | - scintillement | 49 | 1 | 3 |  |  |
-| `ctr` | 1099 | - scintillement | 59 | 1 | 1 |  |  |
-| `rotPt` | 1100 | - scintillement | 120 | 3 | 2 |  |  |
-| `rotQ` | 1102 | - scintillement | 437 | 3 | 2 |  |  |
-| `canRound` | 1111 | v190 : barre de menus, aperçu 3D, Formes | 29 | 1 | 4 |  |  |
-| `corners` | 1112 | v190 : barre de menus, aperçu 3D, Formes | 555 | 1 | 4 |  |  |
-| `arrOf` | 1116 | v190 : barre de menus, aperçu 3D, Formes | 130 | 2 | 5 |  |  |
-| `wOn` | 1126 | v190 : barre de menus, aperçu 3D, Formes | 97 | 0 | 3 |  |  |
-| `widgets` | 1127 | v190 : barre de menus, aperçu 3D, Formes | 346 | 0 | 3 |  |  |
-| `rotZone` | 1140 | v190 : barre de menus, aperçu 3D, Formes | 330 | 2 | 2 |  |  |
-| `rotCur` | 1142 | v190 : barre de menus, aperçu 3D, Formes | 561 | 3 | 3 |  |  |
-| `ico` | 1170 | v190 : barre de menus, aperçu 3D, Formes | 241 | 1 | 12 |  |  |
-| `field` | 1172 | v190 : barre de menus, aperçu 3D, Formes | 356 | 3 | 5 |  |  |
-| `fillR` | 1174 | v190 : barre de menus, aperçu 3D, Formes | 2042 | 0 | 4 |  | DOM |
-| `secOf` | 1201 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 55 | 1 | 4 |  |  |
-| `body` | 1210 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 63 | 1 | 13 |  | DOM |
-| `mobP` | 1215 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 2526 | 0 | 1 |  | PX DOM |
-| `save` | 1234 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 70 | 0 | 12 |  | stockage |
-| `open` | 1256 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 710 | 3 | 33 |  | DOM |
-| `auto` | 1269 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 480 | 0 | 1 |  | DOM |
-| `pred` | 1280 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 126 | 1 | 1 |  |  |
-| `segD` | 1281 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 181 | 3 | 1 |  |  |
-| `solid` | 1282 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 116 | 2 | 2 |  | 3D+ |
-| `btn` | 1301 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 43 | 1 | 14 |  |  |
-| `G` | 1312 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 29 | 1 | 77 |  |  |
-| `show` | 1314 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 187 | 2 | 27 |  | DOM stockage |
-| `close` | 1317 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 36 | 0 | 24 |  |  |
-| `nameOf` | 1318 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 79 | 1 | 8 |  |  |
-| `keyOf` | 1319 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 75 | 1 | 1 |  |  |
-| `open` | 1320 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 730 | 1 | 33 |  | DOM |
-| `fixPP` | 1343 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 177 | 0 | 3 |  |  |
-| `FULL` | 1346 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 40 | 0 | 3 |  |  |
-| `moving` | 1349 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 32 | 0 | 3 |  |  |
-| `wood` | 1364 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 166 | 1 | 9 |  |  |
-| `boucle` | 1365 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 226 | 1 | 1 |  | 3D+ |
-| `fabric` | 1366 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 182 | 1 | 2 |  |  |
-| `laque` | 1367 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 138 | 1 | 2 |  |  |
-| `metal` | 1368 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 40 | 1 | 3 |  |  |
-| `box` | 1369 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 169 | 10 | 64 |  | 3D+ |
-| `leg` | 1371 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 486 | 7 | 30 |  | 3D+ |
-| `bar` | 1374 | 34. v185 : panneaux du plan 2D regroupés en onglets, par pri | 34 | 6 | 53 |  |  |
-| `lounge` | 1376 | - fauteuil lounge : deux flancs en cadre (traîneau), assise  | 1090 | 2 | 3 |  |  |
-| `shellChair` | 1384 | - chaise coque : profil assise + dossier extrudé, largeur va | 2723 | 2 | 1 |  |  |
-| `canteen` | 1404 | - table de réfectoire : plateau, ceinture, pieds carrés | 513 | 2 | 1 |  |  |
-| `woodTable` | 1408 | - table plateau bois : pieds acier fuselés en biais | 501 | 2 | 1 |  |  |
-| `addTiles` | 1420 | - table plateau bois : pieds acier fuselés en biais | 974 | 0 | 1 |  | DOM |
-| `tick` | 1424 | - table plateau bois : pieds acier fuselés en biais | 53 | 0 | 12 |  |  |
-| `mvOp` | 1434 | b. les réglages de modèle (Modèle, Structure, Longueur…) pas | 99 | 0 | 2 |  |  |
-| `labs` | 1438 | c. rôles des pièces : « p » = matière principale (assise, co | 51 | 1 | 1 |  |  |
-| `parts` | 1439 | c. rôles des pièces : « p » = matière principale (assise, co | 205 | 1 | 34 |  |  |
-| `roleOf` | 1440 | c. rôles des pièces : « p » = matière principale (assise, co | 165 | 2 | 4 |  |  |
-| `hexOf` | 1441 | c. rôles des pièces : « p » = matière principale (assise, co | 125 | 1 | 2 |  |  |
-| `tint` | 1442 | c. rôles des pièces : « p » = matière principale (assise, co | 223 | 2 | 24 |  |  |
-| `applyMo` | 1443 | c. rôles des pièces : « p » = matière principale (assise, co | 355 | 1 | 1 |  |  |
-| `purge` | 1448 | c. rôles des pièces : « p » = matière principale (assise, co | 407 | 0 | 1 |  | 3D− |
-| `cur` | 1453 | d. la fiche | 96 | 0 | 115 |  |  |
-| `tabs` | 1454 | d. la fiche | 56 | 0 | 1 |  |  |
-| `fill` | 1455 | d. la fiche | 1141 | 0 | 38 |  | DOM |
-| `upd` | 1466 | d. la fiche | 123 | 2 | 8 |  |  |
-| `bvis` | 1479 | e. cubes dans le plan 2D : dessinés à leur place et dans leu | 16 | 0 | 2 |  |  |
-| `blk` | 1479 | e. cubes dans le plan 2D : dessinés à leur place et dans leu | 14 | 0 | 24 |  |  |
-| `bpoly` | 1480 | e. cubes dans le plan 2D : dessinés à leur place et dans leu | 152 | 1 | 1 |  |  |
-| `bhit` | 1481 | e. cubes dans le plan 2D : dessinés à leur place et dans leu | 320 | 2 | 2 |  | blocks |
-| `plxH` | 1491 | e. cubes dans le plan 2D : dessinés à leur place et dans leu | 43 | 0 | 2 |  |  |
-| `moveMesh` | 1492 | e. cubes dans le plan 2D : dessinés à leur place et dans leu | 118 | 1 | 1 |  |  |
-| `rbox` | 1509 | f. fauteuil lounge : coussins aux arêtes arrondies (boîte «  | 641 | 11 | 32 |  | 3D+ |
-| `tagK` | 1518 | f. fauteuil lounge : coussins aux arêtes arrondies (boîte «  | 177 | 2 | 3 |  |  |
-| `objs` | 1526 | f. fauteuil lounge : coussins aux arêtes arrondies (boîte «  | 74 | 1 | 6 |  |  |
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
 
-### real9.js
+### plan2d — Éditeur de plan `#plx` : dessin, souris, historique, cotes, menus
 
-| Fonction | Ligne | Zone | Taille | Param. | Réf. | Redéf. | Effets |
-|---|---|---|---|---|---|---|---|
-| `K` | 4 | — | 83 | 1 | 57 |  |  |
-| `clk` | 5 | — | 47 | 1 | 33 |  |  |
-| `on` | 5 | — | 43 | 1 | 91 |  |  |
-| `mine` | 6 | — | 28 | 0 | 5 |  |  |
-| `refresh` | 6 | — | 23 | 0 | 7 |  |  |
-| `done` | 8 | — | 71 | 1 | 32 |  |  |
-| `go3D` | 9 | — | 48 | 1 | 8 |  |  |
-| `editing` | 9 | — | 41 | 0 | 6 |  | DOM |
-| `paneEl` | 11 | — | 79 | 1 | 2 |  |  |
-| `paneOn` | 12 | — | 168 | 1 | 1 |  | DOM |
-| `tab` | 13 | — | 76 | 1 | 10 |  | DOM |
-| `selAll` | 14 | — | 69 | 0 | 1 |  | PX |
-| `selNone` | 14 | — | 36 | 0 | 2 |  | PX |
-| `zoom` | 15 | — | 26 | 1 | 2 |  |  |
-| `fname` | 23 | v190 : barre de menus, aperçu 3D, Formes | 48 | 0 | 1 |  |  |
-| `save` | 24 | v190 : barre de menus, aperçu 3D, Formes | 409 | 0 | 12 |  |  |
-| `saveNew` | 27 | v190 : barre de menus, aperçu 3D, Formes | 70 | 0 | 3 |  |  |
-| `openFile` | 28 | v190 : barre de menus, aperçu 3D, Formes | 336 | 0 | 2 |  |  |
-| `al` | 35 | v190 : barre de menus, aperçu 3D, Formes | 111 | 3 | 59 |  |  |
-| `pf` | 36 | v190 : barre de menus, aperçu 3D, Formes | 104 | 2 | 6 |  |  |
-| `btn` | 37 | v190 : barre de menus, aperçu 3D, Formes | 62 | 3 | 14 |  |  |
-| `tool` | 38 | v190 : barre de menus, aperçu 3D, Formes | 52 | 3 | 3 |  |  |
-| `name` | 99 | v190 : barre de menus, aperçu 3D, Formes | 141 | 0 | 18 |  | DOM |
-| `items` | 102 | v190 : barre de menus, aperçu 3D, Formes | 36 | 1 | 2 |  |  |
-| `build` | 103 | v190 : barre de menus, aperçu 3D, Formes | 1036 | 4 | 2 |  | DOM |
-| `trim` | 110 | v190 : barre de menus, aperçu 3D, Formes | 59 | 1 | 4 |  |  |
-| `hl` | 111 | v190 : barre de menus, aperçu 3D, Formes | 336 | 3 | 36 |  | DOM |
-| `open` | 113 | v190 : barre de menus, aperçu 3D, Formes | 265 | 1 | 33 |  | DOM |
-| `close` | 114 | v190 : barre de menus, aperçu 3D, Formes | 149 | 0 | 24 |  | DOM |
-| `run` | 115 | v190 : barre de menus, aperçu 3D, Formes | 270 | 2 | 5 |  |  |
-| `first` | 117 | v190 : barre de menus, aperçu 3D, Formes | 39 | 1 | 7 |  |  |
-| `step` | 118 | v190 : barre de menus, aperçu 3D, Formes | 133 | 2 | 18 |  |  |
-| `help` | 140 | v190 : barre de menus, aperçu 3D, Formes | 1415 | 0 | 2 |  | DOM |
-| `ocam` | 164 | v190 : barre de menus, aperçu 3D, Formes | 169 | 0 | 4 |  | 3D+ |
-| `pvFit` | 166 | v190 : barre de menus, aperçu 3D, Formes | 685 | 0 | 3 |  | 3D+ |
-| `pvCut` | 170 | v190 : barre de menus, aperçu 3D, Formes | 320 | 0 | 3 |  | 3D+ |
-| `rect` | 171 | v190 : barre de menus, aperçu 3D, Formes | 465 | 0 | 3 |  |  |
-| `place` | 174 | v190 : barre de menus, aperçu 3D, Formes | 381 | 0 | 8 |  |  |
-| `attach` | 176 | v190 : barre de menus, aperçu 3D, Formes | 173 | 0 | 4 |  | DOM |
-| `detach` | 177 | v190 : barre de menus, aperçu 3D, Formes | 272 | 0 | 2 |  | DOM |
-| `pvShow` | 178 | v190 : barre de menus, aperçu 3D, Formes | 165 | 1 | 8 |  | DOM |
-| `pvBig` | 179 | v190 : barre de menus, aperçu 3D, Formes | 95 | 1 | 6 |  | DOM |
-| `drag` | 184 | v190 : barre de menus, aperçu 3D, Formes | 552 | 2 | 35 |  |  |
-| `fld` | 214 | v190 : barre de menus, aperçu 3D, Formes | 185 | 6 | 18 |  |  |
-| `F` | 227 | v190 : barre de menus, aperçu 3D, Formes | 16 | 1 | 169 |  |  |
-| `val` | 227 | v190 : barre de menus, aperçu 3D, Formes | 57 | 2 | 36 |  |  |
-| `setTy` | 230 | v190 : barre de menus, aperçu 3D, Formes | 311 | 1 | 2 |  | DOM |
-| `gen` | 233 | v190 : barre de menus, aperçu 3D, Formes | 1668 | 2 | 5 |  |  |
-| `prm` | 244 | v190 : barre de menus, aperçu 3D, Formes | 134 | 0 | 3 |  |  |
-| `at` | 245 | v190 : barre de menus, aperçu 3D, Formes | 48 | 3 | 12 |  |  |
-| `sig` | 246 | v190 : barre de menus, aperçu 3D, Formes | 31 | 1 | 19 |  |  |
-| `paint` | 248 | v190 : barre de menus, aperçu 3D, Formes | 617 | 3 | 34 |  |  |
-| `draw` | 252 | v190 : barre de menus, aperçu 3D, Formes | 104 | 0 | 17 |  |  |
-| `live` | 254 | v190 : barre de menus, aperçu 3D, Formes | 408 | 1 | 16 |  |  |
-| `create` | 256 | v190 : barre de menus, aperçu 3D, Formes | 391 | 0 | 3 |  | PX DOM |
-| `holePolys` | 259 | v190 : barre de menus, aperçu 3D, Formes | 590 | 1 | 1 |  |  |
-| `holes` | 262 | v190 : barre de menus, aperçu 3D, Formes | 2040 | 1 | 13 |  | PX DOM |
-| `showForms` | 273 | v190 : barre de menus, aperçu 3D, Formes | 219 | 1 | 5 |  | DOM |
-| `fmTabSet` | 274 | v190 : barre de menus, aperçu 3D, Formes | 194 | 1 | 2 |  | DOM |
-| `narrow` | 286 | v190 : barre de menus, aperçu 3D, Formes | 151 | 0 | 1 |  | DOM |
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `save` | barre-menus.js:24 | 341 | mobilier |
+| `openFile` | barre-menus.js:28 | 380 |  |
+| `build` | barre-menus.js:103 | 1036 |  |
+| `trim` | barre-menus.js:110 | 59 |  |
+| `hl` | barre-menus.js:111 | 336 | mobilier, salle, visite |
+| `ouvrirMenu` | barre-menus.js:113 | 276 |  |
+| `fermerMenu` | barre-menus.js:114 | 154 |  |
+| `run` | barre-menus.js:115 | 258 |  |
+| `help` | barre-menus.js:140 | 1415 |  |
+| `pvFit` | barre-menus.js:166 | 717 |  |
+| `pvCut` | barre-menus.js:170 | 320 |  |
+| `rect` | barre-menus.js:171 | 465 |  |
+| `placerApercu` | barre-menus.js:174 | 418 |  |
+| `attach` | barre-menus.js:176 | 180 |  |
+| `detach` | barre-menus.js:177 | 302 |  |
+| `pvShow` | barre-menus.js:178 | 165 |  |
+| `pvBig` | barre-menus.js:179 | 102 |  |
+| `setTy` | barre-menus.js:230 | 311 |  |
+| `gen` | barre-menus.js:233 | 1668 | rendu |
+| `paint` | barre-menus.js:248 | 617 |  |
+| `draw` | barre-menus.js:252 | 104 | salle |
+| `live` | barre-menus.js:254 | 391 | interface |
+| `create` | barre-menus.js:256 | 391 |  |
+| `holePolys` | barre-menus.js:259 | 590 |  |
+| `holes` | barre-menus.js:262 | 2040 | salle, toit |
+| `showForms` | barre-menus.js:273 | 219 |  |
+| `fmTabSet` | barre-menus.js:274 | 194 |  |
+| `lyLoad` | champs.js:51 | 198 |  |
+| `pxRestore` | champs.js:58 | 1187 |  |
+| `pxEnter` | champs.js:72 | 347 |  |
+| `echelleFormes` | champs.js:77 | 82 | salle |
+| `colors3D` | modele.js:2 | 162 |  |
+| `pxApply` | modele.js:3 | 1026 |  |
+| `lieu` | modele.js:13 | 40 |  |
+| `reperesAFaire` | modele.js:15 | 465 |  |
+| `slotAdopt` | modele.js:17 | 875 | projet |
+| `pxRemove` | modele.js:23 | 405 |  |
+| `orLk` | modele.js:26 | 185 |  |
+| `shLk` | modele.js:27 | 96 |  |
+| `orMsg` | modele.js:28 | 296 |  |
+| `pxDelete` | modele.js:29 | 264 |  |
+| `pxCreate` | modele.js:30 | 133 |  |
+| `remapEdges` | modele.js:33 | 242 |  |
+| `baseRemap` | modele.js:35 | 351 |  |
+| `addVertex` | modele.js:38 | 227 |  |
+| `delVertex` | modele.js:39 | 299 |  |
+| `pxPath` | modele.js:42 | 1040 |  |
+| `pxAlign` | modele.js:48 | 1265 |  |
+| `pxOri` | modele.js:56 | 51 |  |
+| `pxNorm` | modele.js:56 | 56 |  |
+| `pxRot` | modele.js:57 | 302 |  |
+| `pxFlip` | modele.js:58 | 521 |  |
+| `pxRep` | modele.js:61 | 492 |  |
+| `pxDup` | modele.js:64 | 33 |  |
+| `pxFit` | modele.js:65 | 463 |  |
+| `zoomAt` | modele.js:68 | 171 |  |
+| `rotQ` | orientation.js:11 | 437 |  |
+| `fillR` | orientation.js:82 | 2042 |  |
+| `thumb` | panneaux.js:5 | 319 |  |
+| `pxLayers` | panneaux.js:6 | 1659 |  |
+| `lyFill` | panneaux.js:15 | 362 |  |
+| `polyArea` | panneaux.js:17 | 32 |  |
+| `hexOk` | panneaux.js:19 | 189 |  |
+| `toRGB` | panneaux.js:20 | 76 |  |
+| `fromRGB` | panneaux.js:20 | 118 |  |
+| `pxSetColor` | panneaux.js:21 | 245 |  |
+| `colFill` | panneaux.js:22 | 450 |  |
+| `ordFill` | panneaux.js:26 | 1091 |  |
+| `ordMove` | panneaux.js:29 | 258 |  |
+| `ordAfter` | panneaux.js:30 | 150 | oeuvres |
+| `pxFill` | panneaux.js:31 | 46 | mobilier, projet |
+| `pxFiche` | panneaux.js:32 | 1266 |  |
+| `doorFill` | panneaux.js:44 | 567 |  |
+| `slFill` | panneaux.js:47 | 788 |  |
+| `pxMsg` | panneaux.js:57 | 157 | mobilier |
+| `pxStatus` | panneaux.js:58 | 311 |  |
+| `pxCursor` | panneaux.js:59 | 225 |  |
+| `setTool` | panneaux.js:60 | 88 |  |
+| `pdFinish` | panneaux.js:74 | 658 |  |
+| `pxN` | plan.js:2 | 75 |  |
+| `wallHolders` | plan.js:3 | 56 |  |
+| `baseK` | plan.js:5 | 90 |  |
+| `baseE` | plan.js:5 | 51 |  |
+| `doorBegin` | plan.js:7 | 66 |  |
+| `doorEnd` | plan.js:8 | 71 |  |
+| `doorMut` | plan.js:9 | 51 |  |
+| `pxState` | plan.js:11 | 231 |  |
+| `pxSnap` | plan.js:11 | 13 |  |
+| `rd2` | plan.js:14 | 28 | mobilier, salle |
+| `fmN` | plan.js:14 | 58 |  |
+| `W_` | plan.js:15 | 22 |  |
+| `H_` | plan.js:15 | 23 |  |
+| `sx` | plan.js:16 | 31 | mobilier, oeuvres, rendu, salle, toit |
+| `sz` | plan.js:16 | 31 | commun, mobilier, oeuvres, projet, rendu, toit |
+| `wx` | plan.js:16 | 31 | mobilier |
+| `wz` | plan.js:16 | 32 | mobilier |
+| `pxSize` | plan.js:17 | 134 |  |
+| `shName` | plan.js:19 | 105 |  |
+| `shapeBase` | plan.js:21 | 968 |  |
+| `shapePoly` | plan.js:30 | 53 |  |
+| `bboxOf` | plan.js:31 | 160 |  |
+| `setPts` | plan.js:32 | 185 |  |
+| `toPoly` | plan.js:33 | 59 |  |
+| `newPoly` | plan.js:34 | 81 |  |
+| `pxPt` | plan.js:37 | 87 | mobilier |
+| `snapV` | plan.js:38 | 237 |  |
+| `snapMove` | plan.js:40 | 421 |  |
+| `selBox` | plan.js:43 | 188 |  |
+| `pxHandles` | plan.js:44 | 226 | mobilier |
+| `inPoly` | plan.js:46 | 31 |  |
+| `segDist` | plan.js:47 | 176 |  |
+| `pxHit` | plan.js:48 | 307 |  |
+| `edgeHit` | plan.js:49 | 374 |  |
+| `vtxHit` | plan.js:51 | 176 |  |
+| `guideHit` | plan.js:52 | 149 |  |
+| `pxCapOrig` | plan.js:54 | 295 |  |
+| `lyImg` | plan.js:56 | 202 |  |
+| `pathP` | plan.js:58 | 116 |  |
+| `rulerSteps` | plan.js:60 | 126 |  |
+| `pxRulers` | plan.js:61 | 1292 |  |
+| `slotsNow` | plan.js:70 | 50 |  |
+| `skm` | plan.js:70 | 74 |  |
+| `slotMatches` | plan.js:71 | 122 |  |
+| `slotPts` | plan.js:72 | 247 |  |
+| `numeros` | plan.js:74 | 144 |  |
+| `pxSlots` | plan.js:75 | 2118 |  |
+| `slotHit` | plan.js:87 | 465 |  |
+| `wallAt` | plan.js:89 | 332 |  |
+| `slotSpread` | plan.js:93 | 3424 |  |
+| `aRanger` | plan.js:118 | 187 |  |
+| `slotCommit` | plan.js:119 | 639 |  |
+| `slotAdd` | plan.js:120 | 226 |  |
+| `slotDel` | plan.js:121 | 200 |  |
+| `slotDepart` | plan.js:123 | 136 |  |
+| `gardeDepart` | plan.js:125 | 321 |  |
+| `slotStart` | plan.js:127 | 354 |  |
+| `slotG` | plan.js:129 | 54 |  |
+| `slotRows` | plan.js:130 | 199 |  |
+| `slotApplyWall` | plan.js:131 | 436 |  |
+| `slotApply` | plan.js:134 | 368 |  |
+| `slotReorg` | plan.js:135 | 1433 |  |
+| `slotSpaceSel` | plan.js:146 | 738 |  |
+| `lumOf` | plan.js:150 | 162 |  |
+| `doorSeg` | plan.js:151 | 509 |  |
+| `pxDoorDraw` | plan.js:154 | 832 |  |
+| `pxOrigDraw` | plan.js:158 | 840 |  |
+| `pxEtapes` | plan.js:168 | 107 |  |
+| `pxDraw` | plan.js:169 | 66 | mobilier, projet |
+| `pxDessin` | plan.js:170 | 3967 |  |
+| `pxRedraw` | plan.js:195 | 82 |  |
+| `doorFromPoint2` | souris.js:3 | 368 |  |
+| `doorClamp` | souris.js:4 | 142 |  |
+| `doorFromPoint` | souris.js:5 | 472 |  |
+| `pxMarquee` | souris.js:7 | 854 |  |
 
-### real7.js
+### projet — Enregistrer, ouvrir, migrer, sauvegarde automatique, publier
 
-| Fonction | Ligne | Zone | Taille | Param. | Réf. | Redéf. | Effets |
-|---|---|---|---|---|---|---|---|
-| `step` | 6 | v146 : écran de chargement — préparation des textures haute  | 281 | 0 | 18 |  |  |
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `askName` | enregistrer-sous.js:3 | 1136 |  |
+| `cleanName` | enregistrer-sous.js:8 | 113 |  |
+| `inViewer` | enregistrer-sous.js:10 | 69 |  |
+| `dlNS` | enregistrer-sous.js:11 | 122 |  |
+| `dlSave` | enregistrer-sous.js:12 | 579 |  |
+| `saveAs` | enregistrer-sous.js:16 | 118 | plan2d |
+| `ecrire` | enregistrer-sous.js:17 | 1039 |  |
+| `migrer` | projet.js:5 | 318 |  |
+| `projet` | projet.js:7 | 186 |  |
+| `projectText` | projet.js:7 | 40 |  |
+| `texteAEnregistrer` | projet.js:9 | 564 |  |
+| `enregistrerProjet` | projet.js:11 | 120 | plan2d |
+| `ouvrirFichier` | projet.js:15 | 612 | plan2d |
+| `sain` | projet.js:31 | 614 |  |
+| `teinte` | projet.js:35 | 58 |  |
+| `objet` | projet.js:35 | 52 |  |
+| `sans` | projet.js:35 | 86 |  |
+| `salleSaine` | projet.js:36 | 131 |  |
+| `surfacesSaines` | projet.js:36 | 133 |  |
+| `loadProject` | projet.js:37 | 270 |  |
+| `chargerProjet` | projet.js:40 | 1875 |  |
+| `tailleDepart` | projet.js:51 | 178 |  |
+| `crc32` | publier.js:2 | 265 |  |
+| `makeZip` | publier.js:3 | 1294 |  |
+| `wpCode` | publier.js:9 | 1103 |  |
+| `joCode` | publier.js:19 | 1069 |  |
+| `optImgs` | publier.js:24 | 1287 |  |
+| `splitImgs` | publier.js:35 | 679 |  |
+| `htmlPublier` | publier.js:42 | 4048 |  |
+| `modeEmploi` | publier.js:66 | 1399 |  |
+| `telechargerDossier` | publier.js:68 | 2129 |  |
+
+### rendu — Moteur Babylon.js : scène, matières, ombres, reflets, effets, qualité, repos, grandes photos
+
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `rzCenter` | ambiances.js:10 | 247 | mobilier, toit |
+| `rzFree` | ambiances.js:11 | 261 | mobilier, toit |
+| `rzAmb` | ambiances.js:12 | 1388 |  |
+| `rzEnvRefresh` | ambiances.js:21 | 81 | toit |
+| `rzUI` | ambiances.js:24 | 394 |  |
+| `rzSet` | ambiances.js:27 | 71 |  |
+| `rzSel` | ambiances.js:52 | 100 | mobilier |
+| `rzChamps` | ambiances.js:53 | 593 |  |
+| `rzRand` | photo.js:4 | 93 | mobilier, toit |
+| `rzN` | photo.js:5 | 60 | mobilier, toit |
+| `rzClamp` | photo.js:6 | 28 | mobilier, toit |
+| `rzFloorGloss` | photo.js:53 | 73 |  |
+| `rzFloor` | photo.js:54 | 1259 |  |
+| `DEVQ` | photo.js:63 | 161 |  |
+| `rzPipe` | photo.js:66 | 1448 |  |
+| `rzEnv` | photo.js:79 | 1409 | page |
+| `rzCove` | photo.js:87 | 167 |  |
+| `rzGorge` | photo.js:88 | 1840 |  |
+| `rzWeave` | photo.js:102 | 334 |  |
+| `rzLeger` | photo.js:106 | 79 |  |
+| `rzCanvases` | photo.js:107 | 732 |  |
+| `laisseJour` | scene.js:13 | 150 | toit |
+| `lumiereJour` | scene.js:14 | 170 | mobilier, toit |
+| `sf` | scene.js:30 | 121 | mobilier, plan2d, salle, toit |
+| `cp` | scene.js:31 | 82 | mobilier, oeuvres, salle, toit |
+| `tnoise` | scene.js:40 | 551 |  |
+| `fbm` | scene.js:43 | 318 |  |
+| `toC` | scene.js:44 | 221 | mobilier, toit |
+| `gry` | scene.js:45 | 93 | mobilier, toit |
+| `wmat` | scene.js:59 | 119 | salle, toit |
+
+### salle — Murs, sol, fenêtres, espaces proposés, géométrie des murs
+
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `spDraw` | choisir-espace.js:28 | 66 |  |
+| `vignette` | choisir-espace.js:29 | 7988 | oeuvres |
+| `sp3Pick` | choisir-espace.js:122 | 43 |  |
+| `choisir` | choisir-espace.js:123 | 618 |  |
+| `sp3Apply` | choisir-espace.js:127 | 85 |  |
+| `poserEspace` | choisir-espace.js:128 | 1123 |  |
+| `sp3Open` | choisir-espace.js:137 | 144 |  |
+| `sp3Close` | choisir-espace.js:138 | 45 |  |
+| `sprEngine` | choisir-espace.js:146 | 608 |  |
+| `sprTex` | choisir-espace.js:149 | 1023 |  |
+| `sprEar` | choisir-espace.js:155 | 567 |  |
+| `sprMesh` | choisir-espace.js:158 | 805 |  |
+| `sprPrism` | choisir-espace.js:163 | 505 |  |
+| `sprBuild` | choisir-espace.js:167 | 5128 |  |
+| `sprRender` | choisir-espace.js:206 | 406 |  |
+| `sprPump` | choisir-espace.js:208 | 291 |  |
+| `sprOne` | choisir-espace.js:209 | 2330 |  |
+| `spPhoto` | choisir-espace.js:224 | 701 |  |
+| `maquette` | choisir-espace.js:227 | 350 |  |
+| `winFrameMat` | fenetres.js:2 | 47 |  |
+| `winGlassMat` | fenetres.js:2 | 354 |  |
+| `winFX` | fenetres.js:4 | 1002 |  |
+| `winAdd` | fenetres.js:7 | 420 |  |
+| `winUI` | fenetres.js:8 | 4433 | plan2d |
+| `winRelocate` | fenetres.js:33 | 427 | plan2d |
+| `HL` | geometrie.js:2 | 189 | plan2d, toit, visite |
+| `PL` | geometrie.js:3 | 195 | mobilier, plan2d, toit |
+| `nO` | geometrie.js:4 | 27 | oeuvres, visite |
+| `pos` | geometrie.js:4 | 85 | mobilier, oeuvres, plan2d, rendu, toit, visite |
+| `suiteMur` | geometrie.js:10 | 627 | oeuvres |
+| `surSuite` | geometrie.js:15 | 94 | oeuvres |
+| `calerSuite` | geometrie.js:16 | 156 | oeuvres |
+| `bordMur` | geometrie.js:18 | 318 | oeuvres, plan2d, projet |
+| `angleRentrant` | geometrie.js:22 | 378 |  |
+| `tropEtroit` | geometrie.js:25 | 52 | plan2d |
+| `creuxMur` | geometrie.js:27 | 468 | oeuvres |
+| `inTri` | geometrie.js:30 | 185 |  |
+| `tri` | geometrie.js:31 | 500 | toit |
+| `poly` | geometrie.js:35 | 467 | plan2d, rendu, visite |
+| `etapes` | geometrie.js:41 | 107 | mobilier, oeuvres, projet, visite |
+| `applySurf` | geometrie.js:42 | 60 | rendu, toit |
+| `habiller` | geometrie.js:43 | 1020 |  |
+| `applyAll` | geometrie.js:50 | 92 | rendu |
+| `fillSurf` | geometrie.js:51 | 244 | rendu |
+| `loadSurf` | geometrie.js:53 | 300 |  |
+| `spawn` | geometrie.js:54 | 392 | mobilier, projet, visite |
+| `ish` | geometrie.js:55 | 178 | toit |
+| `vaMesh` | geometrie.js:58 | 287 | rendu |
+| `aoStrip` | geometrie.js:60 | 152 |  |
+| `doorGlow` | geometrie.js:62 | 485 |  |
+| `buildRoom` | murs-sol.js:1 | 45 | mobilier, plan2d |
+| `prismeMur` | murs-sol.js:3 | 2380 |  |
+| `lisserAngles` | murs-sol.js:18 | 734 |  |
+| `poserFenetre` | murs-sol.js:25 | 2022 |  |
+| `morceauMur` | murs-sol.js:37 | 2821 |  |
+| `murArete` | murs-sol.js:50 | 1102 |  |
+| `murRond` | murs-sol.js:60 | 863 |  |
+| `aretes` | murs-sol.js:65 | 1263 | plan2d |
+| `memeLigne` | murs-sol.js:74 | 110 |  |
+| `surMur` | murs-sol.js:75 | 51 |  |
+| `suivreCouleurs` | murs-sol.js:77 | 491 | plan2d |
+| `suivreMurs` | murs-sol.js:81 | 629 | plan2d |
+| `bornerY` | murs-sol.js:87 | 53 | oeuvres |
+| `tenirObjet` | murs-sol.js:89 | 264 |  |
+| `tenirTexte` | murs-sol.js:92 | 48 | oeuvres |
+| `tenirSurMurs` | murs-sol.js:94 | 515 | plan2d |
+| `reposerTexte` | murs-sol.js:98 | 316 |  |
+| `salle` | murs-sol.js:100 | 2084 |  |
+| `bakeFloor` | murs-sol.js:116 | 1550 |  |
+| `linePts` | murs-sol.js:126 | 612 |  |
+| `curvePts` | murs-sol.js:133 | 414 |  |
+| `svgPlan` | murs-sol.js:136 | 2275 |  |
+| `sk` | reglages.js:1 | 60 | toit |
+| `ks` | reglages.js:2 | 91 | rendu |
+| `wallName` | reglages.js:4 | 60 |  |
+| `selWall` | reglages.js:6 | 167 | commun |
+| `buildGuides` | reglages.js:9 | 514 | oeuvres |
+| `buildSelGuides` | reglages.js:11 | 468 | oeuvres |
+| `buildStartMarker` | reglages.js:14 | 732 | oeuvres |
+| `buildWallLabels` | reglages.js:19 | 993 | oeuvres |
+| `edgeM` | reglages.js:30 | 110 |  |
+| `edgeCol` | reglages.js:31 | 57 |  |
+| `weRe` | reglages.js:32 | 79 |  |
+| `weSet` | reglages.js:33 | 266 |  |
+| `planChanged` | reglages.js:45 | 709 |  |
+| `poserPlan` | reglages.js:48 | 134 |  |
+| `rebuildAll` | reglages.js:49 | 145 | projet, toit |
+| `borner` | reglages.js:70 | 497 |  |
+
+### toit — Formes de toit, plafonds, verrières, raccords, réglages (`applyRoofState`)
+
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `roofDetails` | formes-realistes.js:50 | 6140 |  |
+| `ctConv` | plafonds-detailles.js:13 | 151 | mobilier |
+| `ctMesh` | plafonds-detailles.js:14 | 986 |  |
+| `ctOff` | plafonds-detailles.js:20 | 338 |  |
+| `ctSlab` | plafonds-detailles.js:23 | 878 |  |
+| `ctBeam` | plafonds-detailles.js:28 | 329 |  |
+| `ctMat` | plafonds-detailles.js:29 | 75 |  |
+| `ctPlaster` | plafonds-detailles.js:30 | 366 |  |
+| `ctBlack` | plafonds-detailles.js:31 | 110 |  |
+| `ctGlowM` | plafonds-detailles.js:32 | 296 |  |
+| `ctSkies` | plafonds-detailles.js:34 | 1093 |  |
+| `ctSpot` | plafonds-detailles.js:41 | 1472 |  |
+| `ctLens` | plafonds-detailles.js:50 | 155 |  |
+| `ctSpotBlack` | plafonds-detailles.js:51 | 163 |  |
+| `ctScallopM` | plafonds-detailles.js:53 | 920 |  |
+| `ctHaloM` | plafonds-detailles.js:57 | 708 |  |
+| `ctLights` | plafonds-detailles.js:59 | 3083 |  |
+| `ctRails` | plafonds-detailles.js:77 | 2129 |  |
+| `ctLantern` | plafonds-detailles.js:90 | 2029 |  |
+| `ctPlafond` | plafonds-detailles.js:100 | 2128 |  |
+| `ctHalle` | plafonds-detailles.js:112 | 6893 |  |
+| `toitRefuse` | raccord.js:8 | 1159 |  |
+| `limiterToits` | raccord.js:17 | 858 |  |
+| `raccord` | raccord.js:27 | 7065 |  |
+| `applyRoofState` | reglages.js:5 | 238 |  |
+| `roofPoly` | toit.js:3 | 501 |  |
+| `clipHP` | toit.js:5 | 314 |  |
+| `defStC` | toit.js:11 | 62 |  |
+| `buildRoof` | toit.js:15 | 734 | rendu, salle |
+| `champsToit` | toit.js:25 | 584 |  |
+| `ombresPlafond` | toit.js:27 | 1736 |  |
+| `lucarnesPlates` | toit.js:37 | 1055 |  |
+| `toitPlat` | toit.js:44 | 1487 |  |
+| `fermes` | toit.js:53 | 945 |  |
+| `toitPentes` | toit.js:61 | 2157 |  |
+| `toitVoute` | toit.js:75 | 1107 |  |
+| `toitCaissons` | toit.js:81 | 1699 |  |
+| `toitLanterne` | toit.js:90 | 656 |  |
+| `toitPointe` | toit.js:96 | 947 |  |
+| `dalleToit` | toit.js:102 | 1090 |  |
+| `luminairesToit` | toit.js:110 | 5818 |  |
+| `toitDeBase` | toit.js:142 | 6936 |  |
+
+### visite — Visite guidée, langues, commandes tactiles, adaptation à l’appareil
+
+| Nom | Fichier:ligne | Taille | Utilisé par |
+|---|---|---|---|
+| `devAuto` | appareils.js:3 | 211 |  |
+| `setDev` | appareils.js:5 | 149 | projet |
+| `fillCat` | visite.js:1 | 908 | oeuvres, plan2d |
+| `tr` | visite.js:34 | 42 | interface, mobilier, salle |
+| `applyLibelles` | visite.js:38 | 338 |  |
+| `applyLang` | visite.js:40 | 298 |  |
+| `solidHit` | visite.js:42 | 347 |  |
+| `dansPoly` | visite.js:43 | 175 | salle |
+| `inRoom` | visite.js:44 | 553 | commun, mobilier, plan2d, rendu, salle |
+| `toWork` | visite.js:53 | 1490 | commun, oeuvres |
+| `tour` | visite.js:62 | 46 | commun, plan2d |
+| `visite` | visite.js:63 | 394 |  |
+| `fsT` | visite.js:65 | 340 | projet |
+| `fsAlt` | visite.js:69 | 551 |  |
+| `showCard` | visite.js:74 | 465 | commun, oeuvres |
+| `fillVL` | visite.js:78 | 383 | plan2d |
+| `pickVisible` | visite.js:80 | 322 |  |
+| `centerPoint` | visite.js:97 | 322 | plan2d |
+| `freeNear` | visite.js:99 | 177 | plan2d |
+| `jumpTo` | visite.js:100 | 178 |  |
+| `updNav` | visite.js:103 | 293 | oeuvres, plan2d |
+| `stepW` | visite.js:105 | 157 |  |
+| `faceSurface` | visite.js:112 | 403 | salle |
+| `ortho` | visite.js:114 | 476 | salle |
+| `mmMap` | visite.js:118 | 289 |  |

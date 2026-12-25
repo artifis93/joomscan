@@ -85,7 +85,17 @@ Commande : `node X.js ../index.html`.
 | onglets-plan.js | 17 | Panneaux du plan en onglets, mémorisation, Annuler / Rétablir |
 | rotation-arrondis.js | 18 | Orientation, rotation au coin, arrondis de coins, verrous |
 | selection-2d.js | 13 | Sélection au rectangle, déplacement groupé, verrous, cotes des fenêtres |
-| **Total** | **183** | |
+| calque-pathfinder.js | 18 | Plan 2D : calque image (opacité, échelle, enregistrement) et Pathfinder |
+| formes-3d.js | 21 | Formes 3D importées : lecture de chaque format, pose sur socle, réouverture |
+| linteaux.js | 15 | Avec un toit, 10 cm de mur gardés au-dessus de chaque ouverture |
+| memoire-3d.js | 15 | Mémoire 3D stable quand on répète une opération |
+| plinthes.js | 13 | Hauteur des plinthes : limites, enregistrement, réouverture |
+| raccord-toit.js | 33 | Raccord entre les murs et le toit |
+| rendu-repos.js | 8 | À l'arrêt, 4 images par seconde au plus ; tout geste ou changement réveille l'affichage |
+| reprise-auto.js | 11 | Sauvegarde automatique et reprise à la réouverture |
+| toits-plan.js | 19 | Toits proposés selon la forme du plan |
+| video.js | 13 | Vidéos accrochées au mur : ajout, lecture, suppression sans reste en mémoire |
+| **Total (53 fichiers)** | **768** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

@@ -1331,6 +1331,13 @@ Elles sont décrites dans TESTS.md.
   identique à l'octet près.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Documents d'audit à jour
+- `CARTOGRAPHIE_FONCTIONS.md` refaite d'après les fichiers par thème, avec les dépendances entre
+  modules. `AUDIT_TECHNIQUE.md` § 11 : défauts confirmés, soupçons écartés, risques restants.
+- **Nouveau :** `ETAT_ET_FEUILLE_DE_ROUTE.md` : état de chaque demande, performances,
+  problèmes restants, étapes vers la vente.
+- `MATRICE_TESTS.md` : dix tests manquaient dans la liste ; nombres de contrôles repris des résultats.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

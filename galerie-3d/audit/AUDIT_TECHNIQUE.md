@@ -316,3 +316,38 @@ Consolider sans réécrire, dans l'ordre de PLAN_REFACTORISATION :
 
 La réorganisation des fichiers (étape 5) ne vient qu'ensuite : déplacer du
 code avant d'avoir fusionné ses surcharges multiplierait les risques.
+
+## 11. Audit ciblé du 25/12/2026 : styles, toit, reflets, projets
+
+Le § 3 décrit l'état du 21/12 ; depuis, 3.1, 3.2, 3.4, 3.5 et le code dans les attributs HTML
+(3.8) sont réglés.
+
+### 11.1 Défauts confirmés, tous corrigés
+
+| Défaut | Endroit | Preuve |
+|---|---|---|
+| Quatre blocs `#vm` concurrents, 79 déclarations sans effet, deux `color-scheme` | `src/page/page.html` | Comparaison des styles calculés |
+| « Sans éclairage » (`#rlx`) reconstruisait le toit deux fois ; un curseur, à chaque pas | `src/toit/reglages.js` | `etat-toit.js` |
+| Code dans la page pour `#rlo`, `#rrc`, `#rep`, `#rlx` | `src/page/page.html` | `etat-toit.js` |
+| Couleur des rails passée d'un projet au suivant (`window._railC`) | `src/toit/toit.js` | `etat-toit.js` |
+| Reflets changés en pleine visite, fichier téléchargé deux fois, sans délai limite | `src/rendu/scene.js` | `reflets-reseau.js` |
+| Carte graphique interrompue : aucun message | `src/rendu/repos.js` | `reflets-reseau.js` |
+| Fichier de projet sans version ; messages sans cause | `src/projet/projet.js` | `format-projet.js` |
+| Page publiée polluée par l'état de l'écran et les extensions (`PRISTINE`) | `src/commun/outils.js` | `format-projet.js` |
+| Menu `#vm` coupé dans une fenêtre basse | `src/page/page.html` | `menu-bas.js` |
+| Bandeau d'erreur technique montré aux visiteurs | `src/page/fin.html` | `diagnostic.js` |
+
+### 11.2 Soupçons écartés après vérification
+
+- `#main` (`type="text/plain"`) n'est ni tronqué ni inactif : `fin.html` l'exécute.
+- `URLC` ne fuit pas : c'est une `WeakMap`.
+- La perte de contexte WebGL était déjà réparée par Babylon.js : image identique au pixel près.
+- `#ed .tabs`, `.ptabs` et `#rtabs` sont trois composants distincts, sans règle croisée.
+- Les bulles du menu `#vm` tiennent à l'écran de 360 à 1920 px de large.
+- Triangulation, formes combinées et placement des tableaux : aucune erreur sur
+  20 000 tirages (`unitaires-geometrie.js`).
+
+### 11.3 Risques résiduels et points aveugles
+
+Voir ETAT_ET_FEUILLE_DE_ROUTE, § 4 : Firefox, Safari, appareils tactiles réels, fluidité réelle,
+fichier `environmentSpecular.env` exact.
