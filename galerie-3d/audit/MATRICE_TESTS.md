@@ -73,7 +73,7 @@ Commande : `node X.js ../index.html`.
 | unitaires-geometrie.js | 13 | Calculs seuls, sans navigateur : triangles, formes combinées, murs courbes, accrochage, piles |
 | diagnostic.js | 7 | Journal des erreurs, diagnostic copié sans contenu personnel, visiteurs épargnés |
 | menu-bas.js | 8 | Menu du visiteur dans sept tailles de fenêtre : tout est atteignable |
-| format-projet.js | 8 | Fichier numéroté et migré, messages d'ouverture et d'enregistrement, page publiée propre |
+| format-projet.js | 10 | Fichier numéroté et migré, réglages jamais repris du projet précédent, œuvres sans identifiant, messages d'ouverture et d'enregistrement, page publiée propre |
 | reflets-reseau.js | 6 | Reflets en ligne absents, présents ou en retard ; carte graphique interrompue puis revenue |
 | etat-toit.js | 6 | Réglages du toit : bonne valeur, une seule reconstruction, rien ne passe d'un projet à l'autre |
 | fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
@@ -103,7 +103,8 @@ Commande : `node X.js ../index.html`.
 | fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
 | copies.js | 7 | Copier ou dupliquer : copie complète, originale intacte, objet toujours dans la salle |
 | signal-etat.js | 10 | Panneaux prévenus aussitôt d'un changement, sans minuterie |
-| **Total (61 fichiers)** | **835** | |
+| format-seul.js | 9 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
+| **Total (62 fichiers)** | **846** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

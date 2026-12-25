@@ -1478,6 +1478,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/format-projet.js`, `tests/format-seul.js` (ajoutés avec le commit suivant). Suite (54) et 62 tests ciblés réussis sur la version finale.
 - **Annulation :** `git revert` de ce commit, après le suivant.
 
+### 25/12/2026 — Format des projets (3/3) : œuvres sans identifiant ou en double
+- **Défaut :** dans un fichier modifié à la main (ou deux projets réunis), deux œuvres sans identifiant, ou avec le même, montraient la même image, et l'une des deux ne pouvait pas être choisie.
+- **Cause :** l'image et la sélection sont retrouvées par l'identifiant, qui n'était pas contrôlé à l'ouverture.
+- **Correction :** `identifier` (`format.js`) en donne un à chaque œuvre, texte, cube et meuble qui n'en a pas ou qui a celui d'un autre. Un identifiant correct ne change jamais.
+- **Vérifié :** `tests/format-projet.js` (8 → 10 contrôles, les 2 nouveaux échouent sur l'ancienne version) et `tests/format-seul.js`
+  (nouveau, 9 contrôles, sans navigateur, moins d'une seconde). Suite (54) et 62 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

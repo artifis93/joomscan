@@ -18,6 +18,11 @@ ok('ancien fichier sans numéro : ouvert, transformé, sans être modifié',m.a[
 const n=await p.evaluate(()=>__ouvre(JSON.stringify({v:99,S:{title:'Futur'},works:[]})));ok('fichier d’une version plus récente : ouvert, avec un avertissement',n[0]===true&&/plus récente/.test(n[1]),n);
 const x=await p.evaluate(async()=>{S.title='Garde';const o={};for(const [k,t] of [['coupe','{"S":{"title":"A"},"works":[{"id'],['vide',''],['autre','{"nom":"liste de courses"}'],['nombres','[1,2,3]']])o[k]=await __ouvre(t,'mon expo.json');return {o,titre:S.title}});
 ok('fichier illisible : la raison est dite, l’exposition ouverte reste',Object.values(x.o).every(q=>!q[0]&&/mon expo\.json/.test(q[1])&&/n’a pas changé/.test(q[1]))&&/incomplet/.test(x.o.coupe[1])&&/vide/.test(x.o.vide[1])&&/n’est pas un projet/.test(x.o.autre[1])&&x.titre==='Garde',x);
+const h=await p.evaluate(async()=>{const im=c=>{const q=document.createElement('canvas');q.width=q.height=8;const d=q.getContext('2d');d.fillStyle=c;d.fillRect(0,0,8,8);return q.toDataURL()};
+ loadProject({S:{title:'Avant',wh:4.5,fc:'#123456',about:'texte'},works:[{img:im('#ff0000'),wall:0,a:-3},{img:im('#0000ff'),wall:0,a:3}]});const tex=works.map(k=>TX[k.id]),noms=new Set(works.map(k=>k.id)).size;select(works[1]);const choisi=works.find(k=>k.id===sel)===works[1];
+ loadProject({S:{fc:'illisible'},works:[]});const s=[S.title,S.fc,S.about,h];loadProject({works:[]});return {noms,images:tex[0]!==tex[1]&&!!tex[0],choisi,s,sansS:[S.title,h]}});
+ok('œuvres sans identifiant : chacune son image, chacune peut être choisie',h.noms===2&&h.images&&h.choisi,h);
+ok('réglage absent ou illisible : celui d’une exposition neuve, jamais celui du projet précédent',!h.s[0]&&h.s[1]==='#141414'&&!h.s[2]&&h.s[3]===3&&!h.sansS[0]&&h.sansS[1]===3,h);
 const g=await p.evaluate(async()=>{works=[{id:'g',title:'Grande toile',img:'data:image/png;base64,'+'A'.repeat(4e6),w:60,h:60,wall:-1,a:0,y:1.5,f:0,m:0}];const J=JSON.stringify,o=[];
  JSON.stringify=function(x){if(x&&x.works)throw new RangeError('Invalid string length');return J.apply(this,arguments)};
  try{for(const id of ['sv','pub']){notify('-');$(id).click();await new Promise(z=>setTimeout(z,100));o.push(__mot())}}finally{JSON.stringify=J}works=[];return {o,bandeau:!!document.getElementById('errb'),fenetre:!!document.querySelector('.pbd')}});

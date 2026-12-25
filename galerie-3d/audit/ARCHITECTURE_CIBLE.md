@@ -153,6 +153,6 @@ s'agit pas de corriger une fuite. Priorité moyenne.
 
 - Le rendu visuel : mêmes matériaux, lumières, réglages de qualité,
   anticrénelage.
-- Le format des expositions existantes.
+- Le format des expositions existantes (tout ce qui le définit est dans `src/projet/format.js`).
 - Le site publié (ZIP) et le mode visiteur.
 - Les textes affichés à l'utilisateur.

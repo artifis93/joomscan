@@ -2109,13 +2109,16 @@ const REGLAGES_PLAN=['rects','guides','crosses','crossN','off','slotGap','layer'
 const murValable=k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1;return k};
 const lireOeuvre=k=>murValable(sain(sans(k,(n,v)=>n==='img'?typeof v!=='string':['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR)),/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */
   lireTexte=t=>murValable(sain(sans(typeof t.text==='number'?{...t,text:String(t.text)}:t,(n,v)=>n==='text'?v!=null&&typeof v!=='string':n==='lines'?!Array.isArray(v):['color','bg'].includes(n)&&!teinte(v)),TEXTE_NEUF,LIMITES_MUR)),
-  lireCube=b=>({id:'b'+Math.random().toString(36).slice(2),...sain(b,CUBE_NEUF,{...LIMITES_OBJET,w:[1,5e3],h:[1,5e3],d:[1,5e3]})}),
+  lireCube=b=>sain(b,CUBE_NEUF,{...LIMITES_OBJET,w:[1,5e3],h:[1,5e3],d:[1,5e3]}),
   lireMeuble=c=>sain(c,{x:0,z:0,ry:0,...(c.k==='t'?TABLE_NEUVE:{})},LIMITES_OBJET);
+/* chaque objet a son identifiant : absent ou en double (fichier modifié à la main, deux projets réunis), deux tableaux montraient la même image et l'un des deux
+   ne pouvait plus être choisi. Un nombre devient un texte, forme attendue par le catalogue */
+const identifier=L=>{const vus=new Set();return L.map((o,i)=>{let id=typeof o.id==='number'?String(o.id):o.id;if(typeof id!=='string'||!id||vus.has(id))id='r'+i+Math.random().toString(36).slice(2);vus.add(id);return id===o.id?o:{...o,id}})};
 /* un projet déjà migré et vérifié → les données de l'exposition, complètes et utilisables. Un projet intact ressort identique.
    depart : les réglages d'une exposition neuve, pour tout ce que le fichier ne précise pas ou dont la valeur est illisible (jamais ceux du projet précédent).
    Une simple liste d'œuvres (tout premier format) est acceptée : elle s'accroche dans la salle ouverte, passée comme depart */
 function lireFormat(j,depart){const liste=Array.isArray(j),o=liste?{works:j}:j,jS=objet(o.S)?salleSaine(o.S):{},neuf={...sans(depart.S,k=>REGLAGES_PLAN.includes(k)),...salleNeuve()};
-  return {S:{...jS,...sans(neuf,k=>k in jS)},SF:objet(o.SF)?surfacesSaines(o.SF):depart.SF,works:o.works.map(lireOeuvre),texts:(o.texts||[]).map(lireTexte),blocks:(o.blocks||[]).map(lireCube),chairs:liste?depart.chairs:(o.chairs||[]).map(lireMeuble)}}
+  return {S:{...jS,...sans(neuf,k=>k in jS)},SF:objet(o.SF)?surfacesSaines(o.SF):depart.SF,works:identifier(o.works.map(lireOeuvre)),texts:identifier((o.texts||[]).map(lireTexte)),blocks:identifier((o.blocks||[]).map(lireCube)),chairs:liste?depart.chairs:identifier((o.chairs||[]).map(lireMeuble))}}
 /* l'exposition → le contenu du fichier, sans les objets 3D ni l'adresse temporaire des vidéos */
 const ecrireFormat=({S,SF,chairs,blocks,texts,works})=>({v:FORMAT,S,SF,chairs:chairs.map(({_n,...c})=>c),blocks:blocks.map(({_n,_s,...b})=>b),texts:texts.map(({_r,...t})=>t),works:works.map(({_r,...k})=>k.video?{...k,vsrc:''}:k)});
 /* l'exposition telle qu'elle est enregistrée (projet : objet, projectText : texte du fichier) */
