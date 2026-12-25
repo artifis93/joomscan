@@ -401,7 +401,15 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 </div></div></div>
 <div id="vp" hidden><button id="vpp" aria-label="Lecture / pause">▶</button><button id="vpst" aria-label="Stop">■</button><input id="vps" type="range" min="0" max="1000" value="0"><span id="vpt">0:00</span><button id="vpm" aria-label="Son">🔊</button><input id="vpv" type="range" min="0" max="100" value="80"><button id="vpi" aria-label="Fiche de l’œuvre">i</button></div>
 <script id="main" type="text/plain">
-const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true);d.querySelectorAll('head script[src]').forEach(n=>n.remove());const mt=document.getElementById('main').textContent;d.querySelectorAll('body script:not([id])').forEach(n=>{if(!n.src&&n.textContent===mt)n.remove()});const e=d.querySelector('#errb');if(e)e.remove();return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
+/* page d'origine, reprise par « Publier » : le fichier ne peut pas se relire lui-même quand il est ouvert depuis l'ordinateur. On n'en garde que ce que l'assemblage a écrit :
+   ni l'avancement de l'écran de chargement, ni les classes d'appareil, ni ce que les extensions du navigateur ajoutent. L'état de l'exposition n'y est jamais : il est dans expo.json */
+const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true),b=d.querySelector('body');
+ for(const e of [d,b])for(const a of [...e.attributes])if(a.name!=='lang')e.removeAttribute(a.name);
+ for(const e of [...d.children])if(!/^(HEAD|BODY)$/.test(e.tagName))e.remove();
+ d.querySelectorAll('head link,head script,head style').forEach(n=>{if(n.tagName!=='STYLE'||n.attributes.length)n.remove()});
+ for(let n=d.querySelector('#main').nextElementSibling;n&&n.nextSibling;)n.nextSibling.remove();
+ const l=d.querySelector('#ldr');l.removeAttribute('class');l.querySelector('#ldrb').removeAttribute('style');l.querySelector('#ldrt').textContent='Ouverture de la galerie…';l.querySelector('#ldrh').textContent='Galerie 3D';l.querySelector('#ldrh').removeAttribute('class');
+ return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
 
 const $=id=>document.getElementById(id),notify=(t)=>{try{let b=document.getElementById('g3dnote');if(!b){b=document.createElement('div');b.id='g3dnote';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1f2430;color:#fff;padding:12px 18px;border-radius:10px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px #0006;z-index:calc(var(--z-toast) + 1);cursor:pointer;white-space:pre-wrap';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent=t;clearTimeout(notify.t);notify.t=setTimeout(()=>b.remove(),8000)}catch(e){console.warn('[Galerie3D]',e)}},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* une erreur rattrapée n'arrête pas la galerie, mais laisse une trace dans la console : une seule fois par problème, même si elle se répète à chaque image ; signale.nb les compte par sujet */
@@ -2017,11 +2025,25 @@ function applyRoofState(o,enDirect){S.roof=Object.assign({},S.roof||{t:'none'},o
 $('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){sel=null;selC=null;selB=null;buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&selT){selT=null;buildTexts()}
   $('hint').textContent=mode==='edit'?'Cliquez un tableau pour le sélectionner · glissez-le pour le déplacer · Suppr pour l’effacer':HINT0;buildWorks();syncPanel()};
 /* l'exposition telle qu'elle est enregistrée (projet : objet, projectText : texte du fichier) */
-const projet=()=>({S,SF,chairs:chairs.map(({_n,...c})=>c),blocks:blocks.map(({_n,_s,...b})=>b),texts:texts.map(({_r,...t})=>t),works:works.map(({_r,...k})=>k.video?{...k,vsrc:''}:k)}),projectText=()=>JSON.stringify(projet());
-$('sv').onclick=()=>{saveAs(projectText(),(S.title||'galerie'),'Galerie 3D')};
+/* FORMAT : numéro du format de fichier. Le changer seulement si un ancien fichier doit être transformé, avec l'étape correspondante dans MIGRATIONS ; un réglage nouveau n'en a pas besoin (il prend sa valeur par défaut) */
+const FORMAT=2,MIGRATIONS={/* 1 → 2 : les tirants de la halle portaient le même nom que l'image du plafond (ti) */1:j=>{const R=objet(j.S)&&j.S.roof;if(!R||typeof R.ti!=='boolean')return j;const {ti,...o}=R;return {...j,S:{...j.S,roof:{...o,tir:ti}}}}};
+/* fichier d'une version précédente (sans numéro : 1) amené au format actuel, étape par étape ; le fichier reçu n'est pas modifié */
+function migrer(j){if(!objet(j))return j;let v=Number.isInteger(j.v)&&j.v>0?j.v:1;if(v>FORMAT&&!PUB)notify('Ce projet vient d’une version plus récente de la galerie : certains réglages peuvent manquer. Gardez le fichier d’origine avant d’enregistrer.');
+  for(;v<FORMAT;v++)j=MIGRATIONS[v]?MIGRATIONS[v](j):j;return j}
+const projet=()=>({v:FORMAT,S,SF,chairs:chairs.map(({_n,...c})=>c),blocks:blocks.map(({_n,_s,...b})=>b),texts:texts.map(({_r,...t})=>t),works:works.map(({_r,...k})=>k.video?{...k,vsrc:''}:k)}),projectText=()=>JSON.stringify(projet());
+/* texte à enregistrer ; trop lourd pour le navigateur : on dit quelles images alléger, et rien n'est perdu */
+function texteAEnregistrer(faire=projectText){try{return faire()}catch(e){signale('enregistrement',e);const L=works.map(k=>[(k.title||'Sans titre'),((k.img||'').length*.75/1048576)]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=.1).map(([t,m])=>'« '+t+' » ('+m.toFixed(m<10?1:0)+' Mo)');
+  notify('Exposition trop lourde pour être enregistrée dans un seul fichier. '+(L.length?'Remplacez les images les plus lourdes par des versions réduites : '+L.join(', ')+'.':'Réduisez le nombre d’images.')+' Rien n’est perdu : l’exposition reste ouverte.');return null}}
+const enregistrerProjet=()=>{const t=texteAEnregistrer();return t?saveAs(t,S.title||'galerie','Galerie 3D'):Promise.resolve()};
+$('sv').onclick=enregistrerProjet;
 $('op').onclick=()=>$('jf').click();
-$('jf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{loadProject(JSON.parse(await f.text()))}catch(_){notify('Fichier de projet invalide.')}};
+/* ouvre un fichier de projet ; rend vrai si l'exposition est ouverte, sinon dit pourquoi */
+async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du projet',e);notify(m+' L’exposition ouverte n’a pas changé.')};let t,j;
+  try{t=await f.text()}catch(e){return dire('« '+f.name+' » n’a pas pu être lu ('+(f.size/1048576).toFixed(0)+' Mo) : fichier déplacé, ou trop lourd pour cet appareil.',e)}
+  try{j=JSON.parse(t)}catch(e){return dire(t.trim()?'« '+f.name+' » est abîmé ou incomplet : reprenez une autre copie de ce projet.':'« '+f.name+' » est vide.',e)}
+  try{loadProject(j)}catch(e){dire('« '+f.name+' » n’est pas un projet de la galerie, ou il est abîmé.',e);return}
+  return true}
+$('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return ouvrirFichier(f)};
 /* Ouvrir un projet : une seule fonction, étapes dans l'ordre (OUVRIR.x fournies par les sections suivantes).
    verifier : refuse un fichier qui n'est pas une exposition, avant de toucher à celle qui est ouverte ; renvoie de quoi la remettre en cas d'échec.
    completer : réglages par défaut pour ce que le fichier ne précise pas. apres : ce qui suit une ouverture réussie. */
@@ -2038,11 +2060,11 @@ function sain(o,def,bornes){const r={...o};for(const k in r){const b=bornes[k];i
 /* même règle pour la salle, les surfaces, les tableaux et les textes : l'élément illisible est écarté, le reste s'ouvre */
 const teinte=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),objet=o=>!!o&&typeof o==='object'&&!Array.isArray(o),sans=(o,mauvais)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!mauvais(k,v)));
 const salleSaine=S=>sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'&&!(objet(v)&&isFinite(v.e)&&isFinite(v.a)&&v.w>0)),surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));
-function loadProject(j){const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
+function loadProject(j){j=migrer(j);const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
   try{if(OUVRIR.completer)j=OUVRIR.completer(j);chargerProjet(j)}catch(e){if(remettre)remettre();throw e}
   OUVRIR.apres.forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] après ouverture',e)}})}
 function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
-  if(objet(j.S))Object.assign(S,salleSaine(j.S));/* ancien fichier : les tirants de la halle portaient le même nom que l'image du plafond (ti) */if(S.roof&&typeof S.roof.ti==='boolean'){const {ti,...o}=S.roof;S.roof={...o,tir:ti}}
+  if(objet(j.S))Object.assign(S,salleSaine(j.S));
   if(objet(j.SF)){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,surfacesSaines(j.SF))}if(j.chairs)chairs=j.chairs;POSES=null;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
   works=works.map(k=>sain(sans(k,(n,v)=>n==='img'?typeof v!=='string':['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR));/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */texts=texts.map(t=>sain(sans(t,(n,v)=>n==='lines'?!Array.isArray(v):['color','bg'].includes(n)&&!teinte(v)),TEXTE_NEUF,LIMITES_MUR));
@@ -3028,7 +3050,7 @@ async function telechargerDossier({$$,folder,hr,url}){const en=new TextEncoder()
     if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'Archive ZIP',accept:{'application/zip':['.zip']}}]});const w=await h.createWritable();await w.write(blob);await w.close();return}catch(e){if(e&&e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000)}
 $('pub').onclick=()=>{
-  const nv=works.filter(k=>k.video&&k.wall>=0).length,json=projectText(),mb=(json.length/1048576),sv0=(()=>{try{return JSON.parse(localStorage.getItem('g3dpub')||'{}')}catch(_){return{}}})();
+  const json=texteAEnregistrer();if(!json)return;const nv=works.filter(k=>k.video&&k.wall>=0).length,mb=(json.length/1048576),sv0=(()=>{try{return JSON.parse(localStorage.getItem('g3dpub')||'{}')}catch(_){return{}}})();
   const o=document.createElement('div');o.className='pbd';
   o.innerHTML=htmlPublier({mb,nv});
   document.body.appendChild(o);
@@ -3046,7 +3068,7 @@ $('pub').onclick=()=>{
 
   const end=()=>o.remove();$$('pb_x').onclick=end;o.onclick=e=>{if(e.target===o)end()};o.onkeydown=e=>{if(e.key==='Escape')end();e.stopPropagation()};
   $$('pb_cp').onclick=async()=>{const t=$$('pb_code');try{await navigator.clipboard.writeText(t.value)}catch(_){t.select();document.execCommand('copy')}$$('pb_cp').textContent='Code copié ✓';setTimeout(()=>$$('pb_cp').textContent='2. Copier le code',2500)};
-  $$('pb_zip').onclick=async()=>{await telechargerDossier({$$,folder,hr,url})};
+  $$('pb_zip').onclick=async()=>{try{await telechargerDossier({$$,folder,hr,url})}catch(e){signale('publication',e);notify('Le dossier à publier n’a pas pu être préparé : exposition trop lourde pour cet appareil ('+mb.toFixed(0)+' Mo). Cochez l’optimisation des images avec une taille plus petite, ou retirez des images.')}};
 };
 /* Mode « visiteur » (version publiée) : outils d'édition masqués, exposition chargée depuis expo.json */
 const PUB=!!document.querySelector('meta[name=g3d-visiteur]');
@@ -5410,12 +5432,12 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return {name:r.name,createWritable:async()=>{const w=await r.createWritable();return {write:t=>w.write(t),close:async()=>{await w.close();wrote=true}}}}}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fh=r}catch(e){signale('enregistrement',e)}return r}:null;
   if(spW)window.showSaveFilePicker=spW;
   const fname=()=>fh?fh.name:((S.title||'Sans titre')+'.json');
-  async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;wrote=false;const f=fh,r=saveAs(projectText(),S.title||'galerie','Galerie 3D');reuse=null;if(!await r)return;
+  async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;wrote=false;const f=fh,r=enregistrerProjet();reuse=null;if(!await r)return;
       if(wrote)notify('Enregistré dans « '+f.name+' ».');else{fh=null;notify('« '+f.name+' » n’est plus accessible : l’exposition a été téléchargée à la place.')}return}
-    saveAs(projectText(),S.title||'galerie','Galerie 3D')}
-  const saveNew=()=>{reuse=null;saveAs(projectText(),S.title||'galerie','Galerie 3D')};
+    enregistrerProjet()}
+  const saveNew=()=>{reuse=null;enregistrerProjet()};
   async function openFile(){if(!window.showOpenFilePicker){clk('op');return}let hd;try{[hd]=await window.showOpenFilePicker({types:[{description:'Galerie 3D',accept:{'application/json':['.json']}}]})}catch(_){return}
-    try{loadProject(JSON.parse(await (await hd.getFile()).text()));fh=hd}catch(_){notify('Fichier de projet invalide.')}}
+    let f;try{f=await hd.getFile()}catch(e){signale('ouverture du projet',e);notify('« '+hd.name+' » n’est plus accessible.');return}if(await ouvrirFichier(f))fh=hd}
   $('jf').addEventListener('change',()=>{fh=null});
   /* une exposition ouverte pendant que le plan est affiché : le plan est relu */
   OUVRIR.apres.push(()=>{if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0)});

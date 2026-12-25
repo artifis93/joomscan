@@ -21,12 +21,12 @@
   const spW=sp0?async function(o){if(reuse){const r=reuse;reuse=null;return {name:r.name,createWritable:async()=>{const w=await r.createWritable();return {write:t=>w.write(t),close:async()=>{await w.close();wrote=true}}}}}const r=await sp0.call(window,o);try{if(o&&o.types&&o.types[0].description==='Galerie 3D')fh=r}catch(e){signale('enregistrement',e)}return r}:null;
   if(spW)window.showSaveFilePicker=spW;
   const fname=()=>fh?fh.name:((S.title||'Sans titre')+'.json');
-  async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;wrote=false;const f=fh,r=saveAs(projectText(),S.title||'galerie','Galerie 3D');reuse=null;if(!await r)return;
+  async function save(){if(fh&&window.showSaveFilePicker===spW){reuse=fh;wrote=false;const f=fh,r=enregistrerProjet();reuse=null;if(!await r)return;
       if(wrote)notify('Enregistré dans « '+f.name+' ».');else{fh=null;notify('« '+f.name+' » n’est plus accessible : l’exposition a été téléchargée à la place.')}return}
-    saveAs(projectText(),S.title||'galerie','Galerie 3D')}
-  const saveNew=()=>{reuse=null;saveAs(projectText(),S.title||'galerie','Galerie 3D')};
+    enregistrerProjet()}
+  const saveNew=()=>{reuse=null;enregistrerProjet()};
   async function openFile(){if(!window.showOpenFilePicker){clk('op');return}let hd;try{[hd]=await window.showOpenFilePicker({types:[{description:'Galerie 3D',accept:{'application/json':['.json']}}]})}catch(_){return}
-    try{loadProject(JSON.parse(await (await hd.getFile()).text()));fh=hd}catch(_){notify('Fichier de projet invalide.')}}
+    let f;try{f=await hd.getFile()}catch(e){signale('ouverture du projet',e);notify('« '+hd.name+' » n’est plus accessible.');return}if(await ouvrirFichier(f))fh=hd}
   $('jf').addEventListener('change',()=>{fh=null});
   /* une exposition ouverte pendant que le plan est affiché : le plan est relu */
   OUVRIR.apres.push(()=>{if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0)});

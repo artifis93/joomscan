@@ -76,7 +76,7 @@ async function telechargerDossier({$$,folder,hr,url}){const en=new TextEncoder()
     if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'Archive ZIP',accept:{'application/zip':['.zip']}}]});const w=await h.createWritable();await w.write(blob);await w.close();return}catch(e){if(e&&e.name==='AbortError')return}}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000)}
 $('pub').onclick=()=>{
-  const nv=works.filter(k=>k.video&&k.wall>=0).length,json=projectText(),mb=(json.length/1048576),sv0=(()=>{try{return JSON.parse(localStorage.getItem('g3dpub')||'{}')}catch(_){return{}}})();
+  const json=texteAEnregistrer();if(!json)return;const nv=works.filter(k=>k.video&&k.wall>=0).length,mb=(json.length/1048576),sv0=(()=>{try{return JSON.parse(localStorage.getItem('g3dpub')||'{}')}catch(_){return{}}})();
   const o=document.createElement('div');o.className='pbd';
   o.innerHTML=htmlPublier({mb,nv});
   document.body.appendChild(o);
@@ -94,7 +94,7 @@ $('pub').onclick=()=>{
 
   const end=()=>o.remove();$$('pb_x').onclick=end;o.onclick=e=>{if(e.target===o)end()};o.onkeydown=e=>{if(e.key==='Escape')end();e.stopPropagation()};
   $$('pb_cp').onclick=async()=>{const t=$$('pb_code');try{await navigator.clipboard.writeText(t.value)}catch(_){t.select();document.execCommand('copy')}$$('pb_cp').textContent='Code copié ✓';setTimeout(()=>$$('pb_cp').textContent='2. Copier le code',2500)};
-  $$('pb_zip').onclick=async()=>{await telechargerDossier({$$,folder,hr,url})};
+  $$('pb_zip').onclick=async()=>{try{await telechargerDossier({$$,folder,hr,url})}catch(e){signale('publication',e);notify('Le dossier à publier n’a pas pu être préparé : exposition trop lourde pour cet appareil ('+mb.toFixed(0)+' Mo). Cochez l’optimisation des images avec une taille plus petite, ou retirez des images.')}};
 };
 /* Mode « visiteur » (version publiée) : outils d'édition masqués, exposition chargée depuis expo.json */
 const PUB=!!document.querySelector('meta[name=g3d-visiteur]');

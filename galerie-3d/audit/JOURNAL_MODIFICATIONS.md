@@ -1286,6 +1286,22 @@ Elles sont décrites dans TESTS.md.
   accessible d'ici ; le test utilise un fichier du même format.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Projets numérotés, messages utiles, page publiée propre
+- **Constat :** un fichier de projet ne disait pas sa version ; un fichier illisible donnait
+  « Fichier de projet invalide » sans raison ; une exposition trop lourde affichait
+  « Invalid string length » ; la page publiée emportait l'état de l'écran et ce que les extensions
+  du navigateur y ajoutaient.
+- **Corrigé :** `src/projet/projet.js` : numéro `v` (2), `MIGRATIONS` et `migrer()` ; un ancien
+  fichier s'ouvre comme avant, un fichier plus récent s'ouvre avec un avertissement.
+  `ouvrirFichier()` et `enregistrerProjet()` servent aux deux menus et disent la cause ; trop
+  lourd : les trois images à alléger sont nommées. `src/commun/outils.js` : `PRISTINE` est la
+  page de départ, sans rien d'ajouté.
+- **Vérifié :** `tests/format-projet.js` (nouveau, 8 contrôles). Batterie complète réussie sur la version finale du jour (54 + 53 tests).
+- **Test ajusté :** `champs-limites.js` fabriquait un « ancien » fichier avec le numéro actuel ; il l’enlève.
+- **Compatibilité :** une version précédente de la galerie ouvre les nouveaux fichiers (elle
+  ignore le numéro).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

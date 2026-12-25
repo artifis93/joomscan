@@ -1,4 +1,12 @@
-const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true);d.querySelectorAll('head script[src]').forEach(n=>n.remove());const mt=document.getElementById('main').textContent;d.querySelectorAll('body script:not([id])').forEach(n=>{if(!n.src&&n.textContent===mt)n.remove()});const e=d.querySelector('#errb');if(e)e.remove();return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
+/* page d'origine, reprise par « Publier » : le fichier ne peut pas se relire lui-même quand il est ouvert depuis l'ordinateur. On n'en garde que ce que l'assemblage a écrit :
+   ni l'avancement de l'écran de chargement, ni les classes d'appareil, ni ce que les extensions du navigateur ajoutent. L'état de l'exposition n'y est jamais : il est dans expo.json */
+const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true),b=d.querySelector('body');
+ for(const e of [d,b])for(const a of [...e.attributes])if(a.name!=='lang')e.removeAttribute(a.name);
+ for(const e of [...d.children])if(!/^(HEAD|BODY)$/.test(e.tagName))e.remove();
+ d.querySelectorAll('head link,head script,head style').forEach(n=>{if(n.tagName!=='STYLE'||n.attributes.length)n.remove()});
+ for(let n=d.querySelector('#main').nextElementSibling;n&&n.nextSibling;)n.nextSibling.remove();
+ const l=d.querySelector('#ldr');l.removeAttribute('class');l.querySelector('#ldrb').removeAttribute('style');l.querySelector('#ldrt').textContent='Ouverture de la galerie…';l.querySelector('#ldrh').textContent='Galerie 3D';l.querySelector('#ldrh').removeAttribute('class');
+ return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
 
 const $=id=>document.getElementById(id),notify=(t)=>{try{let b=document.getElementById('g3dnote');if(!b){b=document.createElement('div');b.id='g3dnote';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1f2430;color:#fff;padding:12px 18px;border-radius:10px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px #0006;z-index:calc(var(--z-toast) + 1);cursor:pointer;white-space:pre-wrap';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent=t;clearTimeout(notify.t);notify.t=setTimeout(()=>b.remove(),8000)}catch(e){console.warn('[Galerie3D]',e)}},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* une erreur rattrapée n'arrête pas la galerie, mais laisse une trace dans la console : une seule fois par problème, même si elle se répète à chaque image ; signale.nb les compte par sujet */

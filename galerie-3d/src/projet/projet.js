@@ -1,9 +1,23 @@
 /* l'exposition telle qu'elle est enregistrée (projet : objet, projectText : texte du fichier) */
-const projet=()=>({S,SF,chairs:chairs.map(({_n,...c})=>c),blocks:blocks.map(({_n,_s,...b})=>b),texts:texts.map(({_r,...t})=>t),works:works.map(({_r,...k})=>k.video?{...k,vsrc:''}:k)}),projectText=()=>JSON.stringify(projet());
-$('sv').onclick=()=>{saveAs(projectText(),(S.title||'galerie'),'Galerie 3D')};
+/* FORMAT : numéro du format de fichier. Le changer seulement si un ancien fichier doit être transformé, avec l'étape correspondante dans MIGRATIONS ; un réglage nouveau n'en a pas besoin (il prend sa valeur par défaut) */
+const FORMAT=2,MIGRATIONS={/* 1 → 2 : les tirants de la halle portaient le même nom que l'image du plafond (ti) */1:j=>{const R=objet(j.S)&&j.S.roof;if(!R||typeof R.ti!=='boolean')return j;const {ti,...o}=R;return {...j,S:{...j.S,roof:{...o,tir:ti}}}}};
+/* fichier d'une version précédente (sans numéro : 1) amené au format actuel, étape par étape ; le fichier reçu n'est pas modifié */
+function migrer(j){if(!objet(j))return j;let v=Number.isInteger(j.v)&&j.v>0?j.v:1;if(v>FORMAT&&!PUB)notify('Ce projet vient d’une version plus récente de la galerie : certains réglages peuvent manquer. Gardez le fichier d’origine avant d’enregistrer.');
+  for(;v<FORMAT;v++)j=MIGRATIONS[v]?MIGRATIONS[v](j):j;return j}
+const projet=()=>({v:FORMAT,S,SF,chairs:chairs.map(({_n,...c})=>c),blocks:blocks.map(({_n,_s,...b})=>b),texts:texts.map(({_r,...t})=>t),works:works.map(({_r,...k})=>k.video?{...k,vsrc:''}:k)}),projectText=()=>JSON.stringify(projet());
+/* texte à enregistrer ; trop lourd pour le navigateur : on dit quelles images alléger, et rien n'est perdu */
+function texteAEnregistrer(faire=projectText){try{return faire()}catch(e){signale('enregistrement',e);const L=works.map(k=>[(k.title||'Sans titre'),((k.img||'').length*.75/1048576)]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=.1).map(([t,m])=>'« '+t+' » ('+m.toFixed(m<10?1:0)+' Mo)');
+  notify('Exposition trop lourde pour être enregistrée dans un seul fichier. '+(L.length?'Remplacez les images les plus lourdes par des versions réduites : '+L.join(', ')+'.':'Réduisez le nombre d’images.')+' Rien n’est perdu : l’exposition reste ouverte.');return null}}
+const enregistrerProjet=()=>{const t=texteAEnregistrer();return t?saveAs(t,S.title||'galerie','Galerie 3D'):Promise.resolve()};
+$('sv').onclick=enregistrerProjet;
 $('op').onclick=()=>$('jf').click();
-$('jf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{loadProject(JSON.parse(await f.text()))}catch(_){notify('Fichier de projet invalide.')}};
+/* ouvre un fichier de projet ; rend vrai si l'exposition est ouverte, sinon dit pourquoi */
+async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du projet',e);notify(m+' L’exposition ouverte n’a pas changé.')};let t,j;
+  try{t=await f.text()}catch(e){return dire('« '+f.name+' » n’a pas pu être lu ('+(f.size/1048576).toFixed(0)+' Mo) : fichier déplacé, ou trop lourd pour cet appareil.',e)}
+  try{j=JSON.parse(t)}catch(e){return dire(t.trim()?'« '+f.name+' » est abîmé ou incomplet : reprenez une autre copie de ce projet.':'« '+f.name+' » est vide.',e)}
+  try{loadProject(j)}catch(e){dire('« '+f.name+' » n’est pas un projet de la galerie, ou il est abîmé.',e);return}
+  return true}
+$('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return ouvrirFichier(f)};
 /* Ouvrir un projet : une seule fonction, étapes dans l'ordre (OUVRIR.x fournies par les sections suivantes).
    verifier : refuse un fichier qui n'est pas une exposition, avant de toucher à celle qui est ouverte ; renvoie de quoi la remettre en cas d'échec.
    completer : réglages par défaut pour ce que le fichier ne précise pas. apres : ce qui suit une ouverture réussie. */
@@ -20,11 +34,11 @@ function sain(o,def,bornes){const r={...o};for(const k in r){const b=bornes[k];i
 /* même règle pour la salle, les surfaces, les tableaux et les textes : l'élément illisible est écarté, le reste s'ouvre */
 const teinte=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),objet=o=>!!o&&typeof o==='object'&&!Array.isArray(o),sans=(o,mauvais)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!mauvais(k,v)));
 const salleSaine=S=>sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'&&!(objet(v)&&isFinite(v.e)&&isFinite(v.a)&&v.w>0)),surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));
-function loadProject(j){const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
+function loadProject(j){j=migrer(j);const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
   try{if(OUVRIR.completer)j=OUVRIR.completer(j);chargerProjet(j)}catch(e){if(remettre)remettre();throw e}
   OUVRIR.apres.forEach(f=>{try{f()}catch(e){console.warn('[Galerie3D] après ouverture',e)}})}
 function chargerProjet(j){const nw=Array.isArray(j)?j:j.works;if(!Array.isArray(nw))throw 0;works=nw;['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'].forEach(k=>delete S[k]);S.plan=null;S.planW=12;S.door={e:1,a:0,c:'#d2d5da',w:3.5};try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){console.warn('[Galerie3D]',e)}
-  if(objet(j.S))Object.assign(S,salleSaine(j.S));/* ancien fichier : les tirants de la halle portaient le même nom que l'image du plafond (ti) */if(S.roof&&typeof S.roof.ti==='boolean'){const {ti,...o}=S.roof;S.roof={...o,tir:ti}}
+  if(objet(j.S))Object.assign(S,salleSaine(j.S));
   if(objet(j.SF)){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,surfacesSaines(j.SF))}if(j.chairs)chairs=j.chairs;POSES=null;blocks=j.blocks||[];texts=j.texts||[];
   /* fichier incomplet (ancien, modifié à la main) : œuvre ou texte sans mur valide = non accroché ; cube sans taille ni couleur = valeurs par défaut */
   works=works.map(k=>sain(sans(k,(n,v)=>n==='img'?typeof v!=='string':['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR));/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */texts=texts.map(t=>sain(sans(t,(n,v)=>n==='lines'?!Array.isArray(v):['color','bg'].includes(n)&&!teinte(v)),TEXTE_NEUF,LIMITES_MUR));
