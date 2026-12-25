@@ -1387,6 +1387,15 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ouvrir-sans-perdre.js` (nouveau, 8 contrôles ; 4 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — « Superposer » : panne sur un tableau à passe-partout
+- **Défaut :** ouvrir l'onglet « Superposer » sur un tableau seul qui a un passe-partout affichait une fiche vide
+  (erreur JavaScript) : impossible de commencer une pile.
+- **Origine :** `m` est la liste des tableaux d'une pile, mais la largeur du passe-partout d'un tableau seul.
+- **Modifié :** `membres()` (`src/oeuvres/piles.js`), utilisé aux deux endroits de `superposer.js`.
+- **Pourquoi les tests ne le voyaient pas :** leurs tableaux n'avaient pas de passe-partout.
+- **Vérifié :** `tests/superposer-passe-partout.js` (nouveau, 5 contrôles), `tests/piles.js`. Batterie complète réussie sur la version finale du jour (54 + 60 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

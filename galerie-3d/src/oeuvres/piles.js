@@ -28,6 +28,8 @@ function blocs(){if(!works.some(k=>k.pile))return works;const R=[],vus=new Set()
   works.forEach(k=>{if(!k.pile){R.push(k);return}const id=k.pile.id;let b=BLOCS.get(id);if(!b)BLOCS.set(id,b=new Bloc(id));if(!vus.has(b)){vus.add(b);b.m=[];R.push(b)}b.m.push(k)});
   vus.forEach(b=>{b.m.sort((p,q)=>q.y-p.y);const P=b.P;b.m.forEach(k=>k.pile=P)});return R}
 /* le bloc d'un tableau : lui-même s'il est seul */
+/* les tableaux de sa pile, ou lui seul. Attention : sur un tableau seul, « m » est la largeur du passe-partout, pas une liste */
+const membres=k=>{const b=bloc(k);return b instanceof Bloc?b.m:[b]};
 function bloc(k){if(!k||!k.pile)return k;let b=BLOCS.get(k.pile.id);if(!b||!b.m.includes(k)||b.P!==k.pile){blocs();b=BLOCS.get(k.pile.id)}return b}
 /* fichier ouvert : une fiche de pile abîmée est retirée, le tableau reste où il est */
 function verifierPiles(){works.forEach(k=>{const P=k.pile;if(P===undefined)return;

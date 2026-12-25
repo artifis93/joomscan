@@ -99,7 +99,8 @@ Commande : `node X.js ../index.html`.
 | touches.js | 12 | Clavier : rien derrière une fenêtre, raccourcis du navigateur laissés, touches relâchées |
 | depot-et-reprise.js | 9 | Images glissées depuis l'ordinateur ; question de reprise posée devant l'éditeur |
 | ouvrir-sans-perdre.js | 8 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
-| **Total (57 fichiers)** | **805** | |
+| superposer-passe-partout.js | 5 | Onglet « Superposer » sur un tableau à passe-partout |
+| **Total (58 fichiers)** | **810** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
