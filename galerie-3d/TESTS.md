@@ -687,3 +687,27 @@ Vérifié ici :
 
 La suite complète et les autres navigateurs n'ont pas été relancés pour cette
 modification, qui ne touche que les scripts.
+
+## Batterie complète du 25/12 (commit 0b2bcc9) et correction de reflets-reseau
+
+Lancée avec `lancer-tout.sh`, Chromium seulement : Firefox et WebKit ne sont
+pas installés dans cet environnement.
+- Test complet (ordinateur, téléphone, tablette, visiteur) : 54/54 OK.
+- Tests ciblés : 860 contrôles OK, 2 en échec, 2 non vérifiables ici (vidéo).
+
+Les 2 échecs viennent de `performances/reflets-reseau.js` (« au retour :
+reflets et image identiques », « fichier en retard : rien ne change en cours de
+visite »). Ils sont intermittents : relancé seul, le test passe une fois sur
+deux.
+- **Constat.** L'écart vaut toujours soit 0, soit exactement 1, c'est-à-dire
+  que tous les octets de l'image diffèrent.
+- **Cause.** Le test lisait les pixels après une pause (`setTimeout`). Entre
+  le dernier rendu et la lecture, le navigateur avait parfois déjà affiché puis
+  vidé l'image, et la lecture revenait vide. La galerie elle-même n'est pas en
+  cause.
+- **Correction.** Le dernier rendu et la lecture des pixels se font maintenant
+  dans la même tâche, sans pause entre les deux.
+
+Après correction : 4 passages sur 4 à 6/6. Le code de la galerie (`src/`,
+`index.html`) n'a pas changé entre 0b2bcc9 et cette correction : les autres
+résultats valent pour la version actuelle.
