@@ -1502,6 +1502,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/autre-projet.js` (nouveau, 7 contrôles ; 6 échouent sur l'ancienne version). Suite (54) et 28 tests ciblés (plan, menus, enregistrement) réussis sur la version finale ; les 62 précédents réussis juste avant cette correction.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Styles dans leurs propres fichiers (1/2) : ceux de la page
+- **Avant :** environ 270 lignes de styles étaient écrites au milieu de `page.html` et d'`overlay.html`.
+- **Maintenant :** `src/styles/` : `base`, `plan`, `bandeau`, `edition`, `visiteur`, `icones`, `chargement`. La page indique leur place par `{{styles/nom.css}}` ;
+  `build.sh` les recolle et s'arrête si un fichier manque, est oublié ou est placé deux fois. Le fichier livré reste unique.
+- **Vérifié :** `index.html` assemblé identique à l'octet près au précédent. Suite (54) et 64 tests ciblés réussis sur la version finale.
+- **Test adapté :** `erreurs-muettes.js` relit aussi les fichiers de styles (il exige d'avoir lu 99 % des sources).
+- **Annulation :** `git revert` de ce commit, après le suivant.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

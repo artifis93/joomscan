@@ -1,19 +1,5 @@
 <div id="ldr" role="status" aria-live="polite"><style>
-#ldr{position:fixed;inset:0;z-index:var(--z-loader);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#fbfaf7 0%,#efede8 60%,#e2dfd8 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2a2622;transition:opacity .9s ease,visibility .9s}
-#ldr.out{opacity:0;visibility:hidden}
-#ldr svg{width:min(340px,70vw);height:auto;overflow:visible}
-#ldr .ln{fill:none;stroke:#2a2622;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:600;stroke-dashoffset:600;animation:ldrw 2.6s ease forwards}
-#ldr .l2{animation-delay:.5s}#ldr .l3{animation-delay:1s}#ldr .l4{animation-delay:1.5s}
-#ldr .gd{fill:none;stroke:#c9a45c;stroke-width:3;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:ldrw 2s 1.2s ease forwards,ldrg 2.4s 3.2s ease-in-out infinite alternate}
-#ldr .pt{fill:#2a2622;opacity:0;animation:ldrf 1.2s 2s ease forwards}
-#ldr .sh{fill:url(#ldrL);opacity:0;animation:ldrf 1.6s 2.2s ease forwards,ldrp 3s 3.8s ease-in-out infinite alternate}
-#ldr h1{margin:0;font-weight:300;font-size:22px;letter-spacing:.42em;text-transform:uppercase;padding-left:.42em}#ldr h1{max-width:88vw;text-align:center;line-height:1.35}#ldr h1.lg{font-size:20px;letter-spacing:.22em;padding-left:.22em}#ldr h1.xl{font-size:17px;letter-spacing:.12em;padding-left:.12em;text-transform:none}
-#ldr .br{width:min(280px,60vw);height:2px;background:#d9d5cc;border-radius:2px;overflow:hidden}
-#ldr .br i{display:block;height:100%;width:4%;background:linear-gradient(90deg,#a8843f,#d8b974);transition:width .45s ease}
-#ldr.panne .br,#ldr.panne svg{display:none}#ldr.panne h1{letter-spacing:.06em;text-transform:none;padding:0}#ldr.panne p{max-width:min(520px,86vw);font-size:15px;letter-spacing:0;line-height:1.5}#ldr button{font:600 15px system-ui;padding:11px 22px;border:0;border-radius:10px;background:#1a5fd6;color:#fff;cursor:pointer}
-#ldr p{margin:0;font-size:12.5px;letter-spacing:.12em;color:#6d665c;min-height:1.4em;text-align:center}
-@keyframes ldrw{to{stroke-dashoffset:0}}@keyframes ldrf{to{opacity:1}}@keyframes ldrg{from{stroke:#c9a45c;filter:none}to{stroke:#e8c97f;filter:drop-shadow(0 0 4px #e8c97f)}}@keyframes ldrp{from{opacity:.55}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#ldr *{animation-duration:.01s!important;animation-delay:0s!important}}
+{{styles/chargement.css}}
 </style><svg viewBox="0 0 340 200" aria-hidden="true"><defs><linearGradient id="ldrL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6de" stop-opacity=".95"/><stop offset="1" stop-color="#fff6de" stop-opacity="0"/></linearGradient></defs>
 <path class="ln" d="M20 180 L110 130 L230 130 L320 180"/><path class="ln l2" d="M110 130 L110 30 L230 30 L230 130"/><path class="ln l3" d="M20 10 L110 30 M320 10 L230 30"/>
 <path class="gd" d="M114 34 L226 34"/><polygon class="sh" points="130,36 210,36 222,128 118,128"/>
