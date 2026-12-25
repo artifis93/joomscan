@@ -19,4 +19,4 @@
 {const st=document.createElement('style');st.textContent='body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touron #ctr,body.touron #rcb{display:none!important}#vm [data-a=tour].on i{color:#c0392b}';document.head.appendChild(st);
   const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>',STOP='<svg viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="1.8" style="fill:currentColor"/></svg>';
   const sync=()=>{const on=!!tourT;document.body.classList.toggle('touron',on);const b=document.querySelector('#vm [data-a=tour]');if(b){const i=b.querySelector('i');if(i&&i.dataset.s!==String(on)){i.innerHTML=on?STOP:PLAY;i.dataset.s=String(on)}b.classList.toggle('on',on);b.setAttribute('aria-label',tr(on?'stop':'tour'));b.title=tr(on?'stop':'tour')}};
-  APRES.visite.push(sync);setInterval(sync,500);sync()}
+  APRES.visite.push(sync);APRES.etat.push(sync);sync()}

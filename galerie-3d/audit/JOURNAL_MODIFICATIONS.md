@@ -1440,6 +1440,11 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/signal-etat.js`, ajouté avec le dernier commit de la série. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
 - **Annulation :** `git revert` de ce commit, après les trois suivants.
 
+### 25/12/2026 — Signal « état modifié » (2/4) : visite guidée
+- **Converti :** le bouton ▷ / ■ et les boutons masqués pendant la visite (`src/visite/boutons.js`), changement de langue compris.
+- **Vérifié :** `tests/signal-etat.js`. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
