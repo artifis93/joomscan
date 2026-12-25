@@ -24,7 +24,7 @@ for(let i=0;i<3;i++){await p.evaluate(()=>$('pxun').click());await p.waitForTime
 st=await p.evaluate(()=>{const c=chairs.find(z=>z.id==='qf');return {x:c.x,z:c.z,ry:c.ry,nx:+c._n.position.x.toFixed(2)}});ok('Annuler revient à la position et l’orientation d’origine',st.x===-1&&st.z===1&&st.ry===0&&st.nx===-1,st);
 // Suppr puis annuler
 await p.evaluate(()=>{_PXF.sel=chairs.find(z=>z.id==='qc');pxDraw()});await p.keyboard.press('Delete');await p.waitForTimeout(400);
-const n1=await p.evaluate(()=>chairs.some(z=>z.id==='qc'));await p.evaluate(()=>$('pxun').click());/* la 3D du meuble remis peut arriver un peu après (rendu logiciel chargé) */await p.waitForFunction(()=>{const c=chairs.find(z=>z.id==='qc');return c&&c._n},null,{timeout:10000}).catch(()=>{});const n2=await p.evaluate(()=>chairs.some(z=>z.id==='qc')&&!!chairs.find(z=>z.id==='qc')._n);
+const n1=await p.evaluate(()=>chairs.some(z=>z.id==='qc'));/* vraie souris : c'est l'appui qui enregistre l'action en attente */await p.click('#pxun',{timeout:60000});/* la 3D du meuble remis peut arriver un peu après (rendu logiciel chargé) */await p.waitForFunction(()=>{const c=chairs.find(z=>z.id==='qc');return c&&c._n},null,{timeout:10000}).catch(()=>{});const n2=await p.evaluate(()=>chairs.some(z=>z.id==='qc')&&!!chairs.find(z=>z.id==='qc')._n);
 ok('Suppr retire le meuble, Annuler le remet',!n1&&n2,[n1,n2]);
 // verrou du plan d'origine
 await p.evaluate(()=>{_PXF.sel=null;PX.ms=[];PX.sel=null;document.querySelector('[data-tool="sel"]').click();pxDraw()});

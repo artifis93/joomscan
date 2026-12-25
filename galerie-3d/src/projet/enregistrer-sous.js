@@ -5,6 +5,11 @@ function askName(def,desc){return new Promise(res=>{const o=document.createEleme
   document.body.appendChild(o);const i=o.querySelector('#nmi');i.value=def;setTimeout(()=>{i.focus();i.select()},30);
   const end=v=>{o.remove();res(v)};o.querySelector('#nmc').onclick=()=>end(null);o.querySelector('#nmo').onclick=()=>end(i.value);
   o.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();end(i.value)}else if(e.key==='Escape')end(null);e.stopPropagation()};o.onclick=e=>{if(e.target===o)end(null)}})}
+/* question à deux réponses ; rend vrai pour « oui ». Une fenêtre du logiciel : confirm() est refusé quand la galerie est affichée dans un cadre */
+const demander=(titre,texte,oui)=>new Promise(res=>{const o=document.createElement('div');o.className='nmd';
+  o.innerHTML='<div class="bx" role="dialog" aria-modal="true"><h3></h3><p></p><div class="rw2"><button type="button">Annuler</button><button type="button" class="pri"></button></div></div>';
+  const [non,ok]=o.querySelectorAll('button'),end=v=>{o.remove();res(v)};o.querySelector('h3').textContent=titre;o.querySelector('p').textContent=texte;ok.textContent=oui;
+  non.onclick=()=>end(false);ok.onclick=()=>end(true);o.onclick=e=>{if(e.target===o)end(false)};o.onkeydown=e=>{if(e.key==='Escape')end(false);e.stopPropagation()};document.body.append(o);non.focus()});
 const cleanName=n=>(String(n||'').replace(/[\\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\.json$/i,'').trim()||'galerie');
 /* v72 : dans l'aperçu Claude, les téléchargements passent par la capacité « downloads » (les liens de téléchargement y sont bloqués) */
 const inViewer=()=>!!(window.claude&&typeof window.claude.use==='function');let DLNS=null;

@@ -15,8 +15,11 @@ $('op').onclick=()=>$('jf').click();
 async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du projet',e);notify(m+' L’exposition ouverte n’a pas changé.')};let t,j;
   try{t=await patienter('Ouverture du projet…',()=>f.text())}catch(e){return dire('« '+f.name+' » n’a pas pu être lu ('+(f.size/1048576).toFixed(0)+' Mo) : fichier déplacé, ou trop lourd pour cet appareil.',e)}
   try{j=JSON.parse(t)}catch(e){return dire(t.trim()?'« '+f.name+' » est abîmé ou incomplet : reprenez une autre copie de ce projet.':'« '+f.name+' » est vide.',e)}
+  /* le travail non enregistré disparaissait sans un mot, sauvegarde automatique comprise */
+  if(window._autoSave&&_autoSave.state().ready&&_autoSave.state().dirty&&!await demander('Ouvrir « '+f.name+' » ?','L’exposition ouverte a des modifications qui ne sont pas enregistrées dans un fichier : elles seront perdues.','Ouvrir sans enregistrer'))return;
   try{loadProject(j)}catch(e){dire('« '+f.name+' » n’est pas un projet de la galerie, ou il est abîmé.',e);return}
-  return true}
+  /* « Enregistrer » propose le nom du fichier ouvert (avant : celui du projet précédent, qu'on risquait d'écraser) */
+  lastSaveName=f.name.replace(/\.json$/i,'');return true}
 $('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return ouvrirFichier(f)};
 /* Ouvrir un projet : une seule fonction, étapes dans l'ordre (OUVRIR.x fournies par les sections suivantes).
    verifier : refuse un fichier qui n'est pas une exposition, avant de toucher à celle qui est ouverte ; renvoie de quoi la remettre en cas d'échec.

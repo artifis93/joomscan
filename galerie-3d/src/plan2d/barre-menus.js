@@ -27,7 +27,8 @@
   const saveNew=()=>{reuse=null;enregistrerProjet()};
   async function openFile(){if(!window.showOpenFilePicker){clk('op');return}let hd;try{[hd]=await window.showOpenFilePicker({types:[{description:'Galerie 3D',accept:{'application/json':['.json']}}]})}catch(_){return}
     let f;try{f=await hd.getFile()}catch(e){signale('ouverture du projet',e);notify('« '+hd.name+' » n’est plus accessible.');return}if(await ouvrirFichier(f))fh=hd}
-  $('jf').addEventListener('change',()=>{fh=null});
+  /* ouvert sans accès au fichier : « Enregistrer » redemandera où écrire ; ouverture refusée ou abandonnée : rien ne change */
+  OUVRIR.apres.push(()=>{fh=null});
   /* une exposition ouverte pendant que le plan est affiché : le plan est relu */
   OUVRIR.apres.push(()=>{if(!plx.hidden&&!window._autoRestoring)setTimeout(()=>{if(plx.hidden)return;plx.hidden=true;$('plb').click()},0)});
 

@@ -1376,6 +1376,17 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/depot-et-reprise.js`, `tests/reprise-auto.js`, `tests/sauvegarde-images.js`. Batterie complète réussie sur la version finale du jour (54 + 57 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Ouvrir un projet sans perdre l'autre
+- **Défauts :** ouvrir un projet effaçait sans un mot le travail non enregistré, sauvegarde automatique comprise ;
+  « Enregistrer » proposait ensuite le nom du projet précédent, qu'on risquait donc d'écraser.
+- **Modifié :** `demander()` (`src/projet/enregistrer-sous.js`) et `ouvrirFichier()` (`projet.js`) : question
+  « Annuler / Ouvrir sans enregistrer » s'il y a quelque chose à perdre ; le nom proposé est celui du fichier ouvert.
+  `barre-menus.js` : une ouverture refusée ou abandonnée ne fait plus oublier le fichier en cours.
+- **Tests adaptés :** `suite.js` (E12) et `format-projet.js` répondent à la question ; `mobilier-2d.js` annule avec
+  une vraie souris (un clic simulé ne déclenchait pas l'enregistrement de l'action en attente).
+- **Vérifié :** `tests/ouvrir-sans-perdre.js` (nouveau, 8 contrôles ; 4 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

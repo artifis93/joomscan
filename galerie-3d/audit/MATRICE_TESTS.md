@@ -98,7 +98,8 @@ Commande : `node X.js ../index.html`.
 | chargements-croises.js | 8 | Pendant la lecture d'un fichier : image au bon endroit, avancement, annulation |
 | touches.js | 12 | Clavier : rien derrière une fenêtre, raccourcis du navigateur laissés, touches relâchées |
 | depot-et-reprise.js | 9 | Images glissées depuis l'ordinateur ; question de reprise posée devant l'éditeur |
-| **Total (56 fichiers)** | **797** | |
+| ouvrir-sans-perdre.js | 8 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
+| **Total (57 fichiers)** | **805** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
