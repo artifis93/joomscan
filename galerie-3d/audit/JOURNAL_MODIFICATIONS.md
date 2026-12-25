@@ -1302,6 +1302,14 @@ Elles sont décrites dans TESTS.md.
   ignore le numéro).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Menu du visiteur : tout est atteignable dans une fenêtre basse
+- **Constat :** le menu fait 527 px de haut et ne défilait pas : sur un téléphone couché ou avec
+  un fort zoom, les langues et « À propos » étaient hors de l'écran.
+- **Corrigé :** `src/page/page.html` : menu resserré sous 545 px de haut, défilant sous 350 px.
+  Au-dessus, rien ne change. Les bulles tiennent à l'écran à toutes les tailles essayées.
+- **Vérifié :** `tests/menu-bas.js` (nouveau, 8 contrôles, 7 tailles de fenêtre). Batterie complète réussie sur la version finale du jour (54 + 53 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

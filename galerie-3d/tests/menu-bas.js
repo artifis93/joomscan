@@ -1,0 +1,9 @@
+// Usage : node menu-bas.js ../index.html
+// Menu du visiteur dans des fenêtres de toutes tailles (téléphone couché, zoom) : tous les boutons et toutes les langues atteignables, bulles entières à l'écran
+const {ok,ouvrir}=require('./outils');
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1280,height:800}});await p.waitForFunction(()=>!document.getElementById('ldr'),null,{timeout:60000});await p.evaluate(()=>{eng.stopRenderLoop();document.getElementById('vm').hidden=false;document.querySelectorAll('#vm button[data-a]').forEach((x,i)=>x.dataset.t=i)});
+for(const [w,h] of [[1920,1080],[1024,768],[360,640],[800,540],[844,390],[667,360],[640,300]]){await p.setViewportSize({width:w,height:h});await p.waitForTimeout(150);
+ const r=await p.evaluate(()=>{const v=document.getElementById('vm'),L=[...v.querySelectorAll('button,.lg a')].filter(x=>x.offsetWidth),rate=[];for(const x of L){x.scrollIntoView({block:'nearest'});const q=x.getBoundingClientRect(),d=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(q.top<0||q.bottom>innerHeight||!d||!x.contains(d)||q.height<24)rate.push(x.textContent.trim().slice(0,20)||x.id)}v.scrollTop=0;const m=v.getBoundingClientRect();return {n:L.length,rate,bas:Math.round(m.bottom),defile:v.scrollHeight>v.clientHeight}});
+ const bulles=[];for(let i=0;i<6&&!r.defile;i++){const l=p.locator('#vm button[data-t="'+i+'"]');if(!await l.count()||!await l.isVisible())continue;await l.hover({timeout:2000}).catch(()=>{});await p.waitForTimeout(180);const q=await l.locator('span').first().evaluate(s=>{const c=s.getBoundingClientRect();return +getComputedStyle(s).opacity>.5&&c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight});if(!q)bulles.push(i)}
+ ok(w+' × '+h+' : tout est atteignable',r.n>9&&!r.rate.length&&!bulles.length&&(r.bas<=h),{...r,bulles})}
+ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();

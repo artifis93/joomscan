@@ -340,6 +340,9 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 #vm .lg a{width:42px;padding:7px 0;border-radius:7px;align-self:center;text-align:center;font-size:14px;font-weight:700;letter-spacing:.05em;color:#4a4f58;cursor:pointer;text-decoration:none;transition:background .15s,color .15s}
 #vm .lg a:hover{color:#1d1f23;background:rgba(0,0,0,.05)}
 #vm .lg a.on{color:#fff;background:#1a5fd6}
+/* fenêtre basse (téléphone couché, fort zoom) : menu resserré, puis défilant ; avant, les langues sortaient de l'écran */
+@media (max-height:545px){#vm{top:6px;padding:5px;gap:0}#vm #vmx,#vm button[data-a]{height:36px}#vm .vmsep{margin:2px 0}#vm .lg{display:grid;grid-template-columns:1fr 1fr;margin-top:2px;padding-top:2px}#vm .lg a{width:auto;padding:5px 0;min-height:26px;box-sizing:border-box;font-size:12px;letter-spacing:0}}
+@media (max-height:350px){#vm{max-height:calc(100vh - 12px);overflow-y:auto;justify-content:flex-start}#vm>*{flex-shrink:0}}
 /* un seul accès au plein écran, dans le menu ; le menu s'ouvre exactement à la place du bouton ☰ */
 #vfs{display:none}
 </style>

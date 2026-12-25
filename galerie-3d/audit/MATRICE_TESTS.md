@@ -69,6 +69,7 @@ Commande : `node X.js ../index.html`.
 | lumiere-verrieres.js | 10 | Curseur « Lumière des verrières » : éteint = rendu inchangé, relief sans lampe en plus, gardé à l'enregistrement et au changement de toit |
 | visiteur-pannes.js | 7 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
 | visiteur-langues.js | 5 | Infobulles, noms lus à voix haute et fiche ouverte dans la langue choisie |
+| menu-bas.js | 8 | Menu du visiteur dans sept tailles de fenêtre : tout est atteignable |
 | format-projet.js | 8 | Fichier numéroté et migré, messages d'ouverture et d'enregistrement, page publiée propre |
 | reflets-reseau.js | 6 | Reflets en ligne absents, présents ou en retard ; carte graphique interrompue puis revenue |
 | etat-toit.js | 6 | Réglages du toit : bonne valeur, une seule reconstruction, rien ne passe d'un projet à l'autre |
