@@ -16,16 +16,17 @@ async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du proje
   /* « Enregistrer » propose le nom du fichier ouvert (avant : celui du projet précédent, qu'on risquait d'écraser) */
   lastSaveName=f.name.replace(/\.json$/i,'');return true}
 $('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return ouvrirFichier(f)};
-/* Ouvrir un projet : une seule fonction, étapes dans l'ordre (OUVRIR.x fournies par les sections suivantes).
-   verifier : refuse un fichier qui n'est pas une exposition, avant de toucher à celle qui est ouverte ; renvoie de quoi la remettre en cas d'échec.
-   completer : réglages par défaut pour ce que le fichier ne précise pas. apres : ce qui suit une ouverture réussie. */
+/* Ouvrir un projet : une seule fonction, tout ou rien. Le format est dans format.js. OUVRIR.depart : réglages d'une exposition neuve (ouvrir.js) ;
+   OUVRIR.apres : ce qui suit une ouverture réussie. */
 var OUVRIR={apres:[]};
-function loadProject(j){if(objet(j)&&versionDe(j)>FORMAT&&!PUB)notify('Ce projet vient d’une version plus récente de la galerie : certains réglages peuvent manquer. Gardez le fichier d’origine avant d’enregistrer.');j=migrer(j);const remettre=OUVRIR.verifier&&OUVRIR.verifier(j);
-  try{if(OUVRIR.completer)j=OUVRIR.completer(j);chargerProjet(j)}catch(e){if(remettre)remettre();throw e}
+function loadProject(j){if(objet(j)&&versionDe(j)>FORMAT&&!PUB)notify('Ce projet vient d’une version plus récente de la galerie : certains réglages peuvent manquer. Gardez le fichier d’origine avant d’enregistrer.');j=migrer(j);verifierFormat(j);const avant={S:JSON.stringify(S),SF:JSON.stringify(SF),works,chairs,blocks,texts};
+  try{chargerProjet(j)}catch(e){remettre(avant);throw e}
   OUVRIR.apres.forEach(f=>{try{f()}catch(e){signale('après ouverture',e)}})}
-function chargerProjet(j){const lu=lireFormat(j);REGLAGES_PLAN.forEach(k=>delete S[k]);Object.assign(S,salleNeuve());try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){signale('projet',e)}
-  Object.assign(S,lu.S);if(lu.SF){Object.keys(SF).forEach(k=>delete SF[k]);Object.assign(SF,lu.SF)}POSES=null;
-  works=lu.works;texts=lu.texts;blocks=lu.blocks;chairs=lu.chairs||chairs;verifierPiles();Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
+const remplacer=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n)};
+/* chargement échoué en cours de route : l'exposition qui était ouverte revient comme avant */
+function remettre(a){try{remplacer(S,JSON.parse(a.S));remplacer(SF,JSON.parse(a.SF));works=a.works;chairs=a.chairs;blocks=a.blocks;texts=a.texts;sel=null;rebuildAll();syncPanel()}catch(e){signale('retour à l’exposition précédente',e)}}
+function chargerProjet(j){const lu=lireFormat(j,Array.isArray(j)?{S,SF,chairs}:JSON.parse(OUVRIR.depart));remplacer(S,lu.S);remplacer(SF,lu.SF);try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){signale('projet',e)}
+  POSES=null;works=lu.works;texts=lu.texts;blocks=lu.blocks;chairs=lu.chairs;verifierPiles();Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;

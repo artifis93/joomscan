@@ -1467,6 +1467,17 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** Suite (54) et 62 tests ciblés réussis sur la version finale.
 - **Annulation :** `git revert` de ce commit, après les deux suivants.
 
+### 25/12/2026 — Format des projets (2/3) : plus rien du projet précédent, et moins de refus
+- **Défaut :** quand une couleur du sol ou des murs était illisible, ou quand le fichier n'avait aucun réglage de salle, le projet ouvert gardait
+  ceux de l'exposition précédente (couleurs, toit, présentation…).
+- **Défaut :** un seul réglage illisible (repères du plan, texte d'un cartel) faisait refuser tout le projet.
+- **Cause :** le complément des réglages manquants se faisait avant le tri des valeurs illisibles, et en deux endroits.
+- **Correction :** `lireFormat` rend des données complètes : les valeurs correctes du fichier, sinon celles d'une exposition neuve.
+  Le retour à l'exposition précédente en cas d'échec est dans `projet.js` (`remettre`). Un fichier sans réglages lisibles du tout, ou au plan illisible, reste refusé.
+- **Portée :** sur les 275 projets, seuls des fichiers incomplets ou abîmés s'ouvrent autrement ; les projets intacts et anciens sont identiques.
+- **Vérifié :** `tests/format-projet.js`, `tests/format-seul.js` (ajoutés avec le commit suivant). Suite (54) et 62 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit, après le suivant.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
