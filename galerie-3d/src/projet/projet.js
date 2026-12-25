@@ -13,7 +13,7 @@ $('sv').onclick=enregistrerProjet;
 $('op').onclick=()=>$('jf').click();
 /* ouvre un fichier de projet ; rend vrai si l'exposition est ouverte, sinon dit pourquoi */
 async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du projet',e);notify(m+' L’exposition ouverte n’a pas changé.')};let t,j;
-  try{t=await f.text()}catch(e){return dire('« '+f.name+' » n’a pas pu être lu ('+(f.size/1048576).toFixed(0)+' Mo) : fichier déplacé, ou trop lourd pour cet appareil.',e)}
+  try{t=await patienter('Ouverture du projet…',()=>f.text())}catch(e){return dire('« '+f.name+' » n’a pas pu être lu ('+(f.size/1048576).toFixed(0)+' Mo) : fichier déplacé, ou trop lourd pour cet appareil.',e)}
   try{j=JSON.parse(t)}catch(e){return dire(t.trim()?'« '+f.name+' » est abîmé ou incomplet : reprenez une autre copie de ce projet.':'« '+f.name+' » est vide.',e)}
   try{loadProject(j)}catch(e){dire('« '+f.name+' » n’est pas un projet de la galerie, ou il est abîmé.',e);return}
   return true}
@@ -50,7 +50,7 @@ $('add').onclick=()=>{pend=null;$('f').click()};
 /* taille d'un tableau ajouté : 60 cm de large, sauf image si haute qu'elle dépasserait du mur (elle tient alors en hauteur, proportions gardées) ; jamais moins de 1 cm */
 const tailleDepart=(w,H)=>{const max=200*Math.min(1.5,h-1.5)-20,k=Math.min(60,max*w/H);return {w:Math.max(1,k===60?60:Math.round(k*10)/10),h:Math.max(1,k===60?Math.round(60*H/w):max)}};
 $('f').onchange=async e=>{const files=[...e.target.files],rates=[];e.target.value='';
-  for(const f of files){const l=await lireImg(f);if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
+  for(const [i,f] of files.entries()){const l=await lireImg(f,files.length>1?'Lecture de l’image '+(i+1)+' sur '+files.length+'…':undefined);if(patienter.annule)break;if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
     
     const n=works.length,ct=contour(c),pl=pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'',...tailleDepart(im.width,im.height),
       wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}

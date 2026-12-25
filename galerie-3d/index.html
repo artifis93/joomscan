@@ -449,10 +449,21 @@ const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(e){signale('historique
 const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000;
 /* image importée : null si le fichier n'est pas une image lisible (HEIC, PDF, fichier abîmé…), avec un message */
 const imgOf=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}),badImg=f=>notify('« '+(f&&f.name||'Fichier')+' » n’est pas une image lisible (JPEG, PNG, WebP ou GIF).');
+/* Lecture d'un fichier choisi : l'éditeur attend qu'elle soit finie. Sinon l'image allait à ce qui était sélectionné à la fin, pas à ce qui l'était au moment du choix,
+   ou dans un autre projet ouvert entre-temps. L'attente ne s'affiche qu'après 0,3 s ; « Annuler » abandonne (fichier stocké en ligne qui n'arrive pas).
+   patienter(texte, faire(surAnnuler)) rend le résultat de faire ; patienter.annule : vrai si la dernière attente a été abandonnée */
+const patienter=async(texte,faire)=>{const P=patienter,voile=P.voile||(P.voile=document.createElement('div'));P.n=(P.n||0)+1;P.annule=false;
+  if(!voile.isConnected){voile.id='occ';voile.style.cssText='position:fixed;inset:0;z-index:calc(var(--z-toast) + 2);cursor:progress;display:flex;align-items:center;justify-content:center;touch-action:none';
+    voile.innerHTML='<div role="status" style="display:none;align-items:center;gap:16px;background:#fff;color:#1d1f23;padding:14px 18px;border-radius:14px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 12px 40px #0005;max-width:90vw"><span></span><button type="button" style="font:inherit;padding:8px 14px;border:0;border-radius:9px;background:#eceef2;color:#1d1f23;cursor:pointer">Annuler</button></div>';
+    document.body.append(voile);const boite=voile.firstChild;P.t=setTimeout(()=>boite.style.display='flex',300)}
+  const [boite]=voile.children,[mot,bt]=boite.children;mot.textContent=texte;bt.hidden=true;
+  try{return await faire(stop=>{bt.hidden=false;bt.onclick=()=>{P.annule=true;stop()}})}finally{P.n--;setTimeout(()=>{if(!P.n){clearTimeout(P.t);voile.remove()}},0)}};
+/* clavier, collage et dépôt attendent aussi (Entrée et Tab restent utiles au bouton Annuler) */
+['keydown','paste','drop'].forEach(t=>addEventListener(t,e=>{if(patienter.n&&!(patienter.voile.contains(e.target)&&['Enter',' ','Tab'].includes(e.key))){e.preventDefault();e.stopImmediatePropagation()}},true));
 /* lecture d'un fichier : null si le navigateur n'arrive pas à le lire (déplacé, supprimé, pas encore téléchargé…) */
-const lireFic=f=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=()=>r(null);x.readAsDataURL(f)});
+const lireFic=(f,texte='Lecture du fichier…')=>patienter(texte,surAnnuler=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=x.onabort=()=>r(null);surAnnuler(()=>x.abort());x.readAsDataURL(f)}));
 /* image choisie → {u: adresse data, im: image décodée} ; null, avec un message, si elle est illisible */
-const lireImg=async f=>{const u=await lireFic(f);if(!u){notify('« '+(f.name||'Fichier')+' » n’a pas pu être lu. Vérifiez que le fichier existe toujours et qu’il est bien téléchargé sur cet appareil.');return null}const im=await imgOf(u);if(!im){badImg(f);return null}return {u,im}};
+const lireImg=(f,texte='Lecture de l’image…')=>patienter(texte,async()=>{const u=await lireFic(f,texte);if(patienter.annule)return null;if(!u){notify('« '+(f.name||'Fichier')+' » n’a pas pu être lu. Vérifiez que le fichier existe toujours et qu’il est bien téléchargé sur cet appareil.');return null}const im=await imgOf(u);if(!im){badImg(f);return null}return {u,im}});
 /* fichier image choisi → JPEG réduit (côté max px) ; l'original si le canvas est refusé */
 const fileImg=async(f,max,q,cb)=>{const l=f&&await lireImg(f);if(!l)return;let src;try{src=fitCv(l.im,max).toDataURL('image/jpeg',q)}catch(_){src=l.u}cb(src)};
 /* copie de l'image dans un canevas d'au plus max pixels de côté */
@@ -2054,7 +2065,7 @@ $('sv').onclick=enregistrerProjet;
 $('op').onclick=()=>$('jf').click();
 /* ouvre un fichier de projet ; rend vrai si l'exposition est ouverte, sinon dit pourquoi */
 async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du projet',e);notify(m+' L’exposition ouverte n’a pas changé.')};let t,j;
-  try{t=await f.text()}catch(e){return dire('« '+f.name+' » n’a pas pu être lu ('+(f.size/1048576).toFixed(0)+' Mo) : fichier déplacé, ou trop lourd pour cet appareil.',e)}
+  try{t=await patienter('Ouverture du projet…',()=>f.text())}catch(e){return dire('« '+f.name+' » n’a pas pu être lu ('+(f.size/1048576).toFixed(0)+' Mo) : fichier déplacé, ou trop lourd pour cet appareil.',e)}
   try{j=JSON.parse(t)}catch(e){return dire(t.trim()?'« '+f.name+' » est abîmé ou incomplet : reprenez une autre copie de ce projet.':'« '+f.name+' » est vide.',e)}
   try{loadProject(j)}catch(e){dire('« '+f.name+' » n’est pas un projet de la galerie, ou il est abîmé.',e);return}
   return true}
@@ -2091,7 +2102,7 @@ $('add').onclick=()=>{pend=null;$('f').click()};
 /* taille d'un tableau ajouté : 60 cm de large, sauf image si haute qu'elle dépasserait du mur (elle tient alors en hauteur, proportions gardées) ; jamais moins de 1 cm */
 const tailleDepart=(w,H)=>{const max=200*Math.min(1.5,h-1.5)-20,k=Math.min(60,max*w/H);return {w:Math.max(1,k===60?60:Math.round(k*10)/10),h:Math.max(1,k===60?Math.round(60*H/w):max)}};
 $('f').onchange=async e=>{const files=[...e.target.files],rates=[];e.target.value='';
-  for(const f of files){const l=await lireImg(f);if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
+  for(const [i,f] of files.entries()){const l=await lireImg(f,files.length>1?'Lecture de l’image '+(i+1)+' sur '+files.length+'…':undefined);if(patienter.annule)break;if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
     
     const n=works.length,ct=contour(c),pl=pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'',...tailleDepart(im.width,im.height),
       wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
@@ -2739,7 +2750,8 @@ function vidApply(cm,k){let vt=VT[k.id];if(vt&&VTS[k.id]!==k.vsrc){vt.dispose();
   if(!vt){vt=VT[k.id]=new BABYLON.VideoTexture(k.id,k.vsrc,scene,false,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,{autoPlay:false,loop:true,muted:false,autoUpdateTexture:true});VTS[k.id]=k.vsrc;vt.video.volume=VB.vol}
   cm.unlit=true;cm.albedoTexture=vt;cm.emissiveTexture=null}
 const vidOf=()=>VB.k&&VT[VB.k.id]&&VT[VB.k.id].video;
-async function addVideos(files,target){for(const f of files){const url=URL.createObjectURL(f),vid=document.createElement('video');vid.preload='auto';vid.muted=true;vid.src=url;
+const addVideos=(files,target)=>patienter('Lecture de la vidéo…',()=>ajouterVideos(files,target));
+async function ajouterVideos(files,target){for(const f of files){const url=URL.createObjectURL(f),vid=document.createElement('video');vid.preload='auto';vid.muted=true;vid.src=url;
     await Promise.race([new Promise(r=>{vid.onloadeddata=r;vid.onerror=r}),new Promise(r=>setTimeout(r,4000))]);
     if(vid.error){URL.revokeObjectURL(url);notify('« '+f.name+' » n’est pas une vidéo lisible par ce navigateur (MP4 ou WebM).');continue}const vw=vid.videoWidth||16,vh=vid.videoHeight||9;let poster;
     try{await Promise.race([new Promise(r=>{vid.onseeked=r;vid.currentTime=Math.min(.5,(vid.duration||1)/2)}),new Promise(r=>setTimeout(r,3000))]);const c=cnv(640,Math.round(640*vh/vw));c.getContext('2d').drawImage(vid,0,0,c.width,c.height);poster=c.toDataURL('image/jpeg',.85)}
@@ -3851,7 +3863,7 @@ function plModele(r,c){if(c.v!=='import')return;r.getChildMeshes().filter(m=>m.n
     r.computeWorldMatrix(true);const inv=BABYLON.Matrix.Invert(r.getWorldMatrix());let mn=V(1e9,1e9,1e9),mx=V(-1e9,-1e9,-1e9);ms.forEach(m=>{m.computeWorldMatrix(true);const bi=m.getBoundingInfo();bi.update(m.getWorldMatrix());bi.boundingBox.vectorsWorld.forEach(w=>{const v=BABYLON.Vector3.TransformCoordinates(w,inv);mn=BABYLON.Vector3.Minimize(mn,v);mx=BABYLON.Vector3.Maximize(mx,v)})});
     const sz=mx.subtract(mn);if(!(sz.y>0))return;const H=c.mh||.6,sc=Math.min(H/sz.y,1.2/Math.max(sz.x,sz.z,1e-6));hold.scaling.setAll(sc);hold.position.set(-(mn.x+mx.x)/2*sc,ph-mn.y*sc,-(mn.z+mx.z)/2*sc);window.pxMatieres?.(c);try{sunList()}catch(e){signale('ombres',e)}})
   .catch(e=>{signale('forme 3D',e);notify('Impossible de lire la forme 3D : '+(e&&e.message||e))})}
-async function m3Import(files){const c=selC;if(!c||c.k!=='pl')return;files=[...files];const rd=async f=>{const u=await lireFic(f);if(!u)throw new Error('« '+f.name+' » n’a pas pu être lu.');return u},ex=f=>(f.name.split('.').pop()||'').toLowerCase(),OK=['glb','gltf','obj','stl','ply','off','babylon','3ds'];
+async function m3Import(files){const c=selC;if(!c||c.k!=='pl')return;files=[...files];const rd=async f=>{const u=await lireFic(f);if(!u)throw new Error(patienter.annule?'abandonné.':'« '+f.name+' » n’a pas pu être lu.');return u},ex=f=>(f.name.split('.').pop()||'').toLowerCase(),OK=['glb','gltf','obj','stl','ply','off','babylon','3ds'];
   let main=files.find(f=>['glb','gltf','babylon'].includes(ex(f)))||files.find(f=>OK.includes(ex(f)));
   if(!main){/* format reconnu par la signature du fichier */const f=files[0],b=new Uint8Array(await f.slice(0,84).arrayBuffer()),h=new TextDecoder().decode(b);const e=b[0]===0x4D&&b[1]===0x4D&&b.length>6&&(b[6]===0x02||b[6]===0x3D)?'3ds':h.startsWith('glTF')?'glb':/^ply/.test(h)?'ply':/^\s*solid/.test(h)?'stl':/^OFF/.test(h)?'off':/^\s*\{/.test(h)?'gltf':/^(v |#|o |mtllib)/m.test(h)?'obj':f.size>84?'stl':null;if(!e){notify('Format non reconnu. Formats acceptés : 3DS (3ds Max), GLB, glTF, OBJ, STL, PLY, OFF, .babylon.');return}main=f;main._ext=e}
   const e=main._ext||ex(main);if(main.size>40e6){notify('Fichier trop lourd ('+(main.size/1e6).toFixed(0)+' Mo) : 40 Mo maximum. Réduisez le modèle (GLB compressé conseillé).');return}
@@ -3861,7 +3873,7 @@ async function m3Import(files){const c=selC;if(!c||c.k!=='pl')return;files=[...f
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('m3op')){const w=document.createElement('span');w.id='m3op';w.style.cssText='display:contents';
   w.innerHTML='<label id="m3bl"><button type="button" id="m3b" title="3DS (3ds Max), GLB, glTF (+ .bin et textures), OBJ, STL, PLY, OFF, .babylon : le format est reconnu automatiquement">Importer une forme 3D…</button><input id="m3f" type="file" multiple accept=".3ds,.glb,.gltf,.bin,.png,.jpg,.jpeg,.obj,.stl,.ply,.off,.babylon" hidden></label>'+
    '<label id="m3ml">Matière<select id="m3m">'+Object.entries(M3MAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="m3hl">Hauteur de la forme (m)<input id="m3h" type="number" min="0.1" max="3" step="0.05" style="width:4.5em"></label><label id="m3rl"><button type="button" id="m3r" title="Pivoter la forme de 90° (si elle arrive couchée)">Redresser ⟳</button></label>';s.appendChild(w);
-  const g=$;g('m3b').onclick=()=>g('m3f').click();g('m3f').onchange=e=>{const f=e.target.files;if(f&&f.length)m3Import(f).catch(err=>notify('Import impossible : '+err.message));e.target.value=''};
+  const g=$;g('m3b').onclick=()=>g('m3f').click();g('m3f').onchange=e=>{const f=e.target.files;if(f&&f.length)patienter('Lecture de la forme 3D…',()=>m3Import(f)).catch(err=>notify('Import impossible : '+err.message));e.target.value=''};
   g('m3m').onchange=e=>{if(selC){selC.mm=e.target.value;buildChairs()}};g('m3h').onchange=e=>{if(selC){selC.mh=Math.max(.1,Math.min(3,+String(e.target.value).replace(',','.')||.6));buildChairs()}};g('m3r').onclick=()=>{if(selC){selC.mrx=((selC.mrx||0)+1)%4;buildChairs()}}}}
 RZF.push(c=>{const g=$;if(!g('m3bl'))return;const t=c&&c.k==='pl',im=t&&c.v==='import'&&c.mdl;g('m3bl').hidden=!t;['m3ml','m3hl','m3rl'].forEach(i=>g(i).hidden=!im);if(im){g('m3m').value=c.mm||'orig';g('m3h').value=c.mh||.6}});
 /* -- 6. Format .3ds (3ds Max / 3D Studio) : objets, couleurs des matières, groupes de lissage -- */

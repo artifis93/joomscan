@@ -43,10 +43,21 @@ const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(e){signale('historique
 const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000;
 /* image importée : null si le fichier n'est pas une image lisible (HEIC, PDF, fichier abîmé…), avec un message */
 const imgOf=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}),badImg=f=>notify('« '+(f&&f.name||'Fichier')+' » n’est pas une image lisible (JPEG, PNG, WebP ou GIF).');
+/* Lecture d'un fichier choisi : l'éditeur attend qu'elle soit finie. Sinon l'image allait à ce qui était sélectionné à la fin, pas à ce qui l'était au moment du choix,
+   ou dans un autre projet ouvert entre-temps. L'attente ne s'affiche qu'après 0,3 s ; « Annuler » abandonne (fichier stocké en ligne qui n'arrive pas).
+   patienter(texte, faire(surAnnuler)) rend le résultat de faire ; patienter.annule : vrai si la dernière attente a été abandonnée */
+const patienter=async(texte,faire)=>{const P=patienter,voile=P.voile||(P.voile=document.createElement('div'));P.n=(P.n||0)+1;P.annule=false;
+  if(!voile.isConnected){voile.id='occ';voile.style.cssText='position:fixed;inset:0;z-index:calc(var(--z-toast) + 2);cursor:progress;display:flex;align-items:center;justify-content:center;touch-action:none';
+    voile.innerHTML='<div role="status" style="display:none;align-items:center;gap:16px;background:#fff;color:#1d1f23;padding:14px 18px;border-radius:14px;font:15px/1.4 system-ui,sans-serif;box-shadow:0 12px 40px #0005;max-width:90vw"><span></span><button type="button" style="font:inherit;padding:8px 14px;border:0;border-radius:9px;background:#eceef2;color:#1d1f23;cursor:pointer">Annuler</button></div>';
+    document.body.append(voile);const boite=voile.firstChild;P.t=setTimeout(()=>boite.style.display='flex',300)}
+  const [boite]=voile.children,[mot,bt]=boite.children;mot.textContent=texte;bt.hidden=true;
+  try{return await faire(stop=>{bt.hidden=false;bt.onclick=()=>{P.annule=true;stop()}})}finally{P.n--;setTimeout(()=>{if(!P.n){clearTimeout(P.t);voile.remove()}},0)}};
+/* clavier, collage et dépôt attendent aussi (Entrée et Tab restent utiles au bouton Annuler) */
+['keydown','paste','drop'].forEach(t=>addEventListener(t,e=>{if(patienter.n&&!(patienter.voile.contains(e.target)&&['Enter',' ','Tab'].includes(e.key))){e.preventDefault();e.stopImmediatePropagation()}},true));
 /* lecture d'un fichier : null si le navigateur n'arrive pas à le lire (déplacé, supprimé, pas encore téléchargé…) */
-const lireFic=f=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=()=>r(null);x.readAsDataURL(f)});
+const lireFic=(f,texte='Lecture du fichier…')=>patienter(texte,surAnnuler=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=x.onabort=()=>r(null);surAnnuler(()=>x.abort());x.readAsDataURL(f)}));
 /* image choisie → {u: adresse data, im: image décodée} ; null, avec un message, si elle est illisible */
-const lireImg=async f=>{const u=await lireFic(f);if(!u){notify('« '+(f.name||'Fichier')+' » n’a pas pu être lu. Vérifiez que le fichier existe toujours et qu’il est bien téléchargé sur cet appareil.');return null}const im=await imgOf(u);if(!im){badImg(f);return null}return {u,im}};
+const lireImg=(f,texte='Lecture de l’image…')=>patienter(texte,async()=>{const u=await lireFic(f,texte);if(patienter.annule)return null;if(!u){notify('« '+(f.name||'Fichier')+' » n’a pas pu être lu. Vérifiez que le fichier existe toujours et qu’il est bien téléchargé sur cet appareil.');return null}const im=await imgOf(u);if(!im){badImg(f);return null}return {u,im}});
 /* fichier image choisi → JPEG réduit (côté max px) ; l'original si le canvas est refusé */
 const fileImg=async(f,max,q,cb)=>{const l=f&&await lireImg(f);if(!l)return;let src;try{src=fitCv(l.im,max).toDataURL('image/jpeg',q)}catch(_){src=l.u}cb(src)};
 /* copie de l'image dans un canevas d'au plus max pixels de côté */

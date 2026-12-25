@@ -95,7 +95,8 @@ Commande : `node X.js ../index.html`.
 | reprise-auto.js | 11 | Sauvegarde automatique et reprise à la réouverture |
 | toits-plan.js | 19 | Toits proposés selon la forme du plan |
 | video.js | 13 | Vidéos accrochées au mur : ajout, lecture, suppression sans reste en mémoire |
-| **Total (53 fichiers)** | **768** | |
+| chargements-croises.js | 8 | Pendant la lecture d'un fichier : image au bon endroit, avancement, annulation |
+| **Total (54 fichiers)** | **776** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

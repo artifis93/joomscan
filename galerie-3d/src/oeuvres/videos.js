@@ -4,7 +4,8 @@ function vidApply(cm,k){let vt=VT[k.id];if(vt&&VTS[k.id]!==k.vsrc){vt.dispose();
   if(!vt){vt=VT[k.id]=new BABYLON.VideoTexture(k.id,k.vsrc,scene,false,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,{autoPlay:false,loop:true,muted:false,autoUpdateTexture:true});VTS[k.id]=k.vsrc;vt.video.volume=VB.vol}
   cm.unlit=true;cm.albedoTexture=vt;cm.emissiveTexture=null}
 const vidOf=()=>VB.k&&VT[VB.k.id]&&VT[VB.k.id].video;
-async function addVideos(files,target){for(const f of files){const url=URL.createObjectURL(f),vid=document.createElement('video');vid.preload='auto';vid.muted=true;vid.src=url;
+const addVideos=(files,target)=>patienter('Lecture de la vidéo…',()=>ajouterVideos(files,target));
+async function ajouterVideos(files,target){for(const f of files){const url=URL.createObjectURL(f),vid=document.createElement('video');vid.preload='auto';vid.muted=true;vid.src=url;
     await Promise.race([new Promise(r=>{vid.onloadeddata=r;vid.onerror=r}),new Promise(r=>setTimeout(r,4000))]);
     if(vid.error){URL.revokeObjectURL(url);notify('« '+f.name+' » n’est pas une vidéo lisible par ce navigateur (MP4 ou WebM).');continue}const vw=vid.videoWidth||16,vh=vid.videoHeight||9;let poster;
     try{await Promise.race([new Promise(r=>{vid.onseeked=r;vid.currentTime=Math.min(.5,(vid.duration||1)/2)}),new Promise(r=>setTimeout(r,3000))]);const c=cnv(640,Math.round(640*vh/vw));c.getContext('2d').drawImage(vid,0,0,c.width,c.height);poster=c.toDataURL('image/jpeg',.85)}

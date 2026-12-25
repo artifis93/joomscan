@@ -1338,6 +1338,17 @@ Elles sont décrites dans TESTS.md.
   problèmes restants, étapes vers la vente.
 - `MATRICE_TESTS.md` : dix tests manquaient dans la liste ; nombres de contrôles repris des résultats.
 
+### 25/12/2026 — Fichier en cours de lecture : l'éditeur attend
+- **Défaut :** une grosse photo met parfois plusieurs secondes à se lire. Si l'on faisait autre chose
+  entre-temps, l'image allait à ce qui était sélectionné à la fin : bois d'une table posé sur une
+  autre, texture sur le mauvais mur, photos ajoutées dans un autre projet ouvert.
+- **Origine :** l'objet visé était cherché après la lecture, dans toutes les fiches.
+- **Modifié :** `patienter()` (`src/commun/outils.js`) retient souris, clavier, collage et dépôt pendant la
+  lecture. Un message avec l'avancement s'affiche après 0,3 s ; « Annuler » arrête l'ajout.
+  Images, vidéos, formes 3D et projets (`projet.js`, `videos.js`, `formes-importees.js`).
+- **Vérifié :** `tests/chargements-croises.js` (nouveau, 8 contrôles ; 6 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
