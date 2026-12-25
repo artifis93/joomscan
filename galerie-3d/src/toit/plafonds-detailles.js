@@ -160,6 +160,6 @@ ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.cathall={};
 /* application d'un espace du catalogue : toit, sol et banc assortis à l'image */
 window.rzSpaceApply=function(s,ix){try{const FL=['polished','oak','polished','oak','oak','polished','polished','oak','tiles','oak','polished','oak','tiles','polished'];
   if(s.neutral){S.roof={t:'none'};buildRoof();return}
-  S.roof={t:s.beams?'cathall':s.roof==='lantern'?'catoct':'cat',bs:Math.max(4.5,s.beams||4.5),lt:'rail',lc:'#fff0d6'};buildRoof();
+  const rc=(S.roof||{}).rc;/* la couleur des rails reste celle de l'exposition */S.roof={...(rc?{rc}:{}),t:s.beams?'cathall':s.roof==='lantern'?'catoct':'cat',bs:Math.max(4.5,s.beams||4.5),lt:'rail',lc:'#fff0d6'};buildRoof();
   const f=FL[ix%FL.length],ff=sf('f');if(!ff.img){ff.t=f;ff.c=f==='polished'?'#dadada':'#ffffff';ff.z=RZZ[f]||ff.z;applySurf('f')}
   const A=Math.abs(aireP(GE.pts));if(A>90&&!chairs.some(c=>/^(bn|bm|bk)$/.test(c.k))){const C=rzCenter();if(rzFree(C.cx,C.cz,1.2)){chairs.push({id:'c'+Date.now(),k:'bm',v:'blanc',L:1.9,x:C.cx,z:C.cz,ry:C.ry});noterPoses(chairs.slice(-1));buildChairs()}}}catch(e){console.warn('[Galerie3D] espace',e)}};

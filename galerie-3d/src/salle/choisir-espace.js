@@ -131,7 +131,6 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   if(!keep)works.forEach(w=>w.wall=-1);else works.forEach(w=>{if(w.wall>=0)w.wall=0});
   try{planChanged()}catch(e){console.warn('[Galerie3D]',e)}
   if(keep)try{blocs().forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){console.warn('[Galerie3D]',e)}
-  if(s.roof)try{const r=$('rft');if(r&&[...r.options].some(o=>o.value===s.roof)){r.value=s.roof;r.dispatchEvent(new Event('input',{bubbles:true}));r.dispatchEvent(new Event('change',{bubbles:true}))}}catch(e){console.warn('[Galerie3D]',e)}
   try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(e){signale('hauteur des murs',e)}
   if(col)try{GE.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){console.warn('[Galerie3D]',e)}
   sp3Close();if(typeof notify==='function')notify('Espace « '+s.n+' » appliqué : vous pouvez le modifier dans Plan 2D.')}

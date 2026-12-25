@@ -1256,6 +1256,18 @@ Elles sont décrites dans TESTS.md.
   différence visible. Batterie complète réussie sur la version finale du jour (54 + 53 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Toit : un seul chemin pour changer l'état
+- **Constat :** quatre réglages (`#rlo`, `#rrc`, `#rep`, `#rlx`) avaient leur code dans la page ;
+  « Sans éclairage » reconstruisait le toit deux fois ; glisser un curseur reconstruisait le toit
+  à chaque pas (20 fois pour 20 pas) ; la couleur des rails passait d'un projet au suivant par
+  une variable cachée (`window._railC`), et se perdait en changeant d'espace.
+- **Corrigé :** `src/toit/reglages.js` : `applyRoofState()` met l'état à jour tout de suite et
+  reconstruit une fois (au plus une fois par image pendant un glissement). Variables cachées
+  retirées (`toit.js`), couleur gardée avec l'exposition (`plafonds-detailles.js`), réglage
+  inutile retiré (`choisir-espace.js`).
+- **Vérifié :** `tests/etat-toit.js` (nouveau, 6 contrôles ; 5 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 53 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

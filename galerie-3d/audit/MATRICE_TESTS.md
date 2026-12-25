@@ -69,6 +69,7 @@ Commande : `node X.js ../index.html`.
 | lumiere-verrieres.js | 10 | Curseur « Lumière des verrières » : éteint = rendu inchangé, relief sans lampe en plus, gardé à l'enregistrement et au changement de toit |
 | visiteur-pannes.js | 7 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
 | visiteur-langues.js | 5 | Infobulles, noms lus à voix haute et fiche ouverte dans la langue choisie |
+| etat-toit.js | 6 | Réglages du toit : bonne valeur, une seule reconstruction, rien ne passe d'un projet à l'autre |
 | fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
 | lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
 | menu-plan.js | 28 | Barre de menus, clavier, Formes (créer, percer), aperçu 3D, aide, Ctrl+S |
