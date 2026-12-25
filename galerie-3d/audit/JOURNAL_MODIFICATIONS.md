@@ -1214,6 +1214,18 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/lumiere-verrieres.js` (nouveau, 10 contrôles). Suite complète : 54/54 ; tests ciblés 43 sur 44, le 44e (grandes-photos) réussi après correction du test lui-même.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Test `grandes-photos.js` : contre-épreuve parfois fausse
+- **Constat :** deux échecs sur machine chargée (« réduction trop forte » non vue).
+- **Origine :** l'application baisse sa résolution en mouvement quand la machine est lente (jusqu'à
+  1,6 fois). La photo réduite suffit alors réellement et la comparaison ne voit rien : c'est normal.
+  Paliers reproduits : 1 → 275 000 valeurs différentes, 1,2 → 58 000, 1,4 → 5, 1,6 → 0.
+- **Première explication, incomplète :** la surveillance des photos pouvait aussi remettre l'original
+  avant la prise de vue ; la mettre en pause n'a pas suffi (échec au passage suivant).
+- **Corrigé (test seulement) :** pleine résolution tenue pendant tout le test, surveillance en pause
+  pendant la contre-épreuve. L'application n'est pas modifiée.
+- **Vérifié :** Suite complète : 54/54 ; tests ciblés 45 sur 46, le 46e (grandes-photos) réussi deux fois de suite après correction du test.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

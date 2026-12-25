@@ -19,6 +19,8 @@ await p.evaluate(()=>{let g=11;const R=()=>(g=(g*16807)%2147483647)/2147483647;
  works=D.map(([W,H],i)=>({id:'e'+i,title:'E'+i,w:W>H?90:68,h:Math.round((W>H?90:68)*H/W),f:2,m:0,fc:'#222222',mc:'#ffffff',a:(i-2)*1.25,y:1.55,wall:0,img:__im(i+1,W,H)}));_photos.arreter(true);buildWorks()});
 await p.waitForFunction(()=>works.every(k=>TX[k.id]&&TX[k.id].isReady()));
 await p.evaluate(()=>{eng.stopRenderLoop();try{_PP.grainEnabled=false}catch(_){}updLights=()=>{};S.q='high';
+ /* pleine résolution tenue : sur une machine chargée, la galerie la baisse en mouvement, et une photo réduite suffit alors vraiment */
+ BABYLON.Engine.prototype.setHardwareScalingLevel.call(eng,BASE);eng.setHardwareScalingLevel=()=>{};
  window.__stable=async()=>{scene.render();for(let i=0;i<60;i++){_photos.passage();await new Promise(z=>setTimeout(z,30));if(!_photos.charge.size&&_photos.etat().every(e=>!e.plein||e.n===_photos.besoins().find(r=>r.it===TX[e.id]._texture).large))return true}return false};
  window.__presser=()=>{Object.values(TX).forEach(t=>{if(t._texture)t._texture.vu=0})};
  window.__lire=async()=>{scene.render();scene.render();const d=await eng.readPixels(0,0,eng.getRenderWidth(),eng.getRenderHeight());return new Uint8Array(d.buffer.slice(0))};
@@ -33,7 +35,7 @@ for(const [nom,d,l,rot] of V){const r=await p.evaluate(async([d,l,rot])=>{__pose
  mem.push(r);ok(nom+' : image identique au pixel près',r.plein&&r.st&&r.temoin===0&&r.valeurs===0,r)}
 ok('mémoire : au moins 4 fois moins de loin, pleine définition de près',mem[0].mo*4<mem[0].moPlein&&mem[5].n[2]===0,mem.map(r=>r.mo+'/'+r.moPlein+' Mo'));
 ok('image de 600 px : jamais touchée',mem.every(r=>r.n[4]===0));
-{const r=await p.evaluate(async()=>{__pose(1,0,0);_photos.arreter(false);await __stable();const A=await __lire(),it=TX.e2._texture;/* deux niveaux de trop par rapport au besoin du moment : la galerie baisse sa résolution quand la machine est chargée, et un niveau fixe pouvait alors suffire */const n=_photos.besoins().find(q=>q.it===it).juste+2;_photos.reduire(it,n);const B=await __lire();return {niveau:n,...__cmp(A,B)}});ok('contre-épreuve : une réduction trop forte est détectée',r.valeurs>1000&&r.ecartMax>10,r)}
+{const r=await p.evaluate(async()=>{__pose(1,0,0);_photos.arreter(false);await __stable();const A=await __lire(),it=TX.e2._texture;/* deux niveaux de trop par rapport au besoin du moment */const n=_photos.besoins().find(q=>q.it===it).juste+2;_photos.arreter(true);/* sinon la galerie peut remettre l'original avant la prise de vue */_photos.reduire(it,n);const B=await __lire();return {niveau:n,...__cmp(A,B)}});ok('contre-épreuve : une réduction trop forte est détectée',r.valeurs>1000&&r.ecartMax>10,r)}
 /* format 3:2 : la moitié de 2133 n'est pas entière */
 for(const [nom,d,l] of [['de face',2.4,0],['de biais',1.5,2.6]]){const r=await p.evaluate(async([d,l])=>{_photos.arreter(true);if(!works[2]._32){works[2]._32=1;works[2].img=__im(9,3200,2133);works[2].h=60;TX.e2.dispose();delete TX.e2;buildWorks();while(!TX.e2.isReady())await new Promise(z=>setTimeout(z,30))}
    if(TX.e2._texture.niv)_photos.recharger(TX.e2._texture,0);while(_photos.charge.size)await new Promise(z=>setTimeout(z,20));__pose(d,l,0);for(let i=0;i<6;i++)await __lire();const A=await __lire();__pose(d+.001,l,0);const M=await __lire();__pose(d,l,0);await __lire();const A2=await __lire();
