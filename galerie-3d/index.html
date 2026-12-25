@@ -1921,7 +1921,7 @@ function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metad
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
   const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {wi:GE.E.indexOf(e),e,a:0}}
 function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};texts.push(o);selText(o)}
-function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.random(),a:selT.a+.3};delete o._r;if(selT.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=selT.a-.3;tenirTexte(o);texts.push(o);selText(o)}
+function dupText(){if(!selT)return;const {_r,...t}=selT,o={...structuredClone(t)/* lignes comprises : les agrandir ne doit pas toucher l'original */,id:'t'+Date.now()+Math.random(),a:selT.a+.3};if(selT.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=selT.a-.3;tenirTexte(o);texts.push(o);selText(o)}
 [['et_f','font'],['et_s','size'],['et_c','color'],['et_b','bg'],['et_w','w'],['et_hh','h'],['et_y','y']].forEach(([id,k])=>$(id).oninput=e=>{const t=selT;if(!t)return;const v=e.target.value;
   t[k]=(k==='text'||k==='font'||k==='color'||k==='bg')?v:k==='y'?bornerY((+v||0)/100,(t.h||0)/200):+v||1;buildTexts()});
 $('et_y').onchange=()=>fillText();
@@ -1969,8 +1969,10 @@ $('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||(RT0
 const retailler=(k,f)=>{const av=taille(k);f(k);return ajusterTaille(k,av)};
 /* Copier / coller les paramètres d'une œuvre (sauf titre, description et lien web) ; la largeur est copiée, la hauteur suit les proportions de l'image */
 const CPK=['w','f','m','t','fc','mc','y','artist','year','medium','genre','tr','sc','np'];let CPB=null;
-const pasteTo=k=>{if(!CPB)return;CPK.forEach(p=>{if(!(p in CPB))return;if(p==='w'){const r=k.h/k.w;k.w=CPB.w;k.h=Math.round(CPB.w*r)}else if(p!=='y'||!k.pile)k[p]=CPB[p]})};
-$('e_cp').onclick=()=>{const k=cur();if(!k)return;CPB={};CPK.forEach(p=>{if(k[p]!==undefined)CPB[p]=k[p]});$('e_cp').textContent='Paramètres copiés ✓';setTimeout(()=>$('e_cp').textContent='Copier les paramètres',1500)};
+const pasteTo=k=>{if(!CPB)return;CPK.forEach(p=>{if(!(p in CPB))return;if(p==='w'){const r=k.h/k.w;k.w=CPB.w;k.h=Math.round(CPB.w*r)}else if(p!=='y'||!k.pile){if(CPB[p]===undefined)delete k[p];else k[p]=CPB[p]}})};
+/* réglage d'aspect laissé par défaut : copié aussi (undefined), sinon le tableau d'arrivée gardait sa transparence, son échelle, son épaisseur ou sa couleur */
+const CPD=['t','fc','mc','tr','sc','np'];
+$('e_cp').onclick=()=>{const k=cur();if(!k)return;CPB={};CPK.forEach(p=>{if(k[p]!==undefined||CPD.includes(p))CPB[p]=k[p]});const mot=$('e_cp').lastChild/* le texte seul : l'icône reste */;mot.textContent='Paramètres copiés ✓';setTimeout(()=>mot.textContent='Copier les paramètres',1500)};
 $('e_pp').onclick=()=>{const k=cur();if(!k||!CPB)return;retailler(k,pasteTo);buildWorks();syncPanel()};
 $('e_pa').onclick=()=>{if(!CPB)return;const n=works.filter(k=>retailler(k,pasteTo)).length;if(n)notify('Pas assez de place sur les murs : '+(n>1?n+' tableaux gardent leurs dimensions.':'1 tableau garde ses dimensions.'));buildWorks();syncPanel()};
 $('e_sb').onclick=()=>{const ta=$('e_s'),a=ta.selectionStart,b=ta.selectionEnd;if(a===b)return;ta.setRangeText('**'+ta.value.slice(a,b)+'**');ta.dispatchEvent(new Event('input'))};

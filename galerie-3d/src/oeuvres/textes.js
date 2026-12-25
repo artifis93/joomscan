@@ -27,7 +27,7 @@ function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metad
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
   const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {wi:GE.E.indexOf(e),e,a:0}}
 function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};texts.push(o);selText(o)}
-function dupText(){if(!selT)return;const o={...selT,id:'t'+Date.now()+Math.random(),a:selT.a+.3};delete o._r;if(selT.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=selT.a-.3;tenirTexte(o);texts.push(o);selText(o)}
+function dupText(){if(!selT)return;const {_r,...t}=selT,o={...structuredClone(t)/* lignes comprises : les agrandir ne doit pas toucher l'original */,id:'t'+Date.now()+Math.random(),a:selT.a+.3};if(selT.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=selT.a-.3;tenirTexte(o);texts.push(o);selText(o)}
 [['et_f','font'],['et_s','size'],['et_c','color'],['et_b','bg'],['et_w','w'],['et_hh','h'],['et_y','y']].forEach(([id,k])=>$(id).oninput=e=>{const t=selT;if(!t)return;const v=e.target.value;
   t[k]=(k==='text'||k==='font'||k==='color'||k==='bg')?v:k==='y'?bornerY((+v||0)/100,(t.h||0)/200):+v||1;buildTexts()});
 $('et_y').onchange=()=>fillText();

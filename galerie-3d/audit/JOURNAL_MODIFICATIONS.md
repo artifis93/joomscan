@@ -1404,6 +1404,16 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/fenetre-et-reperes.js` (nouveau, 6 contrôles ; 3 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 60 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Copies complètes et indépendantes
+- **Défauts :** « Coller les paramètres » laissait au tableau d'arrivée sa transparence, son échelle, son épaisseur
+  ou sa couleur quand le tableau copié avait les réglages par défaut ; le bouton « Copier les paramètres » perdait
+  son icône ; agrandir un texte dupliqué agrandissait aussi les lignes de l'original.
+- **Modifié :** `src/oeuvres/fiche.js` (les réglages d'aspect par défaut sont copiés aussi ; artiste, année et
+  technique absents n'effacent toujours rien) et `dupText()` (`textes.js`, copie indépendante).
+- **Changement de comportement à connaître :** coller redonne maintenant exactement l'aspect du tableau copié.
+- **Vérifié :** `tests/copies.js`, ajouté au commit suivant. Batterie complète réussie sur la version finale du jour (54 + 60 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
