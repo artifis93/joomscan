@@ -104,7 +104,8 @@ Commande : `node X.js ../index.html`.
 | copies.js | 7 | Copier ou dupliquer : copie complète, originale intacte, objet toujours dans la salle |
 | signal-etat.js | 10 | Panneaux prévenus aussitôt d'un changement, sans minuterie |
 | format-seul.js | 9 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
-| **Total (62 fichiers)** | **846** | |
+| autre-projet.js | 7 | Passer d'un projet à un autre : historique du plan remis à zéro, Ctrl+O et Ctrl+S pendant qu'une fenêtre est ouverte |
+| **Total (63 fichiers)** | **853** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

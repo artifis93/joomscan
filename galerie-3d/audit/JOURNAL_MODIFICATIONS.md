@@ -1494,6 +1494,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/autre-projet.js` (ajouté avec le commit suivant). Suite (54) et 28 tests ciblés (plan, menus, enregistrement) réussis sur la version finale ; les 62 précédents réussis juste avant cette correction.
 - **Annulation :** `git revert` de ce commit, après le suivant.
 
+### 25/12/2026 — Ctrl+O et Ctrl+S pendant qu'une fenêtre est ouverte
+- **Défaut :** Ctrl+O ouvrait un autre projet derrière l'éditeur de texte ; « Enregistrer » y écrivait alors la présentation du premier.
+- **Défaut :** Ctrl+S pendant l'écriture de la présentation enregistrait le fichier sans le texte en cours.
+- **Cause :** les deux raccourcis ne regardaient pas si une fenêtre était affichée.
+- **Correction :** `src/plan2d/barre-menus.js`. Ctrl+O attend que la fenêtre soit fermée ; Ctrl+S valide d'abord le texte (l'éditeur se ferme), puis enregistre tout.
+- **Vérifié :** `tests/autre-projet.js` (nouveau, 7 contrôles ; 6 échouent sur l'ancienne version). Suite (54) et 28 tests ciblés (plan, menus, enregistrement) réussis sur la version finale ; les 62 précédents réussis juste avant cette correction.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

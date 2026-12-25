@@ -132,7 +132,9 @@
   kb.addEventListener('blur',()=>setTimeout(()=>{if(cur>=0&&document.activeElement!==kb)fermerMenu()},0));
   /* raccourcis du menu Fichier / Sélection / Aide (les autres existent déjà dans le plan) */
   /* Ctrl+S, Maj+Ctrl+S et Ctrl+O marchent partout dans l'éditeur, champs de saisie et vue 3D compris (pas dans l'exposition publiée), au lieu d'ouvrir « Enregistrer la page » du navigateur */
-  addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;if(mod&&!e.altKey&&(k==='s'||k==='o')&&!document.body.classList.contains('pub')){e.preventDefault();k==='o'?openFile():e.shiftKey?saveNew():save();return}if(plx.hidden)return;
+  addEventListener('keydown',e=>{const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;if(mod&&!e.altKey&&(k==='s'||k==='o')&&!document.body.classList.contains('pub')){e.preventDefault();
+    /* fenêtre affichée devant : pas d'autre projet derrière elle (l'éditeur écrivait ensuite la présentation du premier dans le second) ; texte en cours d'écriture : validé, puis enregistré avec le reste (il manquait dans le fichier) */
+    const f=fenetreDevant();if(k==='o'){if(!f)openFile();return}if(f&&f.closest('#rte'))f.querySelector('[data-c=save]').click();e.shiftKey?saveNew():save();return}if(plx.hidden)return;
     const hp=$('pxhelp');if(hp){if(e.key==='Escape'||e.key==='Enter'){e.preventDefault();hp.remove()}return}if(inField(e))return;
     if(mod&&e.shiftKey&&k==='a'){e.preventDefault();selNone()}
     else if(e.key==='F3'&&e.shiftKey){e.preventDefault();pvShow(!pv.on)}
