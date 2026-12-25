@@ -1268,6 +1268,24 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/etat-toit.js` (nouveau, 6 contrôles ; 5 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 53 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Reflets et carte graphique : plus de changement en cours de visite
+- **Constat :** le fichier de reflets en ligne était téléchargé deux fois, sans délai limite, et
+  posé même en pleine visite : la luminosité de la salle changeait sous les yeux du visiteur.
+  Une interruption de la carte graphique figeait l'image sans rien dire.
+- **Corrigé :** `src/rendu/scene.js` : un seul téléchargement, abandonné après 20 s, posé
+  seulement tant que l'écran de chargement est là (il attend 3 s de plus au maximum, voir
+  `chargement.js`) ; sinon, la salle captée sert de reflets toute la visite.
+  `src/rendu/repos.js` : interruption et retour annoncés. `signale()` compte les
+  erreurs par sujet (`signale.nb`) : une panne graphique ne se confond plus avec un refus de
+  lecture vidéo. Les compteurs s'affichent avec `?debug`.
+- **Vérifié :** `tests/reflets-reseau.js` (nouveau, 6 contrôles, dont image identique après une
+  vraie perte de contexte WebGL). Batterie complète réussie sur la version finale du jour (54 + 53 tests).
+- **Test ajusté :** `grandes-photos.js` coupe exprès la carte graphique ; il vérifie maintenant que
+  cette coupure est notée une seule fois, et rien d'autre.
+- **À confirmer sur votre appareil :** le fichier `environmentSpecular.env` exact n'est pas
+  accessible d'ici ; le test utilise un fichier du même format.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

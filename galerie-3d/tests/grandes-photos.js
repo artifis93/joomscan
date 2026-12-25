@@ -65,4 +65,4 @@ for(const [nom,d,l] of [['de face',2.4,0],['de biais',1.5,2.6]]){const r=await p
    const n1=TX.e2._texture.niv;__presser();const st=await __stable();return {n0,n1,st,n2:TX.e2._texture.niv,erreurGL:eng._gl.getError()}});ok('carte graphique réinitialisée : originaux relus puis allégés de nouveau',r.n0>0&&r.st&&r.n2===r.n0&&!r.erreurGL,r)}
 /* rouvrir l'exposition plusieurs fois : rien ne s'accumule */
 {const r=await p.evaluate(async()=>{const c=[];for(let i=0;i<3;i++){loadProject(JSON.parse(projectText()));await new Promise(z=>setTimeout(z,1500));__presser();await __stable();c.push(eng.getLoadedTexturesCache().length)}return c});ok('exposition rouverte 3 fois : même nombre de textures',r[1]===r[2],r)}
-ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();
+/* la carte graphique a été coupée exprès : le logiciel doit l'avoir noté, une fois, et rien d'autre */const autres=errs.filter(e=>!/carte graphique interrompue/.test(e));ok('coupure de la carte graphique notée une fois, aucune autre erreur',errs.length-autres.length===1&&!autres.length,errs.map(e=>e.slice(0,120)));await b.close()})();

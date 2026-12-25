@@ -22,4 +22,8 @@ eng.resize();
  window._g3dRepos=()=>performance.now()-(window._g3dReposT||0)<2000;
  eng.runRenderLoop(()=>{const n=performance.now(),r=repos();try{const g=window._PP&&_PP.grain;if(g)g.animated=!r}catch(e){signale('effets d’image',e)}/* grain immobile au repos : redessiné 4 fois par seconde, il clignoterait */
    if(r){window._g3dReposT=n;if(n-last<250)return}last=n;scene.render()})}
-
+/* Carte graphique interrompue par le système (veille, trop d'onglets, pilote) : Babylon refait tout au retour ; on le dit, sans le confondre avec un refus de lecture vidéo */
+{let attente=0;
+ eng.onContextLostObservable.add(()=>{signale('carte graphique interrompue',new Error('webglcontextlost'));clearTimeout(attente);notify('L’affichage 3D a été interrompu par l’appareil. Il va revenir tout seul.');
+   attente=setTimeout(()=>notify('L’affichage 3D n’est pas revenu.'+(PUB?' Rechargez la page.':' Votre exposition n’est pas perdue : enregistrez-la (menu Fichier), puis rechargez la page.')),10000)});
+ eng.onContextRestoredObservable.add(()=>{clearTimeout(attente);notify('L’affichage 3D est revenu.')})}
