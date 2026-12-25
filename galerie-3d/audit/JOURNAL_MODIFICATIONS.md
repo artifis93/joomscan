@@ -1236,6 +1236,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/visiteur-pannes.js` (nouveau, 7 contrôles). Suite complète : 54/54 ; tests ciblés 45 sur 46, le 46e (grandes-photos) réussi deux fois de suite après correction du test.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Visiteurs : infobulles et fiche dans la langue choisie
+- **Constat :** en anglais, allemand ou espagnol, les infobulles, les noms lus aux personnes
+  malvoyantes et la langue de la page restaient en français ; en français, les dimensions
+  étaient notées « h x w » ; une fiche ouverte ne changeait pas de langue.
+- **Corrigé :** `src/visite/visite.js` (`LIBELLES`, `applyLibelles`, dimension traduite).
+- **Vérifié :** `tests/visiteur-langues.js` (nouveau, 5 contrôles). Suite complète : 54/54 ; tests ciblés 45 sur 46, le 46e (grandes-photos) réussi deux fois de suite après correction du test.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

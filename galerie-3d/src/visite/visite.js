@@ -18,21 +18,26 @@ let LANG='fr',tourT=null,tourI=0,focusW=null,goalYaw=null,lastOK=null;const KR={
 const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Démarrer la visite guidée',stop:'Arrêter la visite guidée',list:'Liste des œuvres',about:'À propos de l’Exposition',how:'Comment ?',
  h1:'<b>cliquer et déplacer la souris</b> pour tourner la caméra',h2:'Utilisez les <b>touches fléchées</b> ou les <b>boutons à l’écran</b> pour naviguer',h3:'<b>cliquez sur l’œuvre</b> ou sur le sol pour vous rendre directement à cet endroit',
  h4:'<b>pincez / écartez deux doigts</b> pour zoomer · <b>un doigt</b> pour tourner · touchez le sol ou une œuvre pour y aller',
- kb:'Raccourcis de navigation au clavier',k1:'Naviguez avec les touches fléchées ou WASD + QE',k2:'Sélectionnez les menus et les éléments d’interface',k3:'Sélectionnez une œuvre visible en 3D',k4:'Affichez les détails de l’œuvre sélectionnée',k5:'Démarrer/arrêter la visite guidée',k6:'Basculer en plein écran',works:'œuvre(s)'},
+ kb:'Raccourcis de navigation au clavier',k1:'Naviguez avec les touches fléchées ou WASD + QE',k2:'Sélectionnez les menus et les éléments d’interface',k3:'Sélectionnez une œuvre visible en 3D',k4:'Affichez les détails de l’œuvre sélectionnée',k5:'Démarrer/arrêter la visite guidée',k6:'Basculer en plein écran',works:'œuvre(s)',dim:'h x l'},
  en:{fs:'Enter fullscreen',help:'Help',back:'Back to start',tour:'Start guided tour',stop:'Stop guided tour',list:'List of works',about:'About the Exhibition',how:'How to?',
  h1:'<b>click and drag the mouse</b> to turn the camera',h2:'Use the <b>arrow keys</b> or the <b>on-screen buttons</b> to navigate',h3:'<b>click on an artwork</b> or on the floor to go straight there',
  h4:'<b>pinch / spread two fingers</b> to zoom · <b>one finger</b> to look around · tap the floor or an artwork to go there',
- kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)'},
+ kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',dim:'h x w'},
  de:{fs:'Vollbild',help:'Hilfe',back:'Zurück',tour:'Geführte Tour starten',stop:'Tour beenden',list:'Werkliste',about:'Über die Ausstellung',how:'Wie?',
  h1:'<b>Maus klicken und ziehen</b>, um die Kamera zu drehen',h2:'Mit den <b>Pfeiltasten</b> oder den <b>Bildschirmtasten</b> navigieren',h3:'<b>Klicken Sie auf ein Werk</b> oder auf den Boden, um direkt dorthin zu gehen',
  h4:'<b>Zwei Finger zusammenziehen / spreizen</b> zum Zoomen · <b>ein Finger</b> zum Umsehen · Boden oder Werk antippen, um dorthin zu gehen',
- kb:'Tastenkürzel für die Navigation',k1:'Navigieren mit den Pfeiltasten oder WASD + QE',k2:'Menüs und Bedienelemente auswählen',k3:'Ein sichtbares Werk auswählen',k4:'Details des ausgewählten Werks anzeigen',k5:'Geführte Tour starten/beenden',k6:'Vollbild umschalten',works:'Werk(e)'},
+ kb:'Tastenkürzel für die Navigation',k1:'Navigieren mit den Pfeiltasten oder WASD + QE',k2:'Menüs und Bedienelemente auswählen',k3:'Ein sichtbares Werk auswählen',k4:'Details des ausgewählten Werks anzeigen',k5:'Geführte Tour starten/beenden',k6:'Vollbild umschalten',works:'Werk(e)',dim:'H x B'},
  es:{fs:'Pantalla completa',help:'Ayuda',back:'Volver',tour:'Iniciar la visita guiada',stop:'Detener la visita',list:'Lista de obras',about:'Acerca de la exposición',how:'¿Cómo?',
  h1:'<b>haga clic y arrastre el ratón</b> para girar la cámara',h2:'Use las <b>teclas de flecha</b> o los <b>botones en pantalla</b> para desplazarse',h3:'<b>haga clic en una obra</b> o en el suelo para ir directamente allí',
  h4:'<b>junte / separe dos dedos</b> para hacer zoom · <b>un dedo</b> para mirar alrededor · toque el suelo o una obra para ir allí',
- kb:'Atajos de teclado',k1:'Desplácese con las teclas de flecha o WASD + QE',k2:'Seleccione los menús y elementos de la interfaz',k3:'Seleccione una obra visible',k4:'Muestre los detalles de la obra seleccionada',k5:'Iniciar/detener la visita guiada',k6:'Pantalla completa',works:'obra(s)'}};
+ kb:'Atajos de teclado',k1:'Desplácese con las teclas de flecha o WASD + QE',k2:'Seleccione los menús y elementos de la interfaz',k3:'Seleccione una obra visible',k4:'Muestre los detalles de la obra seleccionada',k5:'Iniciar/detener la visita guiada',k6:'Pantalla completa',works:'obra(s)',dim:'al. x an.'}};
 const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
-function applyLang(){document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
+/* infobulles et noms lus aux personnes malvoyantes : en, de, es (le français est dans la page) */
+const LIBELLES={'Menu':['Menu','Menü','Menú'],'Fermer':['Close','Schließen','Cerrar'],'Aller au centre de la pièce':['Go to the centre of the room','Zur Raummitte gehen','Ir al centro de la sala'],'Recentrer':['Recentre','Zentrieren','Recentrar'],'Recentrer la caméra':['Recentre the camera','Kamera zentrieren','Recentrar la cámara'],
+ 'Œuvre précédente':['Previous work','Vorheriges Werk','Obra anterior'],'Œuvre suivante':['Next work','Nächstes Werk','Obra siguiente'],'Avancer':['Move forward','Vorwärts','Avanzar'],'Reculer':['Move back','Rückwärts','Retroceder'],'Tourner à gauche':['Turn left','Nach links drehen','Girar a la izquierda'],'Tourner à droite':['Turn right','Nach rechts drehen','Girar a la derecha']},LBO=[];
+function applyLibelles(){if(!LBO.length)document.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{const f=e.getAttribute(a);if(LIBELLES[f])LBO.push([e,a,f])}));
+  const i=['en','de','es'].indexOf(LANG);LBO.forEach(([e,a,f])=>e.setAttribute(a,i<0?f:LIBELLES[f][i]));document.documentElement.lang=LANG}
+function applyLang(){applyLibelles();document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.style.fontWeight=a.dataset.l===LANG?'700':'400';a.classList.toggle('on',a.dataset.l===LANG)})}
 const solidHit=(x,z)=>GE.H.some(p=>{let c=false,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return c||m<.3});
 const dansPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
@@ -67,7 +72,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
   try{window.scrollTo(0,1)}catch(x){console.warn('[Galerie3D]',x)}};
 function showCard(w){curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').textContent=w.title||'';
-  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm (h x w)'].filter(Boolean).join('<br>');
+  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')'].filter(Boolean).join('<br>');
   const u=$('cu');if(/^https?:\/\//i.test(w.url||'')){u.href=w.url;u.textContent=w.url;u.hidden=false}else u.hidden=true;$('card').hidden=false}
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};
 function fillVL(){const L=$('vll');L.innerHTML='';works.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';
@@ -78,7 +83,7 @@ const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au 
   back:()=>{tour(0);const k=works.find(k=>k.wall>=0);k?toWork(k):g3dCenter()},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false},
   about:()=>{$('ab2t').textContent=S.title||'Exposition';$('ab2p').innerHTML=(S.artist?'<b>'+esc(S.artist)+'</b>'+(S.year?' · '+esc(S.year):'')+'<br>':'')+esc(S.about||'')+'<br><small>'+works.filter(k=>k.wall>=0).length+' '+tr('works')+'</small>';$('ab2').hidden=false}};
 document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.dataset.a]();$('vm').hidden=true});
-document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang()});
+document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang();if(curW&&!$('card').hidden)showCard(curW)});
 $('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;$('vlx').onclick=()=>$('vl').hidden=true;$('hpx').onclick=()=>$('hp').hidden=true;$('ab2x').onclick=()=>$('ab2').hidden=true;
 $('pt').oninput=e=>{S.title=e.target.value;updTitle()};$('pa').oninput=e=>S.about=e.target.value;$('pn').oninput=e=>{S.artist=e.target.value;updTitle()};$('py').oninput=e=>{S.year=e.target.value;updTitle()};
 addEventListener('keydown',e=>{if(inField(e))return;const k=e.key.toLowerCase();
