@@ -97,7 +97,8 @@ Commande : `node X.js ../index.html`.
 | video.js | 13 | Vidéos accrochées au mur : ajout, lecture, suppression sans reste en mémoire |
 | chargements-croises.js | 8 | Pendant la lecture d'un fichier : image au bon endroit, avancement, annulation |
 | touches.js | 12 | Clavier : rien derrière une fenêtre, raccourcis du navigateur laissés, touches relâchées |
-| **Total (55 fichiers)** | **788** | |
+| depot-et-reprise.js | 9 | Images glissées depuis l'ordinateur ; question de reprise posée devant l'éditeur |
+| **Total (56 fichiers)** | **797** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

@@ -1360,6 +1360,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/touches.js` (nouveau, 12 contrôles ; 11 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Images glissées depuis l'ordinateur
+- **Défaut :** déposer une photo sur la page faisait quitter l'éditeur : le navigateur affichait l'image à la place.
+- **Origine :** aucun dépôt de fichier n'était prévu ; seul le dépôt d'une œuvre du catalogue l'était.
+- **Modifié :** `src/oeuvres/videos.js` : images et vidéos déposées sont ajoutées par le même chemin que les boutons ;
+  tout autre fichier est refusé avec un message ; rien n'est ajouté en visite.
+- **Vérifié :** `tests/depot-et-reprise.js` (nouveau, 9 contrôles ; 8 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
