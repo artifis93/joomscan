@@ -16,7 +16,7 @@ log(){ echo "$@" | tee -a "$B"; }
 log "=== Galerie 3D — tous les tests — $(date) — $HTML ==="
 ECHEC=0
 if [ -z "$SANS_SUITE" ]; then
-  bash lancer-tests.sh >/dev/null 2>&1
+  SANS_CIBLES=1 bash lancer-tests.sh >/dev/null 2>&1   # les tests ciblés sont lancés plus bas, une seule fois
   L=$(tail -1 "$OUT/rapport.txt")
   KO=$(grep -cE " (ECHEC|ERREUR JS) " "$OUT/rapport.txt"); OK=$(grep -c " OK " "$OUT/rapport.txt")
   [ "$KO" -eq 0 ] && [ "$OK" -gt 0 ] || ECHEC=1

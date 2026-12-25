@@ -653,3 +653,31 @@ Après ces ajouts : suite complète 54 / 54 OK et tests ciblés 166 / 166 OK
 (dont `menu-plan.js` 27 / 27). Sur tablette et téléphone, ouvrir un menu ne
 fait pas apparaître le clavier virtuel.
 
+
+## lancer-tests.sh — tests ciblés inclus
+
+Après le test complet (ordinateur, téléphone, tablette, visiteur),
+`lancer-tests.sh` lance aussi tous les tests ciblés du dossier (`*.js`, sauf
+`suite.js` et `outils.js`), dans Chromium, l'un après l'autre.
+- Chaque ligne de résultat commence par `[cible:nom]`, et la sortie brute de
+  chaque test va dans `resultats/cible-<nom>.txt`.
+- Le bilan final compte les contrôles OK, les échecs et les contrôles
+  « non vérifiés ».
+- Un test qui s'arrête sur une erreur compte comme un échec.
+
+Options :
+- `SANS_CIBLES=1` : les sauter ;
+- `CIBLES="fiche-meubles lissage-3d"` : n'en lancer que certains.
+
+`lancer-tout.sh` appelle `lancer-tests.sh` avec `SANS_CIBLES=1`, puisqu'il lance
+lui-même les tests ciblés : rien n'est lancé deux fois.
+
+Vérifié ici :
+- lissage-3d passé par le script : 6 OK ;
+- fichier de test introuvable : compté en échec ;
+- test qui écrit une ligne ÉCHEC : comptée ;
+- ligne NON VÉRIFIÉ : comptée à part ;
+- test qui plante : compté en échec.
+
+La suite complète et les autres navigateurs n'ont pas été relancés pour cette
+modification, qui ne touche que les scripts.

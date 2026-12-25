@@ -1,6 +1,7 @@
 #!/bin/bash
 # Test complet de la Galerie 3D sur Mac (ou Linux) : Chromium (Chrome/Edge), Firefox, WebKit (Safari).
 # Usage, dans le Terminal :   cd galerie-3d/tests && bash lancer-tests.sh
+# Ensuite, tous les tests ciblés du dossier (mobilier, plan 2D, toits, menus, fiche des meubles…), dans Chromium.
 # Résultats : dossier tests/resultats/ (rapport.txt + fichiers res_*.json).
 cd "$(dirname "$0")" || exit 1
 OUT=resultats; mkdir -p "$OUT"; R="$OUT/rapport.txt"
@@ -40,6 +41,23 @@ if [ -n "$Z" ]; then
   done
   kill $SRV 2>/dev/null
 fi
+# Tests ciblés (*.js du dossier, sauf suite.js et outils.js), dans Chromium, l'un après l'autre.
+# Chaque ligne du rapport commence par [cible:nom] ; sortie brute : resultats/cible-<nom>.txt.
+# SANS_CIBLES=1 : les sauter (lancer-tout.sh le fait, car il les lance lui-même avec son propre bilan).
+# CIBLES="fiche-meubles lissage-3d" : n'en lancer que certains.
+if [ -z "$SANS_CIBLES" ]; then
+  if [ -n "$CIBLES" ]; then LISTE=$(for T in $CIBLES; do echo "${T%.js}.js"; done); else LISTE=$(ls *.js); fi
+  for T in $LISTE; do
+    case "$T" in suite.js|outils.js) continue;; esac
+    N="${T%.js}"; F="$OUT/cible-$N.txt"
+    [ -f "$T" ] || { log "[cible:$N] ECHEC fichier $T introuvable"; continue; }
+    log "--- Test ciblé · $N ---"
+    node "$T" ../index.html > "$F" 2>&1; C=$?
+    sed "s/^/[cible:$N] /" "$F" | tee -a "$R"
+    # un test qui s'arrête sur une exception n'écrit pas de ligne ÉCHEC : il compte quand même comme raté
+    if [ $C -ne 0 ] && ! grep -q '^ÉCHEC' "$F"; then log "[cible:$N] ECHEC arrêté (code $C), voir $F"; fi
+  done
+fi
 mv -f res_*.json "$OUT"/ 2>/dev/null
-OK=$(grep -c " OK " "$R"); KO=$(grep -cE " (ECHEC|ERREUR JS) " "$R")
-log "=== Bilan : $OK contrôles OK, $KO en échec — détail dans $R ==="
+OK=$(grep -c " OK " "$R"); KO=$(grep -cE " (ECHEC|ÉCHEC|ERREUR JS) " "$R"); KN=$(grep -c " NON VÉRIFIÉ" "$R")
+log "=== Bilan : $OK contrôles OK, $KO en échec, $KN non vérifiable(s) ici — détail dans $R ==="
