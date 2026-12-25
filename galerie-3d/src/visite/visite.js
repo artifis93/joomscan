@@ -7,7 +7,7 @@ $('c').ondragover=e=>e.preventDefault();
 $('c').ondrop=e=>{e.preventDefault();const k=works.find(w=>w.id===e.dataTransfer.getData('text/plain'));if(!k)return;
   const r=$('c').getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),q=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(q){delete k.pile;k.wall=q.wall;k.a=q.a;k.y=q.y;buildWorks()}};
 $('e_u').onclick=()=>{const k=works.find(w=>w.id===sel);if(!k)return;k.wall=-1;sel=null;buildWorks();syncPanel()};
-$('lk1').onclick=$('lk2').onclick=()=>$('mode').click();
+
 const PD={f:0,b:0,l:0,r:0};
 document.querySelectorAll('#pad [data-p]').forEach(b=>{const k=b.dataset.p;b.onpointerdown=e=>{PD[k]=1;goal=null;e.preventDefault()};['pointerup','pointerleave','pointercancel'].forEach(t=>b['on'+t]=()=>PD[k]=0)});
 scene.onBeforeRenderObservable.add(()=>{if(PD.l)cam.rotation.y-=.008;if(PD.r)cam.rotation.y+=.008;
@@ -38,7 +38,7 @@ const LIBELLES={'Menu':['Menu','Menü','Menú'],'Fermer':['Close','Schließen','
 function applyLibelles(){if(!LBO.length)document.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{const f=e.getAttribute(a);if(LIBELLES[f])LBO.push([e,a,f])}));
   const i=['en','de','es'].indexOf(LANG);LBO.forEach(([e,a,f])=>e.setAttribute(a,i<0?f:LIBELLES[f][i]));document.documentElement.lang=LANG}
 function applyLang(){applyLibelles();document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
-  document.querySelectorAll('#vm .lg a').forEach(a=>{a.style.fontWeight=a.dataset.l===LANG?'700':'400';a.classList.toggle('on',a.dataset.l===LANG)})}
+  document.querySelectorAll('#vm .lg a').forEach(a=>{a.classList.toggle('on',a.dataset.l===LANG)})}
 const solidHit=(x,z)=>GE.H.some(p=>{let c=false,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return c||m<.3});
 const dansPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
 const inRoom=(x,z)=>{if(!dansPoly(GE.pts,x,z))return false;if(S.solid)return !solidHit(x,z);

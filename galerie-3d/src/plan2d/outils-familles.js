@@ -8,7 +8,7 @@
   const st=document.createElement('style');st.textContent=
     '#pxtools .tgp{position:relative;flex:none;width:36px;height:36px}#pxtools .tgp>button.tgh{display:none}'+
     '#pxtools .tgp::after{content:"";position:absolute;right:2px;bottom:2px;border-style:solid;border-width:0 0 6px 6px;border-color:transparent transparent #333 transparent;pointer-events:none}'+
-    '#pxtfly{position:fixed;z-index:120;background:#f4f4f4;border:1px solid #9a9a9a;border-radius:4px;box-shadow:0 4px 14px #0003;padding:3px;display:grid;gap:1px;min-width:220px;font:12.5px system-ui,sans-serif}'+
+    '#pxtfly{position:fixed;z-index:calc(var(--z-modal) + 6);background:#f4f4f4;border:1px solid #9a9a9a;border-radius:4px;box-shadow:0 4px 14px #0003;padding:3px;display:grid;gap:1px;min-width:220px;font:12.5px system-ui,sans-serif}'+
     '#pxtfly button{display:flex;align-items:center;gap:9px;height:32px;border:0;background:transparent;border-radius:3px;padding:0 9px 0 5px;text-align:left;cursor:pointer;color:#222}'+
     '#pxtfly button:hover{background:#c7d3fb}#pxtfly button.on{font-weight:600}#pxtfly button.on::before{content:"";width:4px;height:4px;border-radius:50%;background:#333;margin-right:-5px}#pxtfly svg{width:22px;height:22px;flex:none}#pxtfly span{flex:1}#pxtfly kbd{font:inherit;color:#666}'+
     '#pxtfly .h{font-size:11px;color:#666;padding:3px 9px 2px}';

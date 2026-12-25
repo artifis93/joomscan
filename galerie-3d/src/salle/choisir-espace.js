@@ -83,7 +83,7 @@ function vignette(cv,s,tint){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
   /* entrée signalée */
   {const a=s.p[door.e],b=s.p[(door.e+1)%s.p.length],m=mixP(a,b,.5),L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],q=P(m[0]+n[0]*.9,m[1]+n[1]*.9,0);x.fillStyle='#1a5fd6';x.beginPath();x.arc(q[0],q[1],3.2*U,0,7);x.fill()}}
 const css=document.createElement('style');css.textContent=
- '#spx3{position:fixed;inset:0;z-index:60;background:#f3f4f6;display:none;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1f27;color-scheme:light}#spx3.on{display:flex}'+
+ '#spx3{position:fixed;inset:0;z-index:calc(var(--z-modal) + 2);background:#f3f4f6;display:none;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1f27}#spx3.on{display:flex}'+
  '#spx3 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid #e3e5ea;background:#f3f4f6}'+
  '#spx3 h2{margin:0;font-size:26px;letter-spacing:.06em;font-weight:800;text-transform:uppercase}'+
  '#spx3 .bt{display:flex;gap:12px}#spx3 .bt button{min-width:130px;padding:11px 22px;border-radius:999px;font:700 13px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}'+

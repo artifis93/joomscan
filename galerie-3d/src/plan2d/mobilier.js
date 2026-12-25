@@ -75,7 +75,7 @@
       cx.fillStyle='rgba(255,255,255,.9)';cx.fillRect(C[0]-tw/2-4,C[1]+10,tw+8,16);cx.fillStyle='#1971c2';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,C[0],C[1]+18)}
     cx.restore()};
   /* info-bulle au survol */
-  const tip=document.createElement('div');tip.id='pxftip';tip.style.cssText='position:fixed;z-index:99;pointer-events:none;background:#212529;color:#fff;font:600 12px system-ui,sans-serif;padding:3px 7px;border-radius:4px;white-space:nowrap;display:none';document.body.appendChild(tip);
+  const tip=document.createElement('div');tip.id='pxftip';tip.style.cssText='position:fixed;z-index:calc(var(--z-modal) + 5);pointer-events:none;background:#212529;color:#fff;font:600 12px system-ui,sans-serif;padding:3px 7px;border-radius:4px;white-space:nowrap;display:none';document.body.appendChild(tip);
   const hideTip=()=>{tip.style.display='none'};
   const plx=()=>document.getElementById('plx');
   const XY=pxPt;

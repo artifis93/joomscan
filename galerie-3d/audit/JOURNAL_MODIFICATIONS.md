@@ -1244,6 +1244,18 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/visiteur-langues.js` (nouveau, 5 contrôles). Suite complète : 54/54 ; tests ciblés 45 sur 46, le 46e (grandes-photos) réussi deux fois de suite après correction du test.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Styles : règles mortes retirées, couches nommées
+- **Constat :** le menu du visiteur était décrit par quatre blocs successifs qui se corrigeaient
+  à coups de `!important` ; 79 déclarations n'avaient plus aucun effet ; deux `color-scheme`
+  se contredisaient ; les `z-index` allaient de 2 à 99999 sans échelle.
+- **Corrigé :** `src/page/page.html` : un seul bloc `#vm` sans `!important`, un seul
+  `color-scheme: light only`, couches `--z-canvas`, `--z-hud`, `--z-drawer`, `--z-modal`,
+  `--z-loader`, `--z-toast` (ordre d'empilement inchangé). `#sub`, `#lk1`, `#lk2` et `#fps`,
+  jamais visibles, sont retirés avec le code qui les remplissait.
+- **Vérifié :** 139 950 styles calculés comparés avant/après (10 états, 3 largeurs) : aucune
+  différence visible. Batterie complète réussie sur la version finale du jour (54 + 53 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
