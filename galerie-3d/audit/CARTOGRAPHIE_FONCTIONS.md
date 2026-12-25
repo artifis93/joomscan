@@ -29,7 +29,7 @@ commencent par `_` sont des objets 3D : jamais enregistrés.
 
 | Action | Chaîne |
 |---|---|
-| Ouvrir un projet | `ouvrirFichier` → `loadProject` : `migrer` → `OUVRIR.verifier` → `OUVRIR.completer` → `chargerProjet` → `rebuildAll` → `OUVRIR.apres` ; en cas d'échec, retour à l'exposition précédente |
+| Ouvrir un projet | `ouvrirFichier` → `loadProject` : `migrer` → `verifierFormat` → `chargerProjet` (`lireFormat`) → `rebuildAll` → `OUVRIR.apres` ; en cas d'échec, retour à l'exposition précédente |
 | Enregistrer | `enregistrerProjet` → `texteAEnregistrer` → `saveAs` → `etapes('enregistre')` |
 | Modifier le plan | souris → `S.rects` → `pxApply` (reconstruit la salle) → `pxFill`, `pxDraw` |
 | Modifier le toit | champ → `applyRoofState` → `S.roof` → `buildRoof` (une fois par image au plus) |

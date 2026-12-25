@@ -1458,6 +1458,50 @@ Elles sont décrites dans TESTS.md.
   au hasard : aucun panneau périmé ; le même essai avec le signal coupé en trouve, il sait donc les voir. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Format des projets (1/3) : tout au même endroit
+- **Avant :** numéro de version, conversion des anciens fichiers, valeurs par défaut, limites, contrôles et écriture étaient mêlés
+  au code de l'interface, dans `projet.js` et `ouvrir.js`.
+- **Maintenant :** `src/projet/format.js` les contient tous. Il ne touche ni à la page ni à la 3D : des données entrent, des données sortent.
+  `projet.js` garde l'ouverture, l'enregistrement et l'ajout d'images. Un cube et une table neufs y prennent aussi leurs valeurs de départ (elles étaient écrites deux fois).
+- **Comportement inchangé :** 275 projets ouverts avant et après (intacts, anciens, incomplets, abîmés champ par champ) : 0 différence.
+- **Vérifié :** Suite (54) et 62 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit, après les deux suivants.
+
+### 25/12/2026 — Format des projets (2/3) : plus rien du projet précédent, et moins de refus
+- **Défaut :** quand une couleur du sol ou des murs était illisible, ou quand le fichier n'avait aucun réglage de salle, le projet ouvert gardait
+  ceux de l'exposition précédente (couleurs, toit, présentation…).
+- **Défaut :** un seul réglage illisible (repères du plan, texte d'un cartel) faisait refuser tout le projet.
+- **Cause :** le complément des réglages manquants se faisait avant le tri des valeurs illisibles, et en deux endroits.
+- **Correction :** `lireFormat` rend des données complètes : les valeurs correctes du fichier, sinon celles d'une exposition neuve.
+  Le retour à l'exposition précédente en cas d'échec est dans `projet.js` (`remettre`). Un fichier sans réglages lisibles du tout, ou au plan illisible, reste refusé.
+- **Portée :** sur les 275 projets, seuls des fichiers incomplets ou abîmés s'ouvrent autrement ; les projets intacts et anciens sont identiques.
+- **Vérifié :** `tests/format-projet.js`, `tests/format-seul.js` (ajoutés avec le commit suivant). Suite (54) et 62 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit, après le suivant.
+
+### 25/12/2026 — Format des projets (3/3) : œuvres sans identifiant ou en double
+- **Défaut :** dans un fichier modifié à la main (ou deux projets réunis), deux œuvres sans identifiant, ou avec le même, montraient la même image, et l'une des deux ne pouvait pas être choisie.
+- **Cause :** l'image et la sélection sont retrouvées par l'identifiant, qui n'était pas contrôlé à l'ouverture.
+- **Correction :** `identifier` (`format.js`) en donne un à chaque œuvre, texte, cube et meuble qui n'en a pas ou qui a celui d'un autre. Un identifiant correct ne change jamais.
+- **Vérifié :** `tests/format-projet.js` (8 → 10 contrôles, les 2 nouveaux échouent sur l'ancienne version) et `tests/format-seul.js`
+  (nouveau, 9 contrôles, sans navigateur, moins d'une seconde). Suite (54) et 62 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit.
+
+### 25/12/2026 — « Annuler » dans le plan ne ramène plus le projet précédent
+- **Défaut :** après l'ouverture d'un autre projet, l'historique du plan 2D gardait les états et les instantanés du premier.
+  Un seul « Annuler » remplaçait les murs, les fenêtres et les cubes du projet ouvert par ceux du précédent.
+- **Cause :** l'historique se contentait d'ajouter une étape « Modifié hors du plan », sans savoir que le projet avait changé.
+- **Correction :** `src/plan2d/historique.js` repart à zéro à chaque ouverture de projet, instantanés et images gardées compris. Rien ne change au sein d'un même projet.
+- **Vérifié :** `tests/autre-projet.js` (ajouté avec le commit suivant). Suite (54) et 28 tests ciblés (plan, menus, enregistrement) réussis sur la version finale ; les 62 précédents réussis juste avant cette correction.
+- **Annulation :** `git revert` de ce commit, après le suivant.
+
+### 25/12/2026 — Ctrl+O et Ctrl+S pendant qu'une fenêtre est ouverte
+- **Défaut :** Ctrl+O ouvrait un autre projet derrière l'éditeur de texte ; « Enregistrer » y écrivait alors la présentation du premier.
+- **Défaut :** Ctrl+S pendant l'écriture de la présentation enregistrait le fichier sans le texte en cours.
+- **Cause :** les deux raccourcis ne regardaient pas si une fenêtre était affichée.
+- **Correction :** `src/plan2d/barre-menus.js`. Ctrl+O attend que la fenêtre soit fermée ; Ctrl+S valide d'abord le texte (l'éditeur se ferme), puis enregistre tout.
+- **Vérifié :** `tests/autre-projet.js` (nouveau, 7 contrôles ; 6 échouent sur l'ancienne version). Suite (54) et 28 tests ciblés (plan, menus, enregistrement) réussis sur la version finale ; les 62 précédents réussis juste avant cette correction.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
