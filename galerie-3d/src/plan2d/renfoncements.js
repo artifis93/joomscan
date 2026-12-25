@@ -66,4 +66,4 @@
   cv.addEventListener('pointerleave',()=>{HM=null;if(isN())pxDraw()});
   const up=e=>{if(!DR)return;const D=DR;DR=null;if(D.n){pxApply();fixH(D.H)}try{cv.releasePointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}done()};cv.parentNode.addEventListener('pointerup',up,true);cv.parentNode.addEventListener('pointercancel',up,true);
   addEventListener('keydown',e=>{if(RS<0||!isN()||inField(e))return;const pl=document.getElementById('plx');if(!pl||pl.hidden)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();$n('pxndel').click()}else if(e.key==='Escape'){RS=-1;done()}},true);
-  setInterval(()=>{if(pn.offsetParent)fill()},1500);fill()}}
+  APRES.etat.push(()=>{if(!$n('plx').hidden)fill()});fill()}}

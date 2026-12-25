@@ -194,7 +194,7 @@
   new MutationObserver(()=>{if(!pv.on)return;if(plx.hidden)detach();else attach()}).observe(plx,{attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',()=>setTimeout(placerApercu,0));try{new ResizeObserver(()=>placerApercu()).observe($('pxcw'))}catch(e){signale('aperçu 3D',e)}
   /* le toit et la hauteur des murs peuvent changer : la coupe suit */
-  setInterval(()=>{if(pv.on&&!plx.hidden)pvCut()},1000);
+  APRES.etat.push(()=>{if(pv.on&&!plx.hidden)pvCut()});
   const btnPv=document.createElement('button');btnPv.className='tg2';btnPv.id='pxpvb';btnPv.type='button';btnPv.title='Afficher / masquer la fenêtre d’aperçu 3D (Maj+F3)';btnPv.textContent='Aperçu 3D';
   const btnFm=document.createElement('button');btnFm.type='button';btnFm.className='tg2';btnFm.id='pxfmb';btnFm.title='Formes paramétriques et perçage';btnFm.textContent='Formes';
   $('pxmbn').before(btnFm,btnPv,$('pxok'));[btnFm,btnPv].forEach(b=>b.addEventListener('click',e=>e.stopPropagation()));btnPv.onclick=()=>pvShow(!pv.on);btnFm.onclick=()=>fm.hidden?showForms():(fm.hidden=true);

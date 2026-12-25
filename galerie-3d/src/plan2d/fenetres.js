@@ -71,4 +71,4 @@
   window._winMemo();
   window._winDesel=()=>{WS=-1;DR=null;fill()};
   window._winAPI={get WS(){return WS},get DR(){return DR},seg,wins,poly};
-  setInterval(()=>{if(pn.offsetParent)fill()},1200);fill()}}
+  APRES.etat.push(()=>{if(!$w('plx').hidden)fill()});fill()}}

@@ -1445,6 +1445,11 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/signal-etat.js`. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Signal « état modifié » (3/4) : panneaux du plan 2D et coupe de l'aperçu 3D
+- **Converti :** « Renfoncement », « Fenêtres » et la coupe de l'aperçu 3D, qui suit aussitôt la hauteur des murs.
+- **Vérifié :** `tests/signal-etat.js`. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

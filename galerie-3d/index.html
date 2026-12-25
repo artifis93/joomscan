@@ -4390,7 +4390,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   window._winMemo();
   window._winDesel=()=>{WS=-1;DR=null;fill()};
   window._winAPI={get WS(){return WS},get DR(){return DR},seg,wins,poly};
-  setInterval(()=>{if(pn.offsetParent)fill()},1200);fill()}}
+  APRES.etat.push(()=>{if(!$w('plx').hidden)fill()});fill()}}
 /* ===== 24. v168 : panneau « Historique » du plan 2D (façon Photoshop) — chaque action devient un état ; clic = revenir à cet état ; instantanés ===== */
 {const side=document.getElementById('pxside');if(side&&typeof pxState==='function'&&!document.getElementById('pxhis')){
   const MAX=50,H={L:[],cur:-1,snaps:[],busy:false};let act=null,tmr=0;window._PXH=H;window._pxAct=l=>{act=l};
@@ -4515,7 +4515,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   cv.addEventListener('pointerleave',()=>{HM=null;if(isN())pxDraw()});
   const up=e=>{if(!DR)return;const D=DR;DR=null;if(D.n){pxApply();fixH(D.H)}try{cv.releasePointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}done()};cv.parentNode.addEventListener('pointerup',up,true);cv.parentNode.addEventListener('pointercancel',up,true);
   addEventListener('keydown',e=>{if(RS<0||!isN()||inField(e))return;const pl=document.getElementById('plx');if(!pl||pl.hidden)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();$n('pxndel').click()}else if(e.key==='Escape'){RS=-1;done()}},true);
-  setInterval(()=>{if(pn.offsetParent)fill()},1500);fill()}}
+  APRES.etat.push(()=>{if(!$n('plx').hidden)fill()});fill()}}
 /* ===== 26. v170 : Murs › Texture « Image perso » — ouvre le choix du fichier (avant : ne faisait rien) ; annuler remet la texture précédente ; l'image garde ses proportions sur le mur ===== */
 {const sel=document.getElementById('sft'),fi=document.getElementById('sff');if(sel&&fi&&!sel._ip){sel._ip=1;
   const curKs=()=>{try{return ks()}catch(_){return []}};
@@ -5679,7 +5679,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   new MutationObserver(()=>{if(!pv.on)return;if(plx.hidden)detach();else attach()}).observe(plx,{attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',()=>setTimeout(placerApercu,0));try{new ResizeObserver(()=>placerApercu()).observe($('pxcw'))}catch(e){signale('aperçu 3D',e)}
   /* le toit et la hauteur des murs peuvent changer : la coupe suit */
-  setInterval(()=>{if(pv.on&&!plx.hidden)pvCut()},1000);
+  APRES.etat.push(()=>{if(pv.on&&!plx.hidden)pvCut()});
   const btnPv=document.createElement('button');btnPv.className='tg2';btnPv.id='pxpvb';btnPv.type='button';btnPv.title='Afficher / masquer la fenêtre d’aperçu 3D (Maj+F3)';btnPv.textContent='Aperçu 3D';
   const btnFm=document.createElement('button');btnFm.type='button';btnFm.className='tg2';btnFm.id='pxfmb';btnFm.title='Formes paramétriques et perçage';btnFm.textContent='Formes';
   $('pxmbn').before(btnFm,btnPv,$('pxok'));[btnFm,btnPv].forEach(b=>b.addEventListener('click',e=>e.stopPropagation()));btnPv.onclick=()=>pvShow(!pv.on);btnFm.onclick=()=>fm.hidden?showForms():(fm.hidden=true);
