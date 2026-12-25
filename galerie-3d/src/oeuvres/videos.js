@@ -34,7 +34,7 @@ scene.onBeforeRenderObservable.add(vpTick);
 const vidK=()=>VB.k||VB.last;const vidV=()=>{const k=vidK();return k&&VT[k.id]&&VT[k.id].video};
 function vidFrame(k){if(!k||k.wall<0)return;if(curW!==k||!curFrame||Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)>.7)toWork(k)}
 $('vpp').onclick=()=>{const v=vidV();if(!v)return;vidFrame(vidK());if(v.paused||v.ended)v.play().catch(refusLecture);else v.pause()};
-$('vpst').onclick=()=>{const v=vidV();if(!v)return;v.pause();try{v.currentTime=0}catch(_){console.warn('[Galerie3D]',_)}};
+$('vpst').onclick=()=>{const v=vidV();if(!v)return;v.pause();try{v.currentTime=0}catch(_){signale('œuvres',_)}};
 $('vpm').onclick=()=>{const v=vidV();if(v)v.muted=!v.muted};
 $('vpv').oninput=e=>{VB.vol=e.target.value/100;const v=vidOf();if(v)v.muted=false};
 $('vps').oninput=e=>{VB.drag=1;const v=vidOf();if(v&&v.duration)v.currentTime=e.target.value/1000*v.duration};$('vps').onchange=()=>VB.drag=0;

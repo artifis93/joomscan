@@ -1310,6 +1310,17 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/menu-bas.js` (nouveau, 8 contrôles, 7 tailles de fenêtre). Batterie complète réussie sur la version finale du jour (54 + 53 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Journal des erreurs et diagnostic
+- **Constat :** les erreurs rattrapées allaient à la console par 85 chemins différents ; pour aider
+  quelqu'un, il fallait lui faire ouvrir les outils du navigateur. Un visiteur du site publié
+  pouvait voir un bandeau rouge technique.
+- **Corrigé :** toutes passent par `signale()` (`src/commun/outils.js`), qui les compte et garde
+  les 60 dernières, avec celles que rien n'a rattrapées. **Nouveau :** Fichier › Copier le
+  diagnostic (appareil, taille de l'exposition, journal ; ni image, ni texte, ni titre). Le
+  bandeau rouge ne s'affiche plus que dans l'éditeur, et dit quoi faire.
+- **Vérifié :** `tests/diagnostic.js` (nouveau, 7 contrôles), `tests/erreurs-muettes.js`. Batterie complète réussie sur la version finale du jour (54 + 53 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

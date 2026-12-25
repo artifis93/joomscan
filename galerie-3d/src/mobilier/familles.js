@@ -27,5 +27,5 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const cnt=()=>{let any=0;const q=nm(document.getElementById('fsq').value.trim());FAM.forEach(([k])=>{const f=fe[k],ts=[...f.querySelectorAll('.tile')];let v=0;ts.forEach(t=>{const ok=!q||nm(lbl(t)+' '+(t.title||'')+' '+(t.dataset.kw||'')+' '+f.querySelector('.fh span').textContent).includes(q);t.hidden=!ok;if(ok)v++});
       f.hidden=!ts.length||(q&&!v);f.querySelector('small').textContent=q?v:ts.length;if(q&&v){f.classList.add('open')}else if(q){}else f.classList.toggle('open',!!open[k]);any+=v});document.getElementById('fnone').hidden=!q||!!any};
   box.insertAdjacentHTML('beforeend','<div id="fnone" hidden>Aucun objet ne correspond.</div>');tl.replaceWith(box);document.getElementById('fsq').oninput=cnt;cnt();
-  const h4=card.querySelector('h4');if(h4)h4.lastChild&&h4.lastChild.nodeType===3&&(h4.lastChild.nodeValue='Ajouter un objet')}catch(e){console.warn('[Galerie3D] familles mobilier',e)}},0);
+  const h4=card.querySelector('h4');if(h4)h4.lastChild&&h4.lastChild.nodeType===3&&(h4.lastChild.nodeValue='Ajouter un objet')}catch(e){signale('familles mobilier',e)}},0);
 

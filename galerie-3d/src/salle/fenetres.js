@@ -23,11 +23,11 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
   $('fwadd').onclick=()=>{let k=0,a=0;try{const cv=$('c'),p=scene.pick(cv.clientWidth/2,cv.clientHeight/2,m=>m.metadata&&m.metadata.wall!==undefined&&m.metadata.win===undefined);let wi=-1;
       if(p.hit&&ewall(p.pickedMesh.metadata.wall)>=0){wi=p.pickedMesh.metadata.wall;const e=GE.E[wi];a=Math.round(((p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1])*10)/10}
       else{let v=-1;try{v=viewTarget().wi}catch(e){signale('mur visé',e)}wi=ewall(v)>=0?v:GE.E.findIndex((_,j)=>ewall(j)>=0)}
-      if(wi>=0){k=ewall(wi);const e=GE.E[wi],lim=Math.max(0,e.len/2-.7);a=Math.max(-lim,Math.min(lim,a))}}catch(e){console.warn('[Galerie3D]',e)}
+      if(wi>=0){k=ewall(wi);const e=GE.E[wi],lim=Math.max(0,e.len/2-.7);a=Math.max(-lim,Math.min(lim,a))}}catch(e){signale('salle',e)}
     S.win.push({e:k,a,w:1.2,hh:1.4,y:.9,c:'#2a2c30',f:5,li:60});cur=S.win.length-1;fill();buildRoom();if(typeof notify==='function')notify('Fenêtre ajoutée sur le mur n° '+(k+1)+' : changez « Mur n° » ou glissez-la pour la déplacer.')};
   $('fwdel').onclick=()=>{if(!S.win.length)return;S.win.splice(cur,1);cur=Math.max(0,cur-1);fill();buildRoom()};
   [['fwe',v=>({e:Math.max(0,Math.round(v)-1)})],['fwa',v=>({a:v})],['fww',v=>({w:Math.max(.3,v)})],['fwh',v=>({hh:Math.max(.3,v)})],['fwy',v=>({y:Math.max(.1,v)})],['fwf',v=>({f:Math.max(1,Math.min(30,v))})],['fwl',v=>({li:Math.max(0,Math.min(100,v))})]].forEach(([id,f])=>$(id).addEventListener('change',()=>{const w=S.win[cur],v=num($(id).value);if(!w||isNaN(v))return;Object.assign(w,f(v));buildRoom()}));
   winUI.fill=fill;fill()}
-setTimeout(()=>{try{winUI()}catch(e){console.warn('[Galerie3D]',e)}},0);
+setTimeout(()=>{try{winUI()}catch(e){signale('salle',e)}},0);
 /* v100 : un tableau qui chevauche une fenêtre ou un autre tableau est déplacé automatiquement vers la place libre la plus proche */
 function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;/* son repère le suit */if(S.crosses)dxBind(k);const lim=bordMur(k.wall,hx(k).w),fa=lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);if(S.crosses){if(k.wall>=0)dxDrop();else DX.w=DX.c=null}mv++});if(mv)buildWorks()}

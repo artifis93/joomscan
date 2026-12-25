@@ -28,7 +28,7 @@
  const recharger=(it,n)=>{const g=gen,i=new Image;charge.add(it);BABYLON.Tools.SetCorsBehavior(it.adr,i);i.src=it.adr;
    i.decode().then(()=>{if(g!==gen||!it._hardwareTexture||!it.niv)return;const tmp=eng.createTexture(it.adr,false,it.invertY,null,it.samplingMode,null,null,i,null,it.format);
      tmp.niv=0;tmp.plein=[tmp.width,tmp.height];let t=null;if(tmp.width===it.plein[0]&&tmp.height===it.plein[1]){t=n?copier(tmp,n):tmp._hardwareTexture.underlyingResource;if(t&&!n)tmp._hardwareTexture.set(null)}
-     tmp.dispose();if(t){poser(it,t,n);echec.delete(it)}else echec.set(it,performance.now())}).catch(e=>{if(g===gen){echec.set(it,performance.now());console.warn('[Galerie3D] photo non relue, nouvel essai dans 5 s',e)}}).finally(()=>charge.delete(it))};
+     tmp.dispose();if(t){poser(it,t,n);echec.delete(it)}else echec.set(it,performance.now())}).catch(e=>{if(g===gen){echec.set(it,performance.now());signale('photo non relue, nouvel essai dans 5 s',e)}}).finally(()=>charge.delete(it))};
  /* le plus petit niveau lisible à la distance d. À l'écran, un mètre vu à la distance d ne dépasse jamais f/(d·cos²θ) pixels, θ étant l'angle
     du coin de l'image : vrai quelle que soit la direction du regard. Le niveau n suffit tant qu'il a au moins autant de points ; 1,1 = marge */
  const optique=()=>{const T=Math.tan(Math.min(cam.fov,FOVT||cam.fov)/2),H=Math.max(eng.getRenderHeight(),$('c').clientHeight/BASE),a=eng.getAspectRatio(cam)||1.6;return 1.1*H/2/T*(1+T*T*(1+a*a))};

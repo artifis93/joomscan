@@ -39,7 +39,7 @@
     if(wOn()||WG.d){widgets().forEach(w=>{c.save();c.fillStyle='#fff';c.strokeStyle='#2f6fe0';c.lineWidth=1.4;c.beginPath();c.arc(w.X,w.Y,4.6,0,7);c.fill();c.stroke();c.fillStyle='#2f6fe0';c.beginPath();c.arc(w.X,w.Y,1.7,0,7);c.fill();c.restore()});
       if(WG.d){const t='Rayon '+fmN(WG.d.r)+' m'+(WG.d.all?' (tous les coins)':'');c.save();c.font='600 12px system-ui';c.textAlign='left';const tw=c.measureText(t).width+10;c.fillStyle='#2f6fe0';c.fillRect(WG.d.X+12,WG.d.Y+10,tw,18);c.fillStyle='#fff';c.textBaseline='middle';c.fillText(t,WG.d.X+17,WG.d.Y+19.5);c.restore()}}
     if(RT.d){const t=fmN(Math.round(RT.d.cw*10)/10)+'°';c.save();c.font='600 12px system-ui';c.textAlign='left';const tw=c.measureText(t).width+10;c.fillStyle='#212529';c.fillRect(RT.d.X+14,RT.d.Y+12,tw,18);c.fillStyle='#fff';c.textBaseline='middle';c.fillText(t,RT.d.X+19,RT.d.Y+21.5);c.restore()}
-  }catch(e){console.warn('[Galerie3D] coins',e)}});
+  }catch(e){signale('coins',e)}});
   const XY=pxPt;
   const act=pxAct;
   const KN={a:'arrondi',i:'inversé',c:'chanfrein'},NXT={a:'i',i:'c',c:'a'};
@@ -95,7 +95,7 @@
     else if(el.dataset.ct!==undefined){const i=+el.dataset.ct;if(LINK)q.ck=q.ck.map(()=>el.value);else q.ck[i]=el.value}
     act(el.dataset.ct!==undefined?'Forme des coins : '+KN[el.value]:'Rayon des coins');SIG='';pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();fillR()});
   box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}});
-  PXC.fiche.push(()=>{try{fillR()}catch(err){console.warn('[Galerie3D] arrondis',err)}});
+  PXC.fiche.push(()=>{try{fillR()}catch(err){signale('arrondis',err)}});
   fillR();
 }
 

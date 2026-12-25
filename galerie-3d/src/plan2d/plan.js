@@ -165,7 +165,7 @@ function pxOrigDraw(c){const O=S.orig;if(!O)return;c.save();
    avant : remet les fenêtres sur leur mur quand le plan a changé. dessin : par-dessus le plan. fiche : panneau de droite. outil : après un changement d'outil.
    Pour ajouter un outil : PXC.dessin.push(()=>{…}), sans remplacer pxDraw. */
 var PXC={avant:[],dessin:[],fiche:[],outil:[],cadre:[]};
-function pxEtapes(n,...a){PXC[n].forEach(f=>{try{f(...a)}catch(e){console.warn('[Galerie3D] plan 2D, étape « '+n+' »',e)}})}
+function pxEtapes(n,...a){PXC[n].forEach(f=>{try{f(...a)}catch(e){signale('plan 2D, étape « '+n+' »',e)}})}
 function pxDraw(){pxEtapes('avant');pxDessin();pxEtapes('dessin')}
 function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!W||!H)return;c.setTransform(d,0,0,d,0,0);c.fillStyle='#a6a6a6';c.fillRect(0,0,W,H);
   /* plan de travail blanc (étend la zone de dessin autour de la pièce) */
@@ -183,7 +183,7 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
       pathP(c,p);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#2f4fd8':'#111';c.stroke();pxDoorDraw(c,q);return}
     pathP(c,p);c.fillStyle=q.fill||(on?'#dfe6ff':'#d6d6d6');c.fill();if(q.fill&&on){c.fillStyle='rgba(47,79,216,.12)';c.fill()}c.lineWidth=on?2.4:1.6;c.strokeStyle=on?'#2f4fd8':'#1d1d1d';c.lineJoin='miter';c.stroke();
     if(ps>=22&&(PX.ms.length<2||on)){c.fillStyle=lumOf(q.fill)<.5?'#fff':'#444';c.font='11px system-ui';c.textAlign='center';c.fillText(fmN(q.w)+' × '+fmN(q.d)+' m',sx(q.x+q.w/2),sz(q.z+q.d/2)+4)}});
-  /* v179 : mobilier en gris (dessiné par pxFurn, sous les emplacements) */try{window.pxFurn&&window.pxFurn(c)}catch(e){console.warn('[Galerie3D] mobilier 2D',e)}
+  /* v179 : mobilier en gris (dessiné par pxFurn, sous les emplacements) */try{window.pxFurn&&window.pxFurn(c)}catch(e){signale('mobilier 2D',e)}
   if(PX.lv.sl&&!(PX.mode&&/^(move|size|vtx|seg|draw)$/.test(PX.mode)))pxSlots(c);
   /* repères */
   if(PX.lv.gd){c.strokeStyle='#19b8f0';c.lineWidth=1;c.beginPath();(S.guides||[]).forEach(g=>{if(g.o==='v'){const X=Math.round(sx(g.v))+.5;c.moveTo(X,0);c.lineTo(X,H)}else{const Y=Math.round(sz(g.v))+.5;c.moveTo(0,Y);c.lineTo(W,Y)}});c.stroke()}

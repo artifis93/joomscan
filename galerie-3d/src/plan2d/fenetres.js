@@ -17,7 +17,7 @@
       if(on){[A,B].forEach(P=>{c.fillStyle='#fff';c.strokeStyle=WS2;c.lineWidth=1.5;c.beginPath();c.arc(P[0],P[1],4.5,0,7);c.fill();c.stroke()})}
       if(ps>=14||on){const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,t=n2(g.ww)+' m';c.font=(on?'600 ':'')+'11px system-ui';const tw=c.measureText(t).width+8,ox=nx/nl*(o+10),oy=ny/nl*(o+10);c.fillStyle=on?WS2:'rgba(255,255,255,.9)';c.fillRect(mx+ox-tw/2,my+oy-8,tw,16);c.fillStyle=on?'#fff':WS2;c.textAlign='center';c.fillText(t,mx+ox,my+oy+4)}
       c.restore()});
-    if(isW()&&HM&&!DR&&!hit(HM[0],HM[1])){const nw=nearWall(wx(HM[0]),wz(HM[1]));if(nw&&nw.dd*ps<40){const o=newW(nw),g=seg(o);if(g){c.save();c.globalAlpha=.5;c.strokeStyle=WB;c.lineWidth=lw;c.beginPath();c.moveTo(sx(g.p0[0]),sz(g.p0[1]));c.lineTo(sx(g.p1[0]),sz(g.p1[1]));c.stroke();c.restore()}}}}catch(e){console.warn('[Galerie3D] fenêtres 2D',e)}});
+    if(isW()&&HM&&!DR&&!hit(HM[0],HM[1])){const nw=nearWall(wx(HM[0]),wz(HM[1]));if(nw&&nw.dd*ps<40){const o=newW(nw),g=seg(o);if(g){c.save();c.globalAlpha=.5;c.strokeStyle=WB;c.lineWidth=lw;c.beginPath();c.moveTo(sx(g.p0[0]),sz(g.p0[1]));c.lineTo(sx(g.p1[0]),sz(g.p1[1]));c.stroke();c.restore()}}}}catch(e){signale('fenêtres 2D',e)}});
   /* outil « Fenêtre » sous l'outil Ouverture */
   const db=document.querySelector('#pxtools [data-tool=door]');if(db){const tb=document.createElement('button');tb.dataset.tool='win';tb.title='Fenêtre — cliquez sur un mur pour ajouter une fenêtre (mêmes dimensions que la précédente), glissez une fenêtre pour la déplacer, ses extrémités pour sa largeur (F)';
     tb.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26"><rect x="4" y="4" width="16" height="16" rx="1" fill="#e8f0fd" stroke="'+WB+'" stroke-width="1.9"/><path d="M12 4v16M4 12h16" stroke="'+WB+'" stroke-width="1.6"/></svg>';tb.onclick=()=>setTool('win');db.after(tb)}
@@ -63,7 +63,7 @@
         const t=(c.c[0]-a[0])*d[0]+(c.c[1]-a[1])*d[1],off=Math.abs((c.c[0]-a[0])*d[1]-(c.c[1]-a[1])*d[0]);if(off>.02)return;const out=Math.max(0,-t,t-L);if(!best||out<best.out)best={k,t:t-L/2,out}});
       if(best&&best.out<.05){w.e=best.k;w.a=Math.round(best.t*1000)/1000}
       else if(cnt!==NP){let nb=null;P.forEach((a,k)=>{if(k===di)return;const b=P[(k+1)%cnt],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)return;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L];if(Math.abs(d[0]*c.d[0]+d[1]*c.d[1])<.95)return;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=(c.c[0]-m[0])*d[0]+(c.c[1]-m[1])*d[1],tc=Math.max(-L/2,Math.min(L/2,t)),dd=Math.hypot(c.c[0]-m[0]-d[0]*tc,c.c[1]-m[1]-d[1]*tc);if(!nb||dd<nb.dd)nb={k,t:tc,dd}});if(nb){w.e=nb.k;w.a=Math.round(nb.t*1000)/1000}}});
-    SIG=sig;NP=cnt}catch(e){console.warn('[Galerie3D] fenêtres sync',e)}finally{memo()}};
+    SIG=sig;NP=cnt}catch(e){signale('fenêtres sync',e)}finally{memo()}};
   const memo=()=>{wins().forEach(w=>{const g=seg(w);if(g)WC.set(w,{c:[(g.p0[0]+g.p1[0])/2,(g.p0[1]+g.p1[1])/2],d:g.d})})};
   window._winMemo=()=>{const P=poly();if(P){SIG=sigOf(P);NP=P.length}memo()};
   

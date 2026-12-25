@@ -1,22 +1,22 @@
 /* ===== v48 : appareil (ordinateur / tablette / smartphone) et gestes tactiles ===== */
 const PIN={on:false,t:0},LT={t:-1e9,x:0,y:0},FOV0=1;let FOVT=FOV0,DEVF=(new URLSearchParams(location.search).get('appareil')||'').toLowerCase(),DEV='desktop';
-const devAuto=()=>{let c=false;try{c=matchMedia('(pointer:coarse)').matches}catch(_){console.warn('[Galerie3D]',_)}if(!c)return'desktop';return Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'phone':'tablet'};
+const devAuto=()=>{let c=false;try{c=matchMedia('(pointer:coarse)').matches}catch(_){signale('visite',_)}if(!c)return'desktop';return Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'phone':'tablet'};
 const DEVM={tel:'phone',telephone:'phone',smartphone:'phone',phone:'phone',tablette:'tablet',tablet:'tablet',ordi:'desktop',ordinateur:'desktop',desktop:'desktop'};
 const setDev=d=>{DEVF=d||'';DEV=DEVM[DEVF]||devAuto();['desktop','tablet','phone'].forEach(k=>document.body.classList.toggle('dev-'+k,k===DEV));return DEV};
 setDev(DEVF);addEventListener('orientationchange',()=>setTimeout(()=>setDev(DEVF),300));
 {const cv=$('c'),P=new Map(),clampF=f=>Math.max(.3,Math.min(1.25,f));let d0=1,f0=FOV0,det=false;
  const dist=()=>{const a=[...P.values()];return Math.max(10,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y))};
  cv.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-   if(P.size===2){PIN.on=true;PIN.t=performance.now();d0=dist();f0=cam.fov;fd=null;goal=null;goalYaw=null;if(!det){det=true;try{cam.detachControl(cv)}catch(_){console.warn('[Galerie3D]',_)}}}},true);
+   if(P.size===2){PIN.on=true;PIN.t=performance.now();d0=dist();f0=cam.fov;fd=null;goal=null;goalYaw=null;if(!det){det=true;try{cam.detachControl(cv)}catch(_){signale('visite',_)}}}},true);
  cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
    if(PIN.on&&P.size>=2){FOVT=cam.fov=clampF(f0*d0/dist());PIN.t=performance.now()}},true);
- const up=e=>{if(!P.delete(e.pointerId))return;if(PIN.on||det)PIN.t=performance.now();if(P.size<2)PIN.on=false;if(P.size===0&&det){det=false;try{cam.attachControl(cv,true)}catch(_){console.warn('[Galerie3D]',_)}}};
+ const up=e=>{if(!P.delete(e.pointerId))return;if(PIN.on||det)PIN.t=performance.now();if(P.size<2)PIN.on=false;if(P.size===0&&det){det=false;try{cam.attachControl(cv,true)}catch(_){signale('visite',_)}}};
  ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,up,true));
   $('rcb').onclick=()=>$('ctr').onclick();
  $('pnavP').onclick=()=>stepW(-1);$('pnavN').onclick=()=>stepW(1);
  if(/[?&]debug/.test(location.search)){const d=document.createElement('pre');d.style.cssText='position:fixed;left:6px;top:6px;z-index:calc(var(--z-modal) + 5);background:#000c;color:#0f0;font:11px/1.3 monospace;padding:6px;max-width:94vw;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d);const er=[];addEventListener('error',e=>er.push(String(e.message).slice(0,80)));
-  setInterval(()=>{const g=id=>{const e=$(id);if(!e)return'absent';const b=e.getBoundingClientRect();return getComputedStyle(e).display+' '+Math.round(b.left)+','+Math.round(b.top)+' '+Math.round(b.width)+'x'+Math.round(b.height)};d.textContent=['DEV '+DEV+' mode '+mode,'works '+works.length+' win '+innerWidth+'x'+innerHeight,'pnav '+g('pnav'),'rcb '+g('rcb'),'wnav '+g('wnav'),'ecart horizontal '+(()=>{try{const m=exNow();return m?Math.round(m.ex)+' px':'-'}catch(e){return 'err'}})()+' | recentrage '+SETTLE+' | goal '+!!goal+' | yaw '+(goalYaw!==null)+' | ey '+(()=>{try{const m=exNow();return m?Math.round(m.ey):'-'}catch(e){return 'err'}})()+' | pinch '+PIN.on+' | fd '+!!fd,'signalés '+(Object.entries(signale.nb||{}).map(([k,n])=>k+' '+n).join(' | ')||'aucun'),'err '+er.join(' | ')].join('\n')},700)}
-setTimeout(()=>{try{updNav()}catch(e){console.warn('[Galerie3D]',e)}},600);addEventListener('resize',()=>{try{updNav()}catch(e){console.warn('[Galerie3D]',e)}});
+  setInterval(()=>{const g=id=>{const e=$(id);if(!e)return'absent';const b=e.getBoundingClientRect();return getComputedStyle(e).display+' '+Math.round(b.left)+','+Math.round(b.top)+' '+Math.round(b.width)+'x'+Math.round(b.height)};d.textContent=['DEV '+DEV+' mode '+mode,'works '+works.length+' win '+innerWidth+'x'+innerHeight,'pnav '+g('pnav'),'rcb '+g('rcb'),'wnav '+g('wnav'),'ecart horizontal '+(()=>{try{const m=exNow();return m?Math.round(m.ex)+' px':'-'}catch(e){return 'err'}})()+' | recentrage '+SETTLE+' | goal '+!!goal+' | yaw '+(goalYaw!==null)+' | ey '+(()=>{try{const m=exNow();return m?Math.round(m.ey):'-'}catch(e){return 'err'}})()+' | pinch '+PIN.on+' | fd '+!!fd,'signalés '+(Object.entries(signale.nb).map(([k,n])=>k+' '+n).join(' | ')||'aucun'),'err '+er.join(' | ')].join('\n')},700)}
+setTimeout(()=>{try{updNav()}catch(e){signale('visite',e)}},600);addEventListener('resize',()=>{try{updNav()}catch(e){signale('visite',e)}});
  let dn=null;
  const dblTap=e=>{const r=cv.getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),w=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work;if(!w||w.video||w.wall<0)return;
    const framed=curW===w&&!goal&&curFrame&&Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)<.7;

@@ -81,10 +81,10 @@ $('plb').onclick=()=>{S.rects=S.rects||[];if(!S.rm||!S.rects.length)pxEnter();
   /* si la largeur de la salle a été changée dans l'app (réglage « largeur du plan »), la forme de base suit */
   if(!S.solid&&S.rects[0]&&S.rects[0].base&&S.plan){const bp=shapePoly(S.rects[0]),xs=bp.map(p=>p[0]),rg=Math.max(...xs)-Math.min(...xs),k=(+S.planW||rg)/(rg||1);
     if(Math.abs(k-1)>.005)echelleFormes(k)}
-  try{if(S.rects.length)pxApply()}catch(_){console.warn('[Galerie3D]',_)}
+  try{if(S.rects.length)pxApply()}catch(_){signale('plan 2D',_)}
 S.guides=S.guides||[];S.rects.forEach(q=>{q.t=q.t||'rect';q.th=q.th||.3;q.r=q.r|0});$('plx').hidden=false;pxSize();PX.sel=null;PX.ms=[];PX.tool='sel';PX.mode=null;pxFit();pxFill();pxDraw()};
 addEventListener('resize',()=>{if(!$('plx').hidden){pxSize();pxDraw()}});
-try{new ResizeObserver(()=>{if(!$('plx').hidden){pxSize();pxDraw()}}).observe($('pxcw'))}catch(_){console.warn('[Galerie3D]',_)}
+try{new ResizeObserver(()=>{if(!$('plx').hidden){pxSize();pxDraw()}}).observe($('pxcw'))}catch(_){signale('plan 2D',_)}
 const TK={o:'door',e:'slot',n:'start',v:'sel',a:'dsel',p:'pen',h:'hand',z:'zoom',m:'rect',w:'wall',l:'circle',y:'L',t:'T',u:'Lr'};
 addEventListener('keydown',e=>{if($('plx').hidden)return;if(inField(e)){if(e.key==='Escape')e.target.blur();return}
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;

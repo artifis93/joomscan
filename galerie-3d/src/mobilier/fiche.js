@@ -20,12 +20,12 @@
     ROLES.forEach(x=>{const o=c.mo[x]||(x==='s'&&c.k==='bm'?c.mo.p/* banc d'un seul bloc : les pieds suivent l'assise tant qu'ils n'ont pas leur réglage */:null);if(!o)return;ms.filter(m=>roleOf(m,c)===x).forEach(m=>{const om=m.metadata.origMat;
       if(!o.t||o.t==='orig'){if(o.c)m.material=tint(om,o.c)}else m.material=fmMat(o.c||hexOf(om),o.t,false,o.i,o.s,om.useAlphaFromAlbedoTexture?om:null)})})};
   window.pxMatieres=c=>{applyMo(c);if(c===cur())fill()};
-  APRES.meubles.push(()=>chairs.forEach(c=>{try{applyMo(c)}catch(e){console.warn('[Galerie3D] matières meuble',e)}}));
+  APRES.meubles.push(()=>chairs.forEach(c=>{try{applyMo(c)}catch(e){signale('matières meuble',e)}}));
   /* chaque couleur essayée (glisser le sélecteur) créait une matière et ses textures, gardées pour toujours en cache : après une pause, libérer celles qu'aucun objet n'utilise plus */
   {let pg=0;const purge=()=>{const used=new Set();scene.meshes.forEach(m=>{if(m.material){used.add(m.material);(m.material.subMaterials||[]).forEach(x=>used.add(x))}const o=m.metadata&&m.metadata.origMat;if(o)used.add(o)});
       try{Object.values(RZM).forEach(x=>used.add(x))}catch(e){signale('matières',e)}
       [TC,TBM].forEach(M=>M.forEach((mt,k)=>{if(used.has(mt))return;M.delete(k);try{if(!mt.isDisposed?.())mt.dispose(false,true)}catch(e){signale('libération de mémoire',e)}}))};
-    const plusTard=()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){console.warn('[Galerie3D] purge matières',e)}},1500)};APRES.meubles.push(plusTard);APRES.cubes.push(plusTard)}
+    const plusTard=()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){signale('purge matières',e)}},1500)};APRES.meubles.push(plusTard);APRES.cubes.push(plusTard)}
   /* -- d. la fiche -- */
   const cur=()=>{try{return mode==='edit'&&selC&&selC.k!=='t'&&selC.k!=='f'?selC:null}catch(_){return null}};
   const tabs=()=>[...document.querySelectorAll('#erz>.ptabs>button')];
@@ -63,7 +63,7 @@
       /* diagonales légères : on lit « volume » et non « tapis » */cx.beginPath();cx.moveTo(P[0][0],P[0][1]);cx.lineTo(P[2][0],P[2][1]);cx.moveTo(P[1][0],P[1][1]);cx.lineTo(P[3][0],P[3][1]);cx.strokeStyle=sh.lum(F)>.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.3)';cx.lineWidth=1;cx.stroke();
       if(on||hv){cx.beginPath();P.forEach((p,i)=>cx[i?'lineTo':'moveTo'](p[0],p[1]));cx.closePath();if(on){cx.fillStyle='rgba(25,113,194,.12)';cx.fill()}cx.setLineDash(on?[]:[4,3]);cx.strokeStyle='#1971c2';cx.lineWidth=on?2.4:1.8;cx.stroke();cx.setLineDash([])}
       if(on){const t='Cube · '+b.w+' × '+b.d+' × '+b.h+' cm',C=[sx(b.x),sz(b.z)];cx.font='600 11px system-ui,sans-serif';const tw=cx.measureText(t).width;cx.fillStyle='rgba(255,255,255,.9)';cx.fillRect(C[0]-tw/2-4,C[1]+10,tw+8,16);cx.fillStyle='#1971c2';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,C[0],C[1]+18)}});
-    cx.restore()}catch(e){console.warn('[Galerie3D] cubes 2D',e)}return r};
+    cx.restore()}catch(e){signale('cubes 2D',e)}return r};
   const XY=pxPt;
   const plxH=()=>{const p=$e('plx');return !p||p.hidden};
   const moveMesh=b=>{try{if(b._n){b._n.position.x=b.x;b._n.position.z=b.z}if(b._s){b._s.position.x=b.x;b._s.position.z=b.z}}catch(e){signale('cubes',e)}};
@@ -89,7 +89,7 @@
       P[i]=sg(nx)*hx+nx*rad;P[i+1]=sg(ny)*hy+ny*rad;P[i+2]=sg(nz)*hz+nz*rad;N.push(nx,ny,nz)}
     s.setVerticesData('position',P);s.setVerticesData('normal',N);s.refreshBoundingInfo();s.parent=r;s.position.set(x,y,z);if(rx)s.rotation.x=rx;s.material=mat;s.metadata={chair:c,role:'p'};return s};
   const _lf=RZK.lf;RZK.lf=function(r,c){_lf(r,c);try{const ms=r.getChildMeshes(false).filter(m=>m.name==='rzb'&&m.metadata&&m.metadata.chair===c);
-    ms.forEach(m=>{const bi=m.getBoundingInfo().boundingBox,e=bi.extendSize,w=e.x*2,h=e.y*2,d=e.z*2;rbox(r,c,w,h,d,Math.min(.035,h*.3),m.position.x,m.position.y,m.position.z,m.material,m.rotation.x);m.dispose()})}catch(e){console.warn('[Galerie3D] coussins',e)}
+    ms.forEach(m=>{const bi=m.getBoundingInfo().boundingBox,e=bi.extendSize,w=e.x*2,h=e.y*2,d=e.z*2;rbox(r,c,w,h,d,Math.min(.035,h*.3),m.position.x,m.position.y,m.position.z,m.material,m.rotation.x);m.dispose()})}catch(e){signale('coussins',e)}
     r.getChildMeshes(false).forEach(m=>{if(m.metadata&&m.metadata.chair===c&&!m.metadata.role)m.metadata.role='s'})};
   /* rôles explicites des nouveaux meubles (v188) */
   const tagK=(k,pr)=>{const f=RZK[k];RZK[k]=function(r,c){f(r,c);r.getChildMeshes(false).forEach(m=>{if(m.metadata&&m.metadata.chair===c&&!m.metadata.role)m.metadata.role=pr(m,c)?'p':'s'})}};

@@ -82,8 +82,8 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   const wi=Math.max(0,GE.gapI-1),L=(GE.E[wi]||{}).wl||g.W,Hh=Math.max(.5,h-SKH()),v0=1-.1/Hh,face=new BABYLON.Vector4(0,v0,g.W/L,1),bout=new BABYLON.Vector4(0,v0,.2/L,1),plat=new BABYLON.Vector4(0,0,g.W/L,.2/Hh);
   const b=Box({width:g.W,height:.1,depth:.2,faceUV:[face,face,bout,bout,plat,plat]},'linteau'),n=g.e.n;b.position.set(g.e.m[0]+g.e.d[0]*g.a-n[0]*.1,h-.05,g.e.m[1]+g.e.d[1]*g.a-n[1]*.1);b.rotation.y=Math.atan2(-n[0],-n[1]);
   b.material=wmat(wi);b.isPickable=false;b.receiveShadows=true;room.push(b);lint.push(b)};
- TOIT.finitions=()=>{if(!GE)return;try{limiterToits()}catch(e){console.warn('[Galerie3D] toits proposés',e)}
+ TOIT.finitions=()=>{if(!GE)return;try{limiterToits()}catch(e){signale('toits proposés',e)}
   const on=!!(S.roof&&S.roof.t&&S.roof.t!=='none');
   if(GE.rOn!==on&&(GE.WIN||[]).length){rebuildAll();return}/* toit mis ou enlevé : le haut des fenêtres change ; la salle refaite rappelle buildRoof */
-  try{linteau(on);[...room,...roofN].forEach(figer)}catch(e){console.warn('[Galerie3D] raccord du toit',e)}}}
+  try{linteau(on);[...room,...roofN].forEach(figer)}catch(e){signale('raccord du toit',e)}}}
 

@@ -38,7 +38,7 @@ function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>
 /* Étapes ajoutées après une fonction centrale : une section complète une fonction avec APRES.<nom>.push(…) au lieu de la remplacer.
    Elles s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. (var : les premiers appels, pendant le chargement, précèdent cette ligne) */
 var APRES={surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
-function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){console.warn('[Galerie3D] étape « '+n+' »',e)}})}
+function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){signale('étape « '+n+' »',e)}})}
 function applySurf(key){habiller(key);etapes('surface',key)}
 function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:GE.E[key];if(!isF&&!isD&&!e)return;
   const L=(isF||isD)?0:(e.wl||e.len+.2),sc=isD?(s.z?[.97/s.z,2.1/s.z]:[1,1]):isF?(s.z?[1/s.z,1/s.z]:[1/GE.bw,1/GE.bh]):(s.z?[L/s.z,h/s.z]:[1,1]);

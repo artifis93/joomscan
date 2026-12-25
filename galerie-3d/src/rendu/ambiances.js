@@ -49,7 +49,7 @@ function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
   g('rzl').onchange=e=>{if(selC){selC.L=Math.max(.8,Math.min(4,+String(e.target.value).replace(',','.')||1.6));rb()}};g('rzh').onchange=e=>{if(selC){selC.ph=Math.max(.3,Math.min(1.4,+String(e.target.value).replace(',','.')||1));rb()}}}}
 /* Réglages du meuble sélectionné : champs communs, puis ceux de chaque type (RZF.push(c => …)) */
 const RZF=[];
-function rzSel(){rzChamps();RZF.forEach(f=>{try{f(selC)}catch(e){console.warn('[Galerie3D] réglages du meuble',e)}})}
+function rzSel(){rzChamps();RZF.forEach(f=>{try{f(selC)}catch(e){signale('réglages du meuble',e)}})}
 function rzChamps(){const s=document.getElementById('rzop');if(!s)return;const c=selC,K=c&&RZC[c.k];s.hidden=!K;if(!K)return;const g=$;
   g('rzv').innerHTML=Object.entries(K.vs).map(([k,v])=>`<option value="${k}">${v[1]}</option>`).join('');g('rzv').value=c.v||K.v;
   g('rzfl').hidden=!K.fr;if(K.fr){g('rzf').innerHTML=Object.entries(K.fr).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');g('rzf').value=c.f||(c.k==='po'?'laiton':'chrome')}

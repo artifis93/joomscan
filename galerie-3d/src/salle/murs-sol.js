@@ -99,7 +99,7 @@ function reposerTexte(t){t.wall=-1;const T={w:t.w,h:t.h||40},A=hx(T),q=freeSpot(
   if(q){t.wall=q.wall;t.a=q.a;t.y=q.y}else{t.wall=GE.E.reduce((b,e,i,E)=>e.len>E[b].len?i:b,0);t.a=0;tenirTexte(t)}}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
-  room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){console.warn('[Galerie3D]',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
+  room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){signale('salle',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){console.warn(e)}},0);
   const {pts,LP,E,circ,loopStart,gap,gapI}=aretes();
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
   GE={pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap};const A=m=>{room.push(m);return m};

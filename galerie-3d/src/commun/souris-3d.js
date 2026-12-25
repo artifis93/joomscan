@@ -1,7 +1,7 @@
 /* Effets : anti-crénelage, bloom, tonalité cinéma, occlusion ambiante */
 try{const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,[cam]);window._PP=p;p.samples=4;p.fxaaEnabled=false;p.sharpenEnabled=true;p.sharpen.edgeAmount=.2;p.sharpen.colorAmount=1;p.bloomEnabled=false;p.bloomThreshold=.85;p.bloomWeight=.25;
   const ip=p.imageProcessing;ip.toneMappingEnabled=false;ip.exposure=1;ip.contrast=1.05;
-  }catch(e){console.warn('Effets indisponibles',e)}
+  }catch(e){signale('effets d’image indisponibles',e)}
 
 /* Interaction : survol, clic sur tableau, clic au sol */
 let goal=null;var curW=null,dragOff={x:0,z:0},TR=null;

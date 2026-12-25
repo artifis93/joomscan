@@ -20,4 +20,5 @@
     else if(k==='ArrowDown'&&TT0.includes(e.target)){montrer(e.target);c=e.target.nextElementSibling.querySelector('.mi')}
     else if((k==='ArrowRight'||k==='ArrowLeft')&&t){const n=TT0[(TT0.indexOf(t)+(k==='ArrowRight'?1:TT0.length-1))%TT0.length];montrer(n);c=n}
     if(c||k==='Escape'){e.preventDefault();e.stopPropagation();c&&c.focus()}});
+  $('cdg').onclick=copierDiagnostic;
 }

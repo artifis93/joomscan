@@ -52,7 +52,7 @@ function freeSpot(k,pris){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur 
 function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
 /* v71 : pendant un déplacement, la croix du tableau le suit (elle ne se détache plus) */
 const DX={w:null,c:null};
-function dxBind(w){DX.w=w;DX.c=null;if(w.wall<0)return;try{xmat();let b=null,bd=9;S.crosses.forEach(c=>{if(slotMatch(c,w)){const d=Math.abs(c.a-w.a)+Math.abs((c.y||1.5)-(w.y||1.5));if(d<bd){bd=d;b=c}}});DX.c=b}catch(e){console.warn('[Galerie3D]',e)}}
+function dxBind(w){DX.w=w;DX.c=null;if(w.wall<0)return;try{xmat();let b=null,bd=9;S.crosses.forEach(c=>{if(slotMatch(c,w)){const d=Math.abs(c.a-w.a)+Math.abs((c.y||1.5)-(w.y||1.5));if(d<bd){bd=d;b=c}}});DX.c=b}catch(e){signale('œuvres',e)}}
 function dxDrop(){const c=DX.c,w=DX.w;DX.w=DX.c=null;if(!c||!w||!S.crosses)return;c.wall=w.wall;c.a=w.a;c.y=w.y;
   S.crosses=S.crosses.filter(z=>z===c||!(z.wall===c.wall&&Math.abs(z.a-c.a)<.9&&Math.abs((z.y||1.5)-c.y)<.4&&!blocs().some(k=>k!==w&&k.wall>=0&&slotMatch(z,k))));oterReperes(w,c)}
 const IM2={};function iconMat(t){return IM2[t]||(IM2[t]=(()=>{const c=cnv(64,64),x=c.getContext('2d');x.fillStyle='#fff';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.strokeStyle='#2a3d9c';x.lineWidth=4;x.stroke();x.fillStyle='#2a3d9c';x.font='bold 44px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(t,32,34);

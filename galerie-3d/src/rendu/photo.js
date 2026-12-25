@@ -59,13 +59,13 @@ function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1),on=RZ.o
     const vus=[];mr.getCustomRenderList=(_,L,n)=>{const F=scene.frustumPlanes;vus.length=0;for(let i=0;i<n;i++){const m=L[i];if(m.alwaysSelectAsActiveMesh||m.isInFrustum(F))vus.push(m)}return vus};
     mr.clearColor=new BABYLON.Color4(1,1,1,1);RZ.mir=mr;fm.reflectionTexture=mr}
   RZ.mir.adaptiveBlurKernel=Math.round(6+(1-Math.min(1,g))*30);RZ.mir.level=1;fm.environmentIntensity=1;fm.roughness=.18;
-  const k=.7+g*2.4;fm.reflectionColor=new BABYLON.Color3(k,k,k);fm.useRadianceOverAlpha=false}catch(e){console.warn('[Galerie3D] reflets',e)}}
+  const k=.7+g*2.4;fm.reflectionColor=new BABYLON.Color3(k,k,k);fm.useRadianceOverAlpha=false}catch(e){signale('reflets',e)}}
 function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
 
 /* -- 3. Chaîne d'images « photo » : occlusion ambiante, tonalité filmique, halo des sources, grain et vignettage d'objectif -- */
 function rzPipe(){try{const q=DEVQ(),cams=[cam];
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
-  if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;RZ.ao=ao}catch(e){console.warn('[Galerie3D] occlusion',e)}}
+  if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;RZ.ao=ao}catch(e){signale('occlusion',e)}}
   const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,cams);window._PP=p;/* lignes fines nettes : MSAA ×4 (WebGL 2) + FXAA ; pas de filtre de netteté, il accentuait les marches d'escalier */p.samples=eng.webGLVersion>=2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false;
   const ip=p.imageProcessing;
   if(RZ.on){ip.toneMappingEnabled=true;ip.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=S.ex??1.35;ip.contrast=1.18;
@@ -73,7 +73,7 @@ function rzPipe(){try{const q=DEVQ(),cams=[cam];
     ip.vignetteEnabled=true;ip.vignetteWeight=1.6;ip.vignetteStretch=.6;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);ip.vignetteBlendMode=BABYLON.ImageProcessingConfiguration.VIGNETTEMODE_MULTIPLY;
     p.grainEnabled=q!=='low';p.grain.intensity=5;p.grain.animated=true}
   else{ip.toneMappingEnabled=false;ip.exposure=1;ip.contrast=1.05;p.bloomEnabled=false}
- }catch(e){console.warn('[Galerie3D] effets',e)}}
+ }catch(e){signale('effets',e)}}
 
 /* -- 4. Environnement de reflets : la salle elle-même, captée une fois (chromes, verres, cuirs) -- */
 function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe){const pr=new BABYLON.ReflectionProbe('rzp',128,scene,true,true,true/* lumière linéaire, comme la scène : lue autrement, la salle se reflétait bien plus sombre qu'elle n'est */);pr.refreshRate=BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;pr.position=V(0,1.6,0);RZ.probe=pr;
@@ -81,7 +81,7 @@ function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe)
     /* pendant la prise de vue, les matières lisent une image vide : une texture ne peut pas être lue et dessinée à la fois, les murs manquaient dans les reflets */
     const vide=new BABYLON.ReflectionProbe('rzv',128,scene,true,true,true).cubeTexture;vide.refreshRate=0;vide.renderList=[];let av=null;
     pr.cubeTexture.onBeforeBindObservable.add(()=>{av=scene.environmentTexture;if(av===pr.cubeTexture)scene.environmentTexture=vide});pr.cubeTexture.onAfterUnbindObservable.add(()=>{scene.environmentTexture=av})}
-  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);RZ.probe.position.set((Math.min(...xs)+Math.max(...xs))/2,Math.min(1.7,h*.55),(Math.min(...zs)+Math.max(...zs))/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){console.warn('[Galerie3D] environnement',e)}}
+  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);RZ.probe.position.set((Math.min(...xs)+Math.max(...xs))/2,Math.min(1.7,h*.55),(Math.min(...zs)+Math.max(...zs))/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){signale('environnement',e)}}
 
 /* -- 5. Gorges lumineuses : bandeau LED caché au plafond qui lave le haut des murs -- */
 function rzCove(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(e){signale('libération de mémoire',e)}});const n0=room.length;rzGorge();RZ.cv=room.slice(n0)}/* libère l'ancienne gorge lumineuse avant de la refaire */
@@ -96,7 +96,7 @@ function rzGorge(){try{const C=S.cove;if(!C||!C.on||!GE)return;const c=BABYLON.C
     const m=vaMesh(R,P,Cc,Id,mat);m.name='rzcove';
     /* retombée de faux plafond (caisson) et ruban LED visible en bas */
     const b=Box({width:L+.02,height:.1,depth:.22},'rzsl');b.parent=R;b.position.set(0,h-.05,-.11-.01);b.material=slot;b.isPickable=false;room.push(b);
-    const l=Box({width:L,height:.012,depth:.02},'rzled');l.parent=R;l.position.set(0,h-.105,-.205);l.material=led;l.isPickable=false;room.push(l)})}catch(e){console.warn('[Galerie3D] gorges',e)}}
+    const l=Box({width:L,height:.012,depth:.02},'rzled');l.parent=R;l.position.set(0,h-.105,-.205);l.material=led;l.isPickable=false;room.push(l)})}catch(e){signale('gorges',e)}}
 
 /* -- 6. Toile des tableaux : trame de lin visible de près -- */
 let RZW=null;function rzWeave(){if(RZW)return RZW;const N=128,c=cnv(N,N),x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,N,N);
@@ -105,5 +105,5 @@ let RZW=null;function rzWeave(){if(RZW)return RZW;const N=128,c=cnv(N,N),x=c.get
 /* trame de toile sur les tableaux ; retirée sur téléphone, tablette et en qualité « low », où elle scintillait */
 const rzLeger=()=>{try{return DEVQ()==='low'||DEV!=='desktop'}catch(_){return false}};
 function rzCanvases(){if(rzLeger()){try{works.forEach(k=>{const r=k._r;if(r)r.getChildMeshes(true).forEach(m=>{if(/^c\d/.test(m.name)&&m.material&&m.material.bumpTexture){m.material.bumpTexture.dispose();m.material.bumpTexture=null}})})}catch(e){signale('libération de mémoire',e)}return}
- try{if(!RZ.on)return;works.forEach(k=>{const r=k._r;if(!r||k.video||k.cont)return;r.getChildMeshes(true).forEach(m=>{if(!/^c\d/.test(m.name)||!m.material||m.material.bumpTexture)return;const t=rzWeave().clone(),aw=k.w/100,ah=k.h/100;t.uScale=aw/.03;t.vScale=ah/.03;m.material.bumpTexture=t;t.level=.22;m.material.onDisposeObservable.addOnce(()=>{try{t.dispose()}catch(e){signale('libération de mémoire',e)}})})})}catch(e){console.warn('[Galerie3D] toile',e)}}
+ try{if(!RZ.on)return;works.forEach(k=>{const r=k._r;if(!r||k.video||k.cont)return;r.getChildMeshes(true).forEach(m=>{if(!/^c\d/.test(m.name)||!m.material||m.material.bumpTexture)return;const t=rzWeave().clone(),aw=k.w/100,ah=k.h/100;t.uScale=aw/.03;t.vScale=ah/.03;m.material.bumpTexture=t;t.level=.22;m.material.onDisposeObservable.addOnce(()=>{try{t.dispose()}catch(e){signale('libération de mémoire',e)}})})})}catch(e){signale('toile',e)}}
 

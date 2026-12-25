@@ -27,7 +27,7 @@ const optImgs=async(txt,maxPx,q)=>{const j=JSON.parse(txt);if(j.S&&j.S.layer)del
     try{const im=await imgOf(u);if(!im)throw new Error('image illisible');const w0=im.naturalWidth,h0=im.naturalHeight,k=Math.min(1,maxPx/Math.max(w0,h0)),w=Math.max(1,Math.round(w0*k)),h=Math.max(1,Math.round(h0*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
       let alpha=false;if(/^data:image\/(png|webp|gif)/.test(u)){const d=x.getImageData(0,0,w,h).data;for(let i=3;i<d.length;i+=4*7){if(d[i]<250){alpha=true;break}}}
       let r;if(alpha)r=c.toDataURL('image/png');else{const f=document.createElement('canvas');f.width=w;f.height=h;const fx=f.getContext('2d');fx.fillStyle='#fff';fx.fillRect(0,0,w,h);fx.drawImage(c,0,0);r=f.toDataURL('image/jpeg',q)}
-      if(r.length<u.length)out=r}catch(e){console.warn('[Galerie3D]',e)}
+      if(r.length<u.length)out=r}catch(e){signale('projet',e)}
     cache.set(u,out);return out};
   const walk=async o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&v.startsWith('data:image/')&&v.length>60000)o[k]=await shrink(v);else if(v&&typeof v==='object')await walk(v)}};
   await walk(j);return JSON.stringify(j)};
@@ -35,7 +35,7 @@ const optImgs=async(txt,maxPx,q)=>{const j=JSON.parse(txt);if(j.S&&j.S.layer)del
 const splitImgs=txt=>{const j=JSON.parse(txt),files=[],seen=new Map();
   const walk=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];
     if(typeof v==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(v)&&v.length>4000){let p=seen.get(v);
-      if(!p){try{const ext=v.slice(11,v.indexOf(';')).replace('jpeg','jpg'),b=atob(v.slice(v.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);p='img/'+(files.length+1)+'.'+ext;files.push({name:p,data:u});seen.set(v,p)}catch(e){console.warn('[Galerie3D]',e);continue}}
+      if(!p){try{const ext=v.slice(11,v.indexOf(';')).replace('jpeg','jpg'),b=atob(v.slice(v.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);p='img/'+(files.length+1)+'.'+ext;files.push({name:p,data:u});seen.set(v,p)}catch(e){signale('projet',e);continue}}
       o[k]=p}else if(v&&typeof v==='object')walk(v)}};
   walk(j);return {json:JSON.stringify(j),files}};
 /* contenu de la fenêtre « Publier votre galerie sur votre site » */
@@ -84,7 +84,7 @@ $('pub').onclick=()=>{
   let cms=sv0.cms==='jo'?'jo':'wp';const folder=()=>(dir.value||'expo3d').trim().replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'expo3d',
     base=()=>{let u=(site.value||'').trim().replace(/[\s"'<>`]+/g,'');if(u&&!/^https?:\/\//i.test(u))u='https://'+u;return (u||'https://VOTRE-SITE').replace(/\/+$/,'')},
     url=()=>base()+'/'+folder()+'/',
-    upd=()=>{$$('pb_hv').textContent=hr.value;$$('pb_url').textContent=url();$$('pb_code').value=(cms==='jo'?joCode:wpCode)(url()+'index.html',hr.value,S.title||'Galerie 3D');try{localStorage.setItem('g3dpub',JSON.stringify({site:site.value,dir:dir.value,h:hr.value,cms:cms}))}catch(_){console.warn('[Galerie3D]',_)}};
+    upd=()=>{$$('pb_hv').textContent=hr.value;$$('pb_url').textContent=url();$$('pb_code').value=(cms==='jo'?joCode:wpCode)(url()+'index.html',hr.value,S.title||'Galerie 3D');try{localStorage.setItem('g3dpub',JSON.stringify({site:site.value,dir:dir.value,h:hr.value,cms:cms}))}catch(_){signale('projet',_)}};
   [site,dir,hr].forEach(e=>e.oninput=upd);upd();
   const S3=PUB_ETAPES,
     KN=PUB_AIDE;
@@ -98,5 +98,5 @@ $('pub').onclick=()=>{
 };
 /* Mode « visiteur » (version publiée) : outils d'édition masqués, exposition chargée depuis expo.json */
 const PUB=!!document.querySelector('meta[name=g3d-visiteur]');
-if(PUB){document.body.classList.add('pub');window.__ldrAttente(true);fetch('expo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{loadProject(j);fillUI();spawn();try{eng.resize();menuAct.back()}catch(e){console.warn('[Galerie3D]',e)}window.__ldrAttente(false)}).catch(e=>{console.warn('[Galerie3D] exposition',e);window.__ldrPanne('L’exposition ne s’ouvre pas',location.protocol==='file:'?'Cette page doit être ouverte depuis votre site, pas depuis un fichier de l’ordinateur.':'Le fichier de l’exposition (expo.json) est absent, incomplet ou n’a pas pu être téléchargé. Vérifiez votre connexion, puis réessayez.')})}
+if(PUB){document.body.classList.add('pub');window.__ldrAttente(true);fetch('expo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{loadProject(j);fillUI();spawn();try{eng.resize();menuAct.back()}catch(e){signale('projet',e)}window.__ldrAttente(false)}).catch(e=>{signale('exposition',e);window.__ldrPanne('L’exposition ne s’ouvre pas',location.protocol==='file:'?'Cette page doit être ouverte depuis votre site, pas depuis un fichier de l’ordinateur.':'Le fichier de l’exposition (expo.json) est absent, incomplet ou n’a pas pu être téléchargé. Vérifiez votre connexion, puis réessayez.')})}
 

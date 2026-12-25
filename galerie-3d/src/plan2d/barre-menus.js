@@ -113,7 +113,7 @@
   function ouvrirMenu(i){fermerMenu();cur=i;const b=bar.querySelector('[data-m="'+i+'"]');b.classList.add('on');name();const r=b.getBoundingClientRect();dd.push(build(items(M[i].it),r.left,r.bottom+1,0));if(!matchMedia('(pointer:coarse)').matches)kb.focus({preventScroll:true})}
   function fermerMenu(){trim(-1);if(cur>=0){const b=bar.querySelector('.mt.on');b&&b.classList.remove('on')}cur=-1;if(document.activeElement===kb)kb.blur()}
   function run(lvl,i){const d=dd[lvl],it=d&&d._it[i];if(!it||it==='-'||it.h)return;if(it.en&&!it.en())return;if(it.sub){hl(lvl,i,true);if(dd[lvl+1])hl(lvl+1,first(dd[lvl+1]));return}
-    fermerMenu();try{it.f()}catch(e){console.warn('[Galerie3D] menu',e)}if(!plx.hidden)done()}
+    fermerMenu();try{it.f()}catch(e){signale('menu',e)}if(!plx.hidden)done()}
   const first=d=>d._it.findIndex(it=>it!=='-'&&!it.h);
   const step=(d,s)=>{const n=d._it.length;let i=d._hi;for(let k=0;k<n;k++){i=(i+s+n)%n;const it=d._it[i];if(it!=='-'&&!it.h)return i}return d._hi};
   /* les clics de la barre ne doivent pas nommer l'action suivante de l'historique */bar.addEventListener('click',e=>e.stopPropagation());
@@ -252,7 +252,7 @@
   function draw(){if(fm.hidden)return;if(fmTab==='new')paint($('pxfmc'),[gen(ty,prm())]);else holes(true)}
   /* modifier la dernière forme créée, si elle est encore sélectionnée et inchangée */
   let tm=0;function live(commit){draw();if(!lastQ||!S.rects.includes(lastQ)||PX.ms.length!==1||PX.ms[0]!==lastQ||sig(lastQ)!==lastSig)return;
-    setPts(lastQ,at(gen(ty,prm()),lastC[0],lastC[1]));lastSig=sig(lastQ);pxDraw();clearTimeout(tm);tm=setTimeout(()=>{try{pxApply();pxFill();pxDraw();lastSig=sig(lastQ)}catch(e){console.warn('[Galerie3D] forme',e)}if(commit)done('Forme : '+TN[ty].toLowerCase())},commit?0:150)}
+    setPts(lastQ,at(gen(ty,prm()),lastC[0],lastC[1]));lastSig=sig(lastQ);pxDraw();clearTimeout(tm);tm=setTimeout(()=>{try{pxApply();pxFill();pxDraw();lastSig=sig(lastQ)}catch(e){signale('forme',e)}if(commit)done('Forme : '+TN[ty].toLowerCase())},commit?0:150)}
   function create(){if(plx.hidden)return;const c=[rd2(PX.v.x),rd2(PX.v.z)];pxSnap();const q=newPoly(at(gen(ty,prm()),c[0],c[1]));q.th=.3;S.rects.push(q);PX.ms=[q];PX.sel=q;pxApply();refresh();
     lastQ=q;lastSig=sig(q);lastC=c;done(TN[ty]);$('pxfmn').classList.remove('bad');$('pxfmn').textContent='« '+TN[ty]+' » créé. Modifiez les réglages : la forme suit tant qu’elle reste sélectionnée.'}
   /* percer : trous en grille, centrés sur la forme sélectionnée */

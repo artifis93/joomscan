@@ -25,7 +25,7 @@
         const c=s.getAllKeys(plage()),x=s.getAll(plage());t.oncomplete=()=>{c.result.forEach((k,i)=>im.set(k.slice(KI.length),x.result[i]));ok()};t.onerror=()=>ko(t.error)})}catch(e){signale('sauvegarde automatique',e)}
     try{const s=localStorage.getItem(K);if(s)L.push(JSON.parse(s))}catch(e){signale('sauvegarde automatique',e)}
     L.sort((a,b)=>(b.at||0)-(a.at||0));
-    for(const v of L){try{if(v.t)return {...v,...remplir(v.t,im)}}catch(e){console.warn('[Galerie3D] sauvegarde illisible',e)}}return null};
+    for(const v of L){try{if(v.t)return {...v,...remplir(v.t,im)}}catch(e){signale('sauvegarde illisible',e)}}return null};
   const del=async()=>{try{const d=await idb();const s=d.transaction('kv','readwrite').objectStore('kv');s.delete(K);s.delete(K2);s.delete(plage())}catch(e){signale('sauvegarde automatique',e)}try{localStorage.removeItem(K)}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}};
   const now=()=>{try{return alleger(projet())}catch(_){return null}};
   const hm=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
@@ -35,7 +35,7 @@
   const mark=t=>{const sv=document.getElementById('sv');if(!sv)return;const d=t!=null&&fileT!=null&&t!==fileT;sv.classList.toggle('dirty',d);sv.title=d?'Modifications non enregistrées dans un fichier'+(lastAt?' · sauvegarde automatique dans ce navigateur à '+new Date(lastAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'Enregistrer l’exposition dans un fichier'};
   let lastAt=0,suite=Promise.resolve();
   /* une demande faite pendant une écriture attend son tour (elle n'est pas perdue) */
-  const tick=(force,t0)=>suite=suite.then(()=>ecrireAuto(force,t0)).catch(e=>console.warn('[Galerie3D] sauvegarde automatique',e));
+  const tick=(force,t0)=>suite=suite.then(()=>ecrireAuto(force,t0)).catch(e=>signale('sauvegarde automatique',e));
   const ecrireAuto=async(force,t0)=>{if(!ready)return;let t=t0!=null?t0:now();if(t==null)return;if(t===fileT)t=fileT;mark(t);if(t===lastT&&!force)return;if(await put({t,at:Date.now(),dirty:t!==fileT,title:S.title||'',n:works.length})){lastT=t;lastAt=Date.now()}mark(t)};
   let deb=0;const soon=()=>{clearTimeout(deb);deb=setTimeout(()=>tick(),2500)};
   ['pointerup','keyup','change','input','drop'].forEach(ev=>addEventListener(ev,()=>{if(ready)soon()},true));
@@ -47,7 +47,7 @@
   /* ouvrir un fichier : ce qui est ouvert est déjà sur le disque */
   OUVRIR.apres.push(()=>{if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400)});
   /* au démarrage : proposer de reprendre une exposition non enregistrée */
-  const restore=rec=>{window._autoRestoring=true;try{loadProject(rec.j);try{fillUI()}catch(e){signale('réglages',e)}try{spawn()}catch(e){signale('point de départ',e)}if(rec.perdues)notify(rec.perdues+' image(s) de la sauvegarde automatique n’ont pas pu être relues.')}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');console.warn('[Galerie3D] reprise',e)}finally{window._autoRestoring=false}
+  const restore=rec=>{window._autoRestoring=true;try{loadProject(rec.j);try{fillUI()}catch(e){signale('réglages',e)}try{spawn()}catch(e){signale('point de départ',e)}if(rec.perdues)notify(rec.perdues+' image(s) de la sauvegarde automatique n’ont pas pu être relues.')}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');signale('reprise',e)}finally{window._autoRestoring=false}
     fileT='';setTimeout(()=>{ready=true;tick(true)},600)};
   const boot=async()=>{const base=now();fileT=base;const rec=await get();
     if(!rec||!rec.dirty||alleger(rec.j)===base){ready=true;mark(base);return}

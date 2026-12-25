@@ -64,13 +64,13 @@ function visite(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const L=
   if(on&&L.length){tourI=0;const step=()=>{toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((goal||goalYaw!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
 const fsT=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
   try{if(on){ex&&ex.call(d);return}
-    if(rq){const p=rq.call(e);if(p&&p.catch)p.catch(()=>fsAlt());return}}catch(x){console.warn('[Galerie3D]',x)}
+    if(rq){const p=rq.call(e);if(p&&p.catch)p.catch(()=>fsAlt());return}}catch(x){signale('visite',x)}
   fsAlt()};
 const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   if(fr){window.open(location.href,'_blank');return}
   const b=document.body.classList.toggle('fsx');
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
-  try{window.scrollTo(0,1)}catch(x){console.warn('[Galerie3D]',x)}};
+  try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 function showCard(w){curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').textContent=w.title||'';
   $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')'].filter(Boolean).join('<br>');
   const u=$('cu');if(/^https?:\/\//i.test(w.url||'')){u.href=w.url;u.textContent=w.url;u.hidden=false}else u.hidden=true;$('card').hidden=false}

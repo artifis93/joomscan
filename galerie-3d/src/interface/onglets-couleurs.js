@@ -37,5 +37,5 @@ function colorWidget(inp){if(inp.hidden||inp.dataset.cw)return;inp.dataset.cw=1;
   Object.defineProperty(inp,'value',{get(){return vd.get.call(inp)},set(v){vd.set.call(inp,v);sync()},configurable:true});inp.addEventListener('input',sync);
   if(lb)lb.classList.add('cl');inp.parentNode.insertBefore(box,inp);row.append(inp,hx,rg);box.append(sw,row);sync()}
 document.querySelectorAll('input[type=color]').forEach(colorWidget);
-}catch(err){console.error('UI v34',err);const b=document.getElementById('errb');if(b){b.textContent='UI : '+err.message;b.hidden=false}}})();
+}catch(err){signale('interface',err)}})();
 

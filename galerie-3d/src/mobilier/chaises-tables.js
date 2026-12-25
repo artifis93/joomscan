@@ -55,7 +55,7 @@ function fmMat(col,t,tube,img,sc,feuille){const key='f|'+col+'|'+t+(tube?'|t':''
     if(t==='fabric'){const k6=sc||6;m.albedoTexture=tex(FAB_A,k6);neutUrl(FAB_A,s=>{if(s===FAB_A)return;const o=m.albedoTexture;m.albedoTexture=tex(s,k6);if(o&&o!==m.albedoTexture)o.dispose()});m.bumpTexture=tex(FAB_N,sc||6);m.bumpTexture.level=1.1}
     else if(t==='img')m.albedoTexture=tex(img,sc||2);
     else{const tx=t==='wood'?TT(neutCv(FWC||fabCv('leather')),sc||2,sc||2):TT(neutCv(fabCv('leather')),sc||2.5,sc||2.5);if(t==='wood'&&tube)tx.wAng=Math.PI/2;m.albedoTexture=tx}
-    try{if(t==='fabric'){m.sheen.isEnabled=true;m.sheen.intensity=.5}else if(t==='leather'){m.clearCoat.isEnabled=true;m.clearCoat.intensity=.3;m.clearCoat.roughness=.3}}catch(_){console.warn('[Galerie3D]',_)}}
+    try{if(t==='fabric'){m.sheen.isEnabled=true;m.sheen.intensity=.5}else if(t==='leather'){m.clearCoat.isEnabled=true;m.clearCoat.intensity=.3;m.clearCoat.roughness=.3}}catch(_){signale('mobilier',_)}}
   else m=tbMat(col,t==='img'?'none':t,sc);
   if(feuille){m=m.clone('feuille');m.opacityTexture=feuille.albedoTexture.clone();m.opacityTexture.hasAlpha=true;m.transparencyMode=feuille.transparencyMode;m.alphaCutOff=feuille.alphaCutOff;m.maxSimultaneousLights=feuille.maxSimultaneousLights}
   TBM.set(key,m);return m}
@@ -77,7 +77,7 @@ function fauteuil(r,c){const X=V(1,0,0),F=FD(c),UM=fmMat(F.uc,F.ut,false,c.ui,F.
 const TBM=new Map();
 function tbMat(col,t,sc){sc=sc||2;const key=col+'|'+t+'|'+sc;let m=TBM.get(key);if(m)return m;
   m=pbr(col,t==='none'?.3:t==='metal'?.38:t==='wood'?.55:t==='marble'?.2:.7,t==='metal'?.85:0);m.backFaceCulling=false;m.twoSidedLighting=true;
-  if(t!=='none'&&PRE[t]){try{const q=PC[t]||(PC[t]=PRE[t]());if(q[0])m.albedoTexture=TT(q[0],sc,sc);if(q[1]){m.bumpTexture=TT(PC[t+'_n']||(PC[t+'_n']=nrm(cp(q[1]),1.6)),sc,sc);m.bumpTexture.level=.2}}catch(_){console.warn('[Galerie3D]',_)}}
+  if(t!=='none'&&PRE[t]){try{const q=PC[t]||(PC[t]=PRE[t]());if(q[0])m.albedoTexture=TT(q[0],sc,sc);if(q[1]){m.bumpTexture=TT(PC[t+'_n']||(PC[t+'_n']=nrm(cp(q[1]),1.6)),sc,sc);m.bumpTexture.level=.2}}catch(_){signale('mobilier',_)}}
   TBM.set(key,m);return m}
 function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,tM=fmMat(c.tc,c.tt,false,c.tim,c.trs),bM=fmMat(c.bc,c.bt,false,c.bim,c.brs),MB=BABYLON.MeshBuilder,
   put=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};

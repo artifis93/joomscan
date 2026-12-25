@@ -1,7 +1,7 @@
 </script>
 <script>
 (function(){
-  window.addEventListener('error',function(e){var m=(e.message||'')+(e.lineno?' (ligne '+e.lineno+')':'');if(!m||/ResizeObserver/.test(m))return;var d=document.getElementById('errb');if(!d){d=document.createElement('div');d.id='errb';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-modal) + 5);background:#b3322b;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;max-height:30vh;overflow:auto';document.body.append(d)}d.textContent='Erreur : '+m+' — envoyez-moi ce message.'});
+  window.addEventListener('error',function(e){var m=(e.message||'')+(e.lineno?' (ligne '+e.lineno+')':'');if(!m||/ResizeObserver/.test(m)||document.querySelector('meta[name=g3d-visiteur]'))return;/* un visiteur ne peut rien en faire : l'erreur reste dans le journal */var d=document.getElementById('errb');if(!d){d=document.createElement('div');d.id='errb';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-modal) + 5);background:#b3322b;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;max-height:30vh;overflow:auto';d.onclick=function(){d.remove()};document.body.append(d)}d.textContent='Erreur : '+m+' — votre exposition reste ouverte. Pour demander de l’aide : Fichier › Copier le diagnostic. (Cliquez pour fermer.)'});
   const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://cdn.babylonjs.com/v6.49.0/babylon.js'];
   let i=0;
   function run(){const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.append(s)}

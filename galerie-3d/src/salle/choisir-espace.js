@@ -129,10 +129,10 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   S.plan=s.p.map(q=>q.slice());S.holes=s.h.length?s.h.map(q=>q.map(v=>v.slice())):null;S.planW=Math.max(...xs)-Math.min(...xs);S.solid=false;S.rm=false;S.rects=null;
   S.door=Object.assign({c:'#d2d5da'},S.door||{},{e:s.door||0,a:0,w:3});S.wh=s.hh||3;S.win=(s.win||[]).filter(w=>w[4]+w[3]<S.wh-.15).map(w=>({e:w[0],a:w[1],w:w[2],hh:w[3],y:w[4],c:'#2a2c30',f:5,li:60}));
   if(!keep)works.forEach(w=>w.wall=-1);else works.forEach(w=>{if(w.wall>=0)w.wall=0});
-  try{planChanged()}catch(e){console.warn('[Galerie3D]',e)}
-  if(keep)try{blocs().forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){console.warn('[Galerie3D]',e)}
+  try{planChanged()}catch(e){signale('salle',e)}
+  if(keep)try{blocs().forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){signale('salle',e)}
   try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(e){signale('hauteur des murs',e)}
-  if(col)try{GE.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){console.warn('[Galerie3D]',e)}
+  if(col)try{GE.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){signale('salle',e)}
   sp3Close();if(typeof notify==='function')notify('Espace « '+s.n+' » appliqué : vous pouvez le modifier dans Plan 2D.')}
 function sp3Open(){M.classList.add('on');redraw();setTimeout(()=>{const c=M.querySelector('.cd.on')||M.querySelector('.cd');if(c)c.focus()},50)}
 function sp3Close(){M.classList.remove('on')}
@@ -205,7 +205,7 @@ function sprBuild(scene,s,tint){const WH=s.hh||3,T=.28,CUT=Math.min(1.1,WH*.22),
   return {casters,WH,O}}
 function sprRender(s,tint,first){const key=s.n+'|'+(s.hh||3)+'|'+(tint||'');if(SPR.cache[key])return Promise.resolve(SPR.cache[key]);if(SPR.pend[key]){const i=SPR.q.findIndex(j=>j.key===key);if(first&&i>0)SPR.q.unshift(SPR.q.splice(i,1)[0]);return SPR.pend[key]}
   let res;const p=new Promise(r=>res=r);SPR.pend[key]=p;SPR.q[first?'unshift':'push']({s:Object.assign({},s),tint,key,res});sprPump();return p}
-function sprPump(){if(SPR.busy||!SPR.q.length)return;SPR.busy=true;const job=SPR.q.shift();setTimeout(async()=>{let url=null;try{url=await sprOne(job.s,job.tint)}catch(e){console.warn('[Galerie3D] vignette',e)}if(url)SPR.cache[job.key]=url;delete SPR.pend[job.key];job.res(url);SPR.busy=false;sprPump()},16)}
+function sprPump(){if(SPR.busy||!SPR.q.length)return;SPR.busy=true;const job=SPR.q.shift();setTimeout(async()=>{let url=null;try{url=await sprOne(job.s,job.tint)}catch(e){signale('vignette',e)}if(url)SPR.cache[job.key]=url;delete SPR.pend[job.key];job.res(url);SPR.busy=false;sprPump()},16)}
 async function sprOne(s,tint){const eng=sprEngine(),scene=new BABYLON.Scene(eng);scene.clearColor=new BABYLON.Color4(.955,.958,.965,1);scene.ambientColor=new BABYLON.Color3(1,1,1);
   const G=sprBuild(scene,s,tint),xs=G.O.map(q=>q[0]),zs=G.O.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,R=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))/2;
   const cam=new BABYLON.ArcRotateCamera('c',Math.PI/4,0.86,10,new BABYLON.Vector3(cx,G.WH*.18,cz),scene);cam.fov=.42;cam.minZ=.5;cam.maxZ=500;cam.radius=(R+G.WH*.2)/Math.sin(cam.fov/2)*.8;
@@ -232,5 +232,5 @@ function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .t
   APRES.espace.push((s2,ix)=>{if(window.rzSpaceApply)window.rzSpaceApply(s2,ix)});
   cards.forEach(c=>{c.d.ondblclick=()=>{sp3Pick(c.s);sp3Apply()}})}
 /* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
-{const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll(true);syncPanel()}catch(e){console.warn('[Galerie3D]',e)}})}}
+{const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll(true);syncPanel()}catch(e){signale('salle',e)}})}}
 }
