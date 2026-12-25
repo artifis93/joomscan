@@ -4597,7 +4597,11 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
   /* enregistrement réussi dans un fichier : l'état devient « enregistré » */
   APRES.enregistre.push((text,desc)=>{if(desc==='Galerie 3D'){fileT=alleger(JSON.parse(text));mark(fileT);tick(true,fileT)}});
   /* ouvrir un fichier : ce qui est ouvert est déjà sur le disque */
-  OUVRIR.apres.push(()=>{if(!window._autoRestoring)setTimeout(()=>{fileT=now();tick(true,fileT)},400)});
+  /* la salle finit de se mettre en place juste après (plan rouvert, tableaux décalés) : la référence est prise 0,4 s plus tard, ou juste avant
+     le premier geste s'il vient plus tôt, sinon cette modification passait pour déjà enregistrée */
+  let refT=0;const reference=()=>{if(!refT)return;clearTimeout(refT);refT=0;fileT=now();tick(true,fileT)};
+  OUVRIR.apres.push(()=>{clearTimeout(refT);refT=window._autoRestoring?0:setTimeout(reference,400)});
+  ['pointerdown','keydown','input','change','drop'].forEach(ev=>addEventListener(ev,reference,true));
   /* au démarrage : proposer de reprendre une exposition non enregistrée */
   const restore=rec=>{window._autoRestoring=true;try{loadProject(rec.j);try{fillUI()}catch(e){signale('réglages',e)}try{spawn()}catch(e){signale('point de départ',e)}if(rec.perdues)notify(rec.perdues+' image(s) de la sauvegarde automatique n’ont pas pu être relues.')}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');signale('reprise',e)}finally{window._autoRestoring=false}
     fileT='';setTimeout(()=>{ready=true;tick(true)},600)};

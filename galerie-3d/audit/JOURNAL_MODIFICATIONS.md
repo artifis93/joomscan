@@ -1424,6 +1424,14 @@ Elles sont décrites dans TESTS.md.
   précédent réunis). Batterie complète réussie sur la version finale du jour (54 + 60 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Modification faite juste après l'ouverture d'un projet
+- **Défaut :** ce qu'on modifiait dans les 0,4 s suivant l'ouverture passait pour « enregistré » : pas de point rouge, pas
+  d'avertissement à la fermeture. Trouvé par le nouveau test du signal, sur une machine chargée.
+- **Origine :** l'état de référence était pris après une attente fixe de 0,4 s, modification comprise.
+- **Modifié :** `src/projet/sauvegarde-auto.js` : la référence est prise juste avant le premier geste, s'il vient plus tôt.
+- **Vérifié :** `tests/ouvrir-sans-perdre.js` (deux contrôles de plus, 10 en tout). Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

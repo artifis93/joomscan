@@ -98,11 +98,11 @@ Commande : `node X.js ../index.html`.
 | chargements-croises.js | 8 | Pendant la lecture d'un fichier : image au bon endroit, avancement, annulation |
 | touches.js | 12 | Clavier : rien derrière une fenêtre, raccourcis du navigateur laissés, touches relâchées |
 | depot-et-reprise.js | 9 | Images glissées depuis l'ordinateur ; question de reprise posée devant l'éditeur |
-| ouvrir-sans-perdre.js | 8 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
+| ouvrir-sans-perdre.js | 10 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
 | superposer-passe-partout.js | 5 | Onglet « Superposer » sur un tableau à passe-partout |
 | fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
 | copies.js | 7 | Copier ou dupliquer : copie complète, originale intacte, objet toujours dans la salle |
-| **Total (60 fichiers)** | **823** | |
+| **Total (60 fichiers)** | **825** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
