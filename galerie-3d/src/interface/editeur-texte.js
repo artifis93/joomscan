@@ -80,7 +80,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();fillText()}catch(e){signale('textes',e)}close(1);return}
     const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
   window._RT=RT;
-  const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};setInterval(sync,1500);sync()}}
+  const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};APRES.etat.push(sync);sync()}}
 
 /* ===== 15. v163 : le panneau « Texte / affiche » utilise le même éditeur que la présentation ===== */
 {const st=document.createElement('style');st.textContent='#etl .pv{border:1px solid #dcdce2;border-radius:10px;padding:10px;max-height:180px;overflow:auto;cursor:pointer;line-height:1.25;background:#fafafa}#etl .pv:hover{border-color:#1a5fd6}#etl .pv p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#etl .pv i.e{color:#999}';document.head.appendChild(st);

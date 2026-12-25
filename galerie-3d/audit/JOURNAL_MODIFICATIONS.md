@@ -1432,6 +1432,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ouvrir-sans-perdre.js` (deux contrôles de plus, 10 en tout). Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Signal « état modifié » (1/4) : le signal, et la présentation de l'exposition
+- **But :** sept panneaux relisaient l'état toutes les 0,5 à 1,5 s. Ils sont maintenant prévenus dès qu'il change.
+- **Ajouté :** `etatModifie()` et `APRES.etat` (`src/salle/geometrie.js`). Le signal prolonge le mécanisme `APRES` existant :
+  il part après chaque fonction centrale, chaque remplissage du plan 2D et chaque champ quitté, une seule fois par action.
+- **Converti :** l'aperçu et le champ « Présentation » (`a-propos.js`, `editeur-texte.js`).
+- **Vérifié :** `tests/signal-etat.js`, ajouté avec le dernier commit de la série. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
+- **Annulation :** `git revert` de ce commit, après les trois suivants.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

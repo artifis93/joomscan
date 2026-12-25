@@ -28,7 +28,7 @@ function ordFill(force){const L=$('pxord');if(!L)return;const sl=slotsNow(),hung
   $('pxordc').textContent=hung.length+' œuvre'+(hung.length>1?'s':'')+' · ordre = liste des visiteurs et visite guidée'}
 function ordMove(id,toId,before){S.ordAuto=false;const a=works.findIndex(k=>k.id===id);if(a<0)return;const k=works.splice(a,1)[0];let b=toId?works.findIndex(z=>z.id===toId):works.length;if(b<0)b=works.length;works.splice(before===false?b+1:b,0,k);ordAfter()}
 function ordAfter(){ordSig='';try{fillCat()}catch(_){signale('plan 2D',_)}try{if(!$('vl').hidden)fillVL()}catch(_){signale('plan 2D',_)}ordFill(true)}
-function pxFill(){pxFiche();pxEtapes('fiche')}
+function pxFill(){pxFiche();pxEtapes('fiche');etatModifie()}
 function pxFiche(){lyFill();colFill();doorFill();slFill();ordFill();const r=PX.sel,one=PX.ms.length===1&&r;
   [['pxx','x'],['pxz','z'],['pxw','w'],['pxd','d']].forEach(([id,k])=>{const el=$(id);el.disabled=!one;el.value=one?rd2(r[k]||0):''});
   const tt=$('pxt');tt.disabled=!(one&&/^(L|T|Lr)$/.test(r.t));tt.value=one&&!tt.disabled?rd2(r.th||.3):'';$('pxtw').classList.toggle('off',tt.disabled);

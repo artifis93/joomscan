@@ -599,8 +599,15 @@ function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
 /* Étapes ajoutées après une fonction centrale : une section complète une fonction avec APRES.<nom>.push(…) au lieu de la remplacer.
    Elles s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. (var : les premiers appels, pendant le chargement, précèdent cette ligne) */
-var APRES={surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
-function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){signale('étape « '+n+' »',e)}})}
+var APRES={etat:[],surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
+function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){signale('étape « '+n+' »',e)}});if(n!=='etat')etatModifie()}
+/* Signal « état modifié » : un panneau qui doit suivre l'état s'abonne avec APRES.etat.push(…) au lieu de le relire toutes les secondes.
+   Émis après toute étape ci-dessus et tout remplissage du plan 2D ; un changement qui n'y passe pas appelle etatModifie(). Plusieurs changements
+   d'une même action ne donnent qu'un signal, une fois l'action finie. Un abonné ne fait qu'afficher : s'il modifiait l'état, il se rappellerait lui-même */
+var ETAT_T=0;
+function etatModifie(){if(!ETAT_T)ETAT_T=setTimeout(()=>{ETAT_T=0;etapes('etat')},0)}
+/* champ quitté : les panneaux n'écrivent jamais dans le champ en cours de saisie, ils y remettent alors la valeur gardée */
+addEventListener('focusout',etatModifie);
 function applySurf(key){habiller(key);etapes('surface',key)}
 function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:GE.E[key];if(!isF&&!isD&&!e)return;
   const L=(isF||isD)?0:(e.wl||e.len+.2),sc=isD?(s.z?[.97/s.z,2.1/s.z]:[1,1]):isF?(s.z?[1/s.z,1/s.z]:[1/GE.bw,1/GE.bh]):(s.z?[L/s.z,h/s.z]:[1,1]);
@@ -1829,7 +1836,7 @@ const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au 
 document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.dataset.a]();$('vm').hidden=true});
 document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang();if(curW&&!$('card').hidden)showCard(curW)});
 $('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;$('vlx').onclick=()=>$('vl').hidden=true;$('hpx').onclick=()=>$('hp').hidden=true;$('ab2x').onclick=()=>$('ab2').hidden=true;
-$('pt').oninput=e=>{S.title=e.target.value;updTitle()};$('pa').oninput=e=>S.about=e.target.value;$('pn').oninput=e=>{S.artist=e.target.value;updTitle()};$('py').oninput=e=>{S.year=e.target.value;updTitle()};
+$('pt').oninput=e=>{S.title=e.target.value;updTitle()};$('pa').oninput=e=>{S.about=e.target.value;etatModifie()};$('pn').oninput=e=>{S.artist=e.target.value;updTitle()};$('py').oninput=e=>{S.year=e.target.value;updTitle()};
 /* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
 addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||[' ','Enter'].includes(e.key)&&e.target.closest&&e.target.closest('button,a,summary,[role=button]'))return;const k=e.key.toLowerCase();
   if(k==='q'||k==='e')KR[k]=1;else if(k==='f')fsT();else if(k==='k')tour(!tourT);
@@ -2404,7 +2411,7 @@ function ordFill(force){const L=$('pxord');if(!L)return;const sl=slotsNow(),hung
   $('pxordc').textContent=hung.length+' œuvre'+(hung.length>1?'s':'')+' · ordre = liste des visiteurs et visite guidée'}
 function ordMove(id,toId,before){S.ordAuto=false;const a=works.findIndex(k=>k.id===id);if(a<0)return;const k=works.splice(a,1)[0];let b=toId?works.findIndex(z=>z.id===toId):works.length;if(b<0)b=works.length;works.splice(before===false?b+1:b,0,k);ordAfter()}
 function ordAfter(){ordSig='';try{fillCat()}catch(_){signale('plan 2D',_)}try{if(!$('vl').hidden)fillVL()}catch(_){signale('plan 2D',_)}ordFill(true)}
-function pxFill(){pxFiche();pxEtapes('fiche')}
+function pxFill(){pxFiche();pxEtapes('fiche');etatModifie()}
 function pxFiche(){lyFill();colFill();doorFill();slFill();ordFill();const r=PX.sel,one=PX.ms.length===1&&r;
   [['pxx','x'],['pxz','z'],['pxw','w'],['pxd','d']].forEach(([id,k])=>{const el=$(id);el.disabled=!one;el.value=one?rd2(r[k]||0):''});
   const tt=$('pxt');tt.disabled=!(one&&/^(L|T|Lr)$/.test(r.t));tt.value=one&&!tt.disabled?rd2(r.th||.3):'';$('pxtw').classList.toggle('off',tt.disabled);
@@ -4057,7 +4064,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();fillText()}catch(e){signale('textes',e)}close(1);return}
     const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
   window._RT=RT;
-  const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};setInterval(sync,1500);sync()}}
+  const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};APRES.etat.push(sync);sync()}}
 
 /* ===== 15. v163 : le panneau « Texte / affiche » utilise le même éditeur que la présentation ===== */
 {const st=document.createElement('style');st.textContent='#etl .pv{border:1px solid #dcdce2;border-radius:10px;padding:10px;max-height:180px;overflow:auto;cursor:pointer;line-height:1.25;background:#fafafa}#etl .pv:hover{border-color:#1a5fd6}#etl .pv p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#etl .pv i.e{color:#999}';document.head.appendChild(st);
@@ -4224,7 +4231,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const pa=document.getElementById('pa'),lb=pa&&pa.closest('label');
   if(pa&&lb&&!document.querySelector('.prw')){const w=document.createElement('div');w.className='prw';w.innerHTML='<span class="pl">Présentation</span><div class="prv" tabindex="0" role="button" title="Cliquer pour écrire ou modifier la présentation"></div><button type="button" class="peb">✎ Écrire / modifier la présentation</button>';
     lb.parentNode.insertBefore(w,lb.nextSibling);lb.hidden=true;lb.style.display='none';const pv=w.querySelector('.prv'),go=()=>{const b=document.getElementById('pae');if(b)b.click();else pa.click()};pv.onclick=go;pv.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}};w.querySelector('.peb').onclick=go;
-    let last=null;const rf=()=>{const k=(S.aboutH||'')+'|'+(S.about||'');if(k===last)return;last=k;pv.innerHTML=(S.aboutH||S.about||'').trim()?aboutHTML():'<i class="e">Aucune présentation pour l’instant. Cliquez pour l’écrire : le propos de l’exposition, l’artiste, la démarche…</i>'};setInterval(rf,800);rf()}}
+    let last=null;const rf=()=>{const k=(S.aboutH||'')+'|'+(S.about||'');if(k===last)return;last=k;pv.innerHTML=(S.aboutH||S.about||'').trim()?aboutHTML():'<i class="e">Aucune présentation pour l’instant. Cliquez pour l’écrire : le propos de l’exposition, l’artiste, la démarche…</i>'};APRES.etat.push(rf);rf()}}
 
 /* ===== 21. v165 : onglet Toit — formes retirées (pyramide, dôme, voûte nervurée) et réglages affichés selon la forme choisie ===== */
 {const g=$,sel=g('rft');if(sel&&!g('rfdesc')){

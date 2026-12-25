@@ -37,8 +37,15 @@ function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
 /* Étapes ajoutées après une fonction centrale : une section complète une fonction avec APRES.<nom>.push(…) au lieu de la remplacer.
    Elles s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. (var : les premiers appels, pendant le chargement, précèdent cette ligne) */
-var APRES={surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
-function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){signale('étape « '+n+' »',e)}})}
+var APRES={etat:[],surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
+function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){signale('étape « '+n+' »',e)}});if(n!=='etat')etatModifie()}
+/* Signal « état modifié » : un panneau qui doit suivre l'état s'abonne avec APRES.etat.push(…) au lieu de le relire toutes les secondes.
+   Émis après toute étape ci-dessus et tout remplissage du plan 2D ; un changement qui n'y passe pas appelle etatModifie(). Plusieurs changements
+   d'une même action ne donnent qu'un signal, une fois l'action finie. Un abonné ne fait qu'afficher : s'il modifiait l'état, il se rappellerait lui-même */
+var ETAT_T=0;
+function etatModifie(){if(!ETAT_T)ETAT_T=setTimeout(()=>{ETAT_T=0;etapes('etat')},0)}
+/* champ quitté : les panneaux n'écrivent jamais dans le champ en cours de saisie, ils y remettent alors la valeur gardée */
+addEventListener('focusout',etatModifie);
 function applySurf(key){habiller(key);etapes('surface',key)}
 function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:GE.E[key];if(!isF&&!isD&&!e)return;
   const L=(isF||isD)?0:(e.wl||e.len+.2),sc=isD?(s.z?[.97/s.z,2.1/s.z]:[1,1]):isF?(s.z?[1/s.z,1/s.z]:[1/GE.bw,1/GE.bh]):(s.z?[L/s.z,h/s.z]:[1,1]);
