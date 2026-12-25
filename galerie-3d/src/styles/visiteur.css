@@ -18,3 +18,4 @@ body.dev-tablet #pad button{width:58px;height:58px;font-size:20px}body.dev-table
 body.dev-phone #c,body.dev-tablet #c{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #rcb{display:none;position:fixed;left:12px;bottom:max(16px,env(safe-area-inset-bottom));width:36px;height:36px;z-index:var(--z-hud)}#rcb svg{width:18px;height:18px}body.dev-phone:not(.edit) #rcb{display:grid}
 #pnav{display:none;position:fixed;left:56px;bottom:max(16px,env(safe-area-inset-bottom));gap:8px;z-index:calc(var(--z-hud) + 1)}body.dev-phone:not(.edit) #pnav{display:flex}#pnav .rb{width:36px;height:36px}#pnav svg{width:17px;height:17px}body.dev-phone:not(.edit) #wnav{display:none!important}
+/* v128 : jamais de mode sombre automatique */:root{color-scheme:light only}.nmd input{background:#fff!important;color:#1d1d1f!important}

@@ -1510,6 +1510,14 @@ Elles sont décrites dans TESTS.md.
 - **Test adapté :** `erreurs-muettes.js` relit aussi les fichiers de styles (il exige d'avoir lu 99 % des sources).
 - **Annulation :** `git revert` de ce commit, après le suivant.
 
+### 25/12/2026 — Styles dans leurs propres fichiers (2/2) : ceux du code
+- **Avant :** 26 blocs de styles étaient fabriqués par le code, dans 18 fichiers différents, chacun ajouté à la page au démarrage.
+- **Maintenant :** `src/styles/fenetres.css`, `plan-panneaux.css` et `plan-menus.css`, une règle par ligne, un titre par sujet.
+  `build.sh` refuse désormais un style fabriqué par le code. Les couleurs écrites dans `renfoncements.js` et `fenetres.js` servent encore au dessin du plan.
+- **Vérifié :** les 846 règles sont les mêmes avant et après, dans le même ordre, sauf deux sujets rangés avec les fenêtres
+  (point rouge « non enregistré », catalogue du mobilier), qu'aucune règle du plan ne croise. Douze écrans comparés : identiques au pixel près. Suite (54) et 64 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

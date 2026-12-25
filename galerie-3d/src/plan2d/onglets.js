@@ -29,9 +29,7 @@
         window.pxTSL(old,{at:sw,title:'Couleur — '+f.n,def:f.c,live:h=>{sw.style.background=h;window.pxFurnSetCol(id,h)},ok:h=>{window.pxFurnSetCol(id,h&&h.toLowerCase()!==f.c?h:null);p.fill()},cancel:()=>{window.pxFurnSetCol(id,old===f.c?null:old);p.fill()}});return}
       if(e.target.closest('.mch')){const F=window._PXF;if(!F)return;F.ms=all().filter(c=>window.pxFurnFamOf(c)===f);PX.ms=[];PX.sel=null;PX.ss=[];try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()}});
     p.querySelector('#pxmobr').onclick=()=>{(window.pxFurnFam||[]).forEach(f=>window.pxFurnSetCol(f.id,null));p.fill()};
-    const st=document.createElement('style');st.textContent='#pxmobl{display:grid;gap:2px;padding:2px 10px 6px}#pxmobl .mr{display:flex;align-items:center;gap:8px;min-height:28px}#pxmobl .mr span{flex:1;font-size:12px}#pxmobl .mr i{font-style:normal;color:#777;font-size:11px;min-width:14px;text-align:right}'+
-      '#pxmobl .msw{width:24px!important;height:20px!important;min-width:0!important;padding:0!important;border:1px solid #868e96!important;border-radius:4px!important;cursor:pointer;flex:none}#pxmobl .mch{height:22px!important;min-height:0!important;padding:0 8px!important;font-size:11px!important}';
-    document.head.appendChild(st);p.fill();return p}
+    p.fill();return p}
   const oldTabs=al&&al.querySelector('.tabs');
   const G=[
     {id:'gxA',t:[['prop','Propriétés',propN],['asp','Aspect',asp],['mob','Mobilier',[mobP()]],['al','Aligner',[$g('ptal'),$g('ptpf')],'Alignement et Pathfinder (combiner les formes)']]},
@@ -39,19 +37,6 @@
     {id:'gxB',t:[['ouv','Ouverture',[$g('pxdoor')]],['fen','Fenêtre',[$g('pxwin')]],['ren','Renfoncement',[$g('pxnich')]],['fond','Fond',[$g('pxly')]]]}];
   let M={};try{M=JSON.parse(localStorage.getItem('g3dTabs')||'{}')||{}}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}
   const save=()=>{try{localStorage.setItem('g3dTabs',JSON.stringify(M))}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}};
-  const st=document.createElement('style');st.textContent=
-    '.gx{border-bottom:1px solid #c4c4c4;background:#f1f1f1;flex:none}'+
-    '.gxt{display:flex;flex-wrap:wrap;align-items:stretch;background:#dedede;border-bottom:1px solid #c9c9c9;position:sticky;top:0;z-index:2}'+
-    '#pxside .gxt button{border:0!important;border-right:1px solid #cbcbcb!important;border-radius:0!important;background:transparent!important;font:inherit;font-size:11px!important;color:#444!important;padding:6px 6px 5px!important;margin:0!important;height:auto!important;min-height:0!important;min-width:0!important;cursor:pointer;white-space:nowrap;line-height:1.2!important;box-shadow:none!important;flex:none}'+
-    '#pxside .gxt button:hover{background:#e9e9e9!important;color:#111!important}#pxside .gxt button.on{background:#f1f1f1!important;color:#111!important;font-weight:600;box-shadow:inset 0 2px 0 #3d5bd9!important}'+
-    '#pxside .gxt .gxc{margin-left:auto!important;border-right:0!important;padding:0 8px!important;color:#666!important;font-size:10px!important}'+
-    '.gx.col .gxb{display:none}#pxside .gx.col .gxt button.on{box-shadow:none!important;background:transparent!important}'+
-    '.gxp{display:none}.gxp.on{display:block}.gxp>#ptal,.gxp>#ptpf,.gxp>#ptsl{display:block!important}'+
-    '.gxp>.ppf{border-top:1px solid #dcdcdc}.gxud{display:flex;gap:2px;margin-right:4px}'+
-    '.gxud button{display:inline-flex!important;align-items:center;justify-content:center;width:30px;height:26px;border:1px solid #c4c4c4!important;background:#fff!important;border-radius:4px;color:#222!important;padding:0!important}'+
-    '.gxud button:hover:not(:disabled){background:#e0e8ff!important;border-color:#7f97e8!important}.gxud button:disabled{opacity:.35}'+
-    '.gxe{padding:10px 12px;color:#777;font-size:11.5px}.gxhb{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid #dcdcdc;background:#ececec}.gxhb #pxhc{color:#666;font-size:11px}';
-  document.head.appendChild(st);
   const groups={};
   G.forEach(g=>{const el=document.createElement('section');el.className='gx';el.id=g.id;const bar=document.createElement('div');bar.className='gxt';bar.setAttribute('role','tablist');
     const bd=document.createElement('div');bd.className='gxb';const P={};

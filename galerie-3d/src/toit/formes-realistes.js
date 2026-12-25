@@ -11,7 +11,6 @@
   const L=id=>{const e=g(id);return e&&(e.closest('label')||e)};
   const card=sel.closest('.cd2'),h4=card.querySelector('h4');if(h4)h4.lastChild&&h4.lastChild.nodeType===3?h4.lastChild.nodeValue='Forme du toit':0;
   const ds=document.createElement('p');ds.id='rfdesc';ds.style.cssText='margin:-2px 0 4px;font-size:12.5px;line-height:1.4;color:#666';L('rft').after(ds);
-  const st=document.createElement('style');st.textContent='.rfg{display:grid;gap:8px;padding-top:8px;margin-top:4px;border-top:1px solid #eceef2}.rfg>b{font:600 11.5px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#7a7f8a}.rfg[hidden]{display:none!important}';document.head.appendChild(st);
   const grp=(id,t,ids)=>{const d=document.createElement('div');d.className='rfg';d.id=id;d.innerHTML='<b>'+t+'</b>';ids.forEach(i=>{const l=L(i);if(l)d.appendChild(l)});return d};
   const after=g('hlop')||ds;const G=[grp('rfg1','Dimensions',['rfr','rep','rfb']),grp('rfg2','Structure',['rfs','rfsc','rby','rbw']),grp('rfg3','Lumière du jour',['rfk','rrg','rpm','rlj']),grp('rfg4','Plafond',['rfc','rfl'])];
   let at=after;G.forEach(d=>{at.after(d);at=d});

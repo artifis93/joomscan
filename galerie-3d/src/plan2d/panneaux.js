@@ -60,7 +60,6 @@ const pxCursor=()=>{pxc.style.cursor=PX.space||PX.tool==='hand'?'grab':PX.tool==
 function setTool(t){PX.tool=t;PX.hv=null;pxCursor();pxFill();pxDraw();pxEtapes('outil')}
 /* v81 : outil « + Ajouter un tableau » : clic sur un mur = nouveau tableau à cet endroit (décalé si un voisin est trop proche) */
 /* v84 : le menu visiteur (☰, plein écran, aide…) n'apparaît pas dans le plan 2D */
-document.head.insertAdjacentHTML('beforeend','<style>body:has(#plx:not([hidden])) #vm,body:has(#plx:not([hidden])) #vui{display:none!important}</style>');
 $('plb').addEventListener('click',()=>{$('vm').hidden=true});
 /* v82 : choisir la flèche noire ou blanche efface le repérage (flèche rouge + contour) */
 document.querySelectorAll('#pxtools [data-tool=sel],#pxtools [data-tool=dsel]').forEach(b=>b.addEventListener('click',()=>{if(!PX.ss.length)return;PX.ss=[];pxFill();pxDraw()}));

@@ -82,30 +82,6 @@ function vignette(cv,s,tint){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
       if(i===door.e){[[A,OA],[B,OB]].forEach(([p1,p2])=>{path([P(p1[0],p1[1],0),P(p2[0],p2[1],0),P(p2[0],p2[1],CUT),P(p1[0],p1[1],CUT)]);x.fillStyle=rgb(.84);x.fill()})}})});
   /* entrée signalée */
   {const a=s.p[door.e],b=s.p[(door.e+1)%s.p.length],m=mixP(a,b,.5),L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],q=P(m[0]+n[0]*.9,m[1]+n[1]*.9,0);x.fillStyle='#1a5fd6';x.beginPath();x.arc(q[0],q[1],3.2*U,0,7);x.fill()}}
-const css=document.createElement('style');css.textContent=
- '#spx3{position:fixed;inset:0;z-index:calc(var(--z-modal) + 2);background:#f3f4f6;display:none;flex-direction:column;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1b1f27}#spx3.on{display:flex}'+
- '#spx3 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid #e3e5ea;background:#f3f4f6}'+
- '#spx3 h2{margin:0;font-size:26px;letter-spacing:.06em;font-weight:800;text-transform:uppercase}'+
- '#spx3 .bt{display:flex;gap:12px}#spx3 .bt button{min-width:130px;padding:11px 22px;border-radius:999px;font:700 13px system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}'+
- '#spx3 .bc{background:#fff;color:#1a5fd6;border:1.5px solid #1a5fd6}#spx3 .bo{background:#1a5fd6;color:#fff;border:1.5px solid #1a5fd6}#spx3 .bo:disabled{opacity:.4;cursor:default}'+
- '#spx3 .bd{flex:1;display:flex;gap:26px;min-height:0;padding:22px 24px 0}'+
- '#spx3 .gl{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:24px;align-content:start;padding:4px 8px 36px}'+
- '#spx3 .cd{background:#fff;box-shadow:0 2px 12px #00000014;cursor:pointer;position:relative;transition:box-shadow .15s,transform .15s;outline:2px solid transparent;outline-offset:0}'+
- '#spx3 .cd:hover{box-shadow:0 10px 26px #00000024;transform:translateY(-2px)}#spx3 .cd.on{outline-color:#1a5fd6}'+
- '#spx3 canvas{display:block;width:100%;aspect-ratio:16/10;background:radial-gradient(ellipse at 50% 42%,#ffffff 0%,#f1f2f4 55%,#dfe1e5 100%)}'+
- '#spx3 .cd i{position:absolute;left:14px;top:14px;width:17px;height:17px;border-radius:50%;border:1.5px solid #5b6070;background:#fff;box-sizing:border-box}#spx3 .cd.on i{border:5px solid #111}'+
- '#spx3 .tx{padding:10px 18px 18px;font-size:14.5px;line-height:1.45}#spx3 .no{text-align:right;color:#9aa0aa;font-size:14px}'+
- '#spx3 .tx b{display:block;font-size:16px;margin-bottom:3px}#spx3 .tx span{display:block;color:#3e4350}#spx3 .tx small{display:block;color:#7a8090;margin-top:6px;font-size:13px}'+
- '#spx3 .sd{width:330px;flex:none;align-self:start;background:#fff;box-shadow:0 2px 12px #00000014;padding:20px}'+
- '#spx3 .sd h3{margin:0 0 14px;font-size:20px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}#spx3 .sd .tx{padding:12px 0 0}'+
- '#spx3 .sd .lb{margin:16px 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#7a8090;font-weight:700}'+
- '#spx3 .sw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}#spx3 .sw span{aspect-ratio:1;border:1px solid #d5d8de;cursor:pointer;box-sizing:border-box}#spx3 .sw span.on{outline:2px solid #1a5fd6;outline-offset:2px}'+
- '#spx3 .sw span.kp{display:grid;place-items:center;font-size:10px;color:#5b6070;background:repeating-linear-gradient(45deg,#fff 0 4px,#f0f1f4 4px 8px)}'+
- '#spx3 .kw{display:flex;gap:8px;align-items:center;margin-top:16px;font-size:14px;color:#3e4350}'+
- '#spx3 .hw{display:flex;align-items:center;gap:8px;font-size:14px;color:#3e4350}#spx3 .hw input{width:70px;padding:7px 9px;border:1px solid #cfd3da;border-radius:8px;font:600 15px system-ui,sans-serif;background:#fff;color:#1b1f27}#spx3 .hw small{color:#7a8090}'+
- '#spx3 .em{color:#7a8090;font-size:14px;line-height:1.5}'+
- '@media(max-width:820px){#spx3 header{padding:10px 14px}#spx3 h2{font-size:17px}#spx3 .bt button{min-width:0;padding:9px 14px}#spx3 .bd{flex-direction:column-reverse;overflow:auto;padding:14px}#spx3 .gl{overflow:visible;padding:0 0 30px}#spx3 .sd{width:auto;align-self:stretch}}';
-document.head.appendChild(css);
 const M=document.createElement('div');M.id='spx3';M.setAttribute('role','dialog');M.setAttribute('aria-modal','true');
 M.innerHTML='<header><h2>Choisir un espace</h2><div class="bt"><button type="button" class="bc" id="sp3c">Annuler</button><button type="button" class="bo" id="sp3o" disabled>Appliquer</button></div></header>'+
  '<div class="bd"><div class="gl" id="sp3g"></div><aside class="sd"><h3>Votre sélection</h3><div id="sp3s"><p class="em">Cliquez sur un espace pour le voir ici en grand, puis choisissez la couleur des murs.</p></div>'+

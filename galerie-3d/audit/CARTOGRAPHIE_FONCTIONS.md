@@ -8,7 +8,7 @@ de l'arbre syntaxique des sources.
 
 - `index.html` est **généré** par `sh src/build.sh` : ne pas le modifier à la main. La liste
   ordonnée des fichiers est dans `build.sh` ; un fichier oublié arrête l'assemblage.
-- `src/page/page.html` (page et styles) reçoit `src/overlay.html` (écran de chargement et de panne).
+- `src/page/page.html` reçoit `src/overlay.html` (écran de chargement et de panne) et les styles de `src/styles/*.css`, à la place marquée `{{styles/nom.css}}`.
 - Le programme est dans `<script id="main" type="text/plain">`. `src/page/fin.html` charge
   Babylon.js 6.49.0 (trois adresses de secours), puis l'exécute. Ce bloc n'est ni inactif ni tronqué.
 - Ordre : `commun/outils` (copie de la page d'origine, moteur) → scène → fonctions de

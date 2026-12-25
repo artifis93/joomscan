@@ -121,7 +121,7 @@ domaine décrits dans ARCHITECTURE_CIBLE § 2.
 |---|---|
 | 6.1 | Ramener les 46 propriétés `window.*` (passerelles entre couches) à la façade de test et aux vrais points d'entrée |
 | 6.2 | Réduire les 300 déclarations globales en regroupant chaque domaine dans un objet ou un bloc |
-| 6.3 | Les 25 feuilles de style injectées par le script deviennent du CSS dans la page ; revoir les 261 `!important` (la plupart compensent des styles injectés dans le désordre) |
+| 6.3 | **Fait le 25/12/2026** (`src/styles/`) : les feuilles de style injectées par le script deviennent du CSS. Reste : revoir les 261 `!important` (la plupart compensent des styles injectés dans le désordre) |
 
 ## Étape 7 — Documentation technique
 

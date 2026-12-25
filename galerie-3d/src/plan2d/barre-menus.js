@@ -80,19 +80,6 @@
     {t:'Aide',it:[{l:'Raccourcis clavier…',k:'F1',f:()=>help()},{l:'À propos de la Galerie 3D',f:()=>notify(document.title.replace(/\s*\(.*\)$/,'')+' — éditeur d’exposition en 3D.')}]}];
 
   /* ---------- barre et menus déroulants ---------- */
-  const css=document.createElement('style');css.textContent=
-    '#plx{top:0}#pxmb{flex:none;display:flex;align-items:center;height:30px;background:#f7f7f7;border-bottom:1px solid #cfcfcf;padding:0 6px;gap:1px;overflow-x:auto;overflow-y:hidden;font-size:13px}'+
-    '#pxmb .lg{flex:none;width:22px;height:22px;border-radius:4px;background:#1d5fd8;color:#fff;font:700 11px/22px system-ui,sans-serif;text-align:center;margin:0 8px 0 2px;letter-spacing:-.3px}'+
-    '#pxmb .mt{flex:none;border:0;background:none;font:inherit;color:#222;height:24px;padding:0 9px;border-radius:4px;cursor:default}#pxmb .mt:hover,#pxmb .mt.on{background:#dcdcdc}'+
-    '#pxmb .tg2{flex:none;height:22px;border:1px solid #c4c4c4;background:#fff;border-radius:4px;font:12px system-ui,sans-serif;padding:0 9px;margin-left:6px;cursor:pointer}#pxmb .tg2.on{background:#d5e2fb;border-color:#9db7ea}#pxmb #pxfmb{margin-left:auto}#pxmb #pxok{position:sticky;right:0;box-shadow:-8px 0 0 #f7f7f7;flex:none;height:22px;padding:0 11px;margin-left:6px;border:0;border-radius:4px;background:#1d5fd8;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}'+
-    '#pxmb .dn{flex:none;color:#555;font-size:12px;padding:0 8px;white-space:nowrap}#pxmb .dn i{color:#d23;font-style:normal}'+
-    '.pxdd{position:fixed;z-index:calc(var(--z-modal) + 3);min-width:236px;background:#fff;border:1px solid #bdbdbd;border-radius:5px;box-shadow:0 6px 22px #0003;padding:4px 0;font:13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#222;user-select:none;-webkit-user-select:none}'+
-    '.pxdd .mi{display:flex;align-items:center;height:24px;padding:0 14px 0 6px;cursor:default;white-space:nowrap}.pxdd .mi b{font-weight:400;flex:1;padding-right:24px}.pxdd .mi .ck{width:20px;text-align:center;flex:none}'+
-    '.pxdd .mi kbd{font:inherit;color:#777;background:none;border:0;padding:0}.pxdd .mi .ar{color:#777;margin-left:6px}.pxdd .mi.hi{background:#2f6fe0;color:#fff}.pxdd .mi.hi kbd,.pxdd .mi.hi .ar{color:#fff}'+
-    '.pxdd .mi.dis{color:#aaa}.pxdd .mi.dis.hi{background:#eef1f6;color:#aaa}.pxdd .sep{height:1px;background:#e2e2e2;margin:4px 0}.pxdd .mh{padding:6px 14px 4px 26px;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:.4px}'+
-    '@media (pointer:coarse){.pxdd .mi{height:38px;font-size:15px}#pxmb{height:38px}#pxmb .mt{height:32px;padding:0 11px}}'+
-    '#pxmk{position:fixed;left:-60px;top:0;width:10px;height:10px;opacity:0}#pxtools.hid{display:none!important}#pxtop #pxsv,#pxtop #pxop,#pxtop #pxpan{display:none!important}';
-  document.head.appendChild(css);
   const bar=document.createElement('div');bar.id='pxmb';bar.setAttribute('role','menubar');
   bar.innerHTML='<b class="lg" title="Galerie 3D">G3</b>'+M.map((m,i)=>'<button class="mt" type="button" role="menuitem" aria-haspopup="true" data-m="'+i+'">'+m.t+'</button>').join('')+'<span class="dn" id="pxmbn"></span>';
   plx.insertBefore(bar,plx.firstChild);
@@ -149,17 +136,6 @@
     b.querySelector('button').focus()}
 
   /* ---------- fenêtre d'aperçu 3D (la vue 3D de la galerie, posée dans une fenêtre déplaçable et agrandissable) ---------- */
-  const css2=document.createElement('style');css2.textContent=
-    '.pxw[hidden]{display:none!important}.pxw{position:fixed;z-index:calc(var(--z-drawer) + 3);background:#f1f1f1;border:1px solid #9c9c9c;border-radius:6px;box-shadow:0 8px 26px #0004;display:flex;flex-direction:column;font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:#222}'+
-    '.pxw .pvh,#pxhelp .pvh{flex:none;display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 4px 0 10px;background:#e2e2e2;border-bottom:1px solid #c4c4c4;border-radius:6px 6px 0 0;cursor:move;user-select:none}'+
-    '.pxw .pvh span,#pxhelp .pvh span{display:flex;gap:2px}.pxw .pvh button,#pxhelp .pvh button{border:1px solid transparent;background:none;border-radius:4px;height:22px;min-width:24px;font:12px system-ui,sans-serif;cursor:pointer;color:#333}'+
-    '.pxw .pvh button:hover{border-color:#bbb;background:#f6f6f6}.pxw .pvh button.on{background:#d5e2fb;border-color:#9db7ea}'+
-    '#pxpv{background:transparent;pointer-events:none}#pxpv .pvh,#pxpv .pvr{pointer-events:auto}#pxpv .pvb{flex:1;pointer-events:auto;cursor:grab;touch-action:none}#pxpv.vis .pvb{pointer-events:none}#pxpv .pvb:active{cursor:grabbing}'+
-    '#pxpv .pvr{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#888 50%,#888 58%,transparent 58%,transparent 70%,#888 70%,#888 78%,transparent 78%)}'+
-    '#pxpv .pvn{position:absolute;left:8px;bottom:6px;color:#fff;text-shadow:0 1px 2px #000;font-size:11px;pointer-events:none}'+
-    '#pxhelp{position:fixed;inset:0;z-index:calc(var(--z-modal) + 4);background:#0005;display:grid;place-items:center}#pxhelp .hb{background:#fff;border-radius:7px;box-shadow:0 10px 30px #0005;width:min(560px,94vw);max-height:88vh;overflow:auto;font:13px system-ui,sans-serif}'+
-    '#pxhelp table{border-collapse:collapse;width:100%;margin:6px 0 10px}#pxhelp td,#pxhelp th{padding:4px 14px;text-align:left}#pxhelp th{padding-top:10px;color:#777;font-size:11px;text-transform:uppercase}#pxhelp kbd{font:12px ui-monospace,monospace;background:#f1f1f1;border:1px solid #ccc;border-radius:3px;padding:1px 5px}';
-  document.head.appendChild(css2);
   const fr=document.createElement('div');fr.id='pxpv';fr.className='pxw';fr.hidden=true;
   fr.innerHTML='<div class="pvh"><b>Aperçu 3D</b><span><button type="button" data-v="mode" title="Vue en orbite autour de la salle / vue du visiteur">Orbite</button><button type="button" data-v="cut" class="on" title="Couper au-dessus des murs pour voir l’intérieur">Coupe</button><button type="button" data-v="fit" title="Recentrer la vue (double-clic)">⌖</button><button type="button" data-v="big" title="Agrandir / réduire (double-clic sur la barre)">⤢</button><button type="button" data-v="x" title="Fermer (Maj+F3)">✕</button></span></div><div class="pvb"></div><span class="pvn">Glisser : tourner · Maj ou clic droit : déplacer · molette : zoom</span><i class="pvr"></i>';
   document.body.appendChild(fr);
@@ -202,14 +178,6 @@
   $('pxmbn').before(btnFm,btnPv,$('pxok'));[btnFm,btnPv].forEach(b=>b.addEventListener('click',e=>e.stopPropagation()));btnPv.onclick=()=>pvShow(!pv.on);btnFm.onclick=()=>fm.hidden?showForms():(fm.hidden=true);
 
   /* ---------- panneau « Formes » : formes paramétriques (comme les primitives d'un logiciel 3D) et perçage ---------- */
-  const css3=document.createElement('style');css3.textContent=
-    '#pxfm{width:262px}#pxfm [hidden]{display:none!important}#pxfm *{box-sizing:border-box}#pxfm .g2>label>*{width:100%}#pxfm .fb{padding:8px 10px 10px;display:grid;gap:7px}#pxfm .tb{display:flex;border:1px solid #bdbdbd;border-radius:4px;overflow:hidden}#pxfm .tb button{flex:1;border:0;background:#f7f7f7;height:24px;font:12px system-ui,sans-serif;cursor:pointer}'+
-    '#pxfm .tb button+button{border-left:1px solid #bdbdbd}#pxfm .tb button.on{background:#2f6fe0;color:#fff}#pxfm .ty{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}'+
-    '#pxfm .ty button{height:34px;border:1px solid #c9c9c9;background:#fff;border-radius:4px;cursor:pointer;padding:0}#pxfm .ty button.on{border-color:#2f6fe0;background:#e6eefc;box-shadow:inset 0 0 0 1px #2f6fe0}'+
-    '#pxfm canvas{width:100%;height:110px;background:#fff;border:1px solid #d0d0d0;border-radius:4px}#pxfm .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 8px}#pxfm label{display:flex;flex-direction:column;gap:2px;color:#555;font-size:11px}'+
-    '#pxfm label[hidden]{display:none}#pxfm input,#pxfm select{height:22px;border:1px solid #bdbdbd;border-radius:3px;padding:0 4px;font:12px system-ui,sans-serif;min-width:0}#pxfm .go{height:28px;border-radius:4px;border:0;background:#2f6fe0;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}'+
-    '#pxfm .go:disabled{background:#a9bde6;cursor:default}#pxfm .nt{font-size:11px;color:#666;line-height:1.35}#pxfm .nt.bad{color:#c0392b}';
-  document.head.appendChild(css3);
   const IC={poly:'M12 3l8.5 6.2-3.2 10H6.7L3.5 9.2z',star:'M12 2.5l2.6 6.3 6.6.5-5 4.3 1.6 6.6L12 16.6l-5.8 3.6 1.6-6.6-5-4.3 6.6-.5z',ell:'M12 5c5 0 9 3.1 9 7s-4 7-9 7-9-3.1-9-7 4-7 9-7z',
     arc:'M4 15a8 8 0 0 1 16 0h-4a4 4 0 0 0-8 0z',rr:'M8 5h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3z',cross:'M9.5 4h5v5.5H20v5h-5.5V20h-5v-5.5H4v-5h5.5z'};
   const TN={poly:'Polygone',star:'Étoile',ell:'Ellipse',arc:'Arc (anneau ouvert)',rr:'Rectangle arrondi',cross:'Croix'};

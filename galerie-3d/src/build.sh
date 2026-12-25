@@ -36,6 +36,8 @@ for n in liste:
   for m in re.findall(r'^(?:async )?function ([\w$]+)',lire(n),re.M):noms.setdefault(m,[]).append(n)
 doubles=[m+' ('+', '.join(v)+')' for m,v in noms.items() if len(v)>1]
 if doubles:sys.exit('Assemblage arrêté : fonction écrite deux fois : '+' ; '.join(doubles))
+feuilles=[n for n in liste if "createElement('style')" in lire(n)]
+if feuilles:sys.exit('Assemblage arrêté : styles écrits dans le code (les mettre dans styles/) : '+', '.join(feuilles))
 js=lambda L:''.join(lire(n+'.js') for n in L)
 s=lire('page/page.html').replace('<body>','<body>'+lire('overlay.html'),1)
 s=s.replace('<title>Galerie 3D v145 (test Babylon)</title>','<title>Galerie 3D v190 (test Babylon)</title>')
