@@ -1414,6 +1414,16 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/copies.js`, ajouté au commit suivant. Batterie complète réussie sur la version finale du jour (54 + 60 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Objets ajoutés ou dupliqués : toujours dans la salle
+- **Défauts :** près d'un mur, la copie d'un meuble ou un nouveau cube se posait de l'autre côté du mur, invisible ;
+  la copie d'un fauteuil ou d'une table partageait ses matières avec l'original.
+- **Modifié :** `poserMeuble()`, `poserCube()`, `dupliquerMeuble()` (`src/mobilier/chaises-tables.js`) : tous les
+  boutons d'ajout passent par là (douze copies du même code en moins) ; hors de la salle, l'objet va à la place
+  libre la plus proche. Un objet déjà bien placé ne bouge pas.
+- **Vérifié :** `tests/copies.js` (nouveau, 7 contrôles ; 4 échouent sur l'ancienne version, ce commit et le
+  précédent réunis). Batterie complète réussie sur la version finale du jour (54 + 60 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

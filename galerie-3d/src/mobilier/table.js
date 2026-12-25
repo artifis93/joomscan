@@ -12,6 +12,6 @@ $('tb_b').onchange=e=>tbApply(c=>{c.bs=e.target.value});
   $(rs).onchange=e=>tbApply(c=>{c[rp]=Math.max(.5,Math.min(40,+e.target.value||2))});$(bt).onclick=()=>$(fi).click();
   $(fi).onchange=e=>{const f=e.target.files[0];e.target.value='';fileImg(f,768,.88,src=>tbApply(c=>{c[im]=src;c[k]='img';c[co]='#ffffff'}))}});
 $('tb_del').onclick=()=>$('cd').click();
-$('tb_dup').onclick=()=>{const c=tbF();if(!c)return;const n={...c,id:'c'+Date.now(),x:c.x+.6,z:c.z+.6};delete n._n;chairs.push(n);buildChairs();selChair(n)};
-$('atb').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,w=1.2;chairs.push({id:'c'+Date.now(),k:'t',sh:'round',tw:w,td:w,th:.75,bs:'ped',tc:'#ffffff',tt:'none',bc:'#ffffff',bt:'none',x:e.m[0]+e.d[0]*a+e.n[0]*(w/2+.6),z:e.m[1]+e.d[1]*a+e.n[1]*(w/2+.6),ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
+$('tb_dup').onclick=()=>{const c=tbF();if(!c)return;dupliquerMeuble(c,.6)};
+$('atb').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,w=1.2;poserMeuble({id:'c'+Date.now(),k:'t',sh:'round',tw:w,td:w,th:.75,bs:'ped',tc:'#ffffff',tt:'none',bc:'#ffffff',bt:'none',x:e.m[0]+e.d[0]*a+e.n[0]*(w/2+.6),z:e.m[1]+e.d[1]*a+e.n[1]*(w/2+.6),ry:Math.atan2(-e.n[0],-e.n[1])})};
 

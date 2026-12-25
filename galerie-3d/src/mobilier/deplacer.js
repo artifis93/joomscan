@@ -15,8 +15,8 @@ const rot=d=>{if(selC){selC.ry+=d;placeChair(selC)}};
 $('rl').onclick=()=>rot(-Math.PI/12);$('rr').onclick=()=>rot(Math.PI/12);
 $('cd').onclick=()=>{chairs=chairs.filter(c=>c!==selC);selC=null;buildChairs();syncPanel()};
 $('ac').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;
-  chairs.push({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
-$('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;chairs.push({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])});buildChairs();selChair(chairs.at(-1))};
+  poserMeuble({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])})};
+$('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;poserMeuble({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])})};
 addEventListener('keydown',e=>{if(mode==='edit'&&selC&&!inField(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
 /* motif à l'échelle : un mètre de cube = une fois le motif (× répétition), sans étirement, lu à l'endroit sur chaque face */
 function uvMetres(m,b){const P=m.getVerticesData('position'),N=m.getVerticesData('normal'),U=[],k=b.s||1,W=b.w/200,H=b.h/200,D=b.d/200;
@@ -38,4 +38,4 @@ $('eb_s').onchange=e=>{const b=selB;if(!b)return;b.s=Math.max(.2,Math.min(40,+e.
 $('eb_i').onclick=()=>$('eb_if').click();
 $('eb_if').onchange=e=>{const f=e.target.files[0],b=selB;e.target.value='';if(b)fileImg(f,768,.88,src=>{b.im=src;b.t='img';b.c='#ffffff';buildBlocks();fillBlock()})};
 $('eb_del').onclick=()=>{blocks=blocks.filter(b=>b!==selB);selB=null;buildBlocks();syncPanel()};
-$('ab').onclick=()=>{const f=cam.getForwardRay(1).direction,b={id:'b'+Date.now(),x:Math.round((cam.position.x+f.x*2.5)*10)/10,z:Math.round((cam.position.z+f.z*2.5)*10)/10,w:80,h:80,d:80,ry:0,c:'#d9d9d6'};blocks.push(b);selBlock(b)};
+$('ab').onclick=()=>{const f=cam.getForwardRay(1).direction,b={id:'b'+Date.now(),x:Math.round((cam.position.x+f.x*2.5)*10)/10,z:Math.round((cam.position.z+f.z*2.5)*10)/10,w:80,h:80,d:80,ry:0,c:'#d9d9d6'};poserCube(b)};

@@ -101,7 +101,8 @@ Commande : `node X.js ../index.html`.
 | ouvrir-sans-perdre.js | 8 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
 | superposer-passe-partout.js | 5 | Onglet « Superposer » sur un tableau à passe-partout |
 | fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
-| **Total (59 fichiers)** | **816** | |
+| copies.js | 7 | Copier ou dupliquer : copie complète, originale intacte, objet toujours dans la salle |
+| **Total (60 fichiers)** | **823** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

@@ -50,7 +50,7 @@
     fi.onchange=e=>{const f=e.target.files[0];e.target.value='';fileImg(f,768,.88,src=>
       upd(x,o=>{o.i=src;o.t='img';if(!o.s)o.s=2;if(!o.c)o.c='#ffffff'}))}});
   $e('erz_del').onclick=()=>{const b=$e('cd');if(b)b.click()};
-  $e('erz_dup').onclick=()=>{const c=cur();if(!c)return;const n=JSON.parse(JSON.stringify({...c,_n:undefined}));delete n._n;n.id='c'+Date.now();n.x=+c.x+.6;n.z=+c.z+.6;chairs.push(n);buildChairs();try{selChair(n)}catch(e){signale('fiche du meuble',e)}};
+  $e('erz_dup').onclick=()=>{const c=cur();if(!c)return;dupliquerMeuble(c,.6)};
   /* -- e. cubes dans le plan 2D : dessinés à leur place et dans leur couleur ; flèche noire = choisir et déplacer, Suppr = retirer -- */
   const B={sel:null,hov:null,drag:null};window._PXB=B;
   const bvis=()=>PX.lv.mb!==0,blk=()=>!!PX.lk.mb;

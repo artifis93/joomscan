@@ -10,5 +10,5 @@ $('ef_ws').onchange=e=>efApply(c=>{c.ws=Math.max(.5,Math.min(40,+e.target.value|
 function efImg(inp,key,tk){inp.onchange=e=>{const f=e.target.files[0];e.target.value='';fileImg(f,768,.88,src=>efApply(c=>{c[key]=src;c[tk]='img'}))}}
 efImg($('ef_uif'),'ui','ut');efImg($('ef_wif'),'wi','wt');$('ef_ui').onclick=()=>$('ef_uif').click();$('ef_wi').onclick=()=>$('ef_wif').click();
 $('ef_del').onclick=()=>$('cd').click();
-$('ef_dup').onclick=()=>{const c=efF();if(!c)return;const n={...c,id:'c'+Date.now(),x:c.x+.7,z:c.z+.7};delete n._n;chairs.push(n);buildChairs();selChair(n)};
+$('ef_dup').onclick=()=>{const c=efF();if(!c)return;dupliquerMeuble(c,.7)};
 

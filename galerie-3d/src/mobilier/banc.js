@@ -69,5 +69,5 @@ RZF.push(bkSel);
 /* tuile d'ajout */
 {const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('bkab')){const b=document.createElement('button');b.className='tile';b.id='bkab';b.title='Ajouter : Banc cuir contemporain';
   b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="4" rx="1.6"/><path d="M3 12h18M3.5 13v7M20.5 13v7M3.5 19h0M3.5 13h0"/></svg><span>Banc cuir</span>';
-  b.onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,dd=2.2;const c={id:'c'+Date.now(),k:'bk',x:e.m[0]+e.d[0]*a+e.n[0]*dd,z:e.m[1]+e.d[1]*a+e.n[1]*dd,ry:Math.atan2(-e.n[0],-e.n[1]),v:'noir',f:'noir',t:'grain',w:1,L:1.6,D:BKD.D,H:BKD.H,T:BKD.T};chairs.push(c);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}};tl.appendChild(b)}}
+  b.onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,dd=2.2;const c={id:'c'+Date.now(),k:'bk',x:e.m[0]+e.d[0]*a+e.n[0]*dd,z:e.m[1]+e.d[1]*a+e.n[1]*dd,ry:Math.atan2(-e.n[0],-e.n[1]),v:'noir',f:'noir',t:'grain',w:1,L:1.6,D:BKD.D,H:BKD.H,T:BKD.T};poserMeuble(c)};tl.appendChild(b)}}
 
