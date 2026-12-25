@@ -1458,6 +1458,15 @@ Elles sont décrites dans TESTS.md.
   au hasard : aucun panneau périmé ; le même essai avec le signal coupé en trouve, il sait donc les voir. Sur la version finale : suite (54) et 36 tests ciblés réussis ; les 25 autres (mobilier, plan, toits) réussis juste avant la correction « Modification faite juste après l'ouverture ».
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Format des projets (1/3) : tout au même endroit
+- **Avant :** numéro de version, conversion des anciens fichiers, valeurs par défaut, limites, contrôles et écriture étaient mêlés
+  au code de l'interface, dans `projet.js` et `ouvrir.js`.
+- **Maintenant :** `src/projet/format.js` les contient tous. Il ne touche ni à la page ni à la 3D : des données entrent, des données sortent.
+  `projet.js` garde l'ouverture, l'enregistrement et l'ajout d'images. Un cube et une table neufs y prennent aussi leurs valeurs de départ (elles étaient écrites deux fois).
+- **Comportement inchangé :** 275 projets ouverts avant et après (intacts, anciens, incomplets, abîmés champ par champ) : 0 différence.
+- **Vérifié :** Suite (54) et 62 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit, après les deux suivants.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
