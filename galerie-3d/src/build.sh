@@ -29,6 +29,13 @@ liste=[n+'.js' for n in A+B+C+D];presents=[f.replace('\\','/') for f in glob.glo
 ecarts=sorted(set(presents)^set(liste))
 if ecarts:sys.exit('Assemblage arrêté : fichier absent, ou oublié dans la liste de build.sh : '+', '.join(ecarts))
 if len(set(liste))!=len(liste):sys.exit('Assemblage arrêté : un fichier est écrit deux fois dans la liste de build.sh')
+# même portée pour tous : deux fonctions du même nom, et la seconde remplace la première sans rien dire
+import re
+noms={}
+for n in liste:
+  for m in re.findall(r'^(?:async )?function ([\w$]+)',lire(n),re.M):noms.setdefault(m,[]).append(n)
+doubles=[m+' ('+', '.join(v)+')' for m,v in noms.items() if len(v)>1]
+if doubles:sys.exit('Assemblage arrêté : fonction écrite deux fois : '+' ; '.join(doubles))
 js=lambda L:''.join(lire(n+'.js') for n in L)
 s=lire('page/page.html').replace('<body>','<body>'+lire('overlay.html'),1)
 s=s.replace('<title>Galerie 3D v145 (test Babylon)</title>','<title>Galerie 3D v190 (test Babylon)</title>')

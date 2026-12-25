@@ -1321,6 +1321,16 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/diagnostic.js` (nouveau, 7 contrôles), `tests/erreurs-muettes.js`. Batterie complète réussie sur la version finale du jour (54 + 53 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Tests de géométrie et de performances, garde-fou d'assemblage
+- **Ajouté :** `tests/unitaires-geometrie.js` (13 contrôles, 2 secondes, sans navigateur) : propriétés
+  mathématiques vérifiées sur 20 000 formes et accrochages tirés au hasard. Le
+  test échoue bien quand on abîme exprès le code.
+- **Ajouté :** `tests/performances.js` (5 contrôles) : appels de dessin, triangles, mémoire des
+  textures et taille de la page, avec des limites ; durées affichées seulement.
+- **Ajouté :** `src/build.sh` s'arrête si deux fonctions portent le même nom. La page produite est
+  identique à l'octet près.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
