@@ -67,6 +67,7 @@ Commande : `node X.js ../index.html`.
 | changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
 | reflets-salle.js | 6 | Sans le fichier de reflets en ligne : murs dans les reflets, bonne luminosité, aucune erreur graphique, secours gardé si l'échec est tardif |
 | lumiere-verrieres.js | 10 | Curseur « Lumière des verrières » : éteint = rendu inchangé, relief sans lampe en plus, gardé à l'enregistrement et au changement de toit |
+| visiteur-pannes.js | 7 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
 | fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
 | lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
 | menu-plan.js | 28 | Barre de menus, clavier, Formes (créer, percer), aperçu 3D, aide, Ctrl+S |

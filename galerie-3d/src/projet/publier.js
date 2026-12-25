@@ -98,5 +98,5 @@ $('pub').onclick=()=>{
 };
 /* Mode « visiteur » (version publiée) : outils d'édition masqués, exposition chargée depuis expo.json */
 const PUB=!!document.querySelector('meta[name=g3d-visiteur]');
-if(PUB){document.body.classList.add('pub');fetch('expo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{loadProject(j);fillUI();spawn();try{eng.resize();menuAct.back()}catch(e){console.warn('[Galerie3D]',e)}}).catch(()=>{const t=$('tip');t.textContent='Exposition introuvable (expo.json). Ouvrez cette page depuis votre site, pas depuis un fichier local.';t.style.display='block';t.style.left='20px';t.style.top='70px'})}
+if(PUB){document.body.classList.add('pub');window.__ldrAttente(true);fetch('expo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{loadProject(j);fillUI();spawn();try{eng.resize();menuAct.back()}catch(e){console.warn('[Galerie3D]',e)}window.__ldrAttente(false)}).catch(e=>{console.warn('[Galerie3D] exposition',e);window.__ldrPanne('L’exposition ne s’ouvre pas',location.protocol==='file:'?'Cette page doit être ouverte depuis votre site, pas depuis un fichier de l’ordinateur.':'Le fichier de l’exposition (expo.json) est absent, incomplet ou n’a pas pu être téléchargé. Vérifiez votre connexion, puis réessayez.')})}
 

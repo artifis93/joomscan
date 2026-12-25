@@ -5,7 +5,7 @@
   const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://cdn.babylonjs.com/v6.49.0/babylon.js'];
   let i=0;
   function run(){const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.append(s)}
-  function fail(){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:#f4f3ef;padding:24px;text-align:center"><p><b>Impossible de charger Babylon.js.</b><br>Vérifiez votre connexion, désactivez le bloqueur de publicités, et ouvrez ce fichier directement dans Chrome ou Safari (pas dans un aperçu intégré).</p></div>')}
+  function fail(){window.__ldrPanne('La galerie ne peut pas démarrer','Le moteur 3D (Babylon.js) n’a pas pu être téléchargé. Vérifiez votre connexion et désactivez le bloqueur de publicités, puis réessayez.')}
   function next(){if(window.BABYLON)return run();if(i>=urls.length)return fail();
     const s=document.createElement('script');s.src=urls[i++];s.onload=()=>window.BABYLON?run():next();s.onerror=next;document.head.append(s)}
   next();

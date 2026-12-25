@@ -1226,6 +1226,16 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** Suite complète : 54/54 ; tests ciblés 45 sur 46, le 46e (grandes-photos) réussi deux fois de suite après correction du test.
 - **Annulation :** `git revert` de ce commit.
 
+### 24/12/2026 — Galerie publiée : une panne de chargement est expliquée à l'écran
+- **Constat :** si `expo.json` manque ou est abîmé, le message existait mais il était caché
+  derrière l'écran de chargement, puis la salle de démonstration s'affichait. Même message pour
+  toutes les causes. Moteur 3D bloqué : explication cachée elle aussi.
+- **Origine :** l'écran de chargement se fermait sans attendre l'exposition et passait devant les messages.
+- **Corrigé :** l'écran attend l'exposition ; en cas de panne il reste, dit ce qui se passe et
+  propose « Réessayer » (`__ldrAttente`, `__ldrPanne` dans `src/overlay.html`, `publier.js`, `fin.html`).
+- **Vérifié :** `tests/visiteur-pannes.js` (nouveau, 7 contrôles). Suite complète : 54/54 ; tests ciblés 45 sur 46, le 46e (grandes-photos) réussi deux fois de suite après correction du test.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
