@@ -844,7 +844,9 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
   winUI.fill=fill;fill()}
 setTimeout(()=>{try{winUI()}catch(e){signale('salle',e)}},0);
 /* v100 : un tableau qui chevauche une fenêtre ou un autre tableau est déplacé automatiquement vers la place libre la plus proche */
-function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;/* son repère le suit */if(S.crosses)dxBind(k);const lim=bordMur(k.wall,hx(k).w),fa=lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);if(S.crosses){if(k.wall>=0)dxDrop();else DX.w=DX.c=null}mv++});if(mv)buildWorks()}
+function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;/* son repère le suit */if(S.crosses)dxBind(k);const lim=bordMur(k.wall,hx(k).w),fa=lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);if(S.crosses){if(k.wall>=0)dxDrop();else DX.w=DX.c=null}mv++});if(!mv)return;
+  /* plan ouvert : le tableau décalé y garde un emplacement numéroté (le repère n'était refait qu'à la modification suivante) */
+  const plan=!$('plx').hidden;if(plan)slotAdopt();buildWorks();if(plan){pxFill();pxDraw()}}
 function buildRoom(){salle();etapes('salle')}
 /* v122 : fabrique un morceau de mur ou de plinthe : prisme coupé en onglet exact avec les murs voisins, texture à l'échelle sur toutes les faces */
 function prismeMur({L0,L1,R,cum,e,kh,ne,pe}){return (mat,q0,q1,y0,y1,Z0=0,Z1=.2,met=false)=>{const kOf=nb=>{const den=e.d[0]*nb.n[0]+e.d[1]*nb.n[1];if(Math.abs(den)<.05)return 0;return Math.max(-8,Math.min(8,((e.n[0]*nb.n[0]+e.n[1]*nb.n[1])-1)/den))},kA=kOf(pe),kB=kOf(ne),T=Z1,

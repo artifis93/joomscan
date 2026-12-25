@@ -1396,6 +1396,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/superposer-passe-partout.js` (nouveau, 5 contrôles), `tests/piles.js`. Batterie complète réussie sur la version finale du jour (54 + 60 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Plan 2D : un tableau décalé par une fenêtre garde son emplacement
+- **Défaut :** poser une fenêtre dans le plan décale le tableau qu'elle gêne, mais ce tableau n'avait plus
+  d'emplacement numéroté ; « Annuler » puis « Rétablir » ne redonnait pas le même état.
+- **Origine :** les emplacements n'étaient refaits qu'à la modification suivante.
+- **Modifié :** `winRelocate()` (`src/salle/fenetres.js`) : emplacements et plan mis à jour aussitôt.
+- **Vérifié :** `tests/fenetre-et-reperes.js` (nouveau, 6 contrôles ; 3 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 60 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

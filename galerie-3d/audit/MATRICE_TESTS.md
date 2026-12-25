@@ -100,7 +100,8 @@ Commande : `node X.js ../index.html`.
 | depot-et-reprise.js | 9 | Images glissées depuis l'ordinateur ; question de reprise posée devant l'éditeur |
 | ouvrir-sans-perdre.js | 8 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
 | superposer-passe-partout.js | 5 | Onglet « Superposer » sur un tableau à passe-partout |
-| **Total (58 fichiers)** | **810** | |
+| fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
+| **Total (59 fichiers)** | **816** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
