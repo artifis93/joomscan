@@ -1518,6 +1518,14 @@ Elles sont décrites dans TESTS.md.
   (point rouge « non enregistré », catalogue du mobilier), qu'aucune règle du plan ne croise. Douze écrans comparés : identiques au pixel près. Suite (54) et 64 tests ciblés réussis sur la version finale.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Une seule fiche ouverte à la fois
+- **Défaut :** en vue 3D, choisir un tableau après un cube (ou l'inverse, et de même avec un meuble ou un texte) laissait les deux fiches ouvertes
+  l'une sur l'autre : celle du cube cachait en partie celle du tableau.
+- **Cause :** choisir un objet n'effaçait que certaines des autres sélections, différentes selon son type.
+- **Correction :** `unSeulChoisi` (`src/mobilier/deplacer.js`), appelée par les quatre façons de choisir un objet.
+- **Vérifié :** `tests/une-fiche.js` (nouveau, vraie souris, 9 contrôles ; 7 échouent sur l'ancienne version). Suite (54) et 64 tests ciblés réussis sur la version finale.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

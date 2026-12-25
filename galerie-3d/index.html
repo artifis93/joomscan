@@ -2078,7 +2078,11 @@ function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .t
 /* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
 {const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll(true);syncPanel()}catch(e){signale('salle',e)}})}}
 }
-function selChair(c){selC=c;selB=null;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
+/* un seul objet choisi à la fois (œuvre, texte, cube ou meuble) : sinon deux fiches s'ouvraient l'une sur l'autre, et celle du cube cachait celle du tableau.
+   garde : 'sel', 'selT', 'selB' ou 'selC', la sélection à ne pas toucher */
+function unSeulChoisi(garde){if(garde!=='sel'&&sel!=null){sel=null;buildWorks()}if(garde!=='selT'&&selT){selT=null;buildTexts()}if(garde!=='selB'&&selB){selB=null;buildBlocks()}
+  if(garde!=='selC'&&selC){selC=null;chairs.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))}}
+function selChair(c){unSeulChoisi('selC');selC=c;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
 /* Point du sol (y = 0) sous le pointeur : intersection du rayon de la caméra avec le plan du sol */
 function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY,BABYLON.Matrix.Identity(),cam);if(r.direction.y>=-1e-4)return null;const t=-r.origin.y/r.direction.y;if(t>40)return null;return {x:r.origin.x+r.direction.x*t,z:r.origin.z+r.direction.z*t}}
 /* Déplacer l'objet saisi : les meubles à fiche (RZK) glissent par pas de 5 cm sans sortir de la salle ; chaises, tables simples et cubes suivent la règle d'origine */
@@ -2110,7 +2114,7 @@ function cubes(){bN.forEach(m=>m.dispose(false,m._propre));bN=[];bS.forEach(m=>m
     g.material=shMat(softCv(Math.round(W*48),Math.round(D2*48),24,28));b._s=g;bS.push(g);
     if(b===selB){m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01}});sunList()}
 function fillBlock(){const b=selB;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c;$('eb_t').value=b.t||'';$('eb_s').value=b.s||1;$('eb_sl').hidden=!b.t||b.t==='none'}
-function selBlock(b){selB=b;selC=null;chairs.forEach(x=>x._n.getChildMeshes().forEach(m=>m.renderOutline=false));buildBlocks();syncPanel();fillBlock()}
+function selBlock(b){unSeulChoisi('selB');selB=b;buildBlocks();syncPanel();fillBlock()}
 [['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=selB;if(!b)return;
   b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
 $('eb_t').onchange=e=>{const b=selB;if(!b)return;b.t=e.target.value||undefined;buildBlocks();fillBlock();if(b.t==='img'&&!b.im)$('eb_if').click()};
@@ -2296,7 +2300,7 @@ function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
     if(t===selT){pl.renderOutline=true;pl.outlineColor=new BABYLON.Color3(.16,.24,.61);pl.outlineWidth=.01}
     if(t===selT&&mode==='edit'){const hh=c.height/PX/100/2,hw=t.w/200;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const hd=BABYLON.MeshBuilder.CreatePlane('th',{size:.08},scene),hm=new BABYLON.StandardMaterial('thm',scene);hm.disableLighting=true;hm.emissiveColor=new BABYLON.Color3(.16,.24,.61);hm.backFaceCulling=false;hd.material=hm;hd.parent=root;hd.position.set(sx*hw,sy*hh,-.008);hd.metadata={thandle:t}})}})}
 function fillText(){const t=selT;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=t.size;$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=t.w;$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
-function selText(t){selT=t;sel=null;buildWorks();buildTexts();syncPanel();fillText()}
+function selText(t){sel=null;unSeulChoisi('selT');selT=t;buildWorks();buildTexts();syncPanel();fillText()}
 /* Mur visé par le centre de l'écran (sinon le plus long) : sert à placer textes, affiches et chaises */
 function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metadata&&m.metadata.wall!==undefined);
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
@@ -2337,7 +2341,7 @@ function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metada
 function syncPanel(){panneau();etapes('panneau')}
 function panneau(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
   $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_f').value=k.f;$('e_m').value=k.m;$('e_g').value=k.genre||'';$('e_tr').value=k.tr||0;$('e_sc').value=k.sc||1;$('e_np').checked=!!k.np;$('e_ch').value=k.fc||S.fc;$('e_mh').value=k.mc||'#f5f0e1';$('e_y').value=Math.round(k.y*100);$('e_c').value=k.fc||S.fc;$('e_mc').value=k.mc||'#f5f0e1';$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
-function select(k){if(selT){selT=null;buildTexts()}if(sel!==k.id){sel=k.id;buildWorks()}syncPanel()}
+function select(k){unSeulChoisi('sel');if(sel!==k.id){sel=k.id;buildWorks()}syncPanel()}
 function oterOeuvre(k){works=works.filter(x=>x!==k);if(sel===k.id)sel=null;buildWorks();syncPanel()}
 function del(){const k=cur();if(k)oterOeuvre(k)}
 [['e_t','title'],['e_w','w'],['e_h','h'],['e_f','f'],['e_m','m'],['e_y','y'],['e_c','fc'],['e_mc','mc'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;

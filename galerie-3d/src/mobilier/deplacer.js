@@ -1,4 +1,8 @@
-function selChair(c){selC=c;selB=null;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
+/* un seul objet choisi à la fois (œuvre, texte, cube ou meuble) : sinon deux fiches s'ouvraient l'une sur l'autre, et celle du cube cachait celle du tableau.
+   garde : 'sel', 'selT', 'selB' ou 'selC', la sélection à ne pas toucher */
+function unSeulChoisi(garde){if(garde!=='sel'&&sel!=null){sel=null;buildWorks()}if(garde!=='selT'&&selT){selT=null;buildTexts()}if(garde!=='selB'&&selB){selB=null;buildBlocks()}
+  if(garde!=='selC'&&selC){selC=null;chairs.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))}}
+function selChair(c){unSeulChoisi('selC');selC=c;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
 /* Point du sol (y = 0) sous le pointeur : intersection du rayon de la caméra avec le plan du sol */
 function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY,BABYLON.Matrix.Identity(),cam);if(r.direction.y>=-1e-4)return null;const t=-r.origin.y/r.direction.y;if(t>40)return null;return {x:r.origin.x+r.direction.x*t,z:r.origin.z+r.direction.z*t}}
 /* Déplacer l'objet saisi : les meubles à fiche (RZK) glissent par pas de 5 cm sans sortir de la salle ; chaises, tables simples et cubes suivent la règle d'origine */
@@ -30,7 +34,7 @@ function cubes(){bN.forEach(m=>m.dispose(false,m._propre));bN=[];bS.forEach(m=>m
     g.material=shMat(softCv(Math.round(W*48),Math.round(D2*48),24,28));b._s=g;bS.push(g);
     if(b===selB){m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01}});sunList()}
 function fillBlock(){const b=selB;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c;$('eb_t').value=b.t||'';$('eb_s').value=b.s||1;$('eb_sl').hidden=!b.t||b.t==='none'}
-function selBlock(b){selB=b;selC=null;chairs.forEach(x=>x._n.getChildMeshes().forEach(m=>m.renderOutline=false));buildBlocks();syncPanel();fillBlock()}
+function selBlock(b){unSeulChoisi('selB');selB=b;buildBlocks();syncPanel();fillBlock()}
 [['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=selB;if(!b)return;
   b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
 $('eb_t').onchange=e=>{const b=selB;if(!b)return;b.t=e.target.value||undefined;buildBlocks();fillBlock();if(b.t==='img'&&!b.im)$('eb_if').click()};

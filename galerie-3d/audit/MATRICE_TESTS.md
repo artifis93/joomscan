@@ -105,7 +105,8 @@ Commande : `node X.js ../index.html`.
 | signal-etat.js | 10 | Panneaux prévenus aussitôt d'un changement, sans minuterie |
 | format-seul.js | 9 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
 | autre-projet.js | 7 | Passer d'un projet à un autre : historique du plan remis à zéro, Ctrl+O et Ctrl+S pendant qu'une fenêtre est ouverte |
-| **Total (63 fichiers)** | **853** | |
+| une-fiche.js | 9 | Vue 3D, vraie souris : un seul objet choisi à la fois, une seule fiche ouverte |
+| **Total (64 fichiers)** | **862** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

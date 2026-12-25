@@ -21,7 +21,7 @@ function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
     if(t===selT){pl.renderOutline=true;pl.outlineColor=new BABYLON.Color3(.16,.24,.61);pl.outlineWidth=.01}
     if(t===selT&&mode==='edit'){const hh=c.height/PX/100/2,hw=t.w/200;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const hd=BABYLON.MeshBuilder.CreatePlane('th',{size:.08},scene),hm=new BABYLON.StandardMaterial('thm',scene);hm.disableLighting=true;hm.emissiveColor=new BABYLON.Color3(.16,.24,.61);hm.backFaceCulling=false;hd.material=hm;hd.parent=root;hd.position.set(sx*hw,sy*hh,-.008);hd.metadata={thandle:t}})}})}
 function fillText(){const t=selT;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=t.size;$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=t.w;$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
-function selText(t){selT=t;sel=null;buildWorks();buildTexts();syncPanel();fillText()}
+function selText(t){sel=null;unSeulChoisi('selT');selT=t;buildWorks();buildTexts();syncPanel();fillText()}
 /* Mur visé par le centre de l'écran (sinon le plus long) : sert à placer textes, affiches et chaises */
 function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metadata&&m.metadata.wall!==undefined);
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
