@@ -53,4 +53,6 @@
   addEventListener('keyup',e=>{if(plx.hidden||inField(e))return;const k=e.key;if(k==='Delete'||k==='Backspace')act='Supprimer';else if(/^Arrow/.test(k))act='Déplacer (clavier)';else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='d')act='Dupliquer';else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(k))return;later(null,80)},true);
   /* à l'ouverture du plan : historique repart de l'état courant (s'il a changé ailleurs) */
   new MutationObserver(()=>{if(!plx.hidden){setTimeout(()=>{const n=stOf(),c=H.L[H.cur];if(!c)reset();else if(c.s!==n){H.L.length=H.cur+1;H.L.push({s:n,l:'Modifié hors du plan',t:hm(),im:thumb()});H.cur=H.L.length-1;draw()}},350)}}).observe(plx,{attributes:true,attributeFilter:['hidden']});
+  /* autre projet ouvert : historique et instantanés sont ceux de l'exposition précédente (« Annuler » remettait ses murs et ses cubes dans la nouvelle) */
+  OUVRIR.apres.push(()=>{clearTimeout(tmr);tmr=0;pend=act=null;H.L=[];H.cur=-1;H.snaps=[];IMG.length=0;IMK.clear();draw();setTimeout(()=>{if(!plx.hidden&&H.cur<0)reset()},400)});
   if(!plx.hidden)setTimeout(reset,300);draw()}}

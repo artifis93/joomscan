@@ -1486,6 +1486,14 @@ Elles sont décrites dans TESTS.md.
   (nouveau, 9 contrôles, sans navigateur, moins d'une seconde). Suite (54) et 62 tests ciblés réussis sur la version finale.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — « Annuler » dans le plan ne ramène plus le projet précédent
+- **Défaut :** après l'ouverture d'un autre projet, l'historique du plan 2D gardait les états et les instantanés du premier.
+  Un seul « Annuler » remplaçait les murs, les fenêtres et les cubes du projet ouvert par ceux du précédent.
+- **Cause :** l'historique se contentait d'ajouter une étape « Modifié hors du plan », sans savoir que le projet avait changé.
+- **Correction :** `src/plan2d/historique.js` repart à zéro à chaque ouverture de projet, instantanés et images gardées compris. Rien ne change au sein d'un même projet.
+- **Vérifié :** `tests/autre-projet.js` (ajouté avec le commit suivant). Suite (54) et 28 tests ciblés (plan, menus, enregistrement) réussis sur la version finale ; les 62 précédents réussis juste avant cette correction.
+- **Annulation :** `git revert` de ce commit, après le suivant.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
