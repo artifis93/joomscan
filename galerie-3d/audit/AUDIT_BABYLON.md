@@ -92,7 +92,7 @@ Contraintes respectées :
   | suppression et recréation de volumes | ×5 |
 
   Ces cinq cycles sont stables quand les gorges lumineuses sont éteintes.
-  Le test `tests/memoire-3d.js` le vérifie (9 opérations).
+  Le test `tests/performances/memoire-3d.js` le vérifie (9 opérations).
 
 ### 2.2 Fuites et accumulations constatées
 
@@ -165,7 +165,7 @@ moyenne.*
 
 ## 3. Rendu et performances
 
-Mesures sur l'exposition de démonstration (`tests/expo_desktop.json`).
+Mesures sur l'exposition de démonstration (`tests/exemple.json`).
 
 | Mesure | Démarrage à vide | Exposition de démo |
 |---|---|---|

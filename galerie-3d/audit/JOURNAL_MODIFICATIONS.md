@@ -1526,6 +1526,15 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/une-fiche.js` (nouveau, vraie souris, 9 contrôles ; 7 échouent sur l'ancienne version). Suite (54) et 64 tests ciblés réussis sur la version finale.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Tests rangés par type
+- **Avant :** les 64 tests ciblés étaient tous à la racine de `tests/`, mêlés aux lanceurs et aux images d'essai.
+- **Maintenant :** cinq dossiers : `calculs` (2, sans navigateur), `ecran` (27), `plan2d` (10), `enregistrement` (17), `performances` (8).
+  Les noms et les contrôles ne changent pas. `tests/cibles.sh` donne la liste aux deux lanceurs ; `CIBLES="plan2d"` lance un dossier, `CIBLES="piles"` un seul test.
+- **Tests plus indépendants :** `memoire-3d`, `miroir-sol` et `video` ouvraient une exposition fabriquée par la suite principale et absente du dépôt.
+  Ils ouvrent maintenant `tests/exemple.json`, une copie fixe.
+- **Vérifié :** `index.html` identique à l'octet près. Suite (54) et 64 tests ciblés réussis par les nouveaux lanceurs, sur une copie neuve du dépôt.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

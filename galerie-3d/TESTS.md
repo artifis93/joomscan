@@ -234,8 +234,14 @@ Un test lancé à la main reste possible :
 puis chaque test ciblé (dans Chromium), un à la fois, et écrit un seul bilan
 dans `tests/resultats/bilan-tout.txt`. Comptez environ 1 h 30 à 2 h en
 rendu 3D logiciel, moins sur le Mac. `SANS_SUITE=1 bash lancer-tout.sh`
-lance seulement les tests ciblés. Un test ciblé ajouté au dossier est pris
-en compte tout seul.
+lance seulement les tests ciblés. Un test ciblé ajouté dans un dossier est
+pris en compte tout seul.
+
+**Rangement.** Les tests ciblés sont dans cinq dossiers : `calculs` (sans
+navigateur, quelques secondes), `ecran`, `plan2d`, `enregistrement` et
+`performances`. Pour n'en lancer qu'une partie, par dossier ou par nom :
+`CIBLES="plan2d fiche-meubles" SANS_SUITE=1 bash lancer-tout.sh`.
+`exemple.json` est l'exposition d'essai (six tableaux) ouverte par trois d'entre eux.
 
 **Noms internes (façade de test).** Les tests utilisent environ 60 noms
 internes de l'application (`S`, `PX`, `pxDraw`, `loadProject`…). La liste
@@ -256,7 +262,7 @@ Chromium, ouvre la galerie et attend la fin de l'ouverture. Un nouveau test
 commence par :
 
 ```js
-const {ok,ouvrir}=require('./outils');
+const {ok,ouvrir}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]);
   // … contrôles avec ok('nom', condition, détail) …
   ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();
@@ -264,7 +270,7 @@ const {ok,ouvrir}=require('./outils');
 
 ## v180 — mobilier dans le plan 2D, cadenas du plan d'origine
 
-Test ciblé `tests/mobilier-2d.js` (Chromium, Linux) : 11/11 OK.
+Test ciblé `tests/plan2d/mobilier-2d.js` (Chromium, Linux) : 11/11 OK.
 
 - noms numérotés par type (« Fauteuil 1 », « Chaise 2 »…) et info-bulle au survol ;
 - flèche noire : glisser un meuble le déplace dans le plan et dans la 3D ;
@@ -277,7 +283,7 @@ Test ciblé `tests/mobilier-2d.js` (Chromium, Linux) : 11/11 OK.
 
 ## v181 — sélection au rectangle, barre du haut, cadenas, cotes des fenêtres
 
-Test ciblé `tests/selection-2d.js` (Chromium, Linux) : 14/14 OK.
+Test ciblé `tests/plan2d/selection-2d.js` (Chromium, Linux) : 14/14 OK.
 
 - calque « Mobilier » (œil + cadenas) dans la liste des calques ;
 - rectangle de la flèche noire : choisit les meubles et les emplacements de tableaux
@@ -291,7 +297,7 @@ Test ciblé `tests/selection-2d.js` (Chromium, Linux) : 14/14 OK.
 
 ## v182 — couleurs (nuancier TSL, couleur courante) et barre du haut modifiable
 
-Test ciblé `tests/couleurs-barre.js` (Chromium, Linux) : 15/15 OK.
+Test ciblé `tests/plan2d/couleurs-barre.js` (Chromium, Linux) : 15/15 OK.
 
 - Aspect : nuancier + Hex seulement ; double-clic sur une couleur = sélecteur TSL
   (carré saturation × luminosité, barre de teinte, champs T / S / L / Hex) ;
@@ -304,7 +310,7 @@ Test ciblé `tests/couleurs-barre.js` (Chromium, Linux) : 15/15 OK.
 
 ## v183 — orientation libre, flèche de rotation au coin, arrondis de coins
 
-Test ciblé `tests/rotation-arrondis.js` (Chromium, Linux) : 17/17 OK.
+Test ciblé `tests/plan2d/rotation-arrondis.js` (Chromium, Linux) : 17/17 OK.
 
 - barre du haut : orientation d'une forme tapée au clavier (ex. 37,5) ou choisie
   dans la liste de préréglages (0, 15, 30, 45, 60, 90, 120, 135, 150, 180, 210,
@@ -323,7 +329,7 @@ mobilier-2d 11/11.
 
 La flèche courbe s'oriente selon le coin survolé (et suit la souris pendant la
 rotation), le creux tourné vers l'objet comme dans Illustrator.
-`tests/rotation-arrondis.js` : 18/18 OK (nouveau contrôle : flèche à 0°, 90°,
+`tests/plan2d/rotation-arrondis.js` : 18/18 OK (nouveau contrôle : flèche à 0°, 90°,
 180°, 270° pour les coins haut-gauche, haut-droit, bas-droit, bas-gauche).
 Suite complète bureau : 24/24.
 
@@ -338,14 +344,14 @@ Un clic sur l'onglet actif (ou ▾) replie le bloc ; les onglets choisis sont
 gardés ; l'onglet utile s'ouvre selon l'outil (Fenêtre, Renfoncement,
 Ouverture, Emplacements). Annuler / Rétablir de l'Historique : icônes dessinées.
 
-`tests/onglets-plan.js` : 18/18 OK. Non-régression : suite complète 24/24
+`tests/plan2d/onglets-plan.js` : 18/18 OK. Non-régression : suite complète 24/24
 (E09 ouvre maintenant l'onglet Historique avant de cliquer « Annuler »),
 rotation-arrondis 18/18, couleurs-barre 15/15 (ouvre l'onglet Aspect),
 sélection 2D 13/13, mobilier-2d 11/11.
 
 ## v186 — mobilier en couleurs, cible du petit plan, outils regroupés
 
-`tests/mobilier-outils.js` (Chromium, Linux) : 21/21 OK.
+`tests/ecran/mobilier-outils.js` (Chromium, Linux) : 21/21 OK.
 
 - mobilier dessiné par famille et en couleur : chaises et fauteuils marron
   (dossier plus foncé, accoudoirs), tables et banque d'accueil blanches, canapés
@@ -372,7 +378,7 @@ remontait plus caméra arrêtée ; un filtre de netteté accentuait les bords.
 Maintenant : MSAA ×4 + FXAA, filtre de netteté coupé ; pleine résolution dès que
 la caméra s'arrête, baisse de résolution seulement en mouvement.
 
-`tests/lissage-3d.js` : 6/6 OK. Comparaison v186 / v187 sur une chaise et un
+`tests/performances/lissage-3d.js` : 6/6 OK. Comparaison v186 / v187 sur une chaise et un
 banc : bords nets en v187. Non-régression : suite complète 24/24,
 mobilier-outils 21/21.
 
@@ -396,7 +402,7 @@ fauteuils » (marron), les deux tables dans « Tables » (blanc). Le bouton cibl
 de la vue 3D revient à 40 px avec une icône de 24 px ; le curseur cible du petit
 plan reste à 18 px.
 
-`tests/nouveaux-meubles.js` : 10/10 OK. Il vérifie le bouton à 40 px, les
+`tests/ecran/nouveaux-meubles.js` : 10/10 OK. Il vérifie le bouton à 40 px, les
 tuiles, les dimensions mesurées en 3D (chaise 55,8 × 53,4 × 79,5 cm), le
 contact avec le sol, les variantes, la longueur, les familles du plan et
 l'absence d'erreur JS.
@@ -436,7 +442,7 @@ Non-régression :
   clavier et le supprimer avec Suppr.
 - **Fauteuil lounge.** Les coussins ont des arêtes arrondies (3,5 cm).
 
-`tests/fiche-meubles.js` (avec l'image `tests/damier.png`) : 16/16 OK.
+`tests/ecran/fiche-meubles.js` (avec l'image `tests/damier.png`) : 16/16 OK.
 
 Non-régression :
 - suite complète : 24/24 ;
@@ -499,7 +505,7 @@ Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
     une étape trop loin. L'action en attente garde aussi son libellé.
 - Code mort retiré : ancien « Choisir un espace », `IC0`, appels à `dirty()`.
 
-Nouveau test ciblé `tests/cube-enregistrement.js`, 12 contrôles :
+Nouveau test ciblé `tests/enregistrement/cube-enregistrement.js`, 12 contrôles :
 
 - ajout d'un cube ;
 - enregistrement (.json téléchargé) et réouverture ;
@@ -570,13 +576,13 @@ testée, faute de fichier enregistré.
 - Après ces 3 corrections : suite complète 54/54 ; enregistrer-fichier
   5/5, menu-plan 28/28, fichier-incomplet 8/8, fichier-piege 3/3.
 
-Nouveau test ciblé `tests/fichier-piege.js`. Il échoue sur la version
+Nouveau test ciblé `tests/enregistrement/fichier-piege.js`. Il échoue sur la version
 précédente (code exécuté, texte perdu) et réussit sur celle-ci.
 
-Nouveau test ciblé `tests/fichier-incomplet.js` (8 cas). Il échoue sur
+Nouveau test ciblé `tests/enregistrement/fichier-incomplet.js` (8 cas). Il échoue sur
 la version précédente (2 cas plantent) et réussit sur celle-ci.
 
-Nouveau test ciblé `tests/enregistrer-fichier.js` (5 contrôles). Il
+Nouveau test ciblé `tests/enregistrement/enregistrer-fichier.js` (5 contrôles). Il
 échoue sur la version précédente (3 contrôles) et réussit sur celle-ci.
 `menu-plan.js` vérifie aussi le refus des trous qui se chevauchent
 (28 contrôles).
@@ -641,7 +647,7 @@ qu'on dessine, et suit chaque modification.
     est refusé avec un message, car le plan ne sait pas représenter un
     anneau.
 
-Nouveau test ciblé `tests/menu-plan.js`, 27 contrôles :
+Nouveau test ciblé `tests/plan2d/menu-plan.js`, 27 contrôles :
 
 - menus, survol, clavier, cases cochées ;
 - création d'une forme, réglage qui la modifie, annulation ;
@@ -657,8 +663,8 @@ fait pas apparaître le clavier virtuel.
 ## lancer-tests.sh — tests ciblés inclus
 
 Après le test complet (ordinateur, téléphone, tablette, visiteur),
-`lancer-tests.sh` lance aussi tous les tests ciblés du dossier (`*.js`, sauf
-`suite.js` et `outils.js`), dans Chromium, l'un après l'autre.
+`lancer-tests.sh` lance aussi tous les tests ciblés (liste dans
+`cibles.sh`), dans Chromium, l'un après l'autre.
 - Chaque ligne de résultat commence par `[cible:nom]`, et la sortie brute de
   chaque test va dans `resultats/cible-<nom>.txt`.
 - Le bilan final compte les contrôles OK, les échecs et les contrôles
@@ -667,7 +673,7 @@ Après le test complet (ordinateur, téléphone, tablette, visiteur),
 
 Options :
 - `SANS_CIBLES=1` : les sauter ;
-- `CIBLES="fiche-meubles lissage-3d"` : n'en lancer que certains.
+- `CIBLES="plan2d fiche-meubles"` : n'en lancer que certains (un dossier ou un nom).
 
 `lancer-tout.sh` appelle `lancer-tests.sh` avec `SANS_CIBLES=1`, puisqu'il lance
 lui-même les tests ciblés : rien n'est lancé deux fois.

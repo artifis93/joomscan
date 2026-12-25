@@ -47,7 +47,7 @@ Audit fait le 21/12/2026.
 | 0.1 | Étiquette Git de la version de référence | Retour arrière garanti |
 | 0.2 | `tests/outils.js` : démarrage commun ; les 14 tests ciblés l'utilisent, sans changer ce qu'ils vérifient | Moins de code copié dans les tests |
 | 0.3 | `tests/lancer-tout.sh` : suite principale puis tous les tests ciblés, avec un bilan unique | Ne plus oublier un test |
-| 0.4 | `tests/memoire-3d.js` : compteurs de maillages, matériaux, textures et écouteurs après des reconstructions répétées (mesure faite pendant l'audit : stables) | Garantir qu'aucune étape n'introduit de fuite |
+| 0.4 | `tests/performances/memoire-3d.js` : compteurs de maillages, matériaux, textures et écouteurs après des reconstructions répétées (mesure faite pendant l'audit : stables) | Garantir qu'aucune étape n'introduit de fuite |
 | 0.5 | Tests des zones non couvertes, par risque : formes 3D importées, reprise de la sauvegarde automatique, vidéos, calque image, Pathfinder | Filet pour les étapes suivantes |
 | 0.6 | Façade `window.G3D_TEST` ; les tests passent par elle au lieu des globales internes | Les renommages ne cassent plus les tests |
 | 0.7 | Attentes fixes (`waitForTimeout`) remplacées par des attentes sur condition dans les tests | Moins d'échecs aléatoires |

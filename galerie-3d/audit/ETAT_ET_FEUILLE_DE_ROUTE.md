@@ -15,8 +15,8 @@ sont dans les autres documents du dossier `audit/`.
 | Tests de performances | Fait pour ce qui ne dépend pas de la machine : `performances.js`, `memoire-3d.js` | § 3 |
 | Modules indépendants | Partiel : un dossier par thème, livrable en un seul fichier. Les modules partagent encore la même portée | § 5 |
 | Rendu : PBR, reflets, ombres, occlusion, couleurs | Fait, qualité inchangée par les derniers lots | AUDIT_BABYLON |
-| Qualité adaptée aux performances mesurées | Fait : la résolution baisse pendant les mouvements si l'image ralentit, et revient à l'arrêt | `tests/lissage-3d.js` |
-| Erreurs centralisées, journal | Fait : `signale()`, puis Fichier › Copier le diagnostic | `tests/diagnostic.js` |
+| Qualité adaptée aux performances mesurées | Fait : la résolution baisse pendant les mouvements si l'image ralentit, et revient à l'arrêt | `tests/performances/lissage-3d.js` |
+| Erreurs centralisées, journal | Fait : `signale()`, puis Fichier › Copier le diagnostic | `tests/enregistrement/diagnostic.js` |
 | Validation des données, versions des projets | Fait : fichier numéroté, migré, réparé ou refusé avec la raison | `src/projet/` |
 | Récupération après interruption | Fait : sauvegarde automatique, perte de la carte graphique annoncée et réparée | `reprise-auto`, `reflets-reseau` |
 | Libération des ressources | Fait : comptes stables après rechargements répétés | `memoire-3d`, `grandes-photos`, `video` |
@@ -63,7 +63,7 @@ mesurée** : le rendu se fait ici sur processeur.
 
 ## 5. Architecture : la suite conseillée
 
-1. ~~Remplacer les minuteries par un signal « état modifié », un panneau à la fois.~~ Fait (`APRES.etat`, `tests/signal-etat.js`).
+1. ~~Remplacer les minuteries par un signal « état modifié », un panneau à la fois.~~ Fait (`APRES.etat`, `tests/ecran/signal-etat.js`).
 2. Passer les échanges par `window.*` à des objets nommés par module.
 3. Seulement ensuite, envisager des modules ES6. Avant, le risque de régression dépasse le gain.
 

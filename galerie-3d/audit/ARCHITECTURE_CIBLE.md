@@ -141,6 +141,7 @@ s'agit pas de corriger une fuite. Priorité moyenne.
 ## 5. Tests dans l'architecture cible
 
 - `tests/outils.js` : démarrage commun des tests.
+- Tests ciblés rangés par type : `calculs`, `ecran`, `plan2d`, `enregistrement`, `performances` (liste : `tests/cibles.sh`).
 - Les tests de parcours utilisateur passent par l'interface : clics et
   clavier.
 - Les tests internes passent par une **façade de test unique**,

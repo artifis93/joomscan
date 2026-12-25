@@ -4,6 +4,7 @@
 # Ensuite, tous les tests ciblés du dossier (mobilier, plan 2D, toits, menus, fiche des meubles…), dans Chromium.
 # Résultats : dossier tests/resultats/ (rapport.txt + fichiers res_*.json).
 cd "$(dirname "$0")" || exit 1
+. ./cibles.sh
 OUT=resultats; mkdir -p "$OUT"; R="$OUT/rapport.txt"
 log(){ echo "$@" | tee -a "$R"; }
 : > "$R"
@@ -41,15 +42,13 @@ if [ -n "$Z" ]; then
   done
   kill $SRV 2>/dev/null
 fi
-# Tests ciblés (*.js du dossier, sauf suite.js et outils.js), dans Chromium, l'un après l'autre.
+# Tests ciblés (rangés par dossier, liste dans cibles.sh), dans Chromium, l'un après l'autre.
 # Chaque ligne du rapport commence par [cible:nom] ; sortie brute : resultats/cible-<nom>.txt.
 # SANS_CIBLES=1 : les sauter (lancer-tout.sh le fait, car il les lance lui-même avec son propre bilan).
-# CIBLES="fiche-meubles lissage-3d" : n'en lancer que certains.
+# CIBLES="plan2d fiche-meubles" : n'en lancer que certains (un dossier ou un nom).
 if [ -z "$SANS_CIBLES" ]; then
-  if [ -n "$CIBLES" ]; then LISTE=$(for T in $CIBLES; do echo "${T%.js}.js"; done); else LISTE=$(ls *.js); fi
-  for T in $LISTE; do
-    case "$T" in suite.js|outils.js) continue;; esac
-    N="${T%.js}"; F="$OUT/cible-$N.txt"
+  for T in $(cibles); do
+    N="$(basename "$T" .js)"; F="$OUT/cible-$N.txt"
     [ -f "$T" ] || { log "[cible:$N] ECHEC fichier $T introuvable"; continue; }
     log "--- Test ciblé · $N ---"
     node "$T" ../index.html > "$F" 2>&1; C=$?

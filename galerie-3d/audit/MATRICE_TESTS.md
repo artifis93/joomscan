@@ -36,76 +36,79 @@ Chromium.
 | E16 | Bilan des erreurs JavaScript de toute la session |
 | V01–V05 | Site publié : barre d'édition cachée, titre, œuvres de expo.json, pas d'éditeur ni de sauvegarde auto, fiche d'un tableau |
 
-### 1.2 Tests ciblés : `tests/*.js`, lancés un par un
+### 1.2 Tests ciblés : `tests/<dossier>/*.js`, lancés un par un
 
-Commande : `node X.js ../index.html`.
+Cinq dossiers : `calculs` (sans navigateur), `ecran` (vue 3D, menus, mobilier, toits), `plan2d`,
+`enregistrement` (ouvrir, enregistrer, publier) et `performances` (mémoire, fluidité, qualité d'image).
+
+Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2d" SANS_SUITE=1 bash lancer-tout.sh` pour un dossier entier.
 
 | Fichier | Contrôles | Domaine |
 |---|---|---|
-| couleurs-barre.js | 15 | Nuancier TSL, couleur courante, barre du haut (meuble, forme, fenêtre), verrous |
-| import-images.js | 13 | Fichiers illisibles : l'import continue, message avec le nom ; œuvres, mur, plinthe, affiche, toit |
-| miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
-| sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
-| grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |
-| emplacements-plan.js | 29 | Ouvrir le plan 2D ne déplace aucun tableau ni le départ de la visite ; espacement des emplacements avec cadre, marge et échelle ; rien ne bouge à la réouverture ; départ de visite sur un emplacement disparu refusé ; réorganiser sans superposer ni choisir un mur trop étroit ; espacement tapé sans effet avant « Appliquer » ; mur supprimé du plan ; largeur du plan gardée |
-| murs-suivis.js | 29 | Ouverture déplacée, salle rétrécie, murs abaissés : tableaux, textes, croix, couleurs et noms suivent leur mur ; champs d'un tableau limités au mur |
-| tableaux-ecartes.js | 27 | Tableau agrandi : il reste en place, les voisins s'écartent, message si la place manque, rien ne bouge à la réouverture |
-| champs-limites.js | 64 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |
-| piles.js | 44 | Tableaux superposés : menu, ordre, espace, alignement, refus si trop haut, glisser, fenêtre, mur abaissé, plan 2D, annuler, enregistrer et rouvrir, fichiers abîmés, visite, 400 actions au hasard |
-| glisser-3d.js | 4 | Un tableau, puis une pile, suivent la souris pendant le geste ; aucune fonction du navigateur écrasée |
-| murs-courbes.js | 10 | Salles rondes et pans courts : tableaux gardés, cadres hors du mur, pas de chevauchement, textes sur le mur |
-| menu-haut.js | 24 | Menu du haut : chaque commande, clavier, six tailles d'écran, exposition publiée |
-| commandes-visibles.js | 7 | Sept tailles d'écran : aucune commande cachée ni recouverte, fiches ouvertes comprises |
-| matieres-objets.js | 16 | Les 100 modèles du catalogue, cube et table : couleur, 7 matières et image importée sur chaque partie ; réouverture ; mémoire ; noms de plantes |
-| erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
-| cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
-| enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
-| fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |
-| fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
-| mobilier-abime.js | 4 | 318 fichiers aux valeurs illisibles : le projet s'ouvre, l'objet est là, les valeurs correctes sont gardées |
-| publication.js | 7 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
-| changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
-| reflets-salle.js | 6 | Sans le fichier de reflets en ligne : murs dans les reflets, bonne luminosité, aucune erreur graphique, secours gardé si l'échec est tardif |
-| lumiere-verrieres.js | 10 | Curseur « Lumière des verrières » : éteint = rendu inchangé, relief sans lampe en plus, gardé à l'enregistrement et au changement de toit |
-| visiteur-pannes.js | 7 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
-| visiteur-langues.js | 5 | Infobulles, noms lus à voix haute et fiche ouverte dans la langue choisie |
-| performances.js | 5 | Appels de dessin, triangles, textures et taille de page sous des limites ; durées affichées |
-| unitaires-geometrie.js | 13 | Calculs seuls, sans navigateur : triangles, formes combinées, murs courbes, accrochage, piles |
-| diagnostic.js | 7 | Journal des erreurs, diagnostic copié sans contenu personnel, visiteurs épargnés |
-| menu-bas.js | 8 | Menu du visiteur dans sept tailles de fenêtre : tout est atteignable |
-| format-projet.js | 10 | Fichier numéroté et migré, réglages jamais repris du projet précédent, œuvres sans identifiant, messages d'ouverture et d'enregistrement, page publiée propre |
-| reflets-reseau.js | 6 | Reflets en ligne absents, présents ou en retard ; carte graphique interrompue puis revenue |
-| etat-toit.js | 6 | Réglages du toit : bonne valeur, une seule reconstruction, rien ne passe d'un projet à l'autre |
-| fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
-| lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
-| menu-plan.js | 28 | Barre de menus, clavier, Formes (créer, percer), aperçu 3D, aide, Ctrl+S |
-| mobilier-2d.js | 11 | Survol, déplacement, rotation, historique, verrou de la pièce |
-| mobilier-outils.js | 21 | Couleurs par famille, onglet Mobilier, petit plan, familles d'outils |
-| nouveaux-meubles.js | 10 | Fauteuil lounge, chaise coque, tables : dimensions, posés au sol |
-| onglets-plan.js | 17 | Panneaux du plan en onglets, mémorisation, Annuler / Rétablir |
-| rotation-arrondis.js | 18 | Orientation, rotation au coin, arrondis de coins, verrous |
-| selection-2d.js | 13 | Sélection au rectangle, déplacement groupé, verrous, cotes des fenêtres |
-| calque-pathfinder.js | 18 | Plan 2D : calque image (opacité, échelle, enregistrement) et Pathfinder |
-| formes-3d.js | 21 | Formes 3D importées : lecture de chaque format, pose sur socle, réouverture |
-| linteaux.js | 15 | Avec un toit, 10 cm de mur gardés au-dessus de chaque ouverture |
-| memoire-3d.js | 15 | Mémoire 3D stable quand on répète une opération |
-| plinthes.js | 13 | Hauteur des plinthes : limites, enregistrement, réouverture |
-| raccord-toit.js | 33 | Raccord entre les murs et le toit |
-| rendu-repos.js | 8 | À l'arrêt, 4 images par seconde au plus ; tout geste ou changement réveille l'affichage |
-| reprise-auto.js | 11 | Sauvegarde automatique et reprise à la réouverture |
-| toits-plan.js | 19 | Toits proposés selon la forme du plan |
-| video.js | 13 | Vidéos accrochées au mur : ajout, lecture, suppression sans reste en mémoire |
-| chargements-croises.js | 8 | Pendant la lecture d'un fichier : image au bon endroit, avancement, annulation |
-| touches.js | 12 | Clavier : rien derrière une fenêtre, raccourcis du navigateur laissés, touches relâchées |
-| depot-et-reprise.js | 9 | Images glissées depuis l'ordinateur ; question de reprise posée devant l'éditeur |
-| ouvrir-sans-perdre.js | 10 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
-| superposer-passe-partout.js | 5 | Onglet « Superposer » sur un tableau à passe-partout |
-| fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
-| copies.js | 7 | Copier ou dupliquer : copie complète, originale intacte, objet toujours dans la salle |
-| signal-etat.js | 10 | Panneaux prévenus aussitôt d'un changement, sans minuterie |
-| format-seul.js | 9 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
-| autre-projet.js | 7 | Passer d'un projet à un autre : historique du plan remis à zéro, Ctrl+O et Ctrl+S pendant qu'une fenêtre est ouverte |
-| une-fiche.js | 9 | Vue 3D, vraie souris : un seul objet choisi à la fois, une seule fiche ouverte |
+| calculs/unitaires-geometrie.js | 13 | Calculs seuls, sans navigateur : triangles, formes combinées, murs courbes, accrochage, piles |
+| calculs/format-seul.js | 9 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
+| ecran/murs-suivis.js | 29 | Ouverture déplacée, salle rétrécie, murs abaissés : tableaux, textes, croix, couleurs et noms suivent leur mur ; champs d'un tableau limités au mur |
+| ecran/tableaux-ecartes.js | 27 | Tableau agrandi : il reste en place, les voisins s'écartent, message si la place manque, rien ne bouge à la réouverture |
+| ecran/champs-limites.js | 64 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |
+| ecran/piles.js | 44 | Tableaux superposés : menu, ordre, espace, alignement, refus si trop haut, glisser, fenêtre, mur abaissé, plan 2D, annuler, enregistrer et rouvrir, fichiers abîmés, visite, 400 actions au hasard |
+| ecran/glisser-3d.js | 4 | Un tableau, puis une pile, suivent la souris pendant le geste ; aucune fonction du navigateur écrasée |
+| ecran/murs-courbes.js | 10 | Salles rondes et pans courts : tableaux gardés, cadres hors du mur, pas de chevauchement, textes sur le mur |
+| ecran/menu-haut.js | 24 | Menu du haut : chaque commande, clavier, six tailles d'écran, exposition publiée |
+| ecran/commandes-visibles.js | 7 | Sept tailles d'écran : aucune commande cachée ni recouverte, fiches ouvertes comprises |
+| ecran/matieres-objets.js | 16 | Les 100 modèles du catalogue, cube et table : couleur, 7 matières et image importée sur chaque partie ; réouverture ; mémoire ; noms de plantes |
+| ecran/fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |
+| ecran/lumiere-verrieres.js | 10 | Curseur « Lumière des verrières » : éteint = rendu inchangé, relief sans lampe en plus, gardé à l'enregistrement et au changement de toit |
+| ecran/visiteur-langues.js | 5 | Infobulles, noms lus à voix haute et fiche ouverte dans la langue choisie |
+| ecran/menu-bas.js | 8 | Menu du visiteur dans sept tailles de fenêtre : tout est atteignable |
+| ecran/etat-toit.js | 6 | Réglages du toit : bonne valeur, une seule reconstruction, rien ne passe d'un projet à l'autre |
+| ecran/mobilier-outils.js | 21 | Couleurs par famille, onglet Mobilier, petit plan, familles d'outils |
+| ecran/nouveaux-meubles.js | 10 | Fauteuil lounge, chaise coque, tables : dimensions, posés au sol |
+| ecran/formes-3d.js | 21 | Formes 3D importées : lecture de chaque format, pose sur socle, réouverture |
+| ecran/linteaux.js | 15 | Avec un toit, 10 cm de mur gardés au-dessus de chaque ouverture |
+| ecran/plinthes.js | 13 | Hauteur des plinthes : limites, enregistrement, réouverture |
+| ecran/raccord-toit.js | 33 | Raccord entre les murs et le toit |
+| ecran/video.js | 13 | Vidéos accrochées au mur : ajout, lecture, suppression sans reste en mémoire |
+| ecran/touches.js | 12 | Clavier : rien derrière une fenêtre, raccourcis du navigateur laissés, touches relâchées |
+| ecran/depot-et-reprise.js | 9 | Images glissées depuis l'ordinateur ; question de reprise posée devant l'éditeur |
+| ecran/superposer-passe-partout.js | 5 | Onglet « Superposer » sur un tableau à passe-partout |
+| ecran/copies.js | 7 | Copier ou dupliquer : copie complète, originale intacte, objet toujours dans la salle |
+| ecran/signal-etat.js | 10 | Panneaux prévenus aussitôt d'un changement, sans minuterie |
+| ecran/une-fiche.js | 9 | Vue 3D, vraie souris : un seul objet choisi à la fois, une seule fiche ouverte |
+| plan2d/couleurs-barre.js | 15 | Nuancier TSL, couleur courante, barre du haut (meuble, forme, fenêtre), verrous |
+| plan2d/emplacements-plan.js | 29 | Ouvrir le plan 2D ne déplace aucun tableau ni le départ de la visite ; espacement des emplacements avec cadre, marge et échelle ; rien ne bouge à la réouverture ; départ de visite sur un emplacement disparu refusé ; réorganiser sans superposer ni choisir un mur trop étroit ; espacement tapé sans effet avant « Appliquer » ; mur supprimé du plan ; largeur du plan gardée |
+| plan2d/menu-plan.js | 28 | Barre de menus, clavier, Formes (créer, percer), aperçu 3D, aide, Ctrl+S |
+| plan2d/mobilier-2d.js | 11 | Survol, déplacement, rotation, historique, verrou de la pièce |
+| plan2d/onglets-plan.js | 17 | Panneaux du plan en onglets, mémorisation, Annuler / Rétablir |
+| plan2d/rotation-arrondis.js | 18 | Orientation, rotation au coin, arrondis de coins, verrous |
+| plan2d/selection-2d.js | 13 | Sélection au rectangle, déplacement groupé, verrous, cotes des fenêtres |
+| plan2d/calque-pathfinder.js | 18 | Plan 2D : calque image (opacité, échelle, enregistrement) et Pathfinder |
+| plan2d/toits-plan.js | 19 | Toits proposés selon la forme du plan |
+| plan2d/fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
+| enregistrement/import-images.js | 13 | Fichiers illisibles : l'import continue, message avec le nom ; œuvres, mur, plinthe, affiche, toit |
+| enregistrement/sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
+| enregistrement/erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
+| enregistrement/cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
+| enregistrement/enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
+| enregistrement/fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
+| enregistrement/mobilier-abime.js | 4 | 318 fichiers aux valeurs illisibles : le projet s'ouvre, l'objet est là, les valeurs correctes sont gardées |
+| enregistrement/publication.js | 7 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
+| enregistrement/changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
+| enregistrement/visiteur-pannes.js | 7 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
+| enregistrement/diagnostic.js | 7 | Journal des erreurs, diagnostic copié sans contenu personnel, visiteurs épargnés |
+| enregistrement/format-projet.js | 10 | Fichier numéroté et migré, réglages jamais repris du projet précédent, œuvres sans identifiant, messages d'ouverture et d'enregistrement, page publiée propre |
+| enregistrement/fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
+| enregistrement/reprise-auto.js | 11 | Sauvegarde automatique et reprise à la réouverture |
+| enregistrement/chargements-croises.js | 8 | Pendant la lecture d'un fichier : image au bon endroit, avancement, annulation |
+| enregistrement/ouvrir-sans-perdre.js | 10 | Ouvrir un projet : travail non enregistré protégé, bon nom proposé |
+| enregistrement/autre-projet.js | 7 | Passer d'un projet à un autre : historique du plan remis à zéro, Ctrl+O et Ctrl+S pendant qu'une fenêtre est ouverte |
+| performances/miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
+| performances/grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |
+| performances/reflets-salle.js | 6 | Sans le fichier de reflets en ligne : murs dans les reflets, bonne luminosité, aucune erreur graphique, secours gardé si l'échec est tardif |
+| performances/performances.js | 5 | Appels de dessin, triangles, textures et taille de page sous des limites ; durées affichées |
+| performances/reflets-reseau.js | 6 | Reflets en ligne absents, présents ou en retard ; carte graphique interrompue puis revenue |
+| performances/lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
+| performances/memoire-3d.js | 15 | Mémoire 3D stable quand on répète une opération |
+| performances/rendu-repos.js | 8 | À l'arrêt, 4 images par seconde au plus ; tout geste ou changement réveille l'affichage |
 | **Total (64 fichiers)** | **862** | |
 
 ## 2. État réel, vérifié aujourd'hui
@@ -186,15 +189,15 @@ filet.
    copiées dans chaque test, sans changer ce que les tests vérifient.
 2. `tests/lancer-cibles.sh` : lance les 14 tests ciblés à la suite et fait
    le bilan.
-3. `tests/memoire-3d.js` : compte les maillages, matériaux, textures et
+3. `tests/performances/memoire-3d.js` : compte les maillages, matériaux, textures et
    écouteurs avant et après 10 reconstructions (salle, toit, meubles,
    œuvres, ouverture de projet). Il échoue si les compteurs augmentent.
 4. `tests/formes-importees.js` : un petit OBJ, un STL et un 3DS en
    fichiers de test ; dimensions, posé sur le socle, enregistrement /
    réouverture.
-5. `tests/reprise-auto.js` : modifier, recharger la page, accepter la
+5. `tests/enregistrement/reprise-auto.js` : modifier, recharger la page, accepter la
    reprise ; puis le cas « Ignorer ».
-6. `tests/video.js` : œuvre vidéo ; suppression → la texture vidéo est
+6. `tests/ecran/video.js` : œuvre vidéo ; suppression → la texture vidéo est
    libérée.
 7. `tests/plan-avance.js` : calque image, Pathfinder (union,
    intersection), ordre manuel des œuvres.

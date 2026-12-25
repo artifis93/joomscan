@@ -1,16 +1,18 @@
 #!/bin/bash
 # Tous les tests de la Galerie 3D, l'un après l'autre, avec un seul bilan.
 #   1. le test complet (lancer-tests.sh, toujours sur ../index.html : ordinateur, téléphone, tablette, visiteur) ;
-#   2. chaque test ciblé (*.js du dossier, sauf suite.js et outils.js), dans Chromium.
+#   2. chaque test ciblé (rangés par dossier, liste dans cibles.sh), dans Chromium.
 # Usage :   cd galerie-3d/tests && bash lancer-tout.sh [fichier.html]
 # Options : SANS_INSTALL=1 et NAVS=… sont transmis à lancer-tests.sh ;
-#           SANS_SUITE=1 saute le test complet (tests ciblés seulement).
+#           SANS_SUITE=1 saute le test complet (tests ciblés seulement) ;
+#           CIBLES="plan2d fiche-meubles" ne lance que ces dossiers ou ces tests.
 # Les tests ne sont jamais lancés en parallèle : sous rendu 3D logiciel,
 # deux navigateurs en même temps rendent les délais instables.
 # Résultat : tests/resultats/bilan-tout.txt ; code de sortie 1 si un contrôle échoue.
 # Les lignes NON VÉRIFIÉ (contrôle impossible dans cet environnement, avec la
 # raison) sont comptées à part : ni réussies, ni en échec.
 cd "$(dirname "$0")" || exit 1
+. ./cibles.sh
 HTML="${1:-../index.html}"; OUT=resultats; mkdir -p "$OUT"; B="$OUT/bilan-tout.txt"; : > "$B"
 log(){ echo "$@" | tee -a "$B"; }
 log "=== Galerie 3D — tous les tests — $(date) — $HTML ==="
@@ -23,9 +25,8 @@ if [ -z "$SANS_SUITE" ]; then
   log "$(printf '%-24s %4s OK %3s échec' 'test complet' "$OK" "$KO")   (détail : $OUT/rapport.txt)"
 fi
 TOK=0; TKO=0; TKN=0
-for T in *.js; do
-  case "$T" in suite.js|outils.js) continue;; esac
-  N="${T%.js}"; F="$OUT/cible-$N.txt"
+for T in $(cibles); do
+  N="$(basename "$T" .js)"; F="$OUT/cible-$N.txt"
   node "$T" "$HTML" > "$F" 2>&1; C=$?
   OK=$(grep -c '^OK' "$F"); KO=$(grep -c '^ÉCHEC' "$F"); KN=$(grep -c '^NON VÉRIFIÉ' "$F")
   # un test qui s'arrête sur une exception n'écrit pas de ligne ÉCHEC : il compte quand même comme raté

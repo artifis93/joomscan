@@ -88,7 +88,7 @@ Conséquences observées :
   sauvegarde automatique (real8). Inverser deux blocs change le résultat.
 - **Coût.** `pxDraw` traverse 9 fonctions à chaque image du plan 2D.
 - **Débogage difficile.** Une pile d'erreur montre `loadProject` 5 fois
-  (vu dans `tests/fichier-incomplet.js`).
+  (vu dans `tests/enregistrement/fichier-incomplet.js`).
 - **Tests fragiles.** Les tests appellent `loadProject`, `pxDraw`, etc. par
   leur nom global.
 

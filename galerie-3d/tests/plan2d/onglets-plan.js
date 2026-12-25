@@ -1,0 +1,41 @@
+// Usage : node plan2d/onglets-plan.js ../index.html   (SHOT=1 pour les captures)
+// v185 : panneaux du plan 2D regroupés en onglets
+const {ok,ouvrir}=require('../outils');
+const SHOT=process.env.SHOT;
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{echelle:1,console:'avert'});
+await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);await p.evaluate(()=>document.querySelector('[data-tool="sel"]').click());
+const mk=(x,z,w,d)=>p.evaluate(([x,z,w,d])=>{const q=pxCreate('rect',x,z,w,d);pxApply();PX.ms=[q];PX.sel=q;pxFill();pxDraw();return S.rects.indexOf(q)},[x,z,w,d]);
+const Q=i=>p.evaluate(i=>{const q=S.rects[i];return {t:q.t,ang:q.ang,r:q.r,cr:q.cr,ck:q.ck,n:shapePoly(q).length,nr:pxRoundPoly(q).length,P:shapePoly(q).map(a=>a.map(v=>Math.round(v*100)/100))}},i);
+const sel=i=>p.evaluate(i=>{PX.ms=[S.rects[i]];PX.sel=S.rects[i];pxFill();pxDraw()},i);
+const fld=async(lbl,v)=>{await p.evaluate(lbl=>{const l=[...document.querySelectorAll('#pxinfo .tf')].find(x=>x.firstChild.textContent===lbl);const el=l.querySelector('input');el.focus();el.select()},lbl);await p.keyboard.type(String(v));await p.keyboard.press('Enter');await p.waitForTimeout(250)};
+// 1. orientation saisie
+const vis=sel=>p.evaluate(s=>{const e=document.querySelector(s);return !!(e&&e.offsetParent!==null&&e.getClientRects().length)},sel);
+const tabs=await p.evaluate(()=>[...document.querySelectorAll('#pxside .gx')].map(g=>g.id+':'+[...g.querySelectorAll('[data-gt]')].map(b=>b.textContent).join(',')));
+ok('3 groupes d\'onglets dans l\'ordre de priorité',JSON.stringify(tabs)===JSON.stringify(['gxA:Propriétés,Aspect,Mobilier,Aligner','gxC:Calques,Historique,Œuvres,Emplac.','gxB:Ouverture,Fenêtre,Renfoncement,Fond']),tabs);
+const ids=await p.evaluate(()=>['pxx','pxsw','pxhex','ptal','ptpf','ptsl','pxdoor','pxwin','pxnich','pxly','pxlist','pxord','pxhl','pxround'].filter(i=>!document.getElementById(i)||!document.getElementById(i).closest('.gxp')));
+ok('tous les réglages sont rangés dans un onglet',ids.length===0,ids);
+const hs=await p.evaluate(()=>[...document.querySelectorAll('#pxside .gxt')].map(b=>b.offsetHeight));ok('chaque barre d\'onglets tient sur une ligne',hs.every(h=>h<32),hs);
+const ic=await p.evaluate(()=>[$('pxhb').querySelector('svg')?1:0,$('pxhf').querySelector('svg')?1:0,/[↶↷]/.test($('pxhb').textContent+$('pxhf').textContent)?1:0]);ok('icônes Annuler / Rétablir dessinées (plus de caractère ↶ ↷)',ic.join()==='1,1,0',ic);
+await p.evaluate(()=>pxTab('prop'));let i1=await mk(-3,-2,3,2);await p.waitForTimeout(1500);
+await p.click('[data-gt="asp"]');await p.waitForTimeout(200);ok('onglet Aspect : nuancier visible, Propriétés cachées',await vis('#pxsw')&&!(await vis('#pxx')));
+await p.evaluate(()=>{const b=document.querySelector('#pxsw [data-c],#pxsw button,#pxsw span');b&&b.click()});await p.waitForTimeout(300);
+await p.click('[data-gt="his"]');await p.waitForTimeout(200);await p.click('[data-gt="cal"]');await p.waitForTimeout(200);await p.click('[data-gt="his"]');await p.waitForTimeout(1500);
+const hl=await p.evaluate(()=>_PXH.L.map(e=>e.l));ok('cliquer les onglets n\'ajoute rien à l\'historique',!hl.some(l=>/Historique|Calques|Aspect/.test(l)),hl);
+const n0=await p.evaluate(()=>S.rects.length);const c0=await p.evaluate(()=>_PXH.cur);await p.click('#pxhb');await p.waitForTimeout(800);
+const r1=await p.evaluate(()=>[_PXH.cur,_PXH.L.length]);ok('Annuler (icône de l\'onglet Historique) revient d\'un état sans en créer',r1[0]===c0-1,{avant:c0,apres:r1});
+await p.click('#pxhf');await p.waitForTimeout(800);ok('Rétablir revient à l\'état suivant',await p.evaluate(()=>_PXH.cur)===c0);
+const act=async k=>p.evaluate(k=>[...document.querySelectorAll('.gx')].map(g=>(g.querySelector('[data-gt].on')||{}).dataset?.gt).join(),k);
+await p.evaluate(()=>setTool('win'));await p.waitForTimeout(200);ok('outil Fenêtre → onglet Fenêtre',(await act()).includes('fen')&&await vis('#pxwin'));
+await p.evaluate(()=>setTool('nich'));await p.waitForTimeout(200);ok('outil Renfoncement → onglet Renfoncement',await vis('#pxnich'));
+await p.evaluate(()=>setTool('door'));await p.waitForTimeout(200);ok('outil Ouverture → onglet Ouverture',await vis('#pxdoor'));
+await p.evaluate(()=>setTool('slot'));await p.waitForTimeout(200);ok('outil Emplacements → onglet Emplac.',await vis('#ptsl'));
+await p.evaluate(()=>setTool('sel'));
+await p.evaluate(()=>document.querySelector('#plx [data-pt="pf"]').click());await p.waitForTimeout(200);ok('ancien bouton Pathfinder → onglet Aligner (Pathfinder dedans)',await vis('#ptpf'));
+await p.click('#gxB .gxc');await p.waitForTimeout(150);ok('groupe replié avec ▾',!(await vis('#gxB .gxb')));
+await p.click('#gxB [data-gt="fond"]');await p.waitForTimeout(150);ok('clic sur un onglet d\'un groupe replié → déplié sur Fond',await vis('#pxly'));
+await p.click('#gxA [data-gt="asp"]');await p.waitForTimeout(150);
+if(SHOT)await p.screenshot({path:'tab185.png',clip:{x:1220,y:95,width:280,height:905}});
+await p.reload();await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});await p.waitForTimeout(1500);await p.evaluate(()=>$('plb').click());await p.waitForTimeout(2000);
+ok('onglets choisis gardés après rechargement',(await act())==='asp,sl,fond',await act());
+console.log('erreurs',errs);ok('aucune erreur JavaScript',errs.length===0,errs);
+await b.close()})();

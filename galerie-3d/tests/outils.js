@@ -1,6 +1,6 @@
 // Outils communs des tests ciblés de la Galerie 3D.
 //
-//   const {ok, ouvrir} = require('./outils');
+//   const {ok, ouvrir} = require('../outils');
 //   const {b, p, errs} = await ouvrir(process.argv[2], {options});
 //
 // ouvrir() lance Chromium (rendu 3D logiciel SwiftShader), sert babylon.js
