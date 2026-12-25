@@ -36,7 +36,12 @@ const aireP=P=>{let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++)s+=P[j][0]*P[i
  coupeP=(P,val)=>{const q=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[0]<=val&&b[0]>val)||(b[0]<=val&&a[0]>val))q.push(a[1]+(b[1]-a[1])*(val-a[0])/(b[0]-a[0]))}q.sort((p,r)=>p-r);const o=[];for(let i=0;i+1<q.length;i+=2)o.push([q[i],q[i+1]]);return o},
  decaleP=(p,o)=>p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],d1=[a[0]-pa[0],a[1]-pa[1]],d2=[pb[0]-a[0],pb[1]-a[1]],l1=Math.hypot(...d1)||1,l2=Math.hypot(...d2)||1,n1=[d1[1]/l1,-d1[0]/l1],n2=[d2[1]/l2,-d2[0]/l2],den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*o,a[1]+(n1[1]+n2[1])*k*o]});
 /* l'événement clavier vient d'un champ de saisie (les raccourcis l'ignorent) */
-const inField=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable;
+/* fenêtre (publier, choisir un espace, écrire un texte…) ouverte devant l'éditeur, s'il y en a une */
+const fenetreDevant=()=>[...document.querySelectorAll('[aria-modal="true"]')].find(x=>x.getClientRects().length);
+/* touche qui n'est pas pour la galerie : on écrit dans un champ, ou une fenêtre la cache (avant : Suppr effaçait le tableau sélectionné derrière la fenêtre) */
+const inField=e=>/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.isContentEditable||!!fenetreDevant();
+/* Échap ferme la fenêtre même après un clic à côté de ses boutons */
+addEventListener('keydown',e=>{const m=e.key==='Escape'&&fenetreDevant();if(m&&!m.contains(e.target))m.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))});
 /* libellé de la prochaine étape de l'historique du plan 2D (défini par l'historique, plus bas) */
 const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(e){signale('historique',e)}};
 /* nombre saisi (virgule décimale acceptée) ; arrondi au millimètre */

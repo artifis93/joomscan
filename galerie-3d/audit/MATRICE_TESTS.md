@@ -96,7 +96,8 @@ Commande : `node X.js ../index.html`.
 | toits-plan.js | 19 | Toits proposés selon la forme du plan |
 | video.js | 13 | Vidéos accrochées au mur : ajout, lecture, suppression sans reste en mémoire |
 | chargements-croises.js | 8 | Pendant la lecture d'un fichier : image au bon endroit, avancement, annulation |
-| **Total (54 fichiers)** | **776** | |
+| touches.js | 12 | Clavier : rien derrière une fenêtre, raccourcis du navigateur laissés, touches relâchées |
+| **Total (55 fichiers)** | **788** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

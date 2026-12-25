@@ -86,12 +86,15 @@ document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.da
 document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang();if(curW&&!$('card').hidden)showCard(curW)});
 $('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;$('vlx').onclick=()=>$('vl').hidden=true;$('hpx').onclick=()=>$('hp').hidden=true;$('ab2x').onclick=()=>$('ab2').hidden=true;
 $('pt').oninput=e=>{S.title=e.target.value;updTitle()};$('pa').oninput=e=>S.about=e.target.value;$('pn').oninput=e=>{S.artist=e.target.value;updTitle()};$('py').oninput=e=>{S.year=e.target.value;updTitle()};
-addEventListener('keydown',e=>{if(inField(e))return;const k=e.key.toLowerCase();
+/* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
+addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||[' ','Enter'].includes(e.key)&&e.target.closest&&e.target.closest('button,a,summary,[role=button]'))return;const k=e.key.toLowerCase();
   if(k==='q'||k==='e')KR[k]=1;else if(k==='f')fsT();else if(k==='k')tour(!tourT);
   else if(e.key===' '){e.preventDefault();focusW=pickVisible();if(focusW){const t=$('tip');t.textContent=focusW.title+' – Entrée';t.style.display='block';t.style.left='45%';t.style.top='62%';setTimeout(()=>t.style.display='none',2500)}}
   else if(e.key==='Enter'&&focusW&&mode==='visit')showCard(focusW);
   else if(e.key==='Escape')[$('vm'),$('vl'),$('hp'),$('ab2'),$('card')].forEach(x=>x.hidden=true)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='q'||k==='e')KR[k]=0});
+/* fenêtre quittée touche enfoncée : le relâchement n'arrive jamais, la vue tournait sans fin */
+addEventListener('blur',()=>{KR.q=KR.e=0});
 applyLang();
 /* Retour au centre, plan de situation, caméra vers une surface */
 function centerPoint(){const p=GE.pts,xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),c1={x:(Math.min(...xs)+Math.max(...xs))/2,z:(Math.min(...zs)+Math.max(...zs))/2},c2={x:p.reduce((a,q)=>a+q[0],0)/p.length,z:p.reduce((a,q)=>a+q[1],0)/p.length};

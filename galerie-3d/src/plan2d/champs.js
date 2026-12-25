@@ -103,4 +103,4 @@ addEventListener('keydown',e=>{if($('plx').hidden)return;if(inField(e)){if(e.key
   else if(!mod&&TK[k]){setTool(TK[k])}
   else if(e.key==='Escape'){PX.ms=[];PX.sel=null;setTool('sel')}
   e.stopPropagation()},true);
-addEventListener('keyup',e=>{if(e.key===' '&&PX.space){PX.space=false;pxCursor()}},true);
+{const lacher=()=>{if(PX.space){PX.space=false;pxCursor()}};addEventListener('keyup',e=>{if(e.key===' ')lacher()},true);addEventListener('blur',lacher)}

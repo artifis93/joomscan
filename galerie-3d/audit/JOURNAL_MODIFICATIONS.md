@@ -1349,6 +1349,17 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/chargements-croises.js` (nouveau, 8 contrôles ; 6 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Clavier : seulement sur ce que l'on voit
+- **Défauts :** Suppr effaçait le tableau ou le texte sélectionné derrière une fenêtre ouverte (Publier,
+  choix d'un espace, écriture d'un texte) ; Échap ne fermait plus ces fenêtres après un clic à côté ;
+  Ctrl+F mettait en plein écran, Ctrl+R tournait le meuble ; changer de fenêtre touche Q ou E
+  enfoncée faisait tourner la vue sans fin (dans le plan, la main restait active) ; Espace
+  n'actionnait pas le bouton choisi au clavier.
+- **Origine :** les raccourcis ne regardaient que les champs de saisie, ni les fenêtres ni Ctrl.
+- **Modifié :** `fenetreDevant()` et `inField()` (`src/commun/outils.js`), `visite.js`, `deplacer.js`, `champs.js`.
+- **Vérifié :** `tests/touches.js` (nouveau, 12 contrôles ; 11 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
