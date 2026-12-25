@@ -31,7 +31,7 @@
   const hm=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
   /* pastille sur « Enregistrer » */
   const st=document.createElement('style');st.textContent='#sv{position:relative}#sv.dirty::after{content:"";position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:#e8590c;box-shadow:0 0 0 2px #fff}'+
-    '#g3drec{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:var(--z-toast);background:#fff;color:#1b1f27;border-radius:14px;box-shadow:0 10px 40px #0004;padding:16px 18px;width:min(460px,92vw);font:14px/1.45 system-ui,sans-serif;display:grid;gap:10px}#g3drec b{font-size:15px}#g3drec small{color:#666}#g3drec .bt{display:flex;gap:8px;justify-content:flex-end}#g3drec button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #cfd3dc;background:#fff;font:600 13.5px system-ui;cursor:pointer}#g3drec button.pr{background:#1a6fe0;border-color:#1a6fe0;color:#fff}';document.head.appendChild(st);
+    '#g3drv{position:fixed;inset:0;z-index:var(--z-toast);background:#0005}#g3drec{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:#fff;color:#1b1f27;border-radius:14px;box-shadow:0 10px 40px #0004;padding:16px 18px;width:min(460px,92vw);font:14px/1.45 system-ui,sans-serif;display:grid;gap:10px}#g3drec b{font-size:15px}#g3drec small{color:#666}#g3drec .bt{display:flex;gap:8px;justify-content:flex-end}#g3drec button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #cfd3dc;background:#fff;font:600 13.5px system-ui;cursor:pointer}#g3drec button.pr{background:#1a6fe0;border-color:#1a6fe0;color:#fff}';document.head.appendChild(st);
   const mark=t=>{const sv=document.getElementById('sv');if(!sv)return;const d=t!=null&&fileT!=null&&t!==fileT;sv.classList.toggle('dirty',d);sv.title=d?'Modifications non enregistrées dans un fichier'+(lastAt?' · sauvegarde automatique dans ce navigateur à '+new Date(lastAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'Enregistrer l’exposition dans un fichier'};
   let lastAt=0,suite=Promise.resolve();
   /* une demande faite pendant une écriture attend son tour (elle n'est pas perdue) */
@@ -51,11 +51,13 @@
     fileT='';setTimeout(()=>{ready=true;tick(true)},600)};
   const boot=async()=>{const base=now();fileT=base;const rec=await get();
     if(!rec||!rec.dirty||alleger(rec.j)===base){ready=true;mark(base);return}
-    const box=document.createElement('div');box.id='g3drec';box.setAttribute('role','dialog');
+    /* il faut choisir avant de continuer : tant que la question restait posée, le travail n'était ni sauvegardé ni protégé à la fermeture
+       (l'écrire aurait effacé l'exposition retrouvée) */
+    const voile=document.createElement('div'),box=document.createElement('div');voile.id='g3drv';voile.append(box);box.id='g3drec';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Exposition non enregistrée retrouvée');
     box.innerHTML='<b>Exposition non enregistrée retrouvée</b><div><span id="g3drt"></span><br><small id="g3drs"></small></div><small>Elle a été sauvegardée automatiquement dans ce navigateur. Pensez ensuite à cliquer sur « Enregistrer » pour en garder un fichier.</small><div class="bt"><button type="button" id="g3drn">Ignorer</button><button type="button" class="pr" id="g3dry">Reprendre</button></div>';
-    document.body.appendChild(box);box.querySelector('#g3drt').textContent='« '+(rec.title||'Sans titre')+' »';box.querySelector('#g3drs').textContent=(rec.n||0)+' œuvre'+((rec.n||0)>1?'s':'')+' · modifiée le '+hm(rec.at);
-    box.querySelector('#g3dry').onclick=()=>{box.remove();restore(rec)};
-    box.querySelector('#g3drn').onclick=async()=>{box.remove();await del();ready=true;mark(now())}};
+    document.body.appendChild(voile);box.querySelector('#g3drt').textContent='« '+(rec.title||'Sans titre')+' »';box.querySelector('#g3drs').textContent=(rec.n||0)+' œuvre'+((rec.n||0)>1?'s':'')+' · modifiée le '+hm(rec.at);
+    box.querySelector('#g3dry').focus();box.querySelector('#g3dry').onclick=()=>{voile.remove();restore(rec)};
+    box.querySelector('#g3drn').onclick=async()=>{voile.remove();await del();ready=true;mark(now())}};
   /* on attend la fin de l'ouverture (animation) pour lire l'état de départ */
   const wait=()=>{const l=document.getElementById('ldr');if(l&&!l.classList.contains('out')&&performance.now()<60000)return setTimeout(wait,500);setTimeout(boot,800)};wait();
   window._autoSave={tick,get,del,state:()=>({ready,dirty:fileT!=null&&now()!==fileT})}}}

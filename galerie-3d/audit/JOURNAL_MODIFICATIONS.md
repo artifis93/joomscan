@@ -1368,6 +1368,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/depot-et-reprise.js` (nouveau, 9 contrôles ; 8 échouent sur l'ancienne version). Batterie complète réussie sur la version finale du jour (54 + 57 tests).
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — « Exposition non enregistrée retrouvée » : il faut répondre
+- **Défaut :** on pouvait travailler en laissant la question ouverte. Pendant ce temps, rien n'était sauvegardé
+  et la fermeture de la page n'avertissait pas.
+- **Origine :** la sauvegarde attend la réponse, sinon elle effacerait l'exposition retrouvée.
+- **Modifié :** `src/projet/sauvegarde-auto.js` : la question est posée devant l'éditeur, « Reprendre » prêt au clavier.
+- **Vérifié :** `tests/depot-et-reprise.js`, `tests/reprise-auto.js`, `tests/sauvegarde-images.js`. Batterie complète réussie sur la version finale du jour (54 + 57 tests).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
