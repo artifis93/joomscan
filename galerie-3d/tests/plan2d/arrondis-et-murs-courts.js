@@ -16,4 +16,5 @@ ok('avant : six tableaux sur le mur du fond',r.av.mur0===6,r.av);
 ok('salle rétrécie à 5 m : aucun tableau ne dépasse du mur',!r.ap.depasse.length,r.ap);
 ok('… aucun n’en touche un autre',!r.ap.touche.length,r.ap.touche);
 ok('… les six restent accrochés, chacun sur son repère',r.ap.poses===6&&!r.ap.reperes.length,r.ap);
+{const z=await p.evaluate(()=>{const o=[];['rect','circle','L','T','Lr'].forEach(t=>[[.25,4],[4,.25],[.1,.1],[1,3],[4,3]].forEach(([w,d])=>[0,1].forEach(r=>{const P=shapePoly({x:0,z:0,w,d,t,th:.3,r});P.forEach((v,i)=>{const n=P[(i+1)%P.length];if(Math.hypot(n[0]-v[0],n[1]-v[1])<1e-3)o.push(t+' '+w+'×'+d)})})));return [...new Set(o)]});ok('formes très étroites (Té, L arrondi) : aucun mur de longueur nulle',z.length===0,z)}
 ok('aucune erreur',!errs.length,errs);await b.close()})();

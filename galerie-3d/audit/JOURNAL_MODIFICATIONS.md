@@ -1799,6 +1799,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/fiche-suit-tableau.js` (16 contrôles). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Té et L arrondi très étroits : plus de mur de longueur nulle
+- **Avant :** plus étroites que leur épaisseur, ces deux formes avaient des côtés de longueur nulle. **Maintenant :** l'épaisseur s'adapte à la boîte, comme pour l'Angle L.
+- **Fichier :** `src/plan2d/plan.js` (`shapeBase`).
+- **Vérifié :** `tests/plan2d/arrondis-et-murs-courts.js` (contrôle ajouté, en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

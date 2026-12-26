@@ -122,10 +122,10 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | performances/ressources.js | 5 | Fichiers vidéo, images de l'historique et second moteur 3D rendus quand ils ne servent plus |
 | enregistrement/liste-numerotee.js | 9 | Images numérotées : ordre des numéros, titres sans numéro, 40 tableaux, tableau déjà accroché, dates et années |
 | plan2d/mobilier-et-murs.js | 13 | Plan : meubles et cubes retenus par les murs, écartés d'un pilier posé dessus, salle entière déplacée ; affiche : Annuler |
-| plan2d/arrondis-et-murs-courts.js | 9 | Coins arrondis au maximum : visite possible ; salle rétrécie : tableaux ni tassés ni débordants |
+| plan2d/arrondis-et-murs-courts.js | 10 | Coins arrondis au maximum : visite possible ; salle rétrécie : tableaux ni tassés ni débordants |
 | plan2d/arrondis-et-numeros.js | 11 | Forme arrondie, désarrondie, retaillée, supprimée, retournée : tableaux, repères et couleurs restent en place |
 | ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
-| **Total (80 fichiers)** | **1012** | |
+| **Total (80 fichiers)** | **1013** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
