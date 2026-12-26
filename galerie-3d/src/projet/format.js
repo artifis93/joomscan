@@ -32,6 +32,11 @@ const nb=v=>Number.isFinite(v),pointsDe=(P,n)=>Array.isArray(P)&&P.length>=n&&P.
   LISTE_SAINE={win:fenetresSaines,rects:formesSaines,guides:reperesSains,crosses:emplacementsSains,holes:L=>L.filter(P=>pointsDe(P,3))},
   /* nombres de la salle : illisible ou hors de ces bornes, le réglage de départ */NOMBRES={planW:[.1,1e4],wh:[.5,100],slotGap:[0,1e3],off:[0,1e6]},
   nombreValable=(k,v)=>nb(v)&&v>=NOMBRES[k][0]&&v<=NOMBRES[k][1];
+/* fichier de plan 2D (« Enregistrer le plan ») : entièrement lu et vérifié avant de toucher au plan ouvert. Ce qui est absent du fichier, ou illisible, n'est pas rendu : le réglage en place reste */
+function lirePlan(j){const liste=Array.isArray(j),R=liste?j:objet(j)&&j.rects;if(!Array.isArray(R)||!R.every(objet)||R.some(q=>q.t==='poly'&&!pointsDe(q.P,3)))throw new Error('ce n’est pas un plan de la galerie');
+  const o={rects:formesSaines(R)};if(liste)return o;
+  if(objet(j.layer)&&typeof j.layer.src==='string'&&j.layer.src)o.layer={op:.45,w:20,x:0,z:0,rot:0,vis:true,...calqueSain(j.layer)};if(Array.isArray(j.guides))o.guides=reperesSains(j.guides);if(porteValable(j.door))o.door=j.door;
+  return {...o,slotGap:nombreValable('slotGap',j.slotGap)?j.slotGap:0,off:nombreValable('off',j.off)?j.off:0,crosses:Array.isArray(j.crosses)?emplacementsSains(j.crosses):null}}
 const LISTES=['win','rects','guides','crosses','holes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH'],
   salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
     for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},

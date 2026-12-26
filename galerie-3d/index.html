@@ -2516,6 +2516,11 @@ const nb=v=>Number.isFinite(v),pointsDe=(P,n)=>Array.isArray(P)&&P.length>=n&&P.
   LISTE_SAINE={win:fenetresSaines,rects:formesSaines,guides:reperesSains,crosses:emplacementsSains,holes:L=>L.filter(P=>pointsDe(P,3))},
   /* nombres de la salle : illisible ou hors de ces bornes, le réglage de départ */NOMBRES={planW:[.1,1e4],wh:[.5,100],slotGap:[0,1e3],off:[0,1e6]},
   nombreValable=(k,v)=>nb(v)&&v>=NOMBRES[k][0]&&v<=NOMBRES[k][1];
+/* fichier de plan 2D (« Enregistrer le plan ») : entièrement lu et vérifié avant de toucher au plan ouvert. Ce qui est absent du fichier, ou illisible, n'est pas rendu : le réglage en place reste */
+function lirePlan(j){const liste=Array.isArray(j),R=liste?j:objet(j)&&j.rects;if(!Array.isArray(R)||!R.every(objet)||R.some(q=>q.t==='poly'&&!pointsDe(q.P,3)))throw new Error('ce n’est pas un plan de la galerie');
+  const o={rects:formesSaines(R)};if(liste)return o;
+  if(objet(j.layer)&&typeof j.layer.src==='string'&&j.layer.src)o.layer={op:.45,w:20,x:0,z:0,rot:0,vis:true,...calqueSain(j.layer)};if(Array.isArray(j.guides))o.guides=reperesSains(j.guides);if(porteValable(j.door))o.door=j.door;
+  return {...o,slotGap:nombreValable('slotGap',j.slotGap)?j.slotGap:0,off:nombreValable('off',j.off)?j.off:0,crosses:Array.isArray(j.crosses)?emplacementsSains(j.crosses):null}}
 const LISTES=['win','rects','guides','crosses','holes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH'],
   salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
     for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},
@@ -3209,13 +3214,10 @@ function pxRestore(j,cl){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.string
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
 $('pxop').onclick=()=>$('pxjf').click();
 $('pxjf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text()),R=Array.isArray(j)?j:j.rects;if(!Array.isArray(R))throw 0;pxSnap();
-    if(!Array.isArray(j)&&j.layer&&j.layer.src){const l=j.layer;S.layer={src:String(l.src),op:+l.op||.45,w:Math.max(.5,+l.w||20),x:+l.x||0,z:+l.z||0,rot:+l.rot||0,vis:l.vis!==false};PX.lyS=null}
-    if(!Array.isArray(j)&&Array.isArray(j.guides))S.guides=j.guides.filter(g=>g&&(g.o==='v'||g.o==='h')&&isFinite(+g.v)).map(g=>({o:g.o,v:+g.v}));
-    S.rects=R.map(q=>{const o={x:+q.x||0,z:+q.z||0,w:Math.max(.01,+q.w||1),d:Math.max(.01,+q.d||1),t:(PT[q.t]!==undefined||q.t==='poly')?q.t:'rect',th:+q.th||.3,r:(q.r|0)%4};
-      if(o.t==='poly'){if(Array.isArray(q.P)&&q.P.length>=3)o.P=q.P.map(p=>[+p[0]||0,+p[1]||0]);else o.t='rect'}if(q.base)o.base=true;if(hexOk(q.fill)){o.fill=hexOk(q.fill);if(q.c3)o.c3=true}return o});
-    if(!Array.isArray(j)){if(j.door&&typeof j.door==='object')S.door=j.door;S.slotGap=+j.slotGap||0;S.off=+j.off||0;S.crosses=Array.isArray(j.crosses)?j.crosses:null}
-    if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();if(redresserPlan())pxApply();pxFill();pxFit()}catch(_){notify('Fichier de plan invalide.')}};
+  let avant=null,fond;try{const n=lirePlan(JSON.parse(await f.text()));avant=pxState();fond=S.layer;pxSnap();
+    if(n.layer)PX.lyS=null;Object.assign(S,n);S.rects.forEach(q=>{q.t=q.t||'rect';q.th=q.th||.3;q.r=(q.r|0)%4});
+    if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();if(redresserPlan())pxApply();pxFill();pxFit()}
+  catch(e){signale('ouvrir un plan',e);/* arrêté en cours de route : le plan d'avant revient */if(avant){S.layer=fond;pxRestore(avant)}notify('Fichier de plan invalide.')}};
 $('pxok').onclick=()=>$('plx').hidden=true;
 function pxEnter(){if(S.rm&&S.rects&&S.rects.length&&(S.solid||S.rects[0].base))return;
   pxCapOrig();S.rects=[];

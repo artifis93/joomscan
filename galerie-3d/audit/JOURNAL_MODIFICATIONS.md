@@ -1675,6 +1675,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/enregistrement/salle-abimee.js` (nouveau, 22 réglages abîmés) et `tests/calculs/format-seul.js`. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Ouvrir un plan 2D : tout ou rien, coins arrondis compris
+- **Défaut :** un plan refusé changeait quand même les repères ; une ouverture incomplète était acceptée (audit M2) ; un plan enregistré puis rouvert perdait ses coins arrondis (trouvé en corrigeant).
+- **Correction :** `lirePlan` dans `src/projet/format.js` lit et vérifie tout le fichier avant de toucher au plan ; en cas d'arrêt en route, le plan d'avant revient (`src/plan2d/champs.js`).
+- **Vérifié :** `tests/enregistrement/salle-abimee.js`. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

@@ -61,13 +61,10 @@ function pxRestore(j,cl){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.string
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
 $('pxop').onclick=()=>$('pxjf').click();
 $('pxjf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text()),R=Array.isArray(j)?j:j.rects;if(!Array.isArray(R))throw 0;pxSnap();
-    if(!Array.isArray(j)&&j.layer&&j.layer.src){const l=j.layer;S.layer={src:String(l.src),op:+l.op||.45,w:Math.max(.5,+l.w||20),x:+l.x||0,z:+l.z||0,rot:+l.rot||0,vis:l.vis!==false};PX.lyS=null}
-    if(!Array.isArray(j)&&Array.isArray(j.guides))S.guides=j.guides.filter(g=>g&&(g.o==='v'||g.o==='h')&&isFinite(+g.v)).map(g=>({o:g.o,v:+g.v}));
-    S.rects=R.map(q=>{const o={x:+q.x||0,z:+q.z||0,w:Math.max(.01,+q.w||1),d:Math.max(.01,+q.d||1),t:(PT[q.t]!==undefined||q.t==='poly')?q.t:'rect',th:+q.th||.3,r:(q.r|0)%4};
-      if(o.t==='poly'){if(Array.isArray(q.P)&&q.P.length>=3)o.P=q.P.map(p=>[+p[0]||0,+p[1]||0]);else o.t='rect'}if(q.base)o.base=true;if(hexOk(q.fill)){o.fill=hexOk(q.fill);if(q.c3)o.c3=true}return o});
-    if(!Array.isArray(j)){if(j.door&&typeof j.door==='object')S.door=j.door;S.slotGap=+j.slotGap||0;S.off=+j.off||0;S.crosses=Array.isArray(j.crosses)?j.crosses:null}
-    if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();if(redresserPlan())pxApply();pxFill();pxFit()}catch(_){notify('Fichier de plan invalide.')}};
+  let avant=null,fond;try{const n=lirePlan(JSON.parse(await f.text()));avant=pxState();fond=S.layer;pxSnap();
+    if(n.layer)PX.lyS=null;Object.assign(S,n);S.rects.forEach(q=>{q.t=q.t||'rect';q.th=q.th||.3;q.r=(q.r|0)%4});
+    if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();if(redresserPlan())pxApply();pxFill();pxFit()}
+  catch(e){signale('ouvrir un plan',e);/* arrêté en cours de route : le plan d'avant revient */if(avant){S.layer=fond;pxRestore(avant)}notify('Fichier de plan invalide.')}};
 $('pxok').onclick=()=>$('plx').hidden=true;
 function pxEnter(){if(S.rm&&S.rects&&S.rects.length&&(S.solid||S.rects[0].base))return;
   pxCapOrig();S.rects=[];
