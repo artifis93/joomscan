@@ -54,7 +54,8 @@ $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=sl;S.solid=true;S.rm=false;S.planW=(+$('pw').value||12)*(sp+2*mg)/sp}
   else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);selT=null;planChanged()};
 $('pbc').oninput=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.c=e.target.value;applyPlinth()};
-$('pbt').onchange=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
+$('pbt').onchange=e=>{if(e.target.value===''){/* « Image perso » : comme pour les murs, on choisit l'image ; si l'on renonce, rien ne change */e.target.value=S.pb&&!S.pb.img?S.pb.t||'none':S.pb?'':'none';$('pbf').click();return}
+  S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
 $('pbi').onclick=()=>$('pbf').click();
 $('pbf').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;S.pb=S.pb||{c:'#ffffff',t:''};S.pb.img=l.u;S.pb.t='';S.pb.c='#ffffff';$('pbc').value='#ffffff';$('pbt').value='';applyPlinth()};
 $('stb').onclick=()=>{S.start={x:cam.position.x,z:cam.position.z,ry:cam.rotation.y};buildStartMarker()};$('str').onclick=()=>{S.start=null;buildStartMarker()};

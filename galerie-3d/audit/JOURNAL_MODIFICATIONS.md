@@ -1560,6 +1560,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/catalogue.js` (nouveau, 6 contrôles avec l'entrée suivante ; 3 échouent sur l'ancienne version). Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Plinthe, « Image perso » : le choix de l'image s'ouvre
+- **Défaut :** choisir « Image perso » dans la liste rendait la plinthe blanche et n'ouvrait rien, contrairement aux murs et aux cubes.
+- **Correction :** `src/salle/reglages.js` : le choix de l'image s'ouvre ; si l'on renonce, la matière d'avant reste.
+- **Vérifié :** `tests/ecran/catalogue.js`. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
