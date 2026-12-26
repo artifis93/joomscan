@@ -1753,6 +1753,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/mobilier-et-murs.js`. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Salle rétrécie dans le plan : les tableaux ne se tassent plus
+- **Avant :** quand un mur devenait trop court et qu'aucun emplacement libre n'existait ailleurs, les tableaux étaient répartis sans tenir compte de leur largeur : ils se chevauchaient et dépassaient du mur. Un emplacement libre mais trop étroit était aussi accepté.
+- **Maintenant :** les tableaux en trop vont là où il reste réellement de la place, chacun avec son emplacement. Ceux qui tiennent sur le mur y restent.
+- **Fichiers :** `src/plan2d/plan.js` (`slotSpread`), message dans `src/plan2d/modele.js`.
+- **Vérifié :** `tests/plan2d/arrondis-et-murs-courts.js` (nouveau, 9 contrôles pour cette correction et la suivante ; 6 échouent sur la version d'avant), et des suites de gestes tirés au hasard dans le plan. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

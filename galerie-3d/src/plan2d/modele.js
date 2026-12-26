@@ -32,7 +32,7 @@ function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; o
   if(orph.length||ecart.length)xmat();
   gardeDepart(()=>{if(orph.length||ecart.length){ecart.map(([z,o])=>[S.crosses.find(c=>skm(z,c)),o]).forEach(([c,o])=>Object.assign(c,lieu(o)));orph.forEach(o=>S.crosses.push(lieu(o)))}
     /* un seul emplacement par pile */if(S.crosses)all.forEach(b=>{if(b instanceof Bloc)oterReperes(b,S.crosses.find(c=>skm(c,lieu(b))))});
-    slotSpread()});if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur (pas assez de place sur ce mur).')}catch(_){signale('plan 2D',_)}}
+    slotSpread()});if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' : pas assez de place sur ce mur.')}catch(_){signale('plan 2D',_)}}
 function pxRemove(list){[...list].filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(b)-S.rects.indexOf(a)).forEach(q=>{const k=S.rects.indexOf(q);if(k<0)return;const o=S.rects.slice(0,k).reduce((t,p)=>t+pxN(p),0),n=pxN(q);S.rects.splice(k,1);
     const rm=p=>{if(p.wall>=o&&p.wall<o+n)p.wall=-1;else if(p.wall>=o+n)p.wall-=n};remapMurs(rm)});if(S.crosses)S.crosses=S.crosses.filter(c=>c.wall>=0)}
 /* v180 : cadenas « Plan 3D d’origine » fermé = la pièce de base ne bouge pas par erreur */
