@@ -66,7 +66,10 @@ function empiler(k,o){if(!k||k.wall<0||k===o||(k.pile&&o.pile&&k.pile.id===o.pil
     const n=B.m.length-1,trop=B.h-h*100;if(trop>0&&P.g-trop/n>=5)P.g=Math.floor((P.g-trop/n)*10)/10})}
 /* échange un tableau avec celui du dessus (s = -1) ou du dessous (s = 1) */
 function echanger(k,s){const m=bloc(k).m,i=m?m.indexOf(k):-1,o=i<0?null:m[i+s];if(!o)return;changerPile(k,()=>{const y=k.y;k.y=o.y;o.y=y})}
+/* pose un tableau à cet endroit du mur ou, si la place est prise, juste à côté ; sinon sur un autre mur. Rend true s'il est exactement là où on l'a demandé */
+function poserPres(k,wall,a,y){const e=GE.E[wall],A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ?(hits(k,wall,a,yk)?null:a):lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);
+  if(fa===null){placeFree(k);return false}k.wall=wall;k.a=fa;k.y=yk;return Math.abs(fa-a)<.01}
 /* des tableaux quittent leur pile et vont à côté, sur le même mur si possible */
 function sortirDePile(L){const B=bloc(L[0]);if(!(B instanceof Bloc))return;const {wall,a,y}=B;L.forEach(k=>{delete k.pile;k.wall=-1});tenirPiles();
-  const e=GE.E[wall];L.forEach(k=>{const A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ||lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);if(fa===null)placeFree(k);else{k.wall=wall;k.a=fa;k.y=yk}});
+  L.forEach(k=>poserPres(k,wall,a,y));
   buildWorks();syncPanel()}

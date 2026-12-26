@@ -1554,6 +1554,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/champs-limites.js`, 4 contrôles de plus. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Tableau du catalogue déposé sur un emplacement : jamais par-dessus un autre
+- **Défaut :** glissé depuis la liste sur une croix, un grand tableau se posait par-dessus son voisin, ou dépassait du mur. Les autres façons de l'accrocher vérifiaient la place.
+- **Correction :** `poserPres` (`src/oeuvres/piles.js`), partagée avec la sortie de pile : à l'endroit choisi, sinon juste à côté, sinon sur un autre mur, avec un message.
+- **Vérifié :** `tests/ecran/catalogue.js` (nouveau, 6 contrôles avec l'entrée suivante ; 3 échouent sur l'ancienne version). Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

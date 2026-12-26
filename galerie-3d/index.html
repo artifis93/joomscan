@@ -1479,9 +1479,12 @@ function empiler(k,o){if(!k||k.wall<0||k===o||(k.pile&&o.pile&&k.pile.id===o.pil
     const n=B.m.length-1,trop=B.h-h*100;if(trop>0&&P.g-trop/n>=5)P.g=Math.floor((P.g-trop/n)*10)/10})}
 /* échange un tableau avec celui du dessus (s = -1) ou du dessous (s = 1) */
 function echanger(k,s){const m=bloc(k).m,i=m?m.indexOf(k):-1,o=i<0?null:m[i+s];if(!o)return;changerPile(k,()=>{const y=k.y;k.y=o.y;o.y=y})}
+/* pose un tableau à cet endroit du mur ou, si la place est prise, juste à côté ; sinon sur un autre mur. Rend true s'il est exactement là où on l'a demandé */
+function poserPres(k,wall,a,y){const e=GE.E[wall],A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ?(hits(k,wall,a,yk)?null:a):lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);
+  if(fa===null){placeFree(k);return false}k.wall=wall;k.a=fa;k.y=yk;return Math.abs(fa-a)<.01}
 /* des tableaux quittent leur pile et vont à côté, sur le même mur si possible */
 function sortirDePile(L){const B=bloc(L[0]);if(!(B instanceof Bloc))return;const {wall,a,y}=B;L.forEach(k=>{delete k.pile;k.wall=-1});tenirPiles();
-  const e=GE.E[wall];L.forEach(k=>{const A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ||lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);if(fa===null)placeFree(k);else{k.wall=wall;k.a=fa;k.y=yk}});
+  L.forEach(k=>poserPres(k,wall,a,y));
   buildWorks();syncPanel()}
 const SL=()=>{let o=[];const G=Math.max(.3,Math.min(10,+S.slotGap||4));if(S.crosses&&S.crosses.length&&(!S.crosses.some(c=>GE.E[c.wall]&&Math.abs(c.a)<=GE.E[c.wall].len/2)||(S.crossN!==undefined&&S.crossN!==GE.E.length)))S.crosses=null;
   if(S.crosses)S.crosses.forEach(c=>{if(GE.E[c.wall])o.push({wall:c.wall,a:c.a,y:c.y||1.5})});
@@ -2134,7 +2137,7 @@ function fillCat(){const L=$('clist');if(!L)return;L.innerHTML='';const sl=SL();
 $('cadd').onclick=()=>{pend=null;$('f').click()};
 $('c').ondragover=e=>e.preventDefault();
 $('c').ondrop=e=>{e.preventDefault();const k=works.find(w=>w.id===e.dataTransfer.getData('text/plain'));if(!k)return;
-  const r=$('c').getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),q=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(q){delete k.pile;k.wall=q.wall;k.a=q.a;k.y=q.y;buildWorks()}};
+  const r=$('c').getBoundingClientRect(),p=scene.pick(e.clientX-r.left,e.clientY-r.top),q=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(q){delete k.pile;k.wall=-1;if(!poserPres(k,q.wall,q.a,q.y)&&k.wall>=0)notify('Pas assez de place à cet endroit : le tableau est posé '+(k.wall===q.wall?'juste à côté.':'sur un autre mur.'));buildWorks();syncPanel()}};
 $('e_u').onclick=()=>{const k=works.find(w=>w.id===sel);if(!k)return;k.wall=-1;sel=null;buildWorks();syncPanel()};
 
 const PD={f:0,b:0,l:0,r:0};
