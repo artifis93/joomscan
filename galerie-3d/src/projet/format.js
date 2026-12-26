@@ -18,8 +18,23 @@ function sain(o,def,bornes){const r={...o};for(const k in r){const b=bornes[k];i
   if(r.mo)r.mo=typeof r.mo==='object'?Object.fromEntries(Object.entries(r.mo).filter(([,m])=>m&&typeof m==='object').map(([k,m])=>[k,sain(m,{},bornes)])):undefined;for(const k in def)if(!(k in r))r[k]=def[k]/* à la fin : l'ordre des champs ne change pas, un projet intact reste identique au caractère près */;return r}
 /* même règle pour la salle, les surfaces, les tableaux et les textes : l'élément illisible est écarté, le reste s'ouvre */
 const teinte=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),objet=o=>!!o&&typeof o==='object'&&!Array.isArray(o),sans=(o,mauvais)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!mauvais(k,v)));
-const LISTES=['win','rects','guides','crosses'],GROUPES=['roof','layer','orig'],MOTS=['title','artist','year','about','aboutH'],
-  salleSaine=S=>sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!(objet(v)&&isFinite(v.e)&&isFinite(v.a)&&v.w>0):v!=null&&(LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object')),
+/* contenu de la salle : même règle, élément par élément. valide() ne garde que ce qui est utilisable ; reparer() rend sa valeur de départ à un nombre illisible, sans rien ajouter à un élément intact */
+const nb=v=>Number.isFinite(v),pointsDe=(P,n)=>Array.isArray(P)&&P.length>=n&&P.every(q=>Array.isArray(q)&&nb(q[0])&&nb(q[1])),numeroMur=e=>Number.isInteger(e)&&e>=0,
+  reparer=(o,def,bornes)=>{const r=sain(o,{},bornes);for(const k in def)if(k in o&&!(k in r))r[k]=def[k];return r},
+  FORMES=['rect','circle','L','T','Lr','poly'],LIMITES_PLAN={x:[-1e4,1e4],z:[-1e4,1e4],w:[.01,1e4],d:[.01,1e4],th:[.01,1e3]},
+  formeSaine=q=>{const o=sain(q,{x:0,z:0,w:1,d:1},LIMITES_PLAN);if('t' in o&&!FORMES.includes(o.t))delete o.t;if(o.fill!=null&&!teinte(o.fill))delete o.fill;if('r' in o&&!nb(o.r))delete o.r;for(const k of ['cr','ck'])if(k in o&&!Array.isArray(o[k]))delete o[k];return o},
+  formesSaines=L=>L.filter(q=>objet(q)&&(q.t!=='poly'||pointsDe(q.P,3))).map(formeSaine),
+  reperesSains=L=>L.filter(g=>objet(g)&&(g.o==='v'||g.o==='h')&&nb(g.v)),
+  emplacementsSains=L=>L.filter(c=>objet(c)&&numeroMur(c.wall)&&nb(c.a)&&(c.y==null||nb(c.y))),
+  FENETRE_NEUVE={a:0,w:1.2,hh:1.4,y:.9,f:5,li:60},fenetresSaines=L=>L.filter(w=>objet(w)&&numeroMur(w.e)).map(w=>reparer(w,{...FENETRE_NEUVE,c:'#2a2c30'},{a:[-1e3,1e3],w:[.05,500],hh:[.05,100],y:[0,100],f:[0,100],li:[0,100]})),
+  calqueSain=l=>reparer(l,{op:.45,w:20,x:0,z:0,rot:0},{op:[0,1],w:[.01,1e4],x:[-1e4,1e4],z:[-1e4,1e4],rot:[-1e4,1e4]}),
+  porteValable=d=>objet(d)&&numeroMur(d.e)&&nb(d.a)&&d.w>0&&d.w<=1e4,
+  LISTE_SAINE={win:fenetresSaines,rects:formesSaines,guides:reperesSains,crosses:emplacementsSains,holes:L=>L.filter(P=>pointsDe(P,3))},
+  /* nombres de la salle : illisible ou hors de ces bornes, le réglage de départ */NOMBRES={planW:[.1,1e4],wh:[.5,100],slotGap:[0,1e3],off:[0,1e6]},
+  nombreValable=(k,v)=>nb(v)&&v>=NOMBRES[k][0]&&v<=NOMBRES[k][1];
+const LISTES=['win','rects','guides','crosses','holes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH'],
+  salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
+    for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},
   surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));
 /* fichier qui n'est pas une exposition (liste de nombres, de textes…), ou plan dont une coordonnée est illisible (la salle s'ouvrait avec un mur sans position) :
    refusé (exception) avant de toucher à l'exposition ouverte */

@@ -177,8 +177,9 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
   {let b={x0:-16,x1:16,z0:-11,z1:11};(S.rects||[]).forEach(q=>{b.x0=Math.min(b.x0,q.x-2);b.x1=Math.max(b.x1,q.x+q.w+2);b.z0=Math.min(b.z0,q.z-2);b.z1=Math.max(b.z1,q.z+q.d+2)});
     c.save();c.shadowColor='#0006';c.shadowBlur=14;c.fillStyle='#fff';c.fillRect(sx(b.x0),sz(b.z1),(b.x1-b.x0)*ps,(b.z1-b.z0)*ps);c.restore();
     if(PX.grid){const st=ps>=14?1:5,sub=ps>=70?.25:0;c.lineWidth=1;
-      const gl=(step,col)=>{c.strokeStyle=col;c.beginPath();for(let x=Math.ceil(b.x0/step);x*step<=b.x1;x++){const X=Math.round(sx(x*step))+.5;c.moveTo(X,sz(b.z1));c.lineTo(X,sz(b.z0))}
-        for(let z=Math.ceil(b.z0/step);z*step<=b.z1;z++){const Y=Math.round(sz(z*step))+.5;c.moveTo(sx(b.x0),Y);c.lineTo(sx(b.x1),Y)}c.stroke()};
+      /* seules les lignes visibles à l'écran sont tracées : leur nombre ne dépend plus de la taille du plan */
+      const X0=Math.max(b.x0,wx(0)),X1=Math.min(b.x1,wx(W)),Z0=Math.max(b.z0,wz(H)),Z1=Math.min(b.z1,wz(0)),gl=(step,col)=>{c.strokeStyle=col;c.beginPath();for(let x=Math.ceil(X0/step);x*step<=X1;x++){const X=Math.round(sx(x*step))+.5;c.moveTo(X,sz(b.z1));c.lineTo(X,sz(b.z0))}
+        for(let z=Math.ceil(Z0/step);z*step<=Z1;z++){const Y=Math.round(sz(z*step))+.5;c.moveTo(sx(b.x0),Y);c.lineTo(sx(b.x1),Y)}c.stroke()};
       if(sub)gl(sub,'#f0f0ee');gl(st,'#e1e1dd');c.strokeStyle='#b0b0aa';c.beginPath();c.moveTo(Math.round(sx(0))+.5,sz(b.z1));c.lineTo(Math.round(sx(0))+.5,sz(b.z0));c.moveTo(sx(b.x0),Math.round(sz(0))+.5);c.lineTo(sx(b.x1),Math.round(sz(0))+.5);c.stroke()}}
   if(PX.lv.or)pxOrigDraw(c);
   {const L=S.layer,im=lyImg();if(im&&L.vis!==false){const w=L.w,h=w*im.height/im.width;c.save();c.globalAlpha=Math.max(.05,Math.min(1,L.op==null?.45:L.op));c.translate(sx(L.x),sz(L.z));c.rotate(-(L.rot||0)*Math.PI/180);c.drawImage(im,-w*ps/2,-h*ps/2,w*ps,h*ps);c.restore()}}

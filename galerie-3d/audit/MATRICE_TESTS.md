@@ -46,7 +46,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | Fichier | Contrôles | Domaine |
 |---|---|---|
 | calculs/unitaires-geometrie.js | 13 | Calculs seuls, sans navigateur : triangles, formes combinées, murs courbes, accrochage, piles |
-| calculs/format-seul.js | 9 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
+| calculs/format-seul.js | 11 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
 | ecran/murs-suivis.js | 29 | Ouverture déplacée, salle rétrécie, murs abaissés : tableaux, textes, croix, couleurs et noms suivent leur mur ; champs d'un tableau limités au mur |
 | ecran/tableaux-ecartes.js | 27 | Tableau agrandi : il reste en place, les voisins s'écartent, message si la place manque, rien ne bouge à la réouverture |
 | ecran/champs-limites.js | 68 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |
@@ -117,7 +117,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/murs-sens.js | 12 | Murs tournés vers la salle, croisements refusés, couleurs et œuvres qui suivent leur mur |
 | enregistrement/moteur-verifie.js | 2 | Moteur 3D : empreinte juste, fichier modifié refusé, site suivant essayé |
 | enregistrement/deux-onglets.js | 8 | Navigateur coupé avec deux onglets : les deux expositions sont proposées et se reprennent |
-| **Total (72 fichiers)** | **932** | |
+| enregistrement/salle-abimee.js | 8 | 22 réglages de salle abîmés : projet ouvert et utilisable ; plan 2D abîmé refusé sans rien changer, coins arrondis relus |
+| **Total (73 fichiers)** | **942** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

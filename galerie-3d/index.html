@@ -2502,8 +2502,23 @@ function sain(o,def,bornes){const r={...o};for(const k in r){const b=bornes[k];i
   if(r.mo)r.mo=typeof r.mo==='object'?Object.fromEntries(Object.entries(r.mo).filter(([,m])=>m&&typeof m==='object').map(([k,m])=>[k,sain(m,{},bornes)])):undefined;for(const k in def)if(!(k in r))r[k]=def[k]/* à la fin : l'ordre des champs ne change pas, un projet intact reste identique au caractère près */;return r}
 /* même règle pour la salle, les surfaces, les tableaux et les textes : l'élément illisible est écarté, le reste s'ouvre */
 const teinte=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),objet=o=>!!o&&typeof o==='object'&&!Array.isArray(o),sans=(o,mauvais)=>Object.fromEntries(Object.entries(o).filter(([k,v])=>!mauvais(k,v)));
-const LISTES=['win','rects','guides','crosses'],GROUPES=['roof','layer','orig'],MOTS=['title','artist','year','about','aboutH'],
-  salleSaine=S=>sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!(objet(v)&&isFinite(v.e)&&isFinite(v.a)&&v.w>0):v!=null&&(LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object')),
+/* contenu de la salle : même règle, élément par élément. valide() ne garde que ce qui est utilisable ; reparer() rend sa valeur de départ à un nombre illisible, sans rien ajouter à un élément intact */
+const nb=v=>Number.isFinite(v),pointsDe=(P,n)=>Array.isArray(P)&&P.length>=n&&P.every(q=>Array.isArray(q)&&nb(q[0])&&nb(q[1])),numeroMur=e=>Number.isInteger(e)&&e>=0,
+  reparer=(o,def,bornes)=>{const r=sain(o,{},bornes);for(const k in def)if(k in o&&!(k in r))r[k]=def[k];return r},
+  FORMES=['rect','circle','L','T','Lr','poly'],LIMITES_PLAN={x:[-1e4,1e4],z:[-1e4,1e4],w:[.01,1e4],d:[.01,1e4],th:[.01,1e3]},
+  formeSaine=q=>{const o=sain(q,{x:0,z:0,w:1,d:1},LIMITES_PLAN);if('t' in o&&!FORMES.includes(o.t))delete o.t;if(o.fill!=null&&!teinte(o.fill))delete o.fill;if('r' in o&&!nb(o.r))delete o.r;for(const k of ['cr','ck'])if(k in o&&!Array.isArray(o[k]))delete o[k];return o},
+  formesSaines=L=>L.filter(q=>objet(q)&&(q.t!=='poly'||pointsDe(q.P,3))).map(formeSaine),
+  reperesSains=L=>L.filter(g=>objet(g)&&(g.o==='v'||g.o==='h')&&nb(g.v)),
+  emplacementsSains=L=>L.filter(c=>objet(c)&&numeroMur(c.wall)&&nb(c.a)&&(c.y==null||nb(c.y))),
+  FENETRE_NEUVE={a:0,w:1.2,hh:1.4,y:.9,f:5,li:60},fenetresSaines=L=>L.filter(w=>objet(w)&&numeroMur(w.e)).map(w=>reparer(w,{...FENETRE_NEUVE,c:'#2a2c30'},{a:[-1e3,1e3],w:[.05,500],hh:[.05,100],y:[0,100],f:[0,100],li:[0,100]})),
+  calqueSain=l=>reparer(l,{op:.45,w:20,x:0,z:0,rot:0},{op:[0,1],w:[.01,1e4],x:[-1e4,1e4],z:[-1e4,1e4],rot:[-1e4,1e4]}),
+  porteValable=d=>objet(d)&&numeroMur(d.e)&&nb(d.a)&&d.w>0&&d.w<=1e4,
+  LISTE_SAINE={win:fenetresSaines,rects:formesSaines,guides:reperesSains,crosses:emplacementsSains,holes:L=>L.filter(P=>pointsDe(P,3))},
+  /* nombres de la salle : illisible ou hors de ces bornes, le réglage de départ */NOMBRES={planW:[.1,1e4],wh:[.5,100],slotGap:[0,1e3],off:[0,1e6]},
+  nombreValable=(k,v)=>nb(v)&&v>=NOMBRES[k][0]&&v<=NOMBRES[k][1];
+const LISTES=['win','rects','guides','crosses','holes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH'],
+  salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
+    for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},
   surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));
 /* fichier qui n'est pas une exposition (liste de nombres, de textes…), ou plan dont une coordonnée est illisible (la salle s'ouvrait avec un mur sans position) :
    refusé (exception) avant de toucher à l'exposition ouverte */
@@ -2799,8 +2814,9 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
   {let b={x0:-16,x1:16,z0:-11,z1:11};(S.rects||[]).forEach(q=>{b.x0=Math.min(b.x0,q.x-2);b.x1=Math.max(b.x1,q.x+q.w+2);b.z0=Math.min(b.z0,q.z-2);b.z1=Math.max(b.z1,q.z+q.d+2)});
     c.save();c.shadowColor='#0006';c.shadowBlur=14;c.fillStyle='#fff';c.fillRect(sx(b.x0),sz(b.z1),(b.x1-b.x0)*ps,(b.z1-b.z0)*ps);c.restore();
     if(PX.grid){const st=ps>=14?1:5,sub=ps>=70?.25:0;c.lineWidth=1;
-      const gl=(step,col)=>{c.strokeStyle=col;c.beginPath();for(let x=Math.ceil(b.x0/step);x*step<=b.x1;x++){const X=Math.round(sx(x*step))+.5;c.moveTo(X,sz(b.z1));c.lineTo(X,sz(b.z0))}
-        for(let z=Math.ceil(b.z0/step);z*step<=b.z1;z++){const Y=Math.round(sz(z*step))+.5;c.moveTo(sx(b.x0),Y);c.lineTo(sx(b.x1),Y)}c.stroke()};
+      /* seules les lignes visibles à l'écran sont tracées : leur nombre ne dépend plus de la taille du plan */
+      const X0=Math.max(b.x0,wx(0)),X1=Math.min(b.x1,wx(W)),Z0=Math.max(b.z0,wz(H)),Z1=Math.min(b.z1,wz(0)),gl=(step,col)=>{c.strokeStyle=col;c.beginPath();for(let x=Math.ceil(X0/step);x*step<=X1;x++){const X=Math.round(sx(x*step))+.5;c.moveTo(X,sz(b.z1));c.lineTo(X,sz(b.z0))}
+        for(let z=Math.ceil(Z0/step);z*step<=Z1;z++){const Y=Math.round(sz(z*step))+.5;c.moveTo(sx(b.x0),Y);c.lineTo(sx(b.x1),Y)}c.stroke()};
       if(sub)gl(sub,'#f0f0ee');gl(st,'#e1e1dd');c.strokeStyle='#b0b0aa';c.beginPath();c.moveTo(Math.round(sx(0))+.5,sz(b.z1));c.lineTo(Math.round(sx(0))+.5,sz(b.z0));c.moveTo(sx(b.x0),Math.round(sz(0))+.5);c.lineTo(sx(b.x1),Math.round(sz(0))+.5);c.stroke()}}
   if(PX.lv.or)pxOrigDraw(c);
   {const L=S.layer,im=lyImg();if(im&&L.vis!==false){const w=L.w,h=w*im.height/im.width;c.save();c.globalAlpha=Math.max(.05,Math.min(1,L.op==null?.45:L.op));c.translate(sx(L.x),sz(L.z));c.rotate(-(L.rot||0)*Math.PI/180);c.drawImage(im,-w*ps/2,-h*ps/2,w*ps,h*ps);c.restore()}}

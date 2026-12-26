@@ -1669,6 +1669,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/enregistrement/deux-onglets.js` (nouveau, 8 contrôles, navigateur tué deux fois) et `sauvegarde-images.js` (1 contrôle de plus). Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Projet abîmé : la salle est réparée au lieu de bloquer
+- **Défaut :** une largeur en texte donnait des murs sans position, un pilier sans point figeait la page à l'ouverture du plan 2D, une fenêtre ou une ouverture illisible faisait refuser tout le projet (audit M1).
+- **Correction :** `src/projet/format.js` contrôle chaque réglage de la salle et chaque élément de ses listes ; un projet intact ressort identique. `src/plan2d/plan.js` ne trace plus que les lignes de grille visibles.
+- **Vérifié :** `tests/enregistrement/salle-abimee.js` (nouveau, 22 réglages abîmés) et `tests/calculs/format-seul.js`. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
