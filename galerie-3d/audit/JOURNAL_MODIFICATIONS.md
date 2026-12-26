@@ -1585,6 +1585,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/saisies-hors-limites.js`, au vrai clavier. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Fenêtre : une valeur absurde ne la fait plus disparaître
+- **Défaut :** « 999 » en position, en hauteur ou en numéro de mur faisait disparaître la fenêtre ; le champ gardait la valeur fausse.
+- **Correction :** `tenirFenetre` (`src/salle/fenetres.js`), utilisée par la fiche et par le plan 2D : la fenêtre tient dans son mur. Mur inexistant ou mur de l'ouverture : elle reste où elle est, avec un message. Le champ affiche la valeur gardée.
+- **Vérifié :** `tests/ecran/saisies-hors-limites.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
