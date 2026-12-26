@@ -1,5 +1,5 @@
 /* ===== Format des projets : tout ce qu'il faut savoir pour lire et écrire un fichier de projet, à un seul endroit =====
-   Rien ici ne touche à la page ni à la 3D : des données entrent, des données sortent (donc testable seul : tests/format-seul.js).
+   Rien ici ne touche à la page ni à la 3D : des données entrent, des données sortent (donc testable seul : tests/calculs/format-seul.js).
    Lire un fichier : migrer (ancienne version → actuelle), verifierFormat (refuser ce qui n'est pas un projet), lireFormat (réparer).
    Ajouter un réglage : rien à faire ici s'il a une valeur par défaut. Changer le sens d'un champ existant : FORMAT + une étape dans MIGRATIONS. */
 /* FORMAT : numéro du format de fichier. Le changer seulement si un ancien fichier doit être transformé, avec l'étape correspondante dans MIGRATIONS ; un réglage nouveau n'en a pas besoin (il prend sa valeur par défaut) */

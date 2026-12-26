@@ -1611,6 +1611,9 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/marche-murs.js` (nouveau, 5 contrôles ; 4 échouent sur l'ancienne version). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Commentaire : bon chemin du test de format
+- `src/projet/format.js` cite maintenant `tests/calculs/format-seul.js`. Aucun effet sur le logiciel.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
