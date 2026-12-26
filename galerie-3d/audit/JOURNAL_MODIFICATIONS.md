@@ -1740,6 +1740,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/mobilier-et-murs.js` (nouveau, 13 contrôles pour cette correction et les deux suivantes ; 9 échouent sur la version d'avant). Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Forme de la salle changée : le mobilier suit ou s'écarte
+- **Avant :** un pilier ou un mur posé sur un meuble dans le plan l'enfermait dedans ; déplacer la salle entière laissait le mobilier sur place, parfois dehors.
+- **Maintenant :** l'objet recouvert va à la place libre la plus proche, avec un message ; la salle entière déplacée emmène ses meubles et ses cubes. Annuler remet tout à sa place.
+- **Fichiers :** `src/plan2d/modele.js` (`pxApply`), `src/plan2d/champs.js`, `src/mobilier/chaises-tables.js` (`meublesEtSalle`).
+- **Vérifié :** `tests/plan2d/mobilier-et-murs.js`. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

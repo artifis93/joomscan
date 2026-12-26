@@ -107,6 +107,14 @@ function ramenerDansLaSalle(etaientDedans){const perdus=etaientDedans.filter(o=>
       tient=([,x,z])=>[[r,0],[-r,0],[0,r],[0,-r]].every(([u,v])=>inRoom(x+u,z+v)),libre=([,x,z])=>autres.every(q=>Math.hypot(q.x-x,q.z-z)>=r+rayonAuSol(q)),
       q=L.find(c=>tient(c)&&libre(c))||L.find(tient)||L[0];if(q){o.x=q[1];o.z=q[2]}o._ok=1});
   perdus.forEach(o=>delete o._ok);return perdus.length}
+/* Forme de la salle changée dans le plan 2D. À appeler avant ; rend la fonction à appeler une fois la salle refaite :
+   salle entière déplacée : son mobilier la suit (sauf celui que la souris a déjà déplacé avec elle) ; mur, avancée ou pilier posé sur un objet : il revient à la place libre la plus proche. Un objet déjà dehors n'est pas touché */
+function meublesEtSalle(){const P0=GE.pts.map(p=>[...p]),L=[...chairs,...blocks],etat=()=>{const T=HL();return L.map(o=>inRoom(o.x,o.z)?2:auSol(o.x,o.z,T)?1:0)},av=etat(),solide=!!S.solid;
+  return ()=>{const F=window._PXF,suivis=F&&F.suivis||new Set;if(F)F.suivis=null;
+    const P=GE.pts,d=[P[0][0]-P0[0][0],P[0][1]-P0[0][1]];
+    if(!solide&&!S.solid&&P.length===P0.length&&Math.hypot(...d)>.001&&P.every((p,i)=>Math.hypot(p[0]-P0[i][0]-d[0],p[1]-P0[i][1]-d[1])<1e-6))L.forEach((o,i)=>{if(av[i]&&!suivis.has(o)){o.x=rd2(o.x+d[0]);o.z=rd2(o.z+d[1])}});
+    const ap=etat(),n=ramenerDansLaSalle(L.filter((o,i)=>ap[i]<av[i]));
+    if(n)notify(n>1?n+' meubles se trouvaient dans un mur ou hors de la salle : ils ont été déplacés à côté.':'Un meuble se trouvait dans un mur ou hors de la salle : il a été déplacé à côté.')}}
 /* Ajouter ou dupliquer un objet : toujours par ici. Près d'un mur, dans une salle étroite ou devant une colonne, il tombait dehors, invisible : il se pose alors à la place libre la plus proche */
 function poserMeuble(c){chairs.push(c);ramenerDansLaSalle([c]);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}}
 function poserCube(b){blocks.push(b);ramenerDansLaSalle([b]);selBlock(b)}

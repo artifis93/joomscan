@@ -6,9 +6,10 @@ function pxPlan(){const R=S.rects||[],bi=R.findIndex(q=>q.base);if(bi>0)R.unshif
   else if(!R.length){S.plan=null;S.holes=null;S.solid=false}
   else{const H=R.map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q)),xs=H.flat().map(p=>p[0]),zs=H.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=6;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=H;S.solid=true;S.planW=x1-x0+2*mg}}
-function pxApply(){pxEtapes('avant');pxPlan();
+/* fige : l'historique remet lui-même meubles et cubes à leur place */
+function pxApply(fige){const suivre=fige===true?null:meublesEtSalle();pxEtapes('avant');pxPlan();
   S.rm=true;colors3D();
-  buildRoom();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
+  buildRoom();if(suivre)suivre();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
   buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
 /* Plan ouvert depuis un fichier : la salle doit tourner dans un sens et les piliers dans l'autre, sinon leurs murs regardent du mauvais côté.
    Le contour est retourné ; œuvres, textes, repères, ouverture, fenêtres et couleurs restent exactement à leur place. Rend vrai si quelque chose a changé */
