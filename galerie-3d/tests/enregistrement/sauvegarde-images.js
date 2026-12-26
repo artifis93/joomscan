@@ -36,9 +36,11 @@ await p.evaluate(()=>{delete document.visibilityState});await sauver();ok('sauve
 {const r=await p.evaluate(async()=>{S.title='Première';const a=_autoSave.tick(true);await new Promise(z=>setTimeout(z,0));S.title='Seconde';await _autoSave.tick();const r=await _autoSave.get();return r.title});ok('demande faite pendant une écriture : prise en compte',r==='Seconde',r)}
 // 5. deux onglets
 const q=await ctx.newPage();q.setDefaultTimeout(90000);await servirBabylon(q);await q.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
-await q.goto('file://'+path.resolve(HTML));await pret(q);await q.waitForSelector('#g3drec');await q.click('#g3drn');await pretAuto(q);
-await q.evaluate(()=>{__T.oeuvres(2,310);S.title='Onglet B'});await sauver(q);const B=await q.evaluate(()=>__T.egal());
-await p.evaluate(()=>{S.title='Onglet A'});await sauver();const A=await p.evaluate(()=>__T.egal());ok('deux onglets : la dernière sauvegarde de chacun est entière',A&&B,{A,B});await q.close();
+await q.goto('file://'+path.resolve(HTML));await pret(q);await pretAuto(q);
+ok('second onglet : l’exposition ouverte dans le premier n’est pas proposée',await q.evaluate(()=>!document.getElementById('g3drec')));
+await q.evaluate(()=>{__T.oeuvres(2,310);S.title='Onglet B'});await sauver(q);
+await p.evaluate(()=>{S.title='Onglet A'});await sauver();await q.evaluate(()=>{S.title='Onglet B2'});await sauver(q);
+const deux=[await p.evaluate(()=>__T.egal()),await q.evaluate(()=>__T.egal())];ok('deux onglets : chacun garde sa sauvegarde, images comprises',deux[0]&&deux[1]&&await p.evaluate(async()=>await __T.images()===works.length+2),[deux,await p.evaluate(()=>__T.cles())]);await q.close();await p.evaluate(()=>_autoSave.del([1]))/* la sauvegarde du second onglet, fermé, ne doit pas être proposée dans la suite de l'essai */;
 // 6. ancien format
 await p.evaluate(async()=>{S.title='Ancien format';const t=projectText();await _autoSave.del();const d=await new Promise(r=>{const q=indexedDB.open('g3d',1);q.onsuccess=()=>r(q.result)});await new Promise(r=>{const x=d.transaction('kv','readwrite');x.objectStore('kv').put({t,at:Date.now(),dirty:true,title:S.title,n:works.length},'g3dAuto');x.oncomplete=r});d.close();sessionStorage.setItem('anc',String(t.length))});
 const im6=await p.evaluate(()=>works.map(k=>k.img.length));

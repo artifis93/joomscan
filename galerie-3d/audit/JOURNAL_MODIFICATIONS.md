@@ -1663,6 +1663,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/enregistrement/publication.js` (2 contrôles de plus) publie deux fois de suite. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Deux onglets : chacun garde sa sauvegarde automatique
+- **Défaut :** tous les onglets écrivaient au même endroit ; après une coupure, seul le dernier était récupérable (audit É5).
+- **Correction :** `src/projet/sauvegarde-auto.js` : une place par onglet, tenue par un verrou du navigateur. **Changement visible :** après une coupure avec plusieurs onglets, la fenêtre de reprise liste chaque exposition ; une exposition encore ouverte dans un autre onglet n'est plus proposée. Une ancienne sauvegarde est reprise comme avant.
+- **Vérifié :** `tests/enregistrement/deux-onglets.js` (nouveau, 8 contrôles, navigateur tué deux fois) et `sauvegarde-images.js` (1 contrôle de plus). Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

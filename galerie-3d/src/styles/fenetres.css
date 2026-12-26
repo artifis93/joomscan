@@ -166,6 +166,8 @@ body.pub.embed #hp{top:12px!important}
 #g3drec{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:#fff;color:#1b1f27;border-radius:14px;box-shadow:0 10px 40px #0004;padding:16px 18px;width:min(460px,92vw);font:14px/1.45 system-ui,sans-serif;display:grid;gap:10px}
 #g3drec b{font-size:15px}
 #g3drec small{color:#666}
+#g3drec .g3dl{display:grid;gap:8px;max-height:40vh;overflow:auto}
+#g3drec .g3dl>div{display:flex;gap:10px;align-items:center;justify-content:space-between}
 #g3drec .bt{display:flex;gap:8px;justify-content:flex-end}
 #g3drec button{height:36px;padding:0 14px;border-radius:9px;border:1px solid #cfd3dc;background:#fff;font:600 13.5px system-ui;cursor:pointer}
 #g3drec button.pr{background:#1a6fe0;border-color:#1a6fe0;color:#fff}

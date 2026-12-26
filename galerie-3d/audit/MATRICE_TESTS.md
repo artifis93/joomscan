@@ -85,7 +85,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/toits-plan.js | 19 | Toits proposés selon la forme du plan |
 | plan2d/fenetre-et-reperes.js | 6 | Fenêtre posée dans le plan : le tableau décalé garde son emplacement |
 | enregistrement/import-images.js | 13 | Fichiers illisibles : l'import continue, message avec le nom ; œuvres, mur, plinthe, affiche, toit |
-| enregistrement/sauvegarde-images.js | 14 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
+| enregistrement/sauvegarde-images.js | 15 | Sauvegarde automatique : images écrites une fois, relecture exacte, coupure, navigateur tué, deux onglets, ancien format, stockage bloqué |
 | enregistrement/erreurs-muettes.js | 4 | Aucune erreur ignorée sans raison écrite ; une panne provoquée laisse une trace, une seule fois ; vidéo refusée ou illisible |
 | enregistrement/cube-enregistrement.js | 12 | Cube : enregistrement, réouverture, déplacement 2D, historique, Suppr |
 | enregistrement/enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
@@ -116,7 +116,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/marche-murs.js | 5 | Visite : contre un mur, le regard reste à sa hauteur et l'on longe le mur |
 | plan2d/murs-sens.js | 12 | Murs tournés vers la salle, croisements refusés, couleurs et œuvres qui suivent leur mur |
 | enregistrement/moteur-verifie.js | 2 | Moteur 3D : empreinte juste, fichier modifié refusé, site suivant essayé |
-| **Total (71 fichiers)** | **923** | |
+| enregistrement/deux-onglets.js | 8 | Navigateur coupé avec deux onglets : les deux expositions sont proposées et se reprennent |
+| **Total (72 fichiers)** | **932** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
