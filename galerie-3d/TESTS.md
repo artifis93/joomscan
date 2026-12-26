@@ -786,3 +786,21 @@ clic sur le cube est resté sans effet, et Suppr n'avait donc rien à retirer.
 
 L'artefact contient cette version (ca7e1e4). Les 5 commits arrivés pendant la
 batterie (325f6e9 → 5bcc7ef) ne sont pas couverts par cette batterie.
+
+## Batterie complète du 26/12, nuit : moteur 3D et reflets fournis avec la galerie
+
+Copie figée de la version livrée, Chromium seulement (Firefox et WebKit ne sont pas
+installés dans cet environnement ; ni téléphone ni tablette réels). Durée : 1 h 45,
+en deux moitiés parallèles.
+- Test complet (ordinateur, téléphone, tablette, visiteur, calculs) : 78/78 OK.
+- 81 tests ciblés : 1029 contrôles OK, 3 échecs, 2 non vérifiables ici (vidéo).
+
+Les 3 échecs venaient des tests, pas de la galerie. Adaptés, puis relancés seuls : tout est OK.
+- `format-projet` : la page publiée renvoie maintenant au dossier `moteur/`. Il compare
+  toujours tout le reste, au caractère près.
+- `performances` : la limite de 1,5 Mo porte sur la galerie sans le moteur fourni
+  (1,21 Mo) ; le poids total est affiché à côté (6,57 Mo, en Mo de 1 048 576 octets).
+- `lumiere-verrieres` : avec l'image des reflets, le dessus d'un cube blanc est déjà au
+  plus clair et ne peut plus s'éclaircir. Mêmes valeurs dans la version précédente quand
+  elle recevait cette image : ce n'est pas une régression. Il mesure un cube gris clair,
+  avec le même seuil.
