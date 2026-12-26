@@ -61,8 +61,11 @@ function toWork(k,cl){clearTimeout(LT.ct);cacherEtiquette();$('card').hidden=tru
   try{const du=d+.3,nt=Math.max(f.H/(2*mg*du),f.W/(2*mg*du*asp));FOVB=(DEV!=='desktop'&&isFinite(nt))?Math.max(1,Math.min(1.45,2*Math.atan(nt))):1;if(!PIN.on)FOVT=FOVB}catch(_){FOVB=1}const vy=isFinite(f.cy)?Math.max(1,Math.min(2.2,f.cy)):1.5,dd=Math.hypot(x-px,z-pz)||1;viewY=vy;viewPitch=isFinite(f.cy)?-Math.atan2(f.cy-vy,dd):0}
 /* v70 : la visite guidée attend que la caméra soit arrivée devant l'œuvre, puis laisse 4 s pour la regarder */
 function tour(on){visite(on);etapes('visite')}
-function visite(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const L=works.filter(k=>k.wall>=0);
-  if(on&&L.length){tourI=0;const step=()=>{toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((goal||goalYaw!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
+/* autre exposition ouverte : la visite guidée s'arrête et plus rien ne reste du tableau regardé dans l'ancienne */
+function oublierTableau(){if(tourT)tour(0);goal=null;goalYaw=null;curW=focusW=null;cacherEtiquette();$('card').hidden=true;$('vl').hidden=true}
+/* la liste est relue à chaque étape : un tableau décroché ou supprimé entre-temps n'est plus visité */
+function visite(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const accroches=()=>works.filter(k=>k.wall>=0);
+  if(on&&accroches().length){tourI=0;const step=()=>{const L=accroches();if(!L.length){tour(0);return}toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((goal||goalYaw!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
 const fsT=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
   try{if(on){ex&&ex.call(d);return}
     if(rq){const p=rq.call(e);if(p&&p.catch)p.catch(()=>fsAlt());return}}catch(x){signale('visite',x)}

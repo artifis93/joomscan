@@ -2259,8 +2259,11 @@ function toWork(k,cl){clearTimeout(LT.ct);cacherEtiquette();$('card').hidden=tru
   try{const du=d+.3,nt=Math.max(f.H/(2*mg*du),f.W/(2*mg*du*asp));FOVB=(DEV!=='desktop'&&isFinite(nt))?Math.max(1,Math.min(1.45,2*Math.atan(nt))):1;if(!PIN.on)FOVT=FOVB}catch(_){FOVB=1}const vy=isFinite(f.cy)?Math.max(1,Math.min(2.2,f.cy)):1.5,dd=Math.hypot(x-px,z-pz)||1;viewY=vy;viewPitch=isFinite(f.cy)?-Math.atan2(f.cy-vy,dd):0}
 /* v70 : la visite guidée attend que la caméra soit arrivée devant l'œuvre, puis laisse 4 s pour la regarder */
 function tour(on){visite(on);etapes('visite')}
-function visite(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const L=works.filter(k=>k.wall>=0);
-  if(on&&L.length){tourI=0;const step=()=>{toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((goal||goalYaw!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
+/* autre exposition ouverte : la visite guidée s'arrête et plus rien ne reste du tableau regardé dans l'ancienne */
+function oublierTableau(){if(tourT)tour(0);goal=null;goalYaw=null;curW=focusW=null;cacherEtiquette();$('card').hidden=true;$('vl').hidden=true}
+/* la liste est relue à chaque étape : un tableau décroché ou supprimé entre-temps n'est plus visité */
+function visite(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const accroches=()=>works.filter(k=>k.wall>=0);
+  if(on&&accroches().length){tourI=0;const step=()=>{const L=accroches();if(!L.length){tour(0);return}toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((goal||goalYaw!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
 const fsT=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
   try{if(on){ex&&ex.call(d);return}
     if(rq){const p=rq.call(e);if(p&&p.catch)p.catch(()=>fsAlt());return}}catch(x){signale('visite',x)}
@@ -2529,7 +2532,8 @@ function applyRoofState(o,enDirect){S.roof=Object.assign({},S.roof||{t:'none'},o
   $('rtxi').onclick=()=>{tgt='ti';$('rtf').click()};$('rsxi').onclick=()=>{tgt='si';$('rtf').click()};
   $('rtf').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const c=fitCv(l.im,1024);
     const d=c.toDataURL('image/jpeg',.88),o=cur();applyRoofState({t:o.t&&o.t!=='none'?o.t:'flat',...(tgt==='ti'?{ti:d,tx:'img'}:{si:d,sx:'img',sc:o.sc||'#ffffff'})})}}
-$('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){sel=null;selC=null;selB=null;buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&selT){selT=null;buildTexts()}
+/* en édition, la visite guidée ne déplace plus la vue */
+$('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';if(tourT&&mode==='edit')tour(0);$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){sel=null;selC=null;selB=null;buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&selT){selT=null;buildTexts()}
   $('hint').textContent=mode==='edit'?'Cliquez un tableau pour le sélectionner · glissez-le pour le déplacer · Suppr pour l’effacer':HINT0;buildWorks();syncPanel()};
 /* ===== Format des projets : tout ce qu'il faut savoir pour lire et écrire un fichier de projet, à un seul endroit =====
    Rien ici ne touche à la page ni à la 3D : des données entrent, des données sortent (donc testable seul : tests/calculs/format-seul.js).
@@ -2626,7 +2630,7 @@ const remplacer=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n
 function remettre(a){try{remplacer(S,JSON.parse(a.S));remplacer(SF,JSON.parse(a.SF));works=a.works;chairs=a.chairs;blocks=a.blocks;texts=a.texts;sel=null;rebuildAll();syncPanel()}catch(e){signale('retour à l’exposition précédente',e)}}
 function chargerProjet(j){const lu=lireFormat(j,Array.isArray(j)?{S,SF,chairs}:JSON.parse(OUVRIR.depart));remplacer(S,lu.S);remplacer(SF,lu.SF);try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){signale('projet',e)}
   POSES=null;works=lu.works;texts=lu.texts;blocks=lu.blocks;chairs=lu.chairs;verifierPiles();try{redresserPlan()}catch(e){signale('sens du plan',e)}Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
-  /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;rebuildAll();syncPanel()}
+  /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;oublierTableau();rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;
 $('add').onclick=()=>{pend=null;$('f').click()};
@@ -3305,7 +3309,7 @@ function pxEnter(){if(S.rm&&S.rects&&S.rects.length&&(S.solid||S.rects[0].base))
   else{const b=newPoly(PL());b.base=true;S.rects.push(b);HL().forEach(h=>S.rects.push(newPoly(h)));S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'}}
   S.rm=true;PX.lv.or=0;PX.enter=1}
 const echelleFormes=k=>S.rects.forEach(q=>{q.x*=k;q.z*=k;q.w*=k;q.d*=k;if(q.r1)q.r1*=k});
-$('plb').onclick=()=>{S.rects=S.rects||[];if(!S.rm||!S.rects.length)pxEnter();
+$('plb').onclick=()=>{if(tourT)tour(0);S.rects=S.rects||[];if(!S.rm||!S.rects.length)pxEnter();
   /* états anciens (v65 ou plan modifié ailleurs) : on recrée la forme de base d'après la salle 3D actuelle puis on resynchronise */
   if(!S.solid&&!(S.rects[0]&&S.rects[0].base)){const b=newPoly(PL());b.base=true;S.rects.unshift(b);S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'}}
   /* si la largeur de la salle a été changée dans l'app (réglage « largeur du plan »), la forme de base suit */

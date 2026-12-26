@@ -1805,6 +1805,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/arrondis-et-murs-courts.js` (contrôle ajouté, en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Visite guidée : elle s'arrête quand l'exposition change
+- **Avant :** la visite gardait la liste des tableaux de son départ : elle continuait avec ceux de l'ancienne exposition après une ouverture, avec un tableau supprimé, et provoquait une erreur si plus rien n'était accroché. Elle déplaçait aussi la vue en édition et derrière le plan 2D. La fiche d'un tableau de l'ancienne exposition restait affichée.
+- **Maintenant :** elle s'arrête à l'ouverture d'un projet, au passage en édition et à l'entrée dans le plan ; la liste est relue à chaque étape.
+- **Fichiers :** `src/visite/visite.js` (`visite`, `oublierTableau`), `src/projet/projet.js`, `src/toit/reglages.js`, `src/plan2d/champs.js`.
+- **Vérifié :** `tests/ecran/visite-guidee.js` (9 contrôles, dont 7 en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

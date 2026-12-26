@@ -72,7 +72,7 @@ function pxEnter(){if(S.rm&&S.rects&&S.rects.length&&(S.solid||S.rects[0].base))
   else{const b=newPoly(PL());b.base=true;S.rects.push(b);HL().forEach(h=>S.rects.push(newPoly(h)));S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'}}
   S.rm=true;PX.lv.or=0;PX.enter=1}
 const echelleFormes=k=>S.rects.forEach(q=>{q.x*=k;q.z*=k;q.w*=k;q.d*=k;if(q.r1)q.r1*=k});
-$('plb').onclick=()=>{S.rects=S.rects||[];if(!S.rm||!S.rects.length)pxEnter();
+$('plb').onclick=()=>{if(tourT)tour(0);S.rects=S.rects||[];if(!S.rm||!S.rects.length)pxEnter();
   /* états anciens (v65 ou plan modifié ailleurs) : on recrée la forme de base d'après la salle 3D actuelle puis on resynchronise */
   if(!S.solid&&!(S.rects[0]&&S.rects[0].base)){const b=newPoly(PL());b.base=true;S.rects.unshift(b);S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'}}
   /* si la largeur de la salle a été changée dans l'app (réglage « largeur du plan »), la forme de base suit */

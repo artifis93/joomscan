@@ -125,7 +125,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/arrondis-et-murs-courts.js | 10 | Coins arrondis au maximum : visite possible ; salle rétrécie : tableaux ni tassés ni débordants |
 | plan2d/arrondis-et-numeros.js | 11 | Forme arrondie, désarrondie, retaillée, supprimée, retournée : tableaux, repères et couleurs restent en place |
 | ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
-| **Total (80 fichiers)** | **1013** | |
+| ecran/visite-guidee.js | 9 | Visite guidée : s'arrête quand on ouvre un projet, édite ou entre dans le plan ; suit les tableaux accrochés |
+| **Total (81 fichiers)** | **1022** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
