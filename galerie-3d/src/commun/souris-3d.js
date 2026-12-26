@@ -5,6 +5,11 @@ try{const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,[cam]);window._P
 
 /* Interaction : survol, clic sur tableau, clic au sol */
 let goal=null;var curW=null,dragOff={x:0,z:0},TR=null;
+/* étiquette du tableau survolé (titre, dimensions) : elle s'en va dès que la souris quitte la vue ou que la vue change sous la souris (flèches, visite guidée, molette, clavier) */
+let etiq=null;
+function cacherEtiquette(){if(etiq){etiq=null;$('tip').style.display='none'}}
+$('c').addEventListener('pointerleave',e=>{cacherEtiquette();if(e.pointerType!=='touch')VB.hov=null});
+scene.onBeforeRenderObservable.add(()=>{if(etiq&&(Math.hypot(cam.position.x-etiq.x,cam.position.z-etiq.z)>.15||Math.abs(cam.rotation.y-etiq.ry)>.08))cacherEtiquette()});
 scene.onPointerObservable.add(pi=>{
   if(pi.type===BABYLON.PointerEventTypes.POINTERDOWN&&mode==='edit'){
     const p=scene.pick(scene.pointerX,scene.pointerY),w=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work;
@@ -21,7 +26,7 @@ scene.onPointerObservable.add(pi=>{
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&TR){trMove();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&drag){dragMove();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE){const p=scene.pick(scene.pointerX,scene.pointerY),w=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work,t=$('tip');VB.hov=w&&w.video?w:null;VB.hovT=performance.now();
-    $('c').style.cursor=w?'pointer':'default';if(w){t.innerHTML='<b>'+esc(w.title||'Sans titre')+'</b><br>'+esc(w.h)+' × '+esc(w.w)+' cm'+(w.year?'<br>'+esc(w.year):'')+(mode==='edit'?'<br><i>glisser pour déplacer</i>':'');t.style.display='block';t.style.left=pi.event.clientX+14+'px';t.style.top=pi.event.clientY+14+'px'}else t.style.display='none'}
+    $('c').style.cursor=w?'pointer':'default';if(w){etiq={x:cam.position.x,z:cam.position.z,ry:cam.rotation.y};t.innerHTML='<b>'+esc(w.title||'Sans titre')+'</b><br>'+esc(w.h)+' × '+esc(w.w)+' cm'+(w.year?'<br>'+esc(w.year):'')+(mode==='edit'?'<br><i>glisser pour déplacer</i>':'');t.style.display='block';t.style.left=pi.event.clientX+14+'px';t.style.top=pi.event.clientY+14+'px'}else{etiq=null;t.style.display='none'}}
   if(pi.type===BABYLON.PointerEventTypes.POINTERTAP){if(PIN.on||performance.now()-PIN.t<350)return;const p=scene.pick(scene.pointerX,scene.pointerY);if(!p.hit)return;
     {const md=p.pickedMesh.metadata||{};if(mode==='edit'&&md.addx){crossAct(md.addx);return}if(mode==='edit'&&(md.wall!==undefined||md.wallsel!==undefined)){selWall(md.wall!==undefined?md.wall:md.wallsel);return}}
     const w=p.pickedMesh.metadata&&p.pickedMesh.metadata.work;

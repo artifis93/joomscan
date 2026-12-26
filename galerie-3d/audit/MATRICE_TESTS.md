@@ -124,7 +124,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/mobilier-et-murs.js | 13 | Plan : meubles et cubes retenus par les murs, écartés d'un pilier posé dessus, salle entière déplacée ; affiche : Annuler |
 | plan2d/arrondis-et-murs-courts.js | 9 | Coins arrondis au maximum : visite possible ; salle rétrécie : tableaux ni tassés ni débordants |
 | plan2d/arrondis-et-numeros.js | 11 | Forme arrondie, désarrondie, retaillée, supprimée, retournée : tableaux, repères et couleurs restent en place |
-| **Total (79 fichiers)** | **996** | |
+| ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
+| **Total (80 fichiers)** | **1012** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

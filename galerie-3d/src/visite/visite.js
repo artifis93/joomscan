@@ -50,7 +50,8 @@ scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(KR.q)cam.rotation.y-=.025;if(KR.e)cam.rotation.y+=.025;
   if(goalYaw!==null){let d=goalYaw-cam.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;cam.rotation.y+=d*.08;if(Math.abs(d)<.01)goalYaw=null}});
 /* Cadrage : la caméra se place face au mur, à la distance où l'œuvre (ou le groupe d'œuvres voisines, à moins de 3 m sur le même mur, s'il tient) remplit ~94 % de l'écran ; le regard reste horizontal (image droite) et la hauteur des yeux s'ajuste au centre de l'œuvre */
-function toWork(k,cl){TWs++;curW=k;SETTLE=1;updNav();const E=GE.E[k.wall%GE.E.length],n=E.n,asp=eng.getAspectRatio(cam)||1.6,T=1.0926,mg=cl?.985:(DEV==='phone'?.72:.94);
+/* un autre tableau : l'étiquette et la fiche du précédent ne restent pas à l'écran, et une fiche sur le point de s'ouvrir (toucher) est annulée */
+function toWork(k,cl){clearTimeout(LT.ct);cacherEtiquette();$('card').hidden=true;TWs++;curW=focusW=k;SETTLE=1;updNav();const E=GE.E[k.wall%GE.E.length],n=E.n,asp=eng.getAspectRatio(cam)||1.6,T=1.0926,mg=cl?.985:(DEV==='phone'?.72:.94);
   const ext=q=>{const sh=!!q.cont,hw=(sh?q.w:q.w+2*((q.m||0)+(q.f||0)))/200,hh=(sh?q.h:q.h+2*((q.m||0)+(q.f||0)))/200;return {a0:q.a-hw,a1:q.a+hw,y0:q.y-hh,y1:q.y+hh}};
   const fit=L=>{const e=L.map(ext),A0=Math.min(...e.map(o=>o.a0)),A1=Math.max(...e.map(o=>o.a1)),Y0=Math.min(...e.map(o=>o.y0)),Y1=Math.max(...e.map(o=>o.y1));return {a:(A0+A1)/2,cy:(Y0+Y1)/2,W:A1-A0,H:Y1-Y0,d:Math.max((Y1-Y0)/(mg*T),(A1-A0)/(mg*T*asp))}};
   const one=true;/* v73 : toujours un seul tableau, centré (plus de regroupement des œuvres voisines) */let f=(k.video||one)?fit([k]):fit(works.filter(q=>q.wall===k.wall&&Math.abs(q.a-k.a)<3));if(f.d>6)f=fit([k]);if(k.video){f.d*=1.18;f.cy=k.y-.1}
@@ -71,7 +72,8 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   const b=document.body.classList.toggle('fsx');
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
-function showCard(w){curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').textContent=w.title||'';
+/* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
+function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').textContent=w.title||'';
   $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')'].filter(Boolean).join('<br>');
   const u=$('cu');if(/^https?:\/\//i.test(w.url||'')){u.href=w.url;u.textContent=w.url;u.hidden=false}else u.hidden=true;$('card').hidden=false}
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};

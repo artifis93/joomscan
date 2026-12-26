@@ -1792,6 +1792,13 @@ Elles sont décrites dans TESTS.md.
 - **Fichier :** `tests/enregistrement/enregistrer-fichier.js` (5 contrôles). La page ne change pas.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — L'étiquette et la fiche d'un tableau ne restent plus affichées quand on passe à un autre
+- **Signalé par l'utilisateur.** **Avant :** l'étiquette (titre, dimensions) n'était effacée qu'au prochain mouvement de souris dans la vue : elle restait avec les flèches, la visite guidée, la molette. La fiche ouverte pendant la visite guidée restait sur l'ancien tableau ; Entrée pouvait ouvrir la fiche d'un tableau déjà quitté.
+- **Maintenant :** l'étiquette s'en va dès que la souris quitte la vue ou que la vue change ; ouvrir une fiche arrête la visite guidée ; aller à un autre tableau ferme la fiche.
+- **Fichiers :** `src/commun/souris-3d.js` (`cacherEtiquette`), `src/visite/visite.js` (`toWork`, `showCard`).
+- **Vérifié :** `tests/ecran/fiche-suit-tableau.js` (16 contrôles). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
