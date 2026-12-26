@@ -1723,6 +1723,16 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/enregistrement/visiteur-pannes.js` (1 contrôle de plus). Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Images numérotées : accrochées dans l'ordre de leurs numéros
+- **Demande :** « 00-nomdelapeinture.jpg », « 01-… » se positionnent automatiquement ; le nom du tableau est repris sans le numéro.
+- **Avant :** les images étaient accrochées dans l'ordre transmis par l'ordinateur, le numéro restait dans le titre, et l'ordre se perdait dès qu'il y avait plus de tableaux que d'emplacements.
+- **Maintenant :** à partir de deux fichiers numérotés ajoutés ensemble, les tableaux suivent les numéros dans le sens de la visite : sur les emplacements libres, ou à intervalles réguliers le long des murs s'il en manque. Les tableaux déjà accrochés ne bougent pas. Une image ou une vidéo seule perd aussi son numéro dans le titre. Dates, années et « 12 roses » ne sont pas prises pour des numéros. Sans numéro, rien ne change.
+- **Limites :** dans une salle ronde, une liste plus longue que les emplacements n'est pas répartie à la suite ; les vidéos ne sont pas rangées par numéro.
+- **Fichiers :** `src/oeuvres/emplacements.js` (`nomNumerote`, `listeNumerotee`, `accrocherSuite`), `src/projet/projet.js`, `src/oeuvres/videos.js`, aide dans `src/page/page.html`.
+- **Vérifié :** `tests/enregistrement/liste-numerotee.js` (nouveau, 9 contrôles). Suite principale et calculs réussis (78 contrôles) et 26 tests ciblés concernés par l'ajout d'images (325 contrôles) ; les autres tests ciblés n'ont pas été relancés.
+- **Test corrigé au passage :** dans `tests/suite.js`, T05 (« Œuvre suivante / précédente ») faisait renvoyer l'œuvre entière, objets 3D compris, par le navigateur, qui refusait parfois ; il ne demande plus que si une œuvre est affichée.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

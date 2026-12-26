@@ -16,7 +16,7 @@ async function ajouterVideos(files,target){for(const f of files){const url=URL.c
     /* lecteur d'essai : il ne sert plus */vid.onerror=null;vid.removeAttribute('src');vid.load();VADR.add(url);
     if(target){Object.assign(target,{vsrc:url,video:true});if(!target.img)target.img=poster;continue}
     const fs=SL().find(z=>!works.some(w=>slotMatch(z,w)));
-    works.push({id:'v'+Date.now()+works.length,video:true,vsrc:url,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'Vidéo',w:120,h:Math.round(120*vh/vw),wall:fs?fs.wall:-1,a:fs?fs.a:0,y:fs?fs.y:1.5,f:0,m:0,fc:'#141414',img:poster});{const k=works.at(-1);if(!fs||hits(k,k.wall,k.a,k.y))placeFree(k)}}
+    works.push({id:'v'+Date.now()+works.length,video:true,vsrc:url,title:nomNumerote(f.name).titre,year:'',medium:'Vidéo',w:120,h:Math.round(120*vh/vw),wall:fs?fs.wall:-1,a:fs?fs.a:0,y:fs?fs.y:1.5,f:0,m:0,fc:'#141414',img:poster});{const k=works.at(-1);if(!fs||hits(k,k.wall,k.a,k.y))placeFree(k)}}
   buildWorks()}
 /* Fichiers glissés depuis l'ordinateur : ajoutés comme avec les boutons. Sans cela, le navigateur quittait l'éditeur pour afficher l'image */
 {const fichiers=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');

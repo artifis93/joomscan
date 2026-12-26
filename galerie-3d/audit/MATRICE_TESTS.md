@@ -120,7 +120,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/salle-abimee.js | 8 | 22 réglages de salle abîmés : projet ouvert et utilisable ; plan 2D abîmé refusé sans rien changer, coins arrondis relus |
 | ecran/navigateurs-anciens.js | 4 | Navigateur sans structuredClone, at, roundRect ni verrous : copier, superposer, sauvegarder |
 | performances/ressources.js | 5 | Fichiers vidéo, images de l'historique et second moteur 3D rendus quand ils ne servent plus |
-| **Total (75 fichiers)** | **952** | |
+| enregistrement/liste-numerotee.js | 9 | Images numérotées : ordre des numéros, titres sans numéro, 40 tableaux, tableau déjà accroché, dates et années |
+| **Total (76 fichiers)** | **961** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

@@ -33,11 +33,14 @@ $('fs').onclick=fsT;
 $('add').onclick=()=>{pend=null;$('f').click()};
 /* taille d'un tableau ajouté : 60 cm de large, sauf image si haute qu'elle dépasserait du mur (elle tient alors en hauteur, proportions gardées) ; jamais moins de 1 cm */
 const tailleDepart=(w,H)=>{const max=200*Math.min(1.5,h-1.5)-20,k=Math.min(60,max*w/H);return {w:Math.max(1,k===60?60:Math.round(k*10)/10),h:Math.max(1,k===60?Math.round(60*H/w):max)}};
-$('f').onchange=async e=>{const files=[...e.target.files],rates=[];e.target.value='';
+$('f').onchange=async e=>{let files=[...e.target.files];const rates=[],liste=listeNumerotee(files),depart=pend,suite=[];e.target.value='';if(liste){files=liste.map(o=>o.f);pend=null}
   for(const [i,f] of files.entries()){const l=await lireImg(f,files.length>1?'Lecture de l’image '+(i+1)+' sur '+files.length+'…':undefined);if(patienter.annule)break;if(!l){rates.push(f.name);continue}const im=l.im,c=fitCv(im,3200);
     
-    const n=works.length,ct=contour(c),pl=pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:f.name.replace(/\.[^.]+$/,''),year:'',medium:'',...tailleDepart(im.width,im.height),
-      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
+    const n=works.length,ct=contour(c),pl=liste?null:pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:nomNumerote(f.name).titre,year:'',medium:'',...tailleDepart(im.width,im.height),
+      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...(ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)})});{const k=works.at(-1);if(liste){suite.push(k);continue}if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
+  /* liste numérotée : accrochée d'un coup, une fois toutes les tailles connues */
+  const L=suite.filter(k=>works.includes(k)),reste=L.length?accrocherSuite(L,depart):0;
+  if(L.length&&!rates.length&&!L.some(k=>k.wall<0))notify(L.length+' tableaux accrochés dans l’ordre de leurs numéros.'+(reste?' Place insuffisante sur une seule rangée : les '+reste+' derniers sont posés où il en restait.':''));
   if(!$('plx').hidden){try{slotAdopt()}catch(_){signale('projet',_)}}buildWorks();if(!$('plx').hidden){try{pxFill();pxDraw()}catch(_){signale('projet',_)}}
   /* un message remplace le précédent : s'il y a plusieurs fichiers en cause, un seul message les nomme tous */
   if(rates.length>1)notify(rates.length+' fichiers sur '+files.length+' n’ont pas pu être ajoutés : '+rates.join(', '))};

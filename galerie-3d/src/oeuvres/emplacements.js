@@ -50,6 +50,26 @@ function freeSpot(k,pris){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur 
   const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>h-.1||y-A.h<.15))continue;for(const wi of ord){const e=GE.E[wi];if(!e||e.circ)continue;const lim=bordMur(wi,A.w);if(lim<0)continue;
     for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y)&&!(pris&&pris(wi,r,y)))return {wall:wi,a:r,y}}}}return null}
 function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
+/* Fichier numéroté : « 00-nom.jpg », « 01_nom.jpg », « 02 nom.jpg »… → {n:numéro, titre:nom sans le numéro}. Sans numéro : n = Infinity, titre = nom entier.
+   Une date (« 24-12-2025 ») ou une année (« 2019-nom ») n'est pas un numéro ; « 12 roses » non plus : devant un simple espace, il faut un zéro (« 01 nom ») */
+function nomNumerote(nom){const t=nom.replace(/\.[^.]+$/,'').trim(),m=/^(\d{1,3})$/.exec(t)||(/^\d{1,2}[-_. ]\d{1,2}[-_. ]\d{2,4}(\D|$)/.test(t)?null:/^(\d{1,3})\s*[-–_.)]+\s*(.*)$/.exec(t)||/^(0\d{0,2})\s+(.+)$/.exec(t));return {n:m?+m[1]:Infinity,titre:m&&m[2]||t}}
+/* rend les fichiers [{f, n, titre}] rangés par numéro (sans numéro : à la fin, dans l'ordre reçu), ou null si moins de deux sont numérotés */
+function listeNumerotee(files){const L=files.map((f,i)=>({f,i,...nomNumerote(f.name)}));
+  if(L.filter(o=>o.n<Infinity).length<2)return null;
+  return L.sort((p,q)=>p.n===q.n?(p.n<Infinity?p.f.name.localeCompare(q.f.name,'fr',{numeric:true}):0)||p.i-q.i:p.n-q.n)}
+/* Accroche les tableaux L l'un après l'autre dans le sens de la visite, à partir de l'emplacement d (défaut : le n° 1) : sur les emplacements libres s'ils suffisent, sinon à intervalles réguliers le long des murs. Rend le nombre de tableaux qui n'ont pas tenu à la suite (posés où il reste de la place, ou rangés dans le catalogue) */
+function accrocherSuite(L,d){const sl=SL(),i0=d?sl.findIndex(z=>z.wall===d.wall&&Math.abs(z.a-d.a)<.9):0,suite=i0>0?sl.slice(i0).concat(sl.slice(0,i0)):sl,libres=suite.filter(z=>!works.some(w=>slotMatch(z,w))),poser=(k,wall,a,y)=>{k.wall=wall;k.a=a;k.y=y};
+  if(libres.length>=L.length){L.forEach((k,i)=>poser(k,libres[i].wall,libres[i].a,libres[i].y));if(L.every(k=>!hits(k,k.wall,k.a,k.y)&&(GE.E[k.wall].circ||Math.abs(k.a)<=bordMur(k.wall,hx(k).w,0))))return 0;L.forEach(k=>k.wall=-1)}
+  const s0=suite[0];let R=null;
+  if(s0){/* morceaux de mur [mur, du bord a1 au bord a0], dans l'ordre de la visite : le mur de départ est coupé en deux à l'emplacement de départ */
+    const N=GE.E.length,M=[],coupe=s0.a+.9;for(let j=0;j<=N;j++){const w=((s0.wall-j)%N+N)%N,e=GE.E[w],b=bordMur(w,0);if(e.circ||e.len<1.2||b<=0)continue;const hi=j===0?Math.min(b,coupe):b,lo=j===N?Math.max(-b,coupe):-b;if(hi>lo)M.push({w,hi,lo})}
+    /* remplit les murs avec au moins g mètres entre deux cadres */
+    const essai=g=>{const T=[];let n=0;for(const m of M){let bord=m.hi;const P=[];while(n<L.length){const k=L[n],A=hx(k),y=bornerY(1.5,A.h);let a=bord-A.w;while(a-A.w>=m.lo-1e-6&&hits(k,m.w,a,y))a-=.05;if(a-A.w<m.lo-1e-6)break;P.push({k,w:m.w,a,y,A});bord=a-A.w-g;n++}
+        /* rien ne gêne sur ce mur : même vide entre les tableaux et aux deux bouts */
+        const v=(m.hi-m.lo-P.reduce((s,q)=>s+2*q.A.w,0))/(P.length+1);let x=m.hi;const Q=P.map(q=>{const a=x-v-q.A.w;x=a-q.A.w;return {...q,a}});T.push(...(Q.every(q=>!hits(q.k,q.w,q.a,q.y))&&v>=GAP?Q:P))}return T};
+    for(const g of [4,3,2.5,2,1.6,1.3,1,.8,.6,.45,.3,.2,.1,GAP+1e-3]){R=essai(g);if(R.length===L.length)break}
+    R.forEach(q=>poser(q.k,q.w,Math.round(q.a*1000)/1000,q.y))}
+  const reste=L.slice(R?R.length:0);reste.forEach(placeFree);return reste.length}
 /* v71 : pendant un déplacement, la croix du tableau le suit (elle ne se détache plus) */
 const DX={w:null,c:null};
 function dxBind(w){DX.w=w;DX.c=null;if(w.wall<0)return;try{xmat();let b=null,bd=9;S.crosses.forEach(c=>{if(slotMatch(c,w)){const d=Math.abs(c.a-w.a)+Math.abs((c.y||1.5)-(w.y||1.5));if(d<bd){bd=d;b=c}}});DX.c=b}catch(e){signale('œuvres',e)}}
