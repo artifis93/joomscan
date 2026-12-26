@@ -1621,6 +1621,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/murs-sens.js` (nouveau, 12 contrôles pour cette correction et les suivantes ; 10 échouent sur l'ancienne version). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Avancée : elle ne coupe plus la salle en deux
+- **Défaut :** une avancée plus profonde que la salle traversait le mur d'en face.
+- **Cause :** la profondeur n'était limitée qu'à 6 m, sans regarder les autres murs.
+- **Correction :** `src/plan2d/renfoncements.js`, `libre` mesure la place devant le mur ; la profondeur s'arrête à 50 cm du mur suivant, avec un message.
+- **Reste connu :** un meuble posé à la place de l'avancée n'est pas déplacé.
+- **Vérifié :** `tests/plan2d/murs-sens.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

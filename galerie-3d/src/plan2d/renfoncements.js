@@ -18,13 +18,18 @@
   const fixH=L=>{let ch=0;try{L.forEach(o=>{let best=null;GE.E.forEach((E,i)=>{if(Math.abs(dot(E.d,o.d))<.999)return;const t=dot(sub(o.p,E.m),E.d),off=Math.abs((o.p[0]-E.m[0])*E.d[1]-(o.p[1]-E.m[1])*E.d[0]);if(off>.02||Math.abs(t)>E.len/2+.01)return;if(!best||Math.abs(t)<Math.abs(best.t))best={i,t}});
       if(best&&(o.h.wall!==best.i||Math.abs((+o.h.a||0)-best.t)>1e-3)){o.h.wall=best.i;o.h.a=rd3(best.t);ch=1}});if(ch)pxApply()}catch(e){signale('renfoncement œuvres',e)}};
   const done=()=>{try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();fill()};
+  /* place libre devant (ou derrière) un mur, entre ta et tb le long de d : distance jusqu'au premier autre mur, moins 50 cm de passage. Avant, une avancée plus profonde que la salle la coupait en deux */
+  const libre=(P,siens,A,d,N,ta,tb)=>{let m=1e9;ta-=.05;tb+=.05;P.forEach((a,i)=>{if(siens(i))return;const p=sub(a,A),q=sub(P[(i+1)%P.length],A);let t1=dot(p,d),t2=dot(q,d),u1=dot(p,N),u2=dot(q,N);if(Math.min(t1,t2)>tb||Math.max(t1,t2)<ta)return;
+      const u=t=>u1+(u2-u1)*(t-t1)/(t2-t1),L=Math.abs(t2-t1)<1e-6?[u1,u2]:[t1,t2].map(t=>u(Math.max(ta,Math.min(tb,t))));L.forEach(v=>{if(v>.01)m=Math.min(m,v)})});return Math.floor((m-.5)*100)/100};
   function create(e,t){const q=base();if(!q)return -1;const P0=shapePoly(q);if(e.k===doorE()){pxMsg('Ce mur porte l’ouverture de la pièce : choisissez un autre mur.',true);return -1}
-    const W=Math.min(RD.w,e.L-.4);if(W<.3){pxMsg('Ce mur est trop court pour un renfoncement.',true);return -1}const tc=Math.max(.2+W/2,Math.min(e.L-.2-W/2,Math.round(t*20)/20)),nr=outN(P0,e),N=[nr[0]*RD.s,nr[1]*RD.s];
-    const p0=ad(e.a,e.d,tc-W/2),p3=ad(e.a,e.d,tc+W/2),p1=ad(p0,N,RD.d),p2=ad(p3,N,RD.d),H=capH();
+    const W=Math.min(RD.w,e.L-.4);if(W<.3){pxMsg('Ce mur est trop court pour un renfoncement.',true);return -1}const tc=Math.max(.2+W/2,Math.min(e.L-.2-W/2,Math.round(t*20)/20)),nr=outN(P0,e),N=[nr[0]*RD.s,nr[1]*RD.s],D=Math.min(RD.d,libre(P0,i=>i===e.k,e.a,e.d,N,tc-W/2,tc+W/2));if(D<.1){pxMsg('Pas assez de place à cet endroit pour un renfoncement.',true);return -1}
+    const p0=ad(e.a,e.d,tc-W/2),p3=ad(e.a,e.d,tc+W/2),p1=ad(p0,N,D),p2=ad(p3,N,D),H=capH();
     toPoly(q);const P=shapePoly(q),k=e.k,n=P.length;baseRemap(j=>j>k?j+4:j,n+4);P.splice(k+1,0,p0,p1,p2,p3);setPts(q,P);pxApply();fixH(H);return k+1}
   function update(k0,o,H,lite){const q=base(),R=rec(k0);if(!q||!R)return false;let W=o.w!==undefined?o.w:R.W,D=o.d!==undefined?o.d:R.D,tc=o.c!==undefined?o.c:(R.t0+R.t3)/2,nr=o.flip?[-R.nr[0],-R.nr[1]]:R.nr;
     W=Math.max(.3,Math.min(R.L-.4,W));D=Math.max(.1,Math.min(6,D));tc=Math.max(.2+W/2,Math.min(R.L-.2-W/2,tc));
-    const p0=ad(R.A,R.d,tc-W/2),p3=ad(R.A,R.d,tc+W/2),p1=ad(p0,nr,D),p2=ad(p3,nr,D),P=shapePoly(q),U=i=>((i%R.n)+R.n)%R.n;P[U(k0)]=p0;P[U(k0+1)]=p1;P[U(k0+2)]=p2;P[U(k0+3)]=p3;
+    const P=shapePoly(q),U=i=>((i%R.n)+R.n)%R.n,siens=[-1,0,1,2,3].map(i=>U(k0+i)),mx=libre(P,i=>siens.includes(i),R.A,R.d,nr,tc-W/2,tc+W/2);
+    if(mx<.1){if(!lite)pxMsg('Pas assez de place à cet endroit : le renfoncement ne change pas.',true);return false}if(D>mx){D=mx;if(!lite)pxMsg('Profondeur ramenée à '+n2(D)+' m : un autre mur est juste derrière.',true)}
+    const p0=ad(R.A,R.d,tc-W/2),p3=ad(R.A,R.d,tc+W/2),p1=ad(p0,nr,D),p2=ad(p3,nr,D);P[U(k0)]=p0;P[U(k0+1)]=p1;P[U(k0+2)]=p2;P[U(k0+3)]=p3;
     H=H||capH();setPts(q,P);if(!lite){pxApply();fixH(H)}return true}
   function remove(k0){const q=base(),R=rec(k0);if(!q||!R)return;const H=capH(),P=shapePoly(q),n=P.length,U=i=>((i%n)+n)%n,Rm=new Set([0,1,2,3].map(i=>U(k0+i))),ni=i=>i-[...Rm].filter(r=>r<i).length,mA=ni(U(k0-1));
     baseRemap(j=>Rm.has(j)?mA:ni(j),n-4);setPts(q,P.filter((_,i)=>!Rm.has(i)));RS=-1;pxApply();fixH(H)}
@@ -60,8 +65,8 @@
   cv.parentNode.addEventListener('pointerdown',e=>{if(e.target!==cv||e.button>0||PX.space||!isN())return;e.stopPropagation();e.preventDefault();if(!base()){pxMsg('Le renfoncement se fait sur une pièce de forme de base.',true);return}if(PX.lk.sh){pxMsg('Calque « Formes du plan » verrouillé : ouvrez son cadenas (Calques) pour créer ou déplacer un renfoncement.',true);try{PX._orT=Date.now()}catch(e){signale('plan 2D',e)}return}
     const [X,Y]=XY(e),x=wx(X),z=wz(Y),ne=nearE(x,z);if(!ne||ne.dd*PX.v.ps>40){RS=-1;done();return}
     let R=recOfEdge(ne.k);if(!R){const k0=create(ne,ne.t);if(k0<0){done();return}act('Renfoncement');R=rec(k0);if(!R){RS=-1;done();return}}else act('Déplacer le renfoncement');
-    RS=R.k0;DR={k0:R.k0,s:along(R,x,z),c0:(R.t0+R.t3)/2,H:capH(),n:0};try{cv.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}done()},true);
-  cv.parentNode.addEventListener('pointermove',e=>{if(e.target!==cv&&!DR)return;const [X,Y]=XY(e);HM=[X,Y];if(DR){e.stopPropagation();const R=rec(DR.k0);if(!R)return;const t=along(R,wx(X),wz(Y)),c=DR.c0+(PX.mag===false?t-DR.s:Math.round((t-DR.s)*20)/20);if(Math.abs(c-(R.t0+R.t3)/2)>1e-3){update(DR.k0,{c},DR.H,1);DR.n++;pxRedraw();fill()}return}if(isN())pxRedraw()},true);
+    RS=R.k0;DR={k0:R.k0,s:along(R,x,z),c0:(R.t0+R.t3)/2,d:R.D,H:capH(),n:0};try{cv.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}done()},true);
+  cv.parentNode.addEventListener('pointermove',e=>{if(e.target!==cv&&!DR)return;const [X,Y]=XY(e);HM=[X,Y];if(DR){e.stopPropagation();const R=rec(DR.k0);if(!R)return;const t=along(R,wx(X),wz(Y)),c=DR.c0+(PX.mag===false?t-DR.s:Math.round((t-DR.s)*20)/20);if(Math.abs(c-(R.t0+R.t3)/2)>1e-3){update(DR.k0,{c,d:DR.d},DR.H,1);DR.n++;pxRedraw();fill()}return}if(isN())pxRedraw()},true);
   cv.addEventListener('pointerleave',()=>{HM=null;if(isN())pxDraw()});
   const up=e=>{if(!DR)return;const D=DR;DR=null;if(D.n){pxApply();fixH(D.H)}try{cv.releasePointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}done()};cv.parentNode.addEventListener('pointerup',up,true);cv.parentNode.addEventListener('pointercancel',up,true);
   addEventListener('keydown',e=>{if(RS<0||!isN()||inField(e))return;const pl=document.getElementById('plx');if(!pl||pl.hidden)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();e.stopImmediatePropagation();$n('pxndel').click()}else if(e.key==='Escape'){RS=-1;done()}},true);
