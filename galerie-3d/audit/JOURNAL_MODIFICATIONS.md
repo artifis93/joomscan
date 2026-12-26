@@ -1591,6 +1591,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/saisies-hors-limites.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Cube : une position hors de la salle est refusée
+- **Défaut :** « 500 » en position X ou Z envoyait le cube à 500 m, introuvable.
+- **Correction :** `src/mobilier/deplacer.js` : il revient où il était, avec un message. Un cube déjà dehors reste libre.
+- **Vérifié :** `tests/ecran/saisies-hors-limites.js`, au vrai clavier. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
