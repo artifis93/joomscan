@@ -44,7 +44,7 @@ const dansPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)i
 const inRoom=(x,z)=>{if(!dansPoly(GE.pts,x,z))return false;if(S.solid)return !solidHit(x,z);
   /* v142 : à l'intérieur d'une colonne / d'un volume = hors salle ; la marge de 22 cm devant un mur ne vaut que près du mur (et non sur toute la bande derrière lui) */
   const hl=GE.__hl||(GE.__hl=HL());for(const q of hl)if(dansPoly(q,x,z))return false;
-  return GE.E.every(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
+  return GE.E.every(e=>{if(e.len<1e-4)return true;/* mur sans longueur d'un ancien fichier : il n'a pas de direction, il ne barre rien */const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(inRoom(x,z))lastOK={x,z};else if(lastOK){cam.position.x=lastOK.x;cam.position.z=lastOK.z;cam.cameraDirection.scaleInPlace(0);goal=null}else spawn();
   if(KR.q)cam.rotation.y-=.025;if(KR.e)cam.rotation.y+=.025;

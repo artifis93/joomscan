@@ -29,7 +29,8 @@
       const O=ty==='i'?V:[V[0]+k.b[0]*r/k.s,V[1]+k.b[1]*r/k.s],R0=ty==='i'?t:r;let a0=Math.atan2(A[1]-O[1],A[0]-O[0]),a1=Math.atan2(B[1]-O[1],B[0]-O[0]),da=a1-a0;
       while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const n=Math.max(3,Math.ceil(Math.abs(da)/(Math.PI/18)));
       for(let j=0;j<=n;j++){const a=a0+da*j/n;out.push([O[0]+R0*Math.cos(a),O[1]+R0*Math.sin(a)])}});
-    return out};
+    /* deux arrondis au maximum se rejoignent : leur point commun n'est gardé qu'une fois (avant : un mur de longueur nulle, qui mettait toute la salle « hors des murs » : visite bloquée au départ) */
+    return out.filter((p,i)=>{const s=out[(i+1)%out.length];return Math.hypot(s[0]-p[0],s[1]-p[1])>1e-5})};
   /* petits ronds dans les coins */
   const wOn=()=>(PX.tool==='sel'||PX.tool==='dsel')&&PX.ms.length===1&&PX.lv.sh&&canRound(PX.ms[0])&&!PX.mode;
   const widgets=()=>{const q=PX.ms[0];if(!q)return [];const P=shapePoly(q);if(P.length>12||Math.max(q.w,q.d)*PX.v.ps<40)return [];const C=corners(q),{cr}=arrOf(q,P.length),off=16/PX.v.ps;

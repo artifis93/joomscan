@@ -1760,6 +1760,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/arrondis-et-murs-courts.js` (nouveau, 9 contrôles pour cette correction et la suivante ; 6 échouent sur la version d'avant), et des suites de gestes tirés au hasard dans le plan. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Coins arrondis au maximum : la visite n'est plus bloquée
+- **Avant :** deux arrondis voisins au maximum se rejoignent ; leur point commun était compté deux fois, ce qui créait un mur de longueur nulle. Toute la salle comptait alors comme « hors des murs » : le visiteur restait bloqué au départ et le mobilier ne trouvait plus de place.
+- **Maintenant :** le point n'est gardé qu'une fois. Un fichier déjà enregistré avec ce défaut s'ouvre et se visite normalement (un mur sans longueur ne barre plus rien).
+- **Fichiers :** `src/plan2d/orientation.js` (`pxRoundPoly`), `src/visite/visite.js` (`inRoom`).
+- **Vérifié :** `tests/plan2d/arrondis-et-murs-courts.js`. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
