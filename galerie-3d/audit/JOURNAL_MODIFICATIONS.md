@@ -1657,6 +1657,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/enregistrement/moteur-verifie.js` (nouveau, 2 contrôles) : un fichier modifié n'est pas exécuté et le site suivant prend le relais. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Nouvelle publication : plus jamais l'image d'une autre œuvre
+- **Défaut :** les images publiées s'appelaient 1, 2, 3… ; après un changement d'ordre, un visiteur déjà venu pouvait voir l'image gardée par son navigateur sous le titre d'une autre (audit É4).
+- **Correction :** `src/projet/publier.js` : le nom vient du contenu de l'image, et `expo.json` est redemandé au site à chaque visite. Remplacer tout le dossier, comme avant ; les anciennes images `img/1.jpg`… peuvent être effacées du site.
+- **Vérifié :** `tests/enregistrement/publication.js` (2 contrôles de plus) publie deux fois de suite. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

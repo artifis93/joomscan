@@ -3536,10 +3536,14 @@ const optImgs=async(txt,maxPx,q)=>{const j=JSON.parse(txt);if(j.S&&j.S.layer)del
   const walk=async o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'&&v.startsWith('data:image/')&&v.length>60000)o[k]=await shrink(v);else if(v&&typeof v==='object')await walk(v)}};
   await walk(j);return JSON.stringify(j)};
 /* v70 : dans le ZIP publié, les images sont des fichiers séparés (dossier img/) au lieu d'être écrites dans expo.json : chargement plus rapide, mise en cache par le navigateur */
+/* nom tiré du contenu (empreinte de 53 bits) : la même image garde son nom d'une publication à l'autre, une autre image en a un autre. Numérotées 1, 2, 3…, un visiteur déjà venu
+   pouvait revoir l'ancienne image, gardée par son navigateur, sous le titre d'une autre */
+const empreinte=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
+  a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36).padStart(11,'0')};
 const splitImgs=txt=>{const j=JSON.parse(txt),files=[],seen=new Map();
   const walk=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];
     if(typeof v==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,/.test(v)&&v.length>4000){let p=seen.get(v);
-      if(!p){try{const ext=v.slice(11,v.indexOf(';')).replace('jpeg','jpg'),b=atob(v.slice(v.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);p='img/'+(files.length+1)+'.'+ext;files.push({name:p,data:u});seen.set(v,p)}catch(e){signale('projet',e);continue}}
+      if(!p){try{const ext=v.slice(11,v.indexOf(';')).replace('jpeg','jpg'),b=atob(v.slice(v.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);p='img/'+empreinte(v)+'.'+ext;files.push({name:p,data:u});seen.set(v,p)}catch(e){signale('projet',e);continue}}
       o[k]=p}else if(v&&typeof v==='object')walk(v)}};
   walk(j);return {json:JSON.stringify(j),files}};
 /* contenu de la fenêtre « Publier votre galerie sur votre site » */
@@ -3602,7 +3606,7 @@ $('pub').onclick=()=>{
 };
 /* Mode « visiteur » (version publiée) : outils d'édition masqués, exposition chargée depuis expo.json */
 const PUB=!!document.querySelector('meta[name=g3d-visiteur]');
-if(PUB){document.body.classList.add('pub');window.__ldrAttente(true);fetch('expo.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{loadProject(j);fillUI();spawn();try{eng.resize();menuAct.back()}catch(e){signale('projet',e)}window.__ldrAttente(false)}).catch(e=>{signale('exposition',e);window.__ldrPanne('L’exposition ne s’ouvre pas',location.protocol==='file:'?'Cette page doit être ouverte depuis votre site, pas depuis un fichier de l’ordinateur.':'Le fichier de l’exposition (expo.json) est absent, incomplet ou n’a pas pu être téléchargé. Vérifiez votre connexion, puis réessayez.')})}
+if(PUB){document.body.classList.add('pub');window.__ldrAttente(true);fetch('expo.json',{cache:'no-cache'}/* le navigateur redemande au site s'il y a du nouveau */).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{loadProject(j);fillUI();spawn();try{eng.resize();menuAct.back()}catch(e){signale('projet',e)}window.__ldrAttente(false)}).catch(e=>{signale('exposition',e);window.__ldrPanne('L’exposition ne s’ouvre pas',location.protocol==='file:'?'Cette page doit être ouverte depuis votre site, pas depuis un fichier de l’ordinateur.':'Le fichier de l’exposition (expo.json) est absent, incomplet ou n’a pas pu être téléchargé. Vérifiez votre connexion, puis réessayez.')})}
 
 /* ===== v143 : rendu photoréaliste — matières haute définition, reflets du sol, occlusion ambiante, gorges lumineuses, ambiances ===== */
 /* -- 1. Matières procédurales haute définition (sol et murs) -- */

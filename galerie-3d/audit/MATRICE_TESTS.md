@@ -91,7 +91,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
 | enregistrement/fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
 | enregistrement/mobilier-abime.js | 4 | 318 fichiers aux valeurs illisibles : le projet s'ouvre, l'objet est là, les valeurs correctes sont gardées |
-| enregistrement/publication.js | 7 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
+| enregistrement/publication.js | 9 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
 | enregistrement/changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
 | enregistrement/visiteur-pannes.js | 7 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
 | enregistrement/diagnostic.js | 7 | Journal des erreurs, diagnostic copié sans contenu personnel, visiteurs épargnés |
@@ -116,7 +116,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/marche-murs.js | 5 | Visite : contre un mur, le regard reste à sa hauteur et l'on longe le mur |
 | plan2d/murs-sens.js | 12 | Murs tournés vers la salle, croisements refusés, couleurs et œuvres qui suivent leur mur |
 | enregistrement/moteur-verifie.js | 2 | Moteur 3D : empreinte juste, fichier modifié refusé, site suivant essayé |
-| **Total (71 fichiers)** | **921** | |
+| **Total (71 fichiers)** | **923** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
