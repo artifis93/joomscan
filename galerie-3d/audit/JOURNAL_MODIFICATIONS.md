@@ -1711,6 +1711,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/performances/ressources.js`. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Tests : chaque attente fixe attend aussi la page
+- **Défaut :** environ 200 attentes d'une durée fixe pouvaient finir avant la page sur une machine lente (audit M6).
+- **Correction :** `tests/outils.js` et `tests/suite.js` : après la durée, on attend en plus que la page ait traité le geste et affiché une image. Les tests restent liés aux noms internes, contrôlés par la façade.
+- **Vérifié :** toutes les séries. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

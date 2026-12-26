@@ -67,11 +67,16 @@ const pret=async p=>{await p.waitForFunction(()=>document.getElementById('ldr').
 /* babylon.js servi depuis le disque ; en-tête CORS : la galerie contrôle son empreinte */
 const servirBabylon=p=>p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}}));
 
+/* sur une machine lente, une durée fixe peut s'écouler avant que la page ait traité le geste précédent : après chaque durée,
+   on attend en plus que la page ait fini ce qu'elle faisait et affiché une image (5 s au plus : page bloquée par une boîte de dialogue, ou fermée) */
+const attentesSures=p=>{const w=p.waitForTimeout.bind(p);p.waitForTimeout=async ms=>{await w(ms);
+  await Promise.race([p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))).catch(()=>{}),new Promise(r=>setTimeout(r,5000).unref())])};return p};
+
 async function ouvrir(fichier,o={}){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
   if(o.init)await ctx.addInitScript(o.init);
-  const p=await ctx.newPage();/* sans carte graphique, un clic peut attendre plus de 20 s */p.setDefaultTimeout(90000);const errs=[];
+  const p=attentesSures(await ctx.newPage());/* sans carte graphique, un clic peut attendre plus de 20 s */p.setDefaultTimeout(90000);const errs=[];
   p.on('pageerror',e=>errs.push(o.pile?e.stack.slice(0,900):e.message));
   if(o.console==='avert')p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
   else if(o.console==='tout')p.on('console',m=>{if(/Galerie3D/.test(m.text()))errs.push(o.pile?m.text().slice(0,300):m.text())});
@@ -83,4 +88,4 @@ async function ouvrir(fichier,o={}){
     await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
   return {b,ctx,p,errs}}
 
-module.exports={ok,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};
+module.exports={ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};

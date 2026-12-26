@@ -1,6 +1,6 @@
 // Batterie de tests complète de la Galerie 3D — usage : node suite.js <chemin new.html> <profil: desktop|tablet|phone|visitor> [urlVisiteur]
 const PW=require('playwright'),{devices}=PW;const NAV=process.env.NAVIGATEUR||'chromium';const fs=require('fs'),path=require('path');
-const {servirBabylon}=require('./outils');/* vérifie aussi la version du moteur */
+const {servirBabylon,attentesSures}=require('./outils');/* vérifie aussi la version du moteur */
 const QA=__dirname,HTML=path.resolve(process.argv[2]),PROF=process.argv[3]||'desktop',VURL=process.argv[4];
 const R=[];let errs=[];
 const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';try{const r=await fn();det=r===undefined?'':String(r);if(/^ECHEC/.test(det))st='ECHEC'}catch(e){st='ECHEC';det=String(e.message||e).split('\n')[0].slice(0,220)}
@@ -10,7 +10,7 @@ const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';tr
  if((PROF==='phone'||PROF==='tablet')&&NAV!=='chromium'){console.log('['+PROF+'] profil tactile : seulement avec NAVIGATEUR=chromium');return}
  const b=await PW[NAV].launch(NAV==='chromium'&&process.platform==='linux'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});console.log('['+PROF+'] navigateur '+NAV+' '+b.version()+' sur '+process.platform+' '+process.arch);
  const opt=PROF==='phone'?devices['Pixel 7']:PROF==='tablet'?devices['Galaxy Tab S4']:{viewport:{width:1366,height:820}};
- const ctx=await b.newContext({...opt,acceptDownloads:true});const p=await ctx.newPage();
+ const ctx=await b.newContext({...opt,acceptDownloads:true});const p=attentesSures(await ctx.newPage());
  p.on('pageerror',e=>errs.push(e.message.slice(0,140)));
  p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ReadPixels|GL Driver|WebGL|Failed to load resource|net::ERR|assets\.babylonjs|fonts\.g/.test(t))errs.push(t.slice(0,140))});
  p.on('dialog',d=>d.accept().catch(()=>{}));
