@@ -1,5 +1,5 @@
 /* ===== Plan 2D (v66+) : éditeur façon Illustrator (outils, règles, repères, calques, alignement, Pathfinder) ===== */
-const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.t==='poly'?q.P.length+(q.base&&GE&&GE.gapI>=0?1:0):PT[q.t||'rect'];
+const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.base?(q.t==='poly'?q.P.length+(GE&&GE.gapI>=0?1:0):PT[q.t||'rect']):(NUMEROS.get(q)||contourForme(q)).P.length;
 const wallHolders=()=>[...blocs(),...texts,...(S.crosses||[])];
 /* Indices d'arêtes de la forme de base : l'ouverture coupe une arête en deux (A1 / A2) */
 const baseK=(j,di,gp)=>!gp||j<di?{k:j,pt:0}:j===di?{k:di,pt:0}:j===di+1?{k:di,pt:1}:{k:j-1,pt:0},baseE=(k,pt,di,gp)=>!gp?k:(k<di?k:k===di?di+pt:k+1);

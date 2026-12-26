@@ -1767,6 +1767,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/arrondis-et-murs-courts.js`. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Coins arrondis : tableaux et couleurs ne sautent plus d'un pilier à l'autre
+- **Avant :** un arrondi ajoute des murs à une forme, mais ces murs n'étaient pas comptés. Arrondir, désarrondir, retailler ou supprimer un pilier arrondi envoyait les tableaux, les emplacements et les couleurs des piliers suivants sur ses arrondis, ou les décrochait. Ajouter un point à une forme arrondie effaçait ses arrondis ; le miroir les laissait du mauvais côté.
+- **Maintenant :** chaque forme garde son vrai nombre de murs. Tout ce qui est accroché ou coloré reste en place, sur cette forme et sur les autres. Un pan d'arrondi prend l'aspect du côté qui le précède.
+- **Fichiers :** `src/plan2d/modele.js` (`NUMEROS`, `contourForme`, `numeroterForme`, `addVertex`, `delVertex`, `pxFlip`), `src/plan2d/plan.js` (`pxN`), `src/plan2d/orientation.js` (`pxRoundPoly`).
+- **Vérifié :** `tests/plan2d/arrondis-et-numeros.js` (nouveau, 11 contrôles ; la version d'avant échoue dès le premier arrondi), et des suites de gestes tirés au hasard. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

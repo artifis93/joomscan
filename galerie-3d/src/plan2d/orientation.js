@@ -22,15 +22,16 @@
     if(al<.05||al>Math.PI-.02)return null;let b=[u1[0]+u2[0],u1[1]+u2[1]];const bl=Math.hypot(b[0],b[1])||1;b=[b[0]/bl,b[1]/bl];
     return {i,V,u1,u2,b,al,s:Math.sin(al/2),max:Math.min(l1,l2)/2*Math.tan(al/2)}})};
   const arrOf=(q,N)=>{const ok=a=>Array.isArray(a)&&a.length===N;return {cr:ok(q.cr)?q.cr:Array(N).fill(0),ck:ok(q.ck)?q.ck:Array(N).fill('a')}};
-  window.pxRoundPoly=q=>{const P=shapePoly(q);if(!canRound(q)||!Array.isArray(q.cr)||q.cr.length!==P.length||!q.cr.some(r=>r>0))return P;
-    const C=corners(q),{cr,ck}=arrOf(q,P.length),out=[];
-    P.forEach((V,i)=>{const k=C[i],r0=+cr[i]||0;if(!k||r0<=0){out.push(V);return}const r=Math.min(r0,k.max),t=r/Math.tan(k.al/2),A=[V[0]+k.u1[0]*t,V[1]+k.u1[1]*t],B=[V[0]+k.u2[0]*t,V[1]+k.u2[1]*t],ty=ck[i]||'a';
-      if(ty==='c'){out.push(A,B);return}
+  /* cotes (facultatif) : reçoit, pour chaque mur du contour, [côté de la forme, vrai si c'est le côté lui-même et non un pan d'arrondi] ; l'arrondi d'un coin compte avec le côté qui le précède */
+  window.pxRoundPoly=(q,cotes)=>{const P=shapePoly(q);if(!canRound(q)||!Array.isArray(q.cr)||q.cr.length!==P.length||!q.cr.some(r=>r>0)){if(cotes)P.forEach((_,i)=>cotes.push([i,true]));return P}
+    const C=corners(q),{cr,ck}=arrOf(q,P.length),out=[],cot=[];
+    P.forEach((V,i)=>{const k=C[i],r0=+cr[i]||0;const av=(i+P.length-1)%P.length;if(!k||r0<=0){out.push(V);cot.push([i,true]);return}const r=Math.min(r0,k.max),t=r/Math.tan(k.al/2),A=[V[0]+k.u1[0]*t,V[1]+k.u1[1]*t],B=[V[0]+k.u2[0]*t,V[1]+k.u2[1]*t],ty=ck[i]||'a';
+      if(ty==='c'){out.push(A,B);cot.push([av,false],[i,true]);return}
       const O=ty==='i'?V:[V[0]+k.b[0]*r/k.s,V[1]+k.b[1]*r/k.s],R0=ty==='i'?t:r;let a0=Math.atan2(A[1]-O[1],A[0]-O[0]),a1=Math.atan2(B[1]-O[1],B[0]-O[0]),da=a1-a0;
       while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const n=Math.max(3,Math.ceil(Math.abs(da)/(Math.PI/18)));
-      for(let j=0;j<=n;j++){const a=a0+da*j/n;out.push([O[0]+R0*Math.cos(a),O[1]+R0*Math.sin(a)])}});
+      for(let j=0;j<=n;j++){const a=a0+da*j/n;out.push([O[0]+R0*Math.cos(a),O[1]+R0*Math.sin(a)]);cot.push(j<n?[av,false]:[i,true])}});
     /* deux arrondis au maximum se rejoignent : leur point commun n'est gardé qu'une fois (avant : un mur de longueur nulle, qui mettait toute la salle « hors des murs » : visite bloquée au départ) */
-    return out.filter((p,i)=>{const s=out[(i+1)%out.length];return Math.hypot(s[0]-p[0],s[1]-p[1])>1e-5})};
+    return out.filter((p,i)=>{const s=out[(i+1)%out.length];const garde=Math.hypot(s[0]-p[0],s[1]-p[1])>1e-5;if(garde&&cotes)cotes.push(cot[i]);return garde})};
   /* petits ronds dans les coins */
   const wOn=()=>(PX.tool==='sel'||PX.tool==='dsel')&&PX.ms.length===1&&PX.lv.sh&&canRound(PX.ms[0])&&!PX.mode;
   const widgets=()=>{const q=PX.ms[0];if(!q)return [];const P=shapePoly(q);if(P.length>12||Math.max(q.w,q.d)*PX.v.ps<40)return [];const C=corners(q),{cr}=arrOf(q,P.length),off=16/PX.v.ps;

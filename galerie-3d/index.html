@@ -2685,7 +2685,7 @@ const run=(op,P)=>{let res=[P[0]];
 return {area,bool,run,orient}})();
 
 /* ===== Plan 2D (v66+) : éditeur façon Illustrator (outils, règles, repères, calques, alignement, Pathfinder) ===== */
-const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.t==='poly'?q.P.length+(q.base&&GE&&GE.gapI>=0?1:0):PT[q.t||'rect'];
+const PT={rect:4,circle:24,L:6,T:8,Lr:22},pxN=q=>q.base?(q.t==='poly'?q.P.length+(GE&&GE.gapI>=0?1:0):PT[q.t||'rect']):(NUMEROS.get(q)||contourForme(q)).P.length;
 const wallHolders=()=>[...blocs(),...texts,...(S.crosses||[])];
 /* Indices d'arêtes de la forme de base : l'ouverture coupe une arête en deux (A1 / A2) */
 const baseK=(j,di,gp)=>!gp||j<di?{k:j,pt:0}:j===di?{k:di,pt:0}:j===di+1?{k:di,pt:1}:{k:j-1,pt:0},baseE=(k,pt,di,gp)=>!gp?k:(k<di?k:k===di?di+pt:k+1);
@@ -3014,14 +3014,14 @@ function pxPlan(){const R=S.rects||[],bi=R.findIndex(q=>q.base);if(bi>0)R.unshif
   else{const H=R.map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q)),xs=H.flat().map(p=>p[0]),zs=H.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=6;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=H;S.solid=true;S.planW=x1-x0+2*mg}}
 /* fige : l'historique remet lui-même meubles et cubes à leur place */
-function pxApply(fige){const suivre=fige===true?null:meublesEtSalle();pxEtapes('avant');pxPlan();
+function pxApply(fige){const suivre=fige===true?null:meublesEtSalle();pxEtapes('avant');S.rects.forEach(q=>{if(!q.base)numeroterForme(q)});pxPlan();
   S.rm=true;colors3D();
   buildRoom();if(suivre)suivre();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
   buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
 /* Plan ouvert depuis un fichier : la salle doit tourner dans un sens et les piliers dans l'autre, sinon leurs murs regardent du mauvais côté.
    Le contour est retourné ; œuvres, textes, repères, ouverture, fenêtres et couleurs restent exactement à leur place. Rend vrai si quelque chose a changé */
 function redresserPlan(){const av=aretes().E,R=S.rm&&S.rects||[],o=!S.solid&&R[0]&&R[0].base?1:0;let n=0;
-  const tour=q=>{if(!q)return;const r=Array.isArray(q.cr)?q.cr.slice().reverse():null;toPoly(q);q.P=q.P.slice().reverse();if(r)q.cr=r};
+  const tour=q=>{if(!q)return;toPoly(q);q.P=q.P.slice().reverse();coinsRetournes(q);NUMEROS.delete(q)};
   if(!S.solid&&S.plan&&S.plan.length>2&&aireP(S.plan)<0){const c=S.plan.length,vers=p=>{if(!p)return;p.e=((c-2-(p.e|0))%c+c)%c;p.a=-(+p.a||0)};S.plan=S.plan.slice().reverse();if(o)tour(R[0]);vers(S.door);(Array.isArray(S.win)?S.win:[]).forEach(vers);n++}
   if(S.plan&&S.holes)S.holes=S.holes.map((H,k)=>{if(aireP(H)<=0)return H;tour(R[k+o]);n++;return H.slice().reverse()});
   if(!n)return false;
@@ -3055,11 +3055,35 @@ const DEFD={rect:[3,2],wall:[3,.2],circle:[2,2],L:[4,4],T:[4,3],Lr:[4,4]};
 function remapMurs(rm,o=0,n=0){wallHolders().forEach(rm);const va=GE.E.map((e,i)=>{const p={wall:i,a:0};rm(p);return p.wall});
   [SF,S.wn,S.weW].forEach(t=>{if(!t)return;const v={...t};Object.keys(t).forEach(k=>{if(+k>=0)delete t[k]});va.forEach((w,i)=>{if(w>=0&&v[i]!==undefined&&t[w]===undefined)t[w]=v[i]});
     if(t!==S.wn)for(let i=o+1;i<o+n;i++)if(!va.includes(i)&&t[i-1]!==undefined)t[i]=typeof t[i-1]==='object'?{...t[i-1]}:t[i-1]})}
+/* Coins arrondis : une forme a plus de murs que de côtés, et leur nombre change avec l'arrondi ou la taille. NUMEROS garde, pour chaque forme, le contour
+   sur lequel les murs sont numérotés en ce moment : P ses points, cote = [côté, est-ce le côté lui-même ?] par mur, R les points de la forme sans arrondi */
+const NUMEROS=new WeakMap();
+function contourForme(q){const cote=[],P=window.pxRoundPoly?window.pxRoundPoly(q,cote):shapePoly(q);if(!cote.length)P.forEach((_,i)=>cote.push([i,true]));return {P,cote,R:shapePoly(q)}}
+/* passe la forme à un nouveau contour : œuvres, textes, repères et aspects suivent, sur cette forme et sur les suivantes (avant : arrondir un pilier envoyait les tableaux et les couleurs des autres piliers sur ses arrondis) */
+function numeroterForme(q,B=contourForme(q)){const A=NUMEROS.get(q)||B;if(A===B){NUMEROS.set(q,B);return}
+  const n=A.P.length,m=B.P.length,rond=C=>C.P.length!==C.R.length||C.cote.some(c=>!c[1]);if(!rond(A)&&!rond(B)){NUMEROS.set(q,B);return}
+  const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,p)=>t+pxN(p),0),seg=(P,i)=>{const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-6;return {m:[(a[0]+b[0])/2,(a[1]+b[1])/2],d:[(b[0]-a[0])/l,(b[1]-a[1])/l],l}},
+    droit=(C,s)=>C.cote.findIndex(c=>c[0]===s&&c[1]),/* décalage entre le milieu du mur et celui du côté entier */dec=(C,j)=>{const s=seg(C.R,C.cote[j][0]),e=seg(C.P,j);return (e.m[0]-s.m[0])*s.d[0]+(e.m[1]-s.m[1])*s.d[1]},
+    proche=(x,z)=>{let b=null;B.P.forEach((_,j)=>{const e=seg(B.P,j),t=Math.max(-e.l/2,Math.min(e.l/2,(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1])),r=Math.hypot(e.m[0]+e.d[0]*t-x,e.m[1]+e.d[1]*t-z);if(!b||r<b.r-1e-9)b={j,t,r}});return b},
+    pareil=n===m&&A.cote.every((c,j)=>c[0]===B.cote[j][0]&&c[1]===B.cote[j][1]);
+  wallHolders().forEach(p=>{if(p.wall<o)return;if(p.wall>=o+n){p.wall+=m-n;return}const j=p.wall-o,[s,d]=A.cote[j];
+    if(d){const u=(p.a||0)+dec(A,j),k=droit(B,s);if(k>=0){const a=u-dec(B,k);p.wall=o+k;if(Math.abs(a-p.a)>1e-6)p.a=a;return}const e=seg(B.R,s),b=proche(e.m[0]+e.d[0]*u,e.m[1]+e.d[1]*u);p.wall=o+b.j;p.a=b.t;return}
+    if(pareil)return;const e=seg(A.P,j),b=proche(e.m[0]+e.d[0]*(p.a||0),e.m[1]+e.d[1]*(p.a||0));p.wall=o+b.j;p.a=b.t});
+  /* aspects : un côté garde le sien ; un pan d'arrondi garde celui du pan de même rang, sinon prend celui de son côté (sauf le nom) */
+  if(!pareil){const pans=(C,s)=>C.cote.map((c,j)=>c[0]===s&&!c[1]?j:-1).filter(j=>j>=0),de=B.cote.map(([s,d],j)=>{const k=droit(A,s),L=pans(A,s);if(d)return [k>=0?k:L[0],d];return L.length?[L[Math.min(L.length-1,pans(B,s).indexOf(j))],true]:[k,false]});
+    [SF,S.wn,S.weW].forEach(t=>{if(!t)return;const v={...t};Object.keys(t).forEach(k=>{if(+k>=o)delete t[k]});Object.keys(v).forEach(k=>{if(+k>=o+n)t[+k+m-n]=v[k]});de.forEach(([i,sien],j)=>{const x=v[o+i];if(x!==undefined&&(sien||t!==S.wn))t[o+j]=x&&typeof x==='object'?{...x}:x})})}
+  NUMEROS.set(q,B)}
+/* avant d'ajouter ou de retirer un point : murs numérotés comme les côtés, sans arrondi */
+const sansArrondi=q=>{const R=shapePoly(q);return {P:R,cote:R.map((_,i)=>[i,true]),R}};
+/* arrondis des coins : un coin ajouté (droit) ou retiré en k */
+const coinAjoute=(q,k)=>{['cr','ck'].forEach((c,i)=>{if(Array.isArray(q[c]))q[c].splice(k,0,[0,'a'][i])})},coinRetire=(q,k)=>{['cr','ck'].forEach(c=>{if(Array.isArray(q[c]))q[c].splice(k,1)})};
 function remapEdges(q,fn,newCount){const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,p)=>t+pxN(p),0),c=pxN(q),dl=newCount-c;
   const rm=p=>{if(p.wall<o)return;if(p.wall<o+c)p.wall=o+fn(p.wall-o);else p.wall+=dl};remapMurs(rm,o,newCount)}
 function baseRemap(fnK,newN){const b=S.rects[0],n=b.P.length,gp=GE.gapI>=0,di=gp?GE.gapI-1:-1,cnt=n+(gp?1:0),newCnt=newN+(gp?1:0),nd=gp?fnK(di):-1;
   remapMurs(p=>{if(p.wall<0)return;if(p.wall<cnt){const {k,pt}=baseK(p.wall,di,gp);p.wall=baseE(fnK(k),pt,nd,gp)}else p.wall+=newCnt-cnt},0,newCnt);
   if(S.door)S.door.e=fnK(Math.min(S.door.e|0,n-1))}
+/* points d'une forme pris à l'envers : ses arrondis aussi */
+const coinsRetournes=q=>['cr','ck'].forEach(c=>{if(Array.isArray(q[c]))q[c]=q[c].slice().reverse()});
 /* Point ajouté ou retiré : œuvres, textes, repères et ouverture gardent leur place dans la salle, même sur le mur coupé en deux ou recollé. À appeler avant ; la fonction rendue, après */
 function surPlace(){const L=wallHolders().filter(p=>p.wall>=0&&GE.E[p.wall]).map(p=>[p,pos(p.wall,p.a||0,0)]),g=GE.gap,po=g&&[g.e.m[0]+g.e.d[0]*g.a,g.e.m[1]+g.e.d[1]*g.a];
   return ()=>{pxPlan();if(po&&S.plan&&S.door){let b=null;S.plan.forEach((a,i)=>{const c=S.plan[(i+1)%S.plan.length],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1e-6,d=[(c[0]-a[0])/l,(c[1]-a[1])/l],t=(po[0]-a[0])*d[0]+(po[1]-a[1])*d[1],k=Math.max(0,Math.min(l,t)),r=Math.hypot(po[0]-a[0]-d[0]*k,po[1]-a[1]-d[1]*k);if(!b||r<b.r-1e-6)b={i,r,a:t-l/2,l}});
@@ -3067,9 +3091,9 @@ function surPlace(){const L=wallHolders().filter(p=>p.wall>=0&&GE.E[p.wall]).map
     const E=aretes().E;L.forEach(([p,q])=>{const e=E[p.wall];if(!e)return;let i=p.wall,t=surMur(e,q[0],q[2]);
       if(Math.abs(t)>e.len/2+1e-6||Math.abs((q[0]-e.m[0])*e.n[0]+(q[2]-e.m[1])*e.n[1])>.02){let m=null;E.forEach((x,j)=>{const s=surMur(x,q[0],q[2]);if(Math.abs((q[0]-x.m[0])*x.n[0]+(q[2]-x.m[1])*x.n[1])<=.02&&Math.abs(s)<=x.len/2+1e-6&&(!m||Math.abs(s)<Math.abs(m.s)))m={j,s}});if(m){i=m.j;t=m.s}}
       p.wall=i;p.a=t})}}
-function addVertex(h){pxSnap();const q=h.q;toPoly(q);const P=shapePoly(q),fk=j=>j>h.i?j+1:j,garder=surPlace();if(q.base)baseRemap(fk,P.length+1);else remapEdges(q,fk,P.length+1);P.splice(h.i+1,0,h.pt);setPts(q,P);garder();PX.sel=q;PX.ms=[q];return h.i+1}
+function addVertex(h){pxSnap();const q=h.q;toPoly(q);const P=shapePoly(q),fk=j=>j>h.i?j+1:j,garder=surPlace();if(q.base)baseRemap(fk,P.length+1);else{numeroterForme(q,sansArrondi(q));remapEdges(q,fk,P.length+1)}P.splice(h.i+1,0,h.pt);setPts(q,P);if(!q.base){coinAjoute(q,h.i+1);NUMEROS.set(q,sansArrondi(q));numeroterForme(q)}garder();PX.sel=q;PX.ms=[q];return h.i+1}
 function delVertex(q,k){const P=shapePoly(q),c=P.length;if(c<=3){pxMsg('Une forme doit garder au moins 3 points.',true);return false}pxSnap();toPoly(q);
-  const fk=j=>{if(j===k)j=(k-1+c)%c;return j>k?j-1:j},garder=surPlace();if(q.base)baseRemap(fk,c-1);else remapEdges(q,fk,c-1);P.splice(k,1);setPts(q,P);garder();return true}
+  const fk=j=>{if(j===k)j=(k-1+c)%c;return j>k?j-1:j},garder=surPlace();if(q.base)baseRemap(fk,c-1);else{numeroterForme(q,sansArrondi(q));remapEdges(q,fk,c-1)}P.splice(k,1);setPts(q,P);if(!q.base){coinRetire(q,k);NUMEROS.set(q,sansArrondi(q));numeroterForme(q)}garder();return true}
 /* Pathfinder */
 function pxPath(op){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de base est ignorée par le Pathfinder.');const L=PX.ms.filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(a)-S.rects.indexOf(b));if(L.length<2){pxMsg('Pathfinder : sélectionnez au moins 2 formes (Maj + clic).',true);return}
   let res;try{res=PF.run(op,L.map(shapePoly))}catch(e){pxMsg(e.message==='trou'?'Impossible : le résultat contiendrait un trou fermé (anneau). Gardez des formes séparées, ou faites déborder la forme.':'Pathfinder : opération impossible sur ces formes.',true);return}
@@ -3087,9 +3111,11 @@ function pxAlign(m){if(shLk())return;const L=PX.ms.filter(q=>!q.base),A=S.rects.
 /* orientation d'une forme : degrés dans le sens des aiguilles d'une montre sur le plan (comme les meubles) ; un quart de tour q.r+1 = −90° */
 const pxOri=q=>q.ang!=null?q.ang:(((4-((q.r|0)%4))%4)*90),pxNorm=a=>{a=Math.round(a*10)/10%360;return a<0?a+360:a};
 function pxRot(n){if(!PX.ms.length)return;if(orLk(PX.ms)){orMsg();return}pxSnap();PX.ms.forEach(q=>{const a=pxOri(q);for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}if(n%4)q.ang=pxNorm(a-90*n)});pxApply();pxFill();pxDraw()}
-function pxFlip(ax){if(shLk())return;const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}pxSnap();L.forEach(q=>{if(q.t==='rect'||q.t==='circle')return;toPoly(q);const c=q.P.length;
-    q.P=q.P.map(([u,v])=>ax==='h'?[1-u,v]:[u,1-v]).reverse();
-    const rm=p=>{const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,s)=>t+pxN(s),0);if(p.wall>=o&&p.wall<o+c){p.wall=o+((c-2-(p.wall-o))%c+c)%c;p.a=-p.a}};remapMurs(rm)});pxApply();pxFill();pxDraw()}
+function pxFlip(ax){if(shLk())return;const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}pxSnap();L.forEach(q=>{if(q.t==='circle')return;
+    /* rectangle : seuls ses coins arrondis changent de place */
+    if(q.t==='rect'){const P=shapePoly(q),cx=2*q.x+q.w,cz=2*q.z+q.d,de=P.map(([x,z])=>P.findIndex(p=>Math.hypot(p[0]-(ax==='h'?cx-x:x),p[1]-(ax==='h'?z:cz-z))<1e-6));['cr','ck'].forEach(c=>{if(Array.isArray(q[c])&&q[c].length===4&&!de.includes(-1))q[c]=de.map(j=>q[c][j])});return}
+    const c=pxN(q);toPoly(q);q.P=q.P.map(([u,v])=>ax==='h'?[1-u,v]:[u,1-v]).reverse();coinsRetournes(q);
+    const rm=p=>{const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,s)=>t+pxN(s),0);if(p.wall>=o&&p.wall<o+c){p.wall=o+((c-2-(p.wall-o))%c+c)%c;p.a=-p.a}};remapMurs(rm);NUMEROS.set(q,contourForme(q))});pxApply();pxFill();pxDraw()}
 function pxRep(n,dx,dz){const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('La forme de base ne peut pas être dupliquée.',true);return}n=Math.max(1,Math.min(50,n|0||1));pxSnap();let last=[];
   for(let k=1;k<=n;k++){last=L.map(q=>{const c=JSON.parse(JSON.stringify(q));c.x=rd2(q.x+dx*k);c.z=rd2(q.z+dz*k);return c});S.rects.push(...last)}
   PX.ms=last;PX.sel=last[last.length-1];pxApply();pxFill();pxDraw();pxMsg(n*L.length+' forme'+(n*L.length>1?'s':'')+' créée'+(n*L.length>1?'s':'')+'.')}
@@ -5442,15 +5468,16 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
     if(al<.05||al>Math.PI-.02)return null;let b=[u1[0]+u2[0],u1[1]+u2[1]];const bl=Math.hypot(b[0],b[1])||1;b=[b[0]/bl,b[1]/bl];
     return {i,V,u1,u2,b,al,s:Math.sin(al/2),max:Math.min(l1,l2)/2*Math.tan(al/2)}})};
   const arrOf=(q,N)=>{const ok=a=>Array.isArray(a)&&a.length===N;return {cr:ok(q.cr)?q.cr:Array(N).fill(0),ck:ok(q.ck)?q.ck:Array(N).fill('a')}};
-  window.pxRoundPoly=q=>{const P=shapePoly(q);if(!canRound(q)||!Array.isArray(q.cr)||q.cr.length!==P.length||!q.cr.some(r=>r>0))return P;
-    const C=corners(q),{cr,ck}=arrOf(q,P.length),out=[];
-    P.forEach((V,i)=>{const k=C[i],r0=+cr[i]||0;if(!k||r0<=0){out.push(V);return}const r=Math.min(r0,k.max),t=r/Math.tan(k.al/2),A=[V[0]+k.u1[0]*t,V[1]+k.u1[1]*t],B=[V[0]+k.u2[0]*t,V[1]+k.u2[1]*t],ty=ck[i]||'a';
-      if(ty==='c'){out.push(A,B);return}
+  /* cotes (facultatif) : reçoit, pour chaque mur du contour, [côté de la forme, vrai si c'est le côté lui-même et non un pan d'arrondi] ; l'arrondi d'un coin compte avec le côté qui le précède */
+  window.pxRoundPoly=(q,cotes)=>{const P=shapePoly(q);if(!canRound(q)||!Array.isArray(q.cr)||q.cr.length!==P.length||!q.cr.some(r=>r>0)){if(cotes)P.forEach((_,i)=>cotes.push([i,true]));return P}
+    const C=corners(q),{cr,ck}=arrOf(q,P.length),out=[],cot=[];
+    P.forEach((V,i)=>{const k=C[i],r0=+cr[i]||0;const av=(i+P.length-1)%P.length;if(!k||r0<=0){out.push(V);cot.push([i,true]);return}const r=Math.min(r0,k.max),t=r/Math.tan(k.al/2),A=[V[0]+k.u1[0]*t,V[1]+k.u1[1]*t],B=[V[0]+k.u2[0]*t,V[1]+k.u2[1]*t],ty=ck[i]||'a';
+      if(ty==='c'){out.push(A,B);cot.push([av,false],[i,true]);return}
       const O=ty==='i'?V:[V[0]+k.b[0]*r/k.s,V[1]+k.b[1]*r/k.s],R0=ty==='i'?t:r;let a0=Math.atan2(A[1]-O[1],A[0]-O[0]),a1=Math.atan2(B[1]-O[1],B[0]-O[0]),da=a1-a0;
       while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const n=Math.max(3,Math.ceil(Math.abs(da)/(Math.PI/18)));
-      for(let j=0;j<=n;j++){const a=a0+da*j/n;out.push([O[0]+R0*Math.cos(a),O[1]+R0*Math.sin(a)])}});
+      for(let j=0;j<=n;j++){const a=a0+da*j/n;out.push([O[0]+R0*Math.cos(a),O[1]+R0*Math.sin(a)]);cot.push(j<n?[av,false]:[i,true])}});
     /* deux arrondis au maximum se rejoignent : leur point commun n'est gardé qu'une fois (avant : un mur de longueur nulle, qui mettait toute la salle « hors des murs » : visite bloquée au départ) */
-    return out.filter((p,i)=>{const s=out[(i+1)%out.length];return Math.hypot(s[0]-p[0],s[1]-p[1])>1e-5})};
+    return out.filter((p,i)=>{const s=out[(i+1)%out.length];const garde=Math.hypot(s[0]-p[0],s[1]-p[1])>1e-5;if(garde&&cotes)cotes.push(cot[i]);return garde})};
   /* petits ronds dans les coins */
   const wOn=()=>(PX.tool==='sel'||PX.tool==='dsel')&&PX.ms.length===1&&PX.lv.sh&&canRound(PX.ms[0])&&!PX.mode;
   const widgets=()=>{const q=PX.ms[0];if(!q)return [];const P=shapePoly(q);if(P.length>12||Math.max(q.w,q.d)*PX.v.ps<40)return [];const C=corners(q),{cr}=arrOf(q,P.length),off=16/PX.v.ps;
