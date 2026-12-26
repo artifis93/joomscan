@@ -1781,6 +1781,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/piles.js` (contrôle ajouté, en échec sur la version d'avant). Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Tableau ajouté juste après un changement de salle : bon mur
+- **Avant :** un tableau sans place va d'abord sur le mur regardé. Juste après la reconstruction de la salle, les murs neufs n'étaient pas encore placés dans la scène et un autre mur pouvait être désigné.
+- **Fichier :** `src/oeuvres/textes.js` (`viewTarget`).
+- **Vérifié :** `tests/ecran/piles.js` (contrôle ajouté, en échec sur la version d'avant ; le test regarde maintenant un mur précis avant de sortir un tableau de sa pile). Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

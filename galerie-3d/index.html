@@ -2374,7 +2374,8 @@ const court=v=>Math.round(v*10)/10;
 function fillText(){const t=selT;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=court(t.size);$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=court(t.w);$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
 function selText(t){sel=null;unSeulChoisi('selT');selT=t;buildWorks();buildTexts();syncPanel();fillText()}
 /* Mur visé par le centre de l'écran (sinon le plus long) : sert à placer textes, affiches et chaises */
-function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metadata&&m.metadata.wall!==undefined);
+/* salle tout juste reconstruite : ses murs ne sont placés dans la scène qu'à la prochaine image, on les place d'abord (avant : un mur au hasard pouvait être désigné) */
+function viewTarget(){const murs=scene.meshes.filter(m=>m.metadata&&m.metadata.wall!==undefined);murs.forEach(m=>{if(m.parent)m.parent.computeWorldMatrix(true);m.computeWorldMatrix(true)});const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metadata&&m.metadata.wall!==undefined);
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
   const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {wi:GE.E.indexOf(e),e,a:0}}
 function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};texts.push(o);selText(o)}
