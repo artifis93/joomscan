@@ -4615,7 +4615,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
     if(document.activeElement!==iw)iw.value=Math.round(t.w);if(document.activeElement!==ih)ih.value=Math.round(t.h);lb.textContent=P?Math.round(t.w)+' × '+Math.round(t.h)+' cm':'Largeur '+Math.round(t.w)+' cm'};
   const reb=()=>{clearTimeout(rb);rb=setTimeout(()=>{try{buildTexts()}catch(e){signale('textes',e)}},60)};
   const _o=window.rtOpenText;window.rtOpenText=function(t){if(!t)return;const P=isP(t);m.classList.add('tmode');m.hidden=false;const aw=Math.max(300,sg.clientWidth-90),ah=Math.max(220,sg.clientHeight-80);RT.K=Math.max(1.5,Math.min(10,Math.min(aw/t.w,P?ah/t.h:12)));_o.apply(this,arguments);bk={w:t.w,h:t.h,ar:t._ar};lay()};
-  const restore=()=>{if(RT.mode==='text'&&RT.t&&bk){RT.t.w=bk.w;RT.t.h=bk.h}};
+  const restore=()=>{if(RT.mode==='text'&&RT.t&&bk){RT.t.w=bk.w;RT.t.h=bk.h;if(bk.ar)RT.t._ar=bk.ar;else delete RT.t._ar}};
   m.addEventListener('click',e=>{if(e.target.closest('[data-c=cancel],[data-c=x]'))restore()},true);m.addEventListener('keydown',e=>{if(e.key==='Escape')restore()},true);
   m.addEventListener('click',e=>{if(e.target.closest('[data-c=save]'))setTimeout(()=>{try{fillText()}catch(e){signale('textes',e)}},0)},false);
   const setW=(w,keep)=>{const t=RT.t;if(!t)return;w=Math.max(10,Math.min(2000,w));if(keep&&isP(t)&&t.w>0)t.h=Math.max(10,t.h*w/t.w);t.w=w;t._ar=1;lay();reb()};

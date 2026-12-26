@@ -1747,6 +1747,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/mobilier-et-murs.js`. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Éditeur d'affiche : « Annuler » rend les proportions automatiques
+- **Avant :** après un changement de hauteur, « Annuler » rendait la taille mais l'affiche gardait des proportions figées.
+- **Fichier :** `src/interface/editeur-texte.js` (`restore`).
+- **Vérifié :** `tests/plan2d/mobilier-et-murs.js`. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
