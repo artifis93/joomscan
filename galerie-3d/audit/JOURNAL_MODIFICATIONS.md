@@ -1687,6 +1687,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/navigateurs-anciens.js` (nouveau, 4 contrôles) retire ces fonctions du navigateur. Essayé aussi dans Firefox 162 et WebKit 2.52 pour Linux (le moteur de Safari, pas Safari lui-même), sans erreur : ouverture, 14 toits, 62 variantes de meubles, espaces, affiche, publication, vidéo, marche, plan 2D, sauvegarde. Ces deux essais ont été faits à la main, ils ne sont pas dans la série automatique. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Vidéo supprimée : son fichier est rendu
+- **Défaut :** l'adresse temporaire d'une vidéo retenait le fichier en mémoire jusqu'à la fermeture (audit F1).
+- **Correction :** `src/oeuvres/videos.js` la libère quand plus aucune œuvre ne s'en sert, même décrochée.
+- **Vérifié :** `tests/performances/ressources.js` (nouveau, 5 contrôles, pour cette correction, l'historique et les vignettes). Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

@@ -119,7 +119,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/deux-onglets.js | 8 | Navigateur coupé avec deux onglets : les deux expositions sont proposées et se reprennent |
 | enregistrement/salle-abimee.js | 8 | 22 réglages de salle abîmés : projet ouvert et utilisable ; plan 2D abîmé refusé sans rien changer, coins arrondis relus |
 | ecran/navigateurs-anciens.js | 4 | Navigateur sans structuredClone, at, roundRect ni verrous : copier, superposer, sauvegarder |
-| **Total (74 fichiers)** | **946** | |
+| performances/ressources.js | 5 | Fichiers vidéo, images de l'historique et second moteur 3D rendus quand ils ne servent plus |
+| **Total (75 fichiers)** | **951** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
