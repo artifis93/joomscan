@@ -1,0 +1,50 @@
+#!/bin/sh
+# Recolle les morceaux en ../index.html  (usage : sh build.sh)
+# Les fichiers sont rangés par thème. L'ordre de la liste ci-dessous est l'ordre d'exécution :
+# un fichier peut utiliser tout de suite ce que définissent les fichiers placés avant lui.
+# Pour en ajouter un : le ranger dans son dossier et écrire son nom ici (un oubli arrête l'assemblage).
+cd "$(dirname "$0")" && python3 - <<'P'
+import glob,sys
+A='''
+commun/outils rendu/scene salle/geometrie toit/toit salle/fenetres salle/murs-sol mobilier/depart
+oeuvres/piles oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commun/souris-3d salle/reglages
+salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche oeuvres/superposer salle/formes
+toit/reglages projet/format projet/projet plan2d/pathfinder plan2d/plan plan2d/panneaux plan2d/modele
+plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interface/onglets-couleurs interface/menu-haut
+mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/publier rendu/photo mobilier/objets
+rendu/ambiances mobilier/banc rendu/branchements
+'''.split()
+B=['toit/plafonds-detailles','mobilier/plantes-detaillees','page/chargement']
+C='''
+mobilier/plantes mobilier/chaises-bois mobilier/canapes mobilier/formes-importees toit/halle
+visite/boutons interface/editeur-texte mobilier/canapes-design mobilier/familles interface/a-propos
+toit/formes-realistes plan2d/fenetres plan2d/historique plan2d/renfoncements salle/texture-perso
+visite/tactile projet/sauvegarde-auto plan2d/cotes plan2d/mobilier plan2d/couleurs
+plan2d/orientation plan2d/onglets plan2d/outils-familles rendu/lissage
+mobilier/fauteuils-chaises-v188 mobilier/fiche projet/ouvrir toit/raccord rendu/grandes-photos
+'''.split()
+D=['plan2d/barre-menus']
+lire=lambda f:open(f,encoding='utf-8',newline='').read()
+liste=[n+'.js' for n in A+B+C+D];presents=[f.replace('\\','/') for f in glob.glob('**/*.js',recursive=True)]
+ecarts=sorted(set(presents)^set(liste))
+if ecarts:sys.exit('Assemblage arrêté : fichier absent, ou oublié dans la liste de build.sh : '+', '.join(ecarts))
+if len(set(liste))!=len(liste):sys.exit('Assemblage arrêté : un fichier est écrit deux fois dans la liste de build.sh')
+# même portée pour tous : deux fonctions du même nom, et la seconde remplace la première sans rien dire
+import re
+noms={}
+for n in liste:
+  for m in re.findall(r'^(?:async )?function ([\w$]+)',lire(n),re.M):noms.setdefault(m,[]).append(n)
+doubles=[m+' ('+', '.join(v)+')' for m,v in noms.items() if len(v)>1]
+if doubles:sys.exit('Assemblage arrêté : fonction écrite deux fois : '+' ; '.join(doubles))
+feuilles=[n for n in liste if "createElement('style')" in lire(n)]
+if feuilles:sys.exit('Assemblage arrêté : styles écrits dans le code (les mettre dans styles/) : '+', '.join(feuilles))
+js=lambda L:''.join(lire(n+'.js') for n in L)
+s=lire('page/page.html').replace('<body>','<body>'+lire('overlay.html'),1)
+s=s.replace('<title>Galerie 3D v145 (test Babylon)</title>','<title>Galerie 3D v190 (test Babylon)</title>')
+s+=js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'+lire('page/fin.html')
+# styles : chaque {{styles/nom.css}} de page.html et d'overlay.html est remplacé par le fichier (l'ordre compte : à force égale, la dernière règle l'emporte)
+css=re.findall(r'\{\{(styles/[\w-]+\.css)\}\}\n',s);ecarts=sorted(set(css)^{f.replace('\\','/') for f in glob.glob('styles/*.css')})
+if ecarts or len(set(css))!=len(css):sys.exit('Assemblage arrêté : fichier de styles absent, oublié dans la page, ou placé deux fois : '+', '.join(ecarts or css))
+for f in css:s=s.replace('{{'+f+'}}\n',lire(f),1)
+open('../index.html','w',encoding='utf-8',newline='').write(s)
+P

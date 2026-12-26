@@ -1,0 +1,713 @@
+# Rapport de test complet — Galerie 3D v175
+
+Dates : 17 décembre 2026 (Linux) et 18 décembre 2026 (Mac M5). Versions testées : v174, puis **v175** (le fichier `index.html` de cette copie).
+
+## Résumé
+
+| Profil | Appareil simulé | Contrôles | Résultat |
+|---|---|---|---|
+| Ordinateur | écran 1366 × 820, souris | 24 | **24 OK** |
+| Téléphone | Pixel 7, tactile | 12 | **12 OK** |
+| Tablette | Galaxy Tab S4, tactile | 12 | **12 OK** |
+| Visiteur | site publié (ZIP) servi en HTTP | 6 | **6 OK** |
+| **Total** | | **54** | **54 OK, aucune erreur JavaScript** |
+
+Le test a fait apparaître un vrai défaut. Il est corrigé dans la v174 :
+
+- **Pastille orange « non enregistré »** : elle pouvait rester allumée après
+  un enregistrement réussi, si la sauvegarde automatique écrivait au même
+  moment. Elle s'éteint maintenant tout de suite.
+
+Les autres échecs du premier passage venaient du test lui-même : délais trop
+courts en rendu logiciel, bouton caché par le défilement, mauvais chemin vers
+le site publié. Ils sont corrigés dans `tests/suite.js`.
+
+## Test sur Mac M5, v175 — résultat final : 114 / 114 OK
+
+Second passage sur le Mac M5 (macOS 27.3) le 18 décembre 2026, avec la v175 et
+le test corrigé. **Aucun échec, aucune erreur JavaScript.**
+
+| Profil | Chromium 161 (Chrome / Edge) | WebKit 27.2 (Safari) | Firefox 162 |
+|---|---|---|---|
+| Ordinateur (24 contrôles) | ✅ 24/24 | ✅ 24/24 | ✅ 24/24 |
+| Téléphone simulé (12) | ✅ 12/12 | — | — |
+| Tablette simulée (12) | ✅ 12/12 | — | — |
+| Site publié, visiteur (6) | ✅ 6/6 | ✅ 6/6 | ✅ 6/6 |
+
+Temps de chargement sur le Mac (ordinateur) : WebKit 2,7 s, Firefox 5,6 s,
+Chromium 13,8 s. Le Chromium de test dessine la 3D sans la carte graphique,
+d'où sa lenteur ; le vrai Chrome est bien plus rapide. Les fichiers .json
+enregistrés pèsent de 217 à 382 Ko selon le navigateur, car chacun compresse
+les images à sa façon ; la réouverture est identique dans les trois (E12).
+
+## Premier passage sur Mac M5 (v174) — 18 décembre 2026
+
+Lancé sur le Mac avec `tests/lancer-tests.sh` sur la v174 : Playwright 1.66,
+Chromium 161, Firefox 162, WebKit 27.2 (le moteur de Safari).
+
+| Profil | Navigateur | Résultat |
+|---|---|---|
+| Ordinateur | Chromium (Chrome / Edge) | **24/24 OK** |
+| Ordinateur | WebKit (Safari) | 23/24 : un échec, défaut réel corrigé en v175 (voir plus bas) |
+| Ordinateur | Firefox | non lancé : le navigateur n'a pas démarré au premier essai (voir plus bas) |
+| Téléphone (simulé) | Chromium | 10/12 : deux échecs dus au test, corrigés (voir plus bas) |
+| Tablette (simulée) | Chromium | **12/12 OK** |
+| Visiteur (site publié) | Chromium | **6/6 OK** |
+| Visiteur (site publié) | WebKit (Safari) | **6/6 OK** |
+| Visiteur (site publié) | Firefox | 6/6 en fonctionnement ; une fausse erreur, due au test, corrigée |
+| **Total** | | **86 OK, 4 échecs analysés ci-dessous** |
+
+Sur le Mac, WebKit charge la galerie en 6 s environ, contre 10 à 15 s pour
+Chromium dans les mêmes conditions de test.
+
+**Analyse des échecs :**
+
+1. **WebKit, E02 (Choisir un espace) — défaut réel, corrigé en v175.**
+   L'« Espace neutre », 15e espace du catalogue, n'a pas d'image de maquette.
+   La galerie la cherchait quand même (`sp/iso14.jpg`). Chrome ignore en
+   silence l'image manquante, Safari signale une erreur. L'image était
+   masquée proprement, donc sans gêne visible. La v175 ne la cherche plus.
+2. **Téléphone, M01 et M02 (glisser le doigt) — défaut du test, corrigé.**
+   Le test précédent (T08) laissait la fenêtre « À propos » ouverte. Sur
+   l'écran du Pixel 7, elle couvrait l'endroit où le doigt glisse. Sur une
+   page neuve, le glisser fonctionne sur le Mac : 4,08 m parcourus. Le test
+   ferme maintenant tout avant de glisser.
+3. **Firefox, visiteur T01 — fausse erreur, corrigée dans le test.** Pour
+   fonctionner sans Internet, le test bloque les ressources en ligne de
+   Babylon. Firefox signale ce blocage comme une erreur « Cross-Origin ».
+   Ces messages sont maintenant ignorés.
+4. **Firefox, ordinateur — navigateur non démarré.** Au tout premier lancement
+   après l'installation, Firefox a quitté aussitôt (« Could not find profile
+   folder »). Lancé de nouveau ensuite, il démarre normalement : c'était
+   sans doute la vérification de macOS sur une application neuve.
+
+## Où le test a été fait, et où il ne l'a pas été
+
+| Système / navigateur | Testé ? |
+|---|---|
+| **Linux** + Chromium 158 (moteur de Chrome et d'Edge) | ✅ Oui, automatiquement |
+| Téléphone et tablette Android (simulés dans Chromium) | ✅ Oui, en simulation |
+| **Windows 10 / Windows 11** (Chrome, Edge, Firefox) | ❌ Non |
+| **Mac M5** (Chromium, WebKit = Safari, Firefox) | ✅ Oui : 114/114 OK en v175 |
+| Vrai Safari de macOS, iPhone / iPad | ❌ Non (WebKit en est le moteur, mais ce n'est pas exactement Safari) |
+| Firefox | ✅ Mac ; ❌ Windows |
+
+**Pourquoi** : le premier test a tourné sur un serveur Linux dans le cloud,
+où seul Chromium est installé. Le second a tourné sur votre Mac M5. Aucune
+machine Windows n'était disponible.
+
+**Ce que cela veut dire en pratique** : Chrome et Edge utilisent le même
+moteur (Chromium) sous Windows 10, Windows 11, Mac et Linux. Le
+fonctionnement de la galerie (boutons, plan 2D, enregistrement, publication)
+devrait donc être le même dans Chrome et Edge sur tous ces systèmes. Ce qui
+peut changer d'une machine à l'autre :
+
+- **la carte graphique et son pilote** : le test utilise un rendu 3D logiciel
+  (sans carte graphique). La fluidité mesurée (1 à 2 images/s) n'a donc pas de
+  sens ; sur un vrai ordinateur ou téléphone, elle sera bien meilleure ;
+- **Safari (Mac, iPhone, iPad)** : WebGL et le stockage du navigateur y
+  marchent un peu autrement. Sur iPhone, la sauvegarde automatique peut être
+  effacée par Safari après 7 jours sans visite. Le bouton « Enregistrer » y
+  télécharge un fichier au lieu d'ouvrir une fenêtre « Enregistrer sous » ;
+- **Firefox** : pas de fenêtre « Enregistrer sous » non plus (téléchargement
+  direct) ;
+- **les polices** : le texte peut être un peu plus large ou plus étroit selon
+  le système ;
+- **le plein écran** : sur iPhone, Safari ne permet pas le vrai plein écran.
+
+## Détail des contrôles
+
+### Communs à tous les profils (T01 à T08)
+
+| N° | Fonction | Ordinateur | Téléphone | Tablette |
+|---|---|---|---|---|
+| T01 | Chargement (animation, moteur 3D) | ✅ 16 s | ✅ 11 s | ✅ 31 s |
+| T02 | Ajouter 6 images JPG, accrochage automatique | ✅ 6/6 | ✅ 6/6 | ✅ 6/6 |
+| T03 | Titre, artiste, année | ✅ | ✅ | ✅ |
+| T04 | Viser un tableau (clic ou toucher) | ✅ | ✅ | ✅ |
+| T05 | Œuvre suivante / précédente | ✅ | ✅ | ✅ |
+| T06 | Visite guidée (lecture / arrêt) | ✅ | ✅ | ✅ |
+| T07 | Menu visiteur ☰ et aide | ✅ | ✅ | ✅ |
+| T08 | Fenêtre « À propos » | ✅ | ✅ | ✅ |
+
+Les temps de chargement sont ceux du rendu logiciel. Sur une vraie machine,
+c'est nettement plus rapide.
+
+### Téléphone et tablette (M01 à M04)
+
+| N° | Fonction | Téléphone | Tablette |
+|---|---|---|---|
+| M01 | Glisser le doigt vers le haut = avancer | ✅ 1,45 m | ✅ 1,83 m |
+| M02 | Glisser sur le côté = tourner | ✅ 38° | ✅ 65° |
+| M03 | Anticrénelage réel (4 échantillons), filtre de netteté coupé (anti-scintillement) | ✅ | ✅ |
+| M04 | Fluidité | indicatif seulement (rendu logiciel) | idem |
+
+### Ordinateur, mode édition (E01 à E16)
+
+| N° | Fonction | Résultat |
+|---|---|---|
+| E01 | Passer en édition et revenir en visite | ✅ |
+| E02 | « Choisir un espace » : les 15 espaces du catalogue, un par un | ✅ 15/15, 6 œuvres à chaque fois |
+| E03 | Œuvres replacées après changement d'espace | ✅ 6/6 |
+| E04 | Murs : les 18 textures de la liste | ✅ 18/18 |
+| E05 | Murs : « Image perso » (ouvre le choix du fichier) | ✅ |
+| E06 | Toit : tous les types | ✅ 14/14 |
+| E07 | Mobilier : les 6 styles de canapé | ✅ 6/6 |
+| E08 | Textes, affiches et éditeur de mise en page | ✅ |
+| E09 | Plan 2D : rectangle, fenêtre, renfoncement, historique, annuler | ✅ |
+| E10 | Fenêtre et renfoncement bien présents en 3D | ✅ |
+| E11 | Enregistrer l'exposition (.json), pastille orange éteinte | ✅ 217 Ko, 6 œuvres |
+| E12 | Rouvrir le fichier : tout est identique (intégrité) | ✅ titre, 6 œuvres, 9 sièges, textes, fenêtre et formes du plan identiques |
+| E13 | Sauvegarde automatique dans le navigateur | ✅ |
+| E14 | Publier sur un site : ZIP (index.html + expo.json + images) | ✅ 1,15 Mo |
+| E15 | Bouton plein écran | ✅ présent (le vrai plein écran ne peut pas s'activer sans écran) |
+| E16 | Aucune erreur JavaScript pendant toute la session | ✅ |
+
+### Site publié, vu par un visiteur (V01 à V05)
+
+Le ZIP de l'étape E14 a été décompressé puis ouvert depuis un petit serveur
+web, comme sur un vrai site.
+
+| N° | Fonction | Résultat |
+|---|---|---|
+| T01 | Chargement | ✅ |
+| V01 | Boutons d'édition cachés | ✅ |
+| V02 | Titre de l'expo dans l'animation d'ouverture et l'onglet | ✅ « Expo QA » |
+| V03 | Œuvres lues depuis expo.json | ✅ 6/6 |
+| V04 | Pas de sauvegarde automatique ni d'éditeur | ✅ |
+| V05 | Clic sur un tableau → la caméra va devant | ✅ |
+
+## À vérifier à la main sur Mac et Windows (10 minutes)
+
+À faire dans **Chrome** ou **Edge**, puis dans **Safari** (Mac) et **Firefox** :
+
+1. Ouvrir `index.html`. L'animation s'affiche, puis la galerie.
+2. Glisser 3 images dans la fenêtre. Elles s'accrochent aux murs.
+3. Cliquer sur un tableau. La caméra se place devant.
+4. Mode édition → Choisir un espace → en appliquer un autre. Les tableaux suivent.
+5. Murs → Texture → « Image perso ». La fenêtre de choix de fichier s'ouvre.
+6. Plan 2D : tracer un rectangle, ajouter une fenêtre (touche F), un
+   renfoncement (touche R), puis Ctrl+Z (⌘+Z sur Mac).
+7. « Enregistrer ». Le fichier .json est créé et la pastille orange s'éteint.
+8. Recharger la page, puis rouvrir le fichier. Tout est revenu.
+9. Modifier sans enregistrer, puis recharger. La fenêtre « Exposition non
+   enregistrée retrouvée » apparaît.
+10. « Publier sur un site ». Décompresser le ZIP sur un site et l'ouvrir.
+11. Sur téléphone : avancer et tourner en glissant le doigt. Les cadres ne
+    scintillent pas.
+
+## Relancer le test automatique (Mac M5, Linux)
+
+Le script `tests/lancer-tests.sh` fait tout en une seule commande :
+
+1. il installe Playwright et ses trois navigateurs : Chromium (= Chrome/Edge),
+   Firefox et WebKit (= le moteur de Safari) ;
+2. il lance le test « ordinateur » dans les trois navigateurs ;
+3. il lance les tests téléphone et tablette (simulés dans Chromium) ;
+4. il ouvre le site publié comme un visiteur, dans les trois navigateurs ;
+5. il écrit le bilan dans `tests/resultats/rapport.txt`.
+
+**Sur le Mac**, il faut une fois pour toutes installer Node.js (version LTS,
+sur https://nodejs.org). Ensuite, dans le Terminal :
+
+```sh
+git clone -b claude/galerie-3d-analysis-oo7q8q https://github.com/artifis93/joomscan.git
+cd joomscan/galerie-3d/tests
+bash lancer-tests.sh
+```
+
+La première fois, l'installation prend quelques minutes (environ 500 Mo de
+navigateurs, rangés dans `~/Library/Caches/ms-playwright`). Le test complet
+dure ensuite de 10 à 20 minutes. Des fenêtres ne s'ouvrent pas : les
+navigateurs tournent en arrière-plan.
+
+Options :
+
+- `NAVS=webkit bash lancer-tests.sh` : un seul navigateur ;
+- `SANS_INSTALL=1 bash lancer-tests.sh` : sauter l'installation, si elle est
+  déjà faite.
+
+Un test lancé à la main reste possible :
+`NAVIGATEUR=webkit node suite.js ../index.html desktop`.
+
+**Tout lancer d'un coup** : `bash lancer-tout.sh` enchaîne le test complet
+puis chaque test ciblé (dans Chromium), un à la fois, et écrit un seul bilan
+dans `tests/resultats/bilan-tout.txt`. Comptez environ 1 h 30 à 2 h en
+rendu 3D logiciel, moins sur le Mac. `SANS_SUITE=1 bash lancer-tout.sh`
+lance seulement les tests ciblés. Un test ciblé ajouté dans un dossier est
+pris en compte tout seul.
+
+**Rangement.** Les tests ciblés sont dans cinq dossiers : `calculs` (sans
+navigateur, quelques secondes), `ecran`, `plan2d`, `enregistrement` et
+`performances`. Pour n'en lancer qu'une partie, par dossier ou par nom :
+`CIBLES="plan2d fiche-meubles" SANS_SUITE=1 bash lancer-tout.sh`.
+`exemple.json` est l'exposition d'essai (six tableaux) ouverte par trois d'entre eux.
+
+**Noms internes (façade de test).** Les tests utilisent environ 60 noms
+internes de l'application (`S`, `PX`, `pxDraw`, `loadProject`…). La liste
+est dans `INTERNES`, en tête de `tests/outils.js`, et chaque test vérifie à
+l'ouverture qu'ils existent encore. Si une modification du code en renomme
+un, une ligne « ÉCHEC façade de test » le nomme. On répare alors en une
+ligne, dans `ALIAS` (ancien nom → nouveau), sans retoucher les tests.
+
+Une ligne **NON VÉRIFIÉ** signale un contrôle impossible dans
+l'environnement du test, avec la raison. Exemple : sous Linux sans carte
+graphique, le lecteur vidéo de Chromium met plus de 4 s à charger une
+vidéo, donc deux contrôles de `video.js` ne peuvent pas y être faits. Ce
+n'est ni une réussite ni un échec : à refaire sur le Mac.
+
+Les tests ciblés (`menu-plan.js`, `cube-enregistrement.js`, etc.) partagent
+leur démarrage dans `tests/outils.js` : la fonction `ouvrir()` lance
+Chromium, ouvre la galerie et attend la fin de l'ouverture. Un nouveau test
+commence par :
+
+```js
+const {ok,ouvrir}=require('../outils');
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2]);
+  // … contrôles avec ok('nom', condition, détail) …
+  ok('aucune erreur JavaScript',errs.length===0,errs);await b.close()})();
+```
+
+## v180 — mobilier dans le plan 2D, cadenas du plan d'origine
+
+Test ciblé `tests/plan2d/mobilier-2d.js` (Chromium, Linux) : 11/11 OK.
+
+- noms numérotés par type (« Fauteuil 1 », « Chaise 2 »…) et info-bulle au survol ;
+- flèche noire : glisser un meuble le déplace dans le plan et dans la 3D ;
+- rond bleu : rotation, Maj = pas de 15° ;
+- historique « Déplacer : … », « Pivoter : … », Annuler revient à l'état d'avant ;
+- Suppr retire le meuble, Annuler le remet ;
+- cadenas « Plan 3D d'origine » fermé : la pièce ne bouge ni à la souris, ni aux
+  flèches du clavier, ni à la flèche blanche, avec un message ; cadenas ouvert :
+  elle se déplace.
+
+## v181 — sélection au rectangle, barre du haut, cadenas, cotes des fenêtres
+
+Test ciblé `tests/plan2d/selection-2d.js` (Chromium, Linux) : 14/14 OK.
+
+- calque « Mobilier » (œil + cadenas) dans la liste des calques ;
+- rectangle de la flèche noire : choisit les meubles et les emplacements de tableaux
+  en plus des formes ; glisser un meuble choisi déplace toute la sélection ;
+- barre du haut : meuble (dimensions, orientation, X/Z), forme (orientation,
+  « verrouillée »), fenêtre (largeur, hauteur, allège, mur, orientation), sélection
+  multiple (« 6 objets choisis · 1 forme · 2 meubles · 3 emplacements ») ;
+- cadenas « Mobilier » : ni la souris ni les flèches ne déplacent un meuble ;
+- cadenas « Formes du plan » : ni une fenêtre ni la pièce ne bougent ;
+- déplacement d'une fenêtre : cotes jusqu'aux emplacements voisins du même mur.
+
+## v182 — couleurs (nuancier TSL, couleur courante) et barre du haut modifiable
+
+Test ciblé `tests/plan2d/couleurs-barre.js` (Chromium, Linux) : 15/15 OK.
+
+- Aspect : nuancier + Hex seulement ; double-clic sur une couleur = sélecteur TSL
+  (carré saturation × luminosité, barre de teinte, champs T / S / L / Hex) ;
+  la couleur réglée reste dans le nuancier et s'applique à la forme choisie ;
+- pastille de couleur courante sous les loupes ; les nouvelles formes la prennent ;
+  « Par défaut » la retire ;
+- barre du haut : orientation, X, Z d'un meuble, longueur d'une table, L / P /
+  orientation d'une forme, largeur d'une fenêtre, modifiables au clavier ;
+  champs grisés quand le cadenas est fermé.
+
+## v183 — orientation libre, flèche de rotation au coin, arrondis de coins
+
+Test ciblé `tests/plan2d/rotation-arrondis.js` (Chromium, Linux) : 17/17 OK.
+
+- barre du haut : orientation d'une forme tapée au clavier (ex. 37,5) ou choisie
+  dans la liste de préréglages (0, 15, 30, 45, 60, 90, 120, 135, 150, 180, 210,
+  225, 270, 315) ; boutons « pivoter à droite / à gauche » remis dans le bon sens ;
+- flèche de rotation : curseur courbe juste à l'extérieur d'un coin du cadre,
+  glisser = rotation (Maj = pas de 15°), historique « Pivoter » ;
+- petits ronds dans les coins : flèche noire = tous les coins, flèche blanche =
+  un seul coin, Alt+clic = arrondi → inversé → chanfrein ; volume 3D arrondi ;
+- Propriétés : « Options d'arrondi » (4 coins + chaîne pour lier les rayons,
+  ou « Coin i » jusqu'à 12 points) ; rien pour la pièce de base ; cadenas respecté.
+
+Non-régression : sélection 2D 13/13 + 0 erreur, couleurs-barre 15/15,
+mobilier-2d 11/11.
+
+## v184 — sens de la flèche de rotation
+
+La flèche courbe s'oriente selon le coin survolé (et suit la souris pendant la
+rotation), le creux tourné vers l'objet comme dans Illustrator.
+`tests/plan2d/rotation-arrondis.js` : 18/18 OK (nouveau contrôle : flèche à 0°, 90°,
+180°, 270° pour les coins haut-gauche, haut-droit, bas-droit, bas-gauche).
+Suite complète bureau : 24/24.
+
+## v185 — panneaux du plan 2D en onglets
+
+Les panneaux de droite sont regroupés en 3 blocs d'onglets, par priorité :
+- Objet : Propriétés · Aspect · Aligner · Pathfinder ;
+- Plan : Calques · Historique · Œuvres · Emplacements ;
+- Pièce : Ouverture · Fenêtre · Renfoncement · Fond.
+
+Un clic sur l'onglet actif (ou ▾) replie le bloc ; les onglets choisis sont
+gardés ; l'onglet utile s'ouvre selon l'outil (Fenêtre, Renfoncement,
+Ouverture, Emplacements). Annuler / Rétablir de l'Historique : icônes dessinées.
+
+`tests/plan2d/onglets-plan.js` : 18/18 OK. Non-régression : suite complète 24/24
+(E09 ouvre maintenant l'onglet Historique avant de cliquer « Annuler »),
+rotation-arrondis 18/18, couleurs-barre 15/15 (ouvre l'onglet Aspect),
+sélection 2D 13/13, mobilier-2d 11/11.
+
+## v186 — mobilier en couleurs, cible du petit plan, outils regroupés
+
+`tests/ecran/mobilier-outils.js` (Chromium, Linux) : 21/21 OK.
+
+- mobilier dessiné par famille et en couleur : chaises et fauteuils marron
+  (dossier plus foncé, accoudoirs), tables et banque d'accueil blanches, canapés
+  et bancs gris foncé (dossier, accoudoirs, coussins), plantes vertes (feuilles),
+  socles et vitrines gris clair, potelets à cordon rouges ; trait de 2 px ;
+- onglet Mobilier (bloc Objet) : couleur de chaque famille réglable (sélecteur
+  TSL), « Choisir » sélectionne la famille, « Couleurs d'origine » ;
+  Pathfinder rejoint l'onglet Aligner ;
+- petit plan d'orientation : mêmes couleurs ; cible 30 px (au lieu de 40) ;
+  clic = caméra au centre de la pièce, ou à la place libre la plus proche ;
+- barre d'outils : 4 familles (formes simples, formes à angles, ouvertures,
+  emplacements), triangle dans le coin, appui long / clic sur le coin /
+  clic droit = menu, Alt+clic = outil suivant, raccourcis clavier conservés.
+
+Non-régression : onglets-plan 18/18 (Mobilier remplace Pathfinder dans la
+liste), rotation-arrondis 18/18, couleurs-barre 15/15, sélection 2D 13/13,
+mobilier-2d 11/11.
+
+## v187 — lignes fines nettes en 3D
+
+Cause des « marches d'escalier » (pieds de chaises, cadres, plinthes) : quand
+l'ordinateur ralentit, la 3D baissait sa résolution (jusqu'à 1/1,8) et ne la
+remontait plus caméra arrêtée ; un filtre de netteté accentuait les bords.
+Maintenant : MSAA ×4 + FXAA, filtre de netteté coupé ; pleine résolution dès que
+la caméra s'arrête, baisse de résolution seulement en mouvement.
+
+`tests/performances/lissage-3d.js` : 6/6 OK. Comparaison v186 / v187 sur une chaise et un
+banc : bords nets en v187. Non-régression : suite complète 24/24,
+mobilier-outils 21/21.
+
+## v188 — nouveaux meubles, bouton cible d'origine
+
+Quatre objets ajoutés dans l'onglet Mobilier :
+- **Fauteuil lounge**, dans Assises : cadre en bois en traîneau (chêne clair,
+  chêne foncé, noyer ou noir), assise et dossier en bouclette (crème, taupe,
+  sable ou gris).
+- **Chaise coque**, dans Assises : coque d'une seule pièce, en tissu (moutarde,
+  cognac, gris) ou laquée (jaune, rouge, anthracite, blanc). Dimensions de la
+  cote : 55,5 × 53 × 79 cm, assise à 44 cm. Pieds coniques en hêtre, noirs ou
+  assortis à la coque.
+- **Table réfectoire**, dans Tables : plateau blanc, gris ou chêne, pieds
+  carrés blancs, noirs ou alu. Longueur réglable.
+- **Table bois**, dans Tables : plateau chêne clair, chêne foncé, blanc ou noir,
+  pieds en acier fuselés et inclinés. Longueur réglable.
+
+Dans le plan 2D, le fauteuil et la chaise sont classés dans « Chaises et
+fauteuils » (marron), les deux tables dans « Tables » (blanc). Le bouton cible
+de la vue 3D revient à 40 px avec une icône de 24 px ; le curseur cible du petit
+plan reste à 18 px.
+
+`tests/ecran/nouveaux-meubles.js` : 10/10 OK. Il vérifie le bouton à 40 px, les
+tuiles, les dimensions mesurées en 3D (chaise 55,8 × 53,4 × 79,5 cm), le
+contact avec le sol, les variantes, la longueur, les familles du plan et
+l'absence d'erreur JS.
+
+Non-régression :
+- suite complète : 24/24 ;
+- mobilier-outils : 21/21, avec le contrôle de taille du bouton cible passé à
+  40 px ;
+- lissage-3d : 6/6 ;
+- onglets-plan : 17/17 ;
+- rotation-arrondis : 18/18 ;
+- couleurs-barre : 15/15 ;
+- sélection 2D : 13/13 ;
+- mobilier-2d : 11/11.
+
+## v189 — fiche par meuble, cube dans le plan 2D, coussins arrondis
+
+- **Fiche à gauche par meuble.** Quand un meuble est choisi en mode édition
+  (chaises, bancs, canapés, socles, plantes, potelets, vitrines, nouveaux
+  meubles), une fiche s'ouvre à gauche, avec quatre onglets :
+  - **Modèle** : Modèle, Structure, Longueur, Hauteur du socle… L'onglet est
+    caché quand l'objet n'a rien à régler.
+  - **Matière principale** (assise, coque, plateau, coussins…) et
+    **Structure** (pieds, cadre) : couleur, matière (d'origine, tissu, cuir,
+    bois, métal brossé, marbre, béton, unie ou image importée), répétition du
+    motif, « Importer une texture… » et « Revenir aux réglages d'origine ».
+  - **Actions** : Dupliquer, Supprimer.
+
+  Les réglages valent pour ce meuble seul et sont gardés dans le fichier
+  enregistré (champ `mo`). La table et le fauteuil tapissé gardent leur fiche.
+- **Barre du bas.** Il ne reste que la rotation et Supprimer : les champs vides
+  « Modèle / Longueur / Hauteur du socle » ne s'affichent plus pour une chaise.
+- **Panneau « Couleurs du mobilier »** (bois et métal de toutes les chaises) :
+  retiré.
+- **Cube dans le plan 2D.** Il est dessiné dans sa couleur. Avec la flèche
+  noire, on peut le choisir, le déplacer (la 3D suit), le bouger aux flèches du
+  clavier et le supprimer avec Suppr.
+- **Fauteuil lounge.** Les coussins ont des arêtes arrondies (3,5 cm).
+
+`tests/ecran/fiche-meubles.js` (avec l'image `tests/damier.png`) : 16/16 OK.
+
+Non-régression :
+- suite complète : 24/24 ;
+- nouveaux-meubles : 10/10 ;
+- mobilier-outils : 21/21 ;
+- mobilier-2d : 11/11 ;
+- sélection 2D : 13/13 ;
+- onglets-plan : 17/17 ;
+- rotation-arrondis : 18/18 ;
+- couleurs-barre : 15/15 ;
+- lissage-3d : 6/6.
+
+## Corrections après la v189
+
+Défauts trouvés en relisant le code, puis vérifiés dans le navigateur :
+
+- **Couleur du canapé** : le champ de couleur avait le même identifiant
+  qu'un autre champ. Il ne réagissait donc pas.
+- **Retour arrière dans un texte modifiable** : la touche supprimait l'objet
+  choisi (l'affiche, par exemple) au lieu d'effacer une lettre.
+- **Fuites de textures** : les textures n'étaient pas libérées à la
+  réouverture d'un projet ni à la suppression d'un tableau.
+- **Fuite des couleurs de meubles** : chaque couleur essayée dans la fiche
+  d'un meuble (en glissant le sélecteur, des dizaines) créait une matière et
+  deux textures, jamais libérées. 120 couleurs : 154 matières au lieu de 33.
+  Après une pause d'une seconde et demie, celles qu'aucun objet n'utilise
+  plus sont libérées (34 matières).
+- **Enregistrer avec un cube** : l'enregistrement plantait (« Converting
+  circular structure to JSON ») et aucun fichier n'était créé.
+- **Ouvrir un projet** : des réglages du projet précédent restaient actifs
+  (salle, éclairage, chaises).
+- **Ouvrir un fichier qui n'est pas une exposition** (liste de nombres ou
+  d'objets quelconques) : le message « Fichier de projet invalide »
+  s'affichait, mais l'exposition ouverte avait déjà perdu ses œuvres et ses
+  cubes. Ces fichiers sont maintenant refusés avant toute modification. Si le
+  chargement échoue en cours de route, l'exposition est remise comme avant.
+- **Importer un fichier qui n'est pas une image lisible** (HEIC d'iPhone,
+  PDF, fichier abîmé) : l'import restait bloqué sans message, et les images
+  suivantes de la même sélection n'étaient jamais importées. Le fichier est
+  maintenant ignoré avec un message, et les autres sont importés. C'est
+  corrigé pour les œuvres, les images de texte, les textures de toit, de
+  meuble et de sol, et le fond de plan. Une vidéo illisible n'est plus
+  ajoutée comme une œuvre noire.
+- **Mémoire qui grossit** : chaque reconstruction des cubes laissait une
+  matière en mémoire, et chaque réglage du toit (y compris en glissant une
+  couleur) en laissait 4 à 8, plus une texture. Ces matières orphelines sont
+  maintenant libérées. Sur 126 combinaisons de toit (13 types, variantes),
+  le rendu est identique avant et après, et aucun objet n'utilise une
+  matière libérée.
+- **Raccourci R** : une chaise étant sélectionnée, taper « r » dans une zone
+  de texte multiligne (code de publication) la faisait tourner.
+- **Historique du plan 2D** :
+  - les cubes en font maintenant partie (Annuler / Rétablir après un
+    déplacement ou Suppr) ;
+  - « Pivoter : meuble » n'est plus perdu quand une flèche du clavier suit
+    vite la rotation ;
+  - Annuler juste après une action ne recule plus de deux étapes.
+  - un clic sur une ligne de l'historique juste après une action mène à la
+    bonne étape, même quand l'historique est plein (50 étapes) ; il menait
+    une étape trop loin. L'action en attente garde aussi son libellé.
+- Code mort retiré : ancien « Choisir un espace », `IC0`, appels à `dirty()`.
+
+Nouveau test ciblé `tests/enregistrement/cube-enregistrement.js`, 12 contrôles :
+
+- ajout d'un cube ;
+- enregistrement (.json téléchargé) et réouverture ;
+- dans le plan 2D : déplacer, Ctrl+Z / Ctrl+Y, Suppr, Annuler, et Suppr
+  suivi tout de suite de Ctrl+Z.
+
+Sur la v189 d'origine, 8 de ces contrôles échouent. La réouverture n'y est pas
+testée, faute de fichier enregistré.
+
+- **Fichier d'exposition piégé** : un `.json` modifié à la main pouvait
+  exécuter du code dans l'éditeur. Les points d'entrée étaient l'image ou les
+  dimensions d'une œuvre (liste « Ordre des œuvres » du plan), et la police ou
+  la couleur d'une ligne de texte mural (aperçu et éditeur). Ces valeurs sont
+  maintenant échappées. L'éditeur de présentation analyse le texte sans
+  l'exécuter. Il ne perd plus la fin d'une présentation qui contient
+  `</div>`.
+- **Publication** : un titre contenant `$'` ou `$&` abîmait la page publiée,
+  et une adresse de site avec un guillemet ou une espace cassait le code à
+  coller. Les deux sont corrigés.
+- Deux copies locales de la fonction d'échappement HTML sont retirées au
+  profit de la fonction commune.
+
+- **Mémoire de l'historique du plan** : chaque étape gardait une copie
+  complète de l'état, textures importées des meubles comprises. Avec 8
+  meubles texturés, cela faisait 2,7 Mo par étape, soit environ 140 Mo pour
+  50 étapes. Chaque image n'est plus gardée qu'une fois : quelques Ko par
+  étape, et Annuler restaure toujours les textures.
+- **Ancienne pile d'annulation du plan retirée** : elle ne servait plus
+  depuis l'historique, mais copiait encore tout l'état à chaque clic dans le
+  plan (jusqu'à 80 copies).
+- **Téléphone** : à la première ouverture du plan, le panneau de droite est
+  replié. Avant, il ne laissait au dessin qu'une bande de quelques
+  centimètres (zoom 8 %). Fenêtre › Panneaux le rouvre. Sur écran tactile,
+  les lignes de menu sont plus hautes, et « Voir en 3D » reste visible au
+  bord droit de la barre de menus.
+- Test de robustesse des menus : les 97 commandes du plan, sous-menus
+  compris, s'exécutent sans erreur ni valeur invalide. Plein écran et
+  Publier sont exclus, car ils ouvrent une fenêtre du système.
+- Chargement des images choisies (calque du plan, effets, motifs du
+  mobilier) : une seule fonction `fileImg` au lieu de trois copies.
+  L'optimisation des images de publication réutilise `imgOf`. Vérifié :
+  image réduite en JPEG, fichier illisible signalé. Dans `menu-plan.js`,
+  l'attente du téléchargement Ctrl+S passe de 5 à 20 s : le moteur
+  graphique logiciel dépassait parfois 5 s.
+- Ouvrir un projet incomplet (ancien, ou modifié à la main) ne plante
+  plus. Avant, une œuvre ou un texte sans mur, ou un cube sans taille ni
+  couleur, arrêtait l'ouverture au milieu et laissait la galerie à
+  moitié reconstruite. Ces œuvres et textes sont maintenant non
+  accrochés, et ces cubes reçoivent les valeurs par défaut.
+- Panneau Formes : un rectangle à arrondi maximal (rayon = demi-côté)
+  produisait des sommets confondus. Ils sont maintenant retirés. Valeurs
+  extrêmes vérifiées (0 côté, rayon ou épaisseur trop grands, taille
+  nulle) : contours valides, sans doublon.
+- Suite complète : 54/54. Tests ciblés fichier-piege, menu-plan,
+  cube-enregistrement, fiche-meubles et fichier-incomplet : tous OK.
+- « Enregistrer » (Ctrl+S) : si le fichier choisi n'est plus accessible
+  (droit retiré, disque débranché), l'exposition est téléchargée à la
+  place. Avant, le message disait quand même « Enregistré dans … » et la
+  galerie gardait ce fichier en mémoire. Maintenant le message le dit,
+  et le prochain « Enregistrer » redemande où enregistrer.
+- Percer en grille : des trous qui se chevauchent (entraxe plus petit
+  que le trou) créaient des piliers empilés. C'est maintenant refusé
+  avec un message.
+- Ctrl+S, Maj+Ctrl+S et Ctrl+O marchent partout dans l'éditeur : vue 3D
+  et champs de saisie compris. Avant, hors du plan 2D, Ctrl+S ouvrait «
+  Enregistrer la page » du navigateur, qui n'enregistre pas
+  l'exposition. L'exposition publiée n'est pas concernée.
+- Après ces 3 corrections : suite complète 54/54 ; enregistrer-fichier
+  5/5, menu-plan 28/28, fichier-incomplet 8/8, fichier-piege 3/3.
+
+Nouveau test ciblé `tests/enregistrement/fichier-piege.js`. Il échoue sur la version
+précédente (code exécuté, texte perdu) et réussit sur celle-ci.
+
+Nouveau test ciblé `tests/enregistrement/fichier-incomplet.js` (8 cas). Il échoue sur
+la version précédente (2 cas plantent) et réussit sur celle-ci.
+
+Nouveau test ciblé `tests/enregistrement/enregistrer-fichier.js` (5 contrôles). Il
+échoue sur la version précédente (3 contrôles) et réussit sur celle-ci.
+`menu-plan.js` vérifie aussi le refus des trous qui se chevauchent
+(28 contrôles).
+
+## v190 — plan 2D : barre de menus, aperçu 3D, panneau Formes
+
+Dans le plan 2D, la rangée de boutons du haut de l'écran est remplacée par une
+**barre de menus façon Illustrator**, posée au-dessus de la ligne
+d'informations :
+
+- **Fichier** : Ouvrir (Ctrl+O), Enregistrer (Ctrl+S), Enregistrer sous
+  (Maj+Ctrl+S), Importer (images, vidéo, image de fond), plan seul, Publier,
+  Fermer le plan. Une fois le fichier ouvert ou enregistré, « Enregistrer »
+  réécrit ce même fichier sans redemander de nom (Chrome et Edge). Ailleurs,
+  le fichier est téléchargé comme avant.
+- **Édition** : Annuler, Rétablir, Dupliquer, Répéter, Supprimer, instantané,
+  effacer l'historique.
+- **Objet** : Transformer (pivoter, miroir), Aligner et répartir,
+  Pathfinder, formes paramétriques, perçage, couleur, verrouillage.
+- **Sélection** : tout, désélectionner (Maj+Ctrl+A), inverser, la pièce, et
+  chaque famille de mobilier.
+- **Affichage** : zooms, ajuster, 100 %, règles, grille, magnétisme,
+  repères, aperçu 3D.
+- **Galerie** (propre à la galerie) : voir en 3D, mode visite ou édition,
+  choisir un espace, ouverture, fenêtres, renfoncements, emplacements des
+  tableaux, ordre des œuvres, couleurs du mobilier, plein écran.
+- **Fenêtre** : chaque panneau de droite (coché s'il est affiché), outils,
+  panneaux, aperçu 3D, Formes, puis la liste des **écrans** (vue 3D en visite
+  ou en édition, plan 2D, choix d'un espace, publication) et
+  « Réinitialiser la disposition ».
+- **Aide** : raccourcis clavier (F1).
+
+Les menus s'ouvrent au clic ou au clavier : F10 ou Alt+F, puis les flèches,
+Entrée et Échap. Un menu ouvert suit la souris d'un titre à l'autre. Les
+commandes impossibles sont grisées. Les actions faites par un menu entrent
+dans l'historique du plan comme les autres.
+
+« Voir en 3D », « Aperçu 3D » et « Formes » sont à droite de la barre de
+menus, donc toujours visibles.
+
+**Aperçu 3D** (Maj+F3) : une petite fenêtre montre la salle en 3D pendant
+qu'on dessine, et suit chaque modification.
+
+- Elle se déplace par sa barre de titre et se redimensionne par le coin. Elle
+  s'agrandit par ⤢ ou un double-clic sur la barre.
+- Vue en orbite : glisser pour tourner, Maj ou clic droit pour déplacer,
+  molette pour zoomer, double-clic pour recentrer.
+- « Coupe » enlève tout ce qui dépasse des murs (toit, plafond), pour voir
+  l'intérieur. « Visiteur » montre la vue du visiteur.
+- En revenant à la 3D, la vue normale est rétablie.
+
+**Panneau Formes** : il fonctionne comme les primitives d'un logiciel 3D.
+
+- **Créer** : polygone, étoile, ellipse, arc (anneau ouvert), rectangle
+  arrondi ou croix, avec seulement les réglages utiles à chaque forme.
+  Après la création, changer un réglage modifie la forme tant qu'elle reste
+  sélectionnée. Chaque changement est une étape de l'historique.
+- **Percer** : un trou rectangulaire, rond ou polygonal, avec un décalage.
+  « Plusieurs trous » ouvre une grille (colonnes, rangées, entraxes).
+  - Dans la pièce (forme de base), chaque trou devient un pilier.
+  - Une autre forme est entaillée. Un trou fermé à l'intérieur d'une forme
+    est refusé avec un message, car le plan ne sait pas représenter un
+    anneau.
+
+Nouveau test ciblé `tests/plan2d/menu-plan.js`, 27 contrôles :
+
+- menus, survol, clavier, cases cochées ;
+- création d'une forme, réglage qui la modifie, annulation ;
+- perçage de la pièce, trou fermé refusé, entaille ;
+- aperçu 3D (placement, agrandissement, rotation, retour à la vue normale) ;
+- aide, Ctrl+S, aucune erreur.
+
+Après ces ajouts : suite complète 54 / 54 OK et tests ciblés 166 / 166 OK
+(dont `menu-plan.js` 27 / 27). Sur tablette et téléphone, ouvrir un menu ne
+fait pas apparaître le clavier virtuel.
+
+
+## lancer-tests.sh — tests ciblés inclus
+
+Après le test complet (ordinateur, téléphone, tablette, visiteur),
+`lancer-tests.sh` lance aussi tous les tests ciblés (liste dans
+`cibles.sh`), dans Chromium, l'un après l'autre.
+- Chaque ligne de résultat commence par `[cible:nom]`, et la sortie brute de
+  chaque test va dans `resultats/cible-<nom>.txt`.
+- Le bilan final compte les contrôles OK, les échecs et les contrôles
+  « non vérifiés ».
+- Un test qui s'arrête sur une erreur compte comme un échec.
+
+Options :
+- `SANS_CIBLES=1` : les sauter ;
+- `CIBLES="plan2d fiche-meubles"` : n'en lancer que certains (un dossier ou un nom).
+
+`lancer-tout.sh` appelle `lancer-tests.sh` avec `SANS_CIBLES=1`, puisqu'il lance
+lui-même les tests ciblés : rien n'est lancé deux fois.
+
+Vérifié ici :
+- lissage-3d passé par le script : 6 OK ;
+- fichier de test introuvable : compté en échec ;
+- test qui écrit une ligne ÉCHEC : comptée ;
+- ligne NON VÉRIFIÉ : comptée à part ;
+- test qui plante : compté en échec.
+
+La suite complète et les autres navigateurs n'ont pas été relancés pour cette
+modification, qui ne touche que les scripts.
+
+## Batterie complète du 25/12 (commit 0b2bcc9) et correction de reflets-reseau
+
+Lancée avec `lancer-tout.sh`, Chromium seulement : Firefox et WebKit ne sont
+pas installés dans cet environnement.
+- Test complet (ordinateur, téléphone, tablette, visiteur) : 54/54 OK.
+- Tests ciblés : 860 contrôles OK, 2 en échec, 2 non vérifiables ici (vidéo).
+
+Les 2 échecs viennent de `performances/reflets-reseau.js` (« au retour :
+reflets et image identiques », « fichier en retard : rien ne change en cours de
+visite »). Ils sont intermittents : relancé seul, le test passe une fois sur
+deux.
+- **Constat.** L'écart vaut toujours soit 0, soit exactement 1, c'est-à-dire
+  que tous les octets de l'image diffèrent.
+- **Cause.** Le test lisait les pixels après une pause (`setTimeout`). Entre
+  le dernier rendu et la lecture, le navigateur avait parfois déjà affiché puis
+  vidé l'image, et la lecture revenait vide. La galerie elle-même n'est pas en
+  cause.
+- **Correction.** Le dernier rendu et la lecture des pixels se font maintenant
+  dans la même tâche, sans pause entre les deux.
+
+Après correction : 4 passages sur 4 à 6/6. Le code de la galerie (`src/`,
+`index.html`) n'a pas changé entre 0b2bcc9 et cette correction : les autres
+résultats valent pour la version actuelle.
