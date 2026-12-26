@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`305c67dacb05ebb245233a8d78039471397e280f067a0592e0707de4c6ccc6e8`.
+`11b9d1ab3611df87fd70dd641d4053c0abaa3cbc4a2331c1f4eaab0bf91c40b0`.
 
 ## Contenu
 
@@ -13,9 +13,11 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 1 Mo. |
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
 | `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'animation d'ouverture. |
+| `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. |
 | `TESTS.md` | Le rapport du test complet. |
-| `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `calculs`, `ecran`, `plan2d`, `enregistrement` et `performances`) et ses images d'essai. Mode d'emploi dans `TESTS.md`. |
+| `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |
+| `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `calculs`, `ecran`, `plan2d`, `enregistrement` et `performances`) et ses images d'essai. `lancer-express.sh` : test express d'environ 10 minutes après chaque modification ; `lancer-tout.sh` : la batterie complète. Mode d'emploi dans `TESTS.md`. |
 
 ## Utilisation
 

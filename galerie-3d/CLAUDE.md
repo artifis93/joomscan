@@ -1,0 +1,83 @@
+# Galerie 3D — règles de travail pour toute session
+
+Ce fichier est lu par chaque session de Claude Code qui travaille dans `galerie-3d/`.
+Il résume ce qu'il faut respecter pour ne rien casser. Le détail est dans `LISEZMOI.md`,
+`TESTS.md` et `audit/`.
+
+## Langue et comptes rendus
+
+- Répondre en français, simplement. Dire ce qui a été testé, et ce qui ne l'a pas été.
+- Pour l'artefact Claude, dire « mis à jour l'artefact », jamais « publié ».
+- Ne jamais annoncer qu'un test est réussi s'il n'a pas été lancé.
+
+## Une seule session modifie la galerie à la fois
+
+Deux sessions qui envoient en même temps des modifications sur la branche se marchent dessus :
+les tests ont toujours du retard, et l'artefact aussi.
+- Avant de commencer : `git fetch` puis `git merge --ff-only` de la branche, et lire les derniers commits.
+- Une session qui lance la batterie complète travaille sur une copie figée (`git archive`), pas sur le dossier.
+- Ne jamais forcer un envoi (`push --force`) ni réécrire l'historique. En cas de refus : `git fetch`, fusion, puis nouvel envoi.
+
+## Construire la page
+
+- Ne jamais modifier `index.html` à la main : modifier `src/`, puis `cd src && sh build.sh`.
+- `build.sh` contient la liste des fichiers dans leur ordre d'exécution. Un fichier ajouté doit y être écrit,
+  sinon l'assemblage s'arrête. Il s'arrête aussi si deux fonctions portent le même nom (tous les fichiers
+  partagent la même portée), ou si des styles sont écrits dans le code (ils vont dans `src/styles/`).
+- Images (textures) : dans `src/images/`, appelées dans le code par `'{{images/nom.jpg}}'`.
+  `build.sh` les écrit dans la page. Une image absente, inutilisée ou appelée deux fois arrête l'assemblage.
+- Après chaque assemblage, mettre à jour l'empreinte de `index.html` dans `LISEZMOI.md` :
+  ``H=$(sha256sum index.html|cut -d' ' -f1); sed -i -E "s/\`[0-9a-f]{64}\`/\`$H\`/" LISEZMOI.md``
+- Un changement qui ne doit rien changer à la galerie (rangement, commentaires) doit donner une page
+  identique à l'octet près : le vérifier avec `cmp` avant et après.
+
+## Avant d'ajouter du code
+
+- Chercher si une fonction équivalente existe déjà (`audit/CARTOGRAPHIE_FONCTIONS.md`, `grep -rn`).
+- Ne pas empiler une fonction sur une autre (`const _f=f; f=function…`) : modifier la fonction d'origine.
+- Tout objet 3D créé doit être libéré (`dispose()`) quand il disparaît : `tests/performances/memoire-3d.js` le vérifie.
+- Une solution provisoire doit être signalée par un commentaire qui dit ses limites.
+
+## Tester
+
+| Quand | Quoi | Durée |
+|---|---|---|
+| Après chaque modification | `cd tests && bash lancer-express.sh` | environ 10 min |
+| Selon le dossier touché | `cd tests && SANS_SUITE=1 CIBLES="…" bash lancer-tout.sh` (liste ci-dessous) | quelques minutes |
+| Une fois par jour, sur une copie figée | `cd tests && bash lancer-tout.sh` | environ 2 h 30 |
+| Sur le Mac (Chromium, Firefox, WebKit) | `cd tests && bash lancer-tout.sh` | plus long |
+
+Tests ciblés selon le dossier de `src/` touché :
+
+| Dossier | `CIBLES=` |
+|---|---|
+| `salle/` | `"murs-courbes murs-suivis marche-murs linteaux plinthes unitaires-geometrie"` |
+| `toit/` | `"etat-toit raccord-toit lumiere-verrieres toits-plan"` |
+| `oeuvres/` | `"piles superposer-passe-partout tableaux-ecartes textes-taille video emplacements-plan depot-et-reprise"` |
+| `mobilier/` | `"nouveaux-meubles fiche-meubles matieres-objets mobilier-outils formes-3d mobilier-2d mobilier-abime"` |
+| `plan2d/` | `"plan2d"` (tout le dossier de tests) |
+| `rendu/` | `"performances"` (tout le dossier de tests) |
+| `projet/` | `"enregistrement format-seul"` |
+| `interface/`, `visite/` | `"menu-haut menu-bas commandes-visibles une-fiche touches glisser-3d objets-souris visiteur-langues"` |
+| `styles/`, `page/` | `"menu-haut menu-bas commandes-visibles visiteur-langues"` |
+
+- Dans un environnement sans Babylon.js installé : `BABYLON_JS=/chemin/babylon.js SANS_INSTALL=1 NAVS=chromium`.
+- Les lignes « NON VÉRIFIÉ » (par exemple la vidéo, sans lecteur ici) ne sont ni réussies ni en échec : le dire.
+- Un nouveau test va dans le dossier de son thème (`calculs`, `ecran`, `enregistrement`, `performances`, `plan2d`) :
+  `cibles.sh` le trouve tout seul.
+- Après une batterie, ajouter son bilan à `TESTS.md` : version testée, résultats, ce qui n'a pas été couvert.
+
+## Sauvegarder
+
+- Branche : `claude/galerie-3d-analysis-oo7q8q`. Ne pas envoyer sur une autre branche sans accord.
+- Un commit par sujet, avec un message en français qui dit ce qui change pour l'utilisateur.
+- Ne pas ouvrir de demande de fusion sans qu'on le demande.
+- Ne jamais écrire dans le dépôt un nom de modèle d'IA, une adresse e-mail ou une donnée personnelle.
+
+## Ne jamais faire sans accord
+
+- Supprimer une fonction de la galerie.
+- Remplacer l'architecture, changer de version de Babylon.js (6.49.0), ou modifier `build.sh` sans prouver
+  que la page reste identique.
+- Toucher plusieurs dossiers de `src/` à la fois sans plan annoncé.
+- Désactiver, sauter ou affaiblir un test pour qu'il passe.
