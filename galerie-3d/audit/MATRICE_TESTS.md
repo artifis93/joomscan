@@ -103,9 +103,9 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/autre-projet.js | 7 | Passer d'un projet à un autre : historique du plan remis à zéro, Ctrl+O et Ctrl+S pendant qu'une fenêtre est ouverte |
 | performances/miroir-sol.js | 10 | Miroir du sol : seulement ce qui est dans son champ, image identique au pixel (128 vues, 4 toits) |
 | performances/grandes-photos.js | 19 | Grandes photos : image identique au pixel près selon la distance, marche et départ vers une œuvre, format 3:2, fichier .jpg, œuvre ronde, original illisible, carte graphique réinitialisée |
-| performances/reflets-salle.js | 6 | Sans le fichier de reflets en ligne : murs dans les reflets, bonne luminosité, aucune erreur graphique, secours gardé si l'échec est tardif |
+| performances/reflets-salle.js | 6 | Image de reflets illisible : la salle sert de reflets, murs présents, bonne luminosité, aucune erreur graphique |
 | performances/performances.js | 5 | Appels de dessin, triangles, textures et taille de page sous des limites ; durées affichées |
-| performances/reflets-reseau.js | 6 | Reflets en ligne absents, présents ou en retard ; carte graphique interrompue puis revenue |
+| performances/reflets-reseau.js | 6 | Image de reflets absente, présente ou en retard ; carte graphique interrompue puis revenue |
 | performances/lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
 | performances/memoire-3d.js | 15 | Mémoire 3D stable quand on répète une opération |
 | performances/rendu-repos.js | 8 | À l'arrêt, 4 images par seconde au plus ; tout geste ou changement réveille l'affichage |

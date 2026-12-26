@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`409b851585d49f9f9d03a5b78cf349927e26141f451c73b5aff9b611aa0ececd`.
+`3dd9f083edd912b4bbd6a1e187615f5b03790a8490031791f462498bb2be9ac4`.
 
 ## Contenu
 
@@ -14,7 +14,7 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
 | `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'animation d'ouverture. |
 | `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
-| `src/moteur/` | Les fichiers officiels de Babylon.js 6.49.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
+| `src/moteur/` | Les fichiers officiels de Babylon.js 6.49.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. |
 | `TESTS.md` | Le rapport du test complet. |
 | `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |

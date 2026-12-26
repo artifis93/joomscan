@@ -1834,6 +1834,13 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `moteur-verifie` (7 contrôles au lieu de 2), `publication` (11 au lieu de 9) ; `visiteur-pannes`, `erreurs-muettes`, `format-projet` et `performances` adaptés, avec les mêmes contrôles (la limite de 1,5 Mo porte sur la galerie sans le moteur fourni). Batterie complète sur cette étape (moteur et reflets) : test complet 78/78 ; tests ciblés 1029 contrôles OK, 3 échecs dus aux tests eux-mêmes (`format-projet`, `lumiere-verrieres`, `performances`), adaptés puis relancés : tout est OK ; 2 contrôles vidéo non vérifiables ici. Chromium seulement.
 - **Annulation :** `git revert` de ce commit (après celui des reflets).
 
+### 26/12/2026 — Autonomie : l'image des reflets est fournie avec la galerie
+- **Avant :** elle était demandée au site de Babylon.js à chaque ouverture. **Maintenant :** elle est écrite dans la page (`src/moteur/reflets.env`, fichier `environmentSpecular.env` du dépôt officiel BabylonJS/Assets, licence CC BY 4.0). Absente ou illisible, la salle captée sert de reflets, comme avant.
+- **Mesuré :** en donnant ce même fichier à l'ancienne version, image identique au pixel près. Le fichier servi par leur site n'a pas pu être comparé : ce site n'est pas accessible depuis l'environnement de test. `index.html` : 6,9 Mo.
+- **Fichiers :** `src/rendu/scene.js`, `src/page/page.html`, `src/projet/publier.js`.
+- **Tests :** `reflets-reseau` et `reflets-salle` adaptés (image absente, illisible, en retard), même nombre de contrôles. `lumiere-verrieres` mesure maintenant un cube gris clair, même seuil : avec l'image des reflets, le dessus d'un cube blanc est déjà au plus clair (mêmes valeurs dans la version précédente). Batterie complète sur cette étape (moteur et reflets) : test complet 78/78 ; tests ciblés 1029 contrôles OK, 3 échecs dus aux tests eux-mêmes (`format-projet`, `lumiere-verrieres`, `performances`), adaptés puis relancés : tout est OK ; 2 contrôles vidéo non vérifiables ici. Chromium seulement.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

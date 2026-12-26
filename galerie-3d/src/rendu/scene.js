@@ -13,15 +13,13 @@ const hemi=new BABYLON.HemisphericLight('h',V(0,1,0),scene);hemi.intensity=.8;he
 const laisseJour=R=>/^(cat|catoct|cathall|glass|gablegl|vault|coffer|lantern)$/.test(R.t)||(!!R.t&&R.t!=='none'&&(!!R.sk||+R.rg>0||+R.bd>0||R.pm==='glass'));
 function lumiereJour(){const R=S.roof||{},v=laisseJour(R)?Math.max(0,Math.min(1,+R.lj||0)):0,g=1-.8*v;hemi.intensity=(RZ.on?.62:.8)*(1+.35*v);hemi.groundColor.set(g,g,g)}
 
-/* Reflets : un fichier en ligne, téléchargé une seule fois, posé quand il est entièrement prêt et seulement tant que l'écran de
-   chargement est là. Absent, trop long ou bloqué : la salle elle-même, captée par rzEnv, sert de reflets pour toute la visite (aucun changement sous les yeux du visiteur) */
-const REFLETS=(()=>{const EU='https://assets.babylonjs.com/environments/environmentSpecular.env',avantVisite=()=>{const l=document.getElementById('ldr');return !!l&&!l.classList.contains('out')};
- const c=new AbortController(),delai=setTimeout(()=>c.abort(),20000);
- return fetch(EU,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(f=>{if(!avantVisite())return;
-   /* l'adresse locale n'est pas libérée : elle est relue si la carte graphique est réinitialisée */
-   const u=URL.createObjectURL(f),t=BABYLON.CubeTexture.CreateFromPrefilteredData(u,scene,'.env');
-   return new Promise(fini=>{const poser=()=>{if(avantVisite()){scene.environmentTexture=t;scene.environmentIntensity=.35}else{t.dispose();URL.revokeObjectURL(u)}fini()};
-    if(t.isReady())poser();else t.onLoadObservable.addOnce(poser)})}).catch(()=>{/* normal : hors ligne ou bloqué, la salle captée sert de reflets */}).finally(()=>clearTimeout(delai))})()
+/* Reflets : image écrite dans la page (moteur/reflets.env), posée quand elle est entièrement prête et seulement tant que l'écran de
+   chargement est là. Absente ou trop longue à préparer : la salle elle-même, captée par rzEnv, sert de reflets pour toute la visite (aucun changement sous les yeux du visiteur) */
+const REFLETS=(async()=>{const e=$('reflets3d'),avantVisite=()=>{const l=document.getElementById('ldr');return !!l&&!l.classList.contains('out')};if(!e||!e.textContent)return;
+ /* adresse « data: » : lue par Babylon.js sans passer par le réseau, et relue telle quelle si la carte graphique est réinitialisée */
+ const t=BABYLON.CubeTexture.CreateFromPrefilteredData('data:application/octet-stream;base64,'+e.textContent.trim(),scene,'.env');
+ await new Promise(fini=>{const poser=()=>{if(avantVisite()){scene.environmentTexture=t;scene.environmentIntensity=.35}else t.dispose();fini()};
+  if(t.isReady())poser();else t.onLoadObservable.addOnce(poser)})})().catch(e=>signale('reflets',e));
 
 /* Salle : polygone (rectangle 12 × 8 m ou plan SVG), surfaces indépendantes, porte, chaises, cubes */
 const sun=new BABYLON.DirectionalLight('sun',V(.5,-1,.3),scene);sun.position=V(0,9,0);sun.intensity=.22;

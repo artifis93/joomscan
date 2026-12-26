@@ -84,7 +84,8 @@ mesurée** : le rendu se fait ici sur processeur.
   dépôt privé, avec la licence de votre choix. Faire valider ce point par un juriste.
 - Vérifier les droits des images de textures et des modèles de meubles inspirés de créations
   connues.
-- Babylon.js est sous licence Apache 2.0 : usage commercial permis, avec sa mention.
+- Babylon.js est sous licence Apache 2.0 et l'image des reflets sous licence CC BY 4.0 : usage commercial permis, avec leur mention
+  (elle est dans la page et dans le LISEZMOI.txt du dossier publié ; ne pas la retirer).
 
 **Conseil :** faire A, B et C avant toute nouvelle fonctionnalité. E ne vaut la peine qu'une fois
 les premiers clients trouvés avec D.

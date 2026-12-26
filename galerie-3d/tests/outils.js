@@ -91,4 +91,7 @@ async function ouvrir(fichier,o={}){
     await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
   return {b,ctx,p,errs}}
 
-module.exports={sansMoteur,ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};
+/* page dont l'image de reflets est absente (texte vide) ou illisible */
+const reflets=(page,texte)=>page.replace(/(<script id="reflets3d"[^>]*>)[\s\S]*?(<\/script>)/,(_,a,z)=>a+texte+z);
+
+module.exports={reflets,sansMoteur,ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};
