@@ -1812,6 +1812,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/visite-guidee.js` (9 contrôles, dont 7 en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Plan 2D : Annuler retire vraiment un meuble ajouté
+- **Avant :** quand seul le dernier meuble de la liste changeait, l'historique croyait à un simple déplacement : « Annuler » ne retirait pas un meuble qu'on venait d'ajouter, « Rétablir » ne supprimait pas un meuble supprimé.
+- **Fichier :** `src/plan2d/champs.js` (`pxRestore` : le nombre de meubles est comparé aussi).
+- **Vérifié :** `tests/plan2d/mobilier-et-murs.js` (2 contrôles ajoutés, en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

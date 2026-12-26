@@ -31,4 +31,9 @@ r=await p.evaluate(()=>{const q=S.rects.find(q=>q.base);q.x+=3;if(q.P&&0)0;pxApp
 r=await p.evaluate(()=>{const q=S.rects.find(q=>q.base);PX.ms=[q];PX.sel=q;_PXB.sel=null;_PXF.ms=[__o('a')];document.body.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',shiftKey:true,bubbles:true}));return __e()});ok('salle et chaise choisies ensemble, flèche : la chaise n’avance qu’une fois',r.a[0]===3.25&&r.t[0]===5.25,r);
 /* affiche : Annuler rend les proportions automatiques */
 r=await p.evaluate(()=>{$('plx').hidden=true;newText('poster','x');const t=selT;delete t._ar;const w=t.w;rtOpenText(t);const i=document.querySelector('#rte [data-c=pw]');i.value='333';i.oninput();document.querySelector('#rte [data-c=cancel]').click();return {w:t.w===w,ar:'_ar' in t}});ok('éditeur d’affiche : Annuler rend la taille et les proportions automatiques',r.w&&!r.ar,r);
+/* dernier meuble de la liste ajouté puis supprimé : Annuler et Rétablir l'enlèvent et le remettent vraiment */
+await p.evaluate(()=>{$('plb').click()});await p.waitForTimeout(700);
+r=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),n=()=>chairs.some(c=>c.id==='nouveau'),o=[];$('pxhcl').click();_pxAct('Ajouter');poserMeuble({id:'nouveau',k:'f',x:2,z:1,ry:0});$('pxhsn').click();o.push(n());$('pxhb').click();await W(50);o.push(n());$('pxhf').click();await W(50);o.push(n());
+ chairs=chairs.filter(c=>c.id!=='nouveau');buildChairs();$('pxhsn').click();$('pxhb').click();await W(50);o.push(n());$('pxhf').click();await W(50);o.push(n());$('pxok').click();return o});
+ok('meuble ajouté en dernier : Annuler le retire, Rétablir le remet',!r[1]&&r[2],r);ok('dernier meuble supprimé : Annuler le remet, Rétablir le retire',r[3]&&!r[4],r);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();
