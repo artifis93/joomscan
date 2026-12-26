@@ -767,3 +767,22 @@ dans la page, qui reste un fichier unique.
 - après correction, test express `SANS_SUITE=1` : tout est OK (80 contrôles) ;
 - pas de batterie complète relancée : la page est identique, seuls les deux tests qui
   lisent `src/` pouvaient changer, et ils passent.
+
+## Batterie complète du 26/12 au soir (commit ca7e1e4)
+
+Lancée avec `lancer-tout.sh`, Chromium seulement : Firefox et WebKit ne sont
+pas installés dans cet environnement. Durée : 3 h 20.
+- Test complet (ordinateur, téléphone, tablette, visiteur) : 54/54 OK.
+- 79 tests ciblés : 994 contrôles OK, 2 échecs, 2 non vérifiables ici (vidéo).
+
+Les 2 échecs viennent d'un seul test, `ecran/fiche-meubles.js` : dans le plan 2D, le
+clic sur le cube est resté sans effet, et Suppr n'avait donc rien à retirer.
+- Échec intermittent, pas un défaut de la galerie : sur la même version, le test passe
+  8 fois sur 8 lancé seul, ainsi que sur les versions d'avant et d'après 744c1d8
+  (« un meuble ou un cube ne sort plus de la salle »).
+- Corrigé dans le test (bbb6e20) : avant le clic, il attend que le plan soit ouvert,
+  l'outil flèche choisi et que rien ne couvre le cube. Sinon, il dit ce qui le
+  couvrait. Ce qu'il vérifie ne change pas. Après la correction : 3 passages sur 3 à 16/16.
+
+L'artefact contient cette version (ca7e1e4). Les 5 commits arrivés pendant la
+batterie (325f6e9 → 5bcc7ef) ne sont pas couverts par cette batterie.
