@@ -108,7 +108,9 @@ function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=w
 const stepW=d=>{const L=works.filter(k=>k.wall>=0);if(!L.length)return;let i=L.indexOf(curW);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;tour(0);toWork(L[i])};
 $('wp').onclick=()=>stepW(-1);$('wn').onclick=()=>stepW(1);
 $('wlb').onclick=()=>{if(curW&&/^https?:\/\//i.test(curW.url||''))window.open(curW.url,'_blank','noopener')};
-scene.onBeforeRenderObservable.add(()=>{cam.rotation.x+=(viewPitch-cam.rotation.x)*.12;cam.position.y+=(viewY-cam.position.y)*.12});
+scene.onBeforeRenderObservable.add(()=>{cam.rotation.x+=(viewPitch-cam.rotation.x)*.12;cam.position.y+=(viewY-cam.position.y)*.12;yeux=cam.position.y;/* le volume reste entre le sol et 1,70 m, même quand les yeux montent ou descendent vers une œuvre */cam.ellipsoidOffset.y=1.7-yeux});
+/* heurter un mur arrête ou fait longer le mur, sans jamais changer la hauteur des yeux */
+let yeux=cam.position.y;cam.onCollide=()=>{cam.position.y=yeux};
 const selRing=BABYLON.MeshBuilder.CreateDisc('ring',{radius:.5,tessellation:48},scene);selRing.rotation.x=Math.PI/2;selRing.isPickable=false;selRing.setEnabled(false);
 {const m=new BABYLON.StandardMaterial('rg',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.16,.24,.61);m.diffuseColor=BABYLON.Color3.Black();m.alpha=.35;m.backFaceCulling=false;m.zOffset=-6;selRing.material=m}
 scene.onBeforeRenderObservable.add(()=>{const on=mode==='edit'&&selC;selRing.setEnabled(!!on);if(on)selRing.position.set(selC.x,.012,selC.z)});

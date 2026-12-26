@@ -1603,6 +1603,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/saisies-hors-limites.js` (nouveau, 10 contrôles, pour cette correction et les quatre précédentes). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Marcher contre un mur : le regard ne plonge plus
+- **Défaut :** contre un mur, les yeux du visiteur descendaient (jusqu'à 28 cm du sol sur un téléphone lent) ; abordé en biais, le mur le retenait.
+- **Cause :** le volume de collision était descendu deux fois de sa demi-hauteur : centré sur le sol, il butait sur l'arête basse du mur (à 10 cm) et glissait dessous.
+- **Correction :** `src/rendu/scene.js`, volume du sol à 1,70 m ; `src/visite/visite.js`, il y reste quelle que soit la hauteur du regard, et un choc ne change plus cette hauteur.
+- **Comportement changé :** on longe le mur au lieu d'y rester collé, et l'on s'arrête à 30 cm au lieu de 22.
+- **Vérifié :** `tests/ecran/marche-murs.js` (nouveau, 5 contrôles ; 4 échouent sur l'ancienne version). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

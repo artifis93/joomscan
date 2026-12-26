@@ -3,7 +3,7 @@ let h=3,B=.6;/* v136 : hauteur des murs variable (S.wh) */
 /* Caméra : collisions intégrées */
 const cam=new BABYLON.UniversalCamera('cam',V(0,1.7,-2.6),scene);
 cam.setTarget(V(0,1.6,4));cam.attachControl($('c'),true);
-cam.checkCollisions=true;cam.applyGravity=false;cam.ellipsoid=V(.3,.85,.3);cam.ellipsoidOffset=V(0,-.85,0);cam.minZ=.15;cam.fov=1;/* v91 : plan proche reculé → profondeur 3× plus précise, fin du scintillement des pièces proches l'une de l'autre */
+cam.checkCollisions=true;cam.applyGravity=false;cam.ellipsoid=V(.3,.85,.3);cam.ellipsoidOffset=V(0,0,0);/* le volume de collision va du sol aux yeux ; Babylon le descend déjà de sa demi-hauteur (avant, compté deux fois : centré sur le sol, il butait sur le bas du mur et la marche contre un mur faisait plonger le regard jusqu'à 30 cm du sol) */cam.minZ=.15;cam.fov=1;/* v91 : plan proche reculé → profondeur 3× plus précise, fin du scintillement des pièces proches l'une de l'autre */
 cam.speed=.1;cam.angularSensibility=4000;cam.inertia=.88;
 cam.keysUp=[90,87,38];cam.keysDown=[83,40];cam.keysLeft=[65,37];cam.keysRight=[68,39];
 
