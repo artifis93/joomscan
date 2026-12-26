@@ -2089,9 +2089,11 @@ function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY
 function moveChair(){const g=groundPt();if(!g||!dragC)return;moved++;if(RZK&&RZK[dragC.k]&&!blocks.includes(dragC))return glisserMeuble(dragC,g);/* v145 : un objet est un cube seulement s'il est dans la liste des cubes (le banc cuir a aussi un champ w = liseré chêne, il était pris pour un cube et disparaissait) */const isB=blocks.includes(dragC);
   let x=Math.round((g.x+dragOff.x)*10)/10,z=Math.round((g.z+dragOff.z)*10)/10,best=null;
   GE.E.forEach(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(dn>=-.1&&dn<.7&&Math.abs(da)<e.len/2&&(!best||dn<best.dn))best={e,dn,da}});
+  let ry=dragC.ry;if(best&&!isB){const e=best.e;x=e.m[0]+e.d[0]*best.da+e.n[0]*.4;z=e.m[1]+e.d[1]*best.da+e.n[1]*.4;ry=Math.atan2(-e.n[0],-e.n[1])}
+  /* un objet ne traverse pas les murs : visé trop loin, il glisse le long du mur ou s'arrête (avant : il partait à 15 m derrière, invisible). Déjà dehors, il reste libre, pour pouvoir rentrer */
+  const dans=(x,z)=>dansPoly(GE.pts,x,z);if(!dans(x,z)&&dans(dragC.x,dragC.z)){if(dans(x,dragC.z))z=dragC.z;else if(dans(dragC.x,z))x=dragC.x;else return}
   if(isB){dragC.x=x;dragC.z=z;dragC._n.position.set(x,dragC.h/200,z);if(dragC._s)dragC._s.position.set(x,.004,z);$('eb_x').value=x;$('eb_z').value=z;return}
-  if(best){const e=best.e;x=e.m[0]+e.d[0]*best.da+e.n[0]*.4;z=e.m[1]+e.d[1]*best.da+e.n[1]*.4;dragC.ry=Math.atan2(-e.n[0],-e.n[1])}
-  dragC.x=x;dragC.z=z;placeChair(dragC)}
+  dragC.ry=ry;dragC.x=x;dragC.z=z;placeChair(dragC)}
 function glisserMeuble(c,g){const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
   const D=RZD(c),hw=D[0]/2,hd=D[1]/2,cs=Math.cos(c.ry),sn=Math.sin(c.ry),ok=[[0,0],[hw,hd],[-hw,hd],[hw,-hd],[-hw,-hd]].every(([u,v])=>{try{return inRoom(x+u*cs+v*sn,z-u*sn+v*cs)}catch(_){return true}});
   if(!ok)return;c.x=x;c.z=z;placeChair(c)}

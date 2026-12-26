@@ -1535,6 +1535,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `index.html` identique à l'octet près. Suite (54) et 64 tests ciblés réussis par les nouveaux lanceurs, sur une copie neuve du dépôt.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Un objet traîné ne traverse plus les murs
+- **Défaut :** en vue 3D, un cube, un fauteuil ou une chaise traîné vers le fond traversait le mur et se retrouvait loin derrière (jusqu'à 31 m), invisible.
+- **Cause :** `moveChair` suivait le point du sol visé, sans regarder les murs ; seuls les meubles à fiche étaient retenus.
+- **Correction :** `src/mobilier/deplacer.js` : l'objet glisse le long du mur ou s'arrête. Un objet déjà dehors reste libre, pour pouvoir rentrer.
+- **Vérifié :** `tests/ecran/objets-souris.js` (nouveau, vraie souris, 11 contrôles avec l'entrée suivante ; 6 échouent sur l'ancienne version). Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
