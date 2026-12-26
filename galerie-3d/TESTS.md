@@ -711,3 +711,17 @@ deux.
 Après correction : 4 passages sur 4 à 6/6. Le code de la galerie (`src/`,
 `index.html`) n'a pas changé entre 0b2bcc9 et cette correction : les autres
 résultats valent pour la version actuelle.
+
+## Batterie complète du 26/12 (commit ab6f7d8) — tout est OK
+
+Lancée avec `lancer-tout.sh`, Chromium seulement : Firefox et WebKit ne sont
+pas installés dans cet environnement.
+- Test complet (ordinateur, téléphone, tablette, visiteur) : 54/54 OK.
+- 67 tests ciblés : 890 contrôles OK, 0 échec, 2 non vérifiables ici (vidéo).
+- `performances/reflets-reseau.js`, corrigé le 25/12, passe aussi dans la
+  batterie.
+
+L'artefact contient cette version (ab6f7d8). Les 7 commits arrivés pendant la
+batterie (c80489a → c7781f6 : affiche étirée, Coller en 3D avec le plan ouvert,
+valeurs absurdes de fenêtre, cube hors de la salle, 500 m au plus dans le
+panneau Formes, regard contre un mur) ne sont pas couverts par cette batterie.
