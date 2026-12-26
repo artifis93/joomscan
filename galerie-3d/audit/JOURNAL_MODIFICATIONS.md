@@ -1787,6 +1787,11 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/piles.js` (contrôle ajouté, en échec sur la version d'avant ; le test regarde maintenant un mur précis avant de sortir un tableau de sa pile). Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Test « enregistrer-fichier » : attend le message au lieu d'un délai fixe
+- **Constat :** le fichier était bien réécrit, mais le message n'était pas toujours affiché après 1,5 s sur une machine chargée : échec sans défaut du logiciel. Le test attend maintenant le message (20 s au plus) ; ce qu'il exige ne change pas.
+- **Fichier :** `tests/enregistrement/enregistrer-fichier.js` (5 contrôles). La page ne change pas.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
