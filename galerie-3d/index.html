@@ -6033,7 +6033,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
     const ro=(p.rot||0)*Math.PI/180,c=Math.cos(ro),s=Math.sin(ro),Q=P.map(([x,z])=>[rd3(x*c-z*s),rd3(x*s+z*c)]);
     /* pas de sommets confondus (coins d'un arrondi maximal) */
     return Q.filter((q,i)=>{const o=Q[(i+1)%Q.length];return Math.abs(q[0]-o[0])+Math.abs(q[1]-o[1])>.002})}
-  const prm=()=>({w:val('w',3),d:val('d',3),rot:val('rot',0),n:val('n',6),k:val('k',45),a:val('a',180),t:val('t',.6),r:val('r',.5),s:val('s',32)});
+  /* 500 m au plus, comme les champs L et P du plan */const prm=()=>({w:Math.min(500,val('w',3)),d:Math.min(500,val('d',3)),rot:val('rot',0),n:val('n',6),k:val('k',45),a:val('a',180),t:val('t',.6),r:val('r',.5),s:val('s',32)});
   const at=(P,cx,cz)=>P.map(([x,z])=>[rd3(x+cx),rd3(z+cz)]);
   const sig=q=>JSON.stringify(shapePoly(q));
   /* aperçu dans le panneau */

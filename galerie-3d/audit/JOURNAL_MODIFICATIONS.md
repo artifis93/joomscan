@@ -1597,6 +1597,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/saisies-hors-limites.js`, au vrai clavier. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Plan 2D, panneau Formes : 500 m au plus
+- **Défaut :** largeur et profondeur d'une nouvelle forme sans limite (99 999 m), alors que les champs L et P du plan s'arrêtent à 500 m.
+- **Correction :** la même limite dans `src/plan2d/barre-menus.js`.
+- **Vérifié :** `tests/ecran/saisies-hors-limites.js` (nouveau, 10 contrôles, pour cette correction et les quatre précédentes). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
