@@ -1699,6 +1699,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** tests d'enregistrement et de publication ; l'appareil lent lui-même n'a pas été essayé. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Historique du plan : les images oubliées sont rendues
+- **Défaut :** les images des états effacés restaient en mémoire (audit F3).
+- **Correction :** `src/plan2d/historique.js` ne garde que celles que montre un état ou un instantané.
+- **Vérifié :** `tests/performances/ressources.js` : 70 changements de texture, 51 images gardées pour 50 états et un instantané, 1 après « Effacer ». Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
