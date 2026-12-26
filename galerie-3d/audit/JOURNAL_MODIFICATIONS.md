@@ -1705,6 +1705,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/performances/ressources.js` : 70 changements de texture, 51 images gardées pour 50 états et un instantané, 1 après « Effacer ». Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Choisir un espace : le second moteur 3D s'arrête
+- **Défaut :** le moteur des vignettes restait ouvert après la fermeture de la fenêtre (audit F4).
+- **Correction :** `src/salle/choisir-espace.js` l'arrête quand la fenêtre est fermée et les vignettes finies ; il revient au besoin.
+- **Vérifié :** `tests/performances/ressources.js`. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

@@ -111,7 +111,7 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   if(col)try{GE.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){signale('salle',e)}
   sp3Close();if(typeof notify==='function')notify('Espace « '+s.n+' » appliqué : vous pouvez le modifier dans Plan 2D.')}
 function sp3Open(){M.classList.add('on');redraw();setTimeout(()=>{const c=M.querySelector('.cd.on')||M.querySelector('.cd');if(c)c.focus()},50)}
-function sp3Close(){M.classList.remove('on')}
+function sp3Close(){M.classList.remove('on');sprFermer()}
 $('sp3h').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!cur||!(v>=2.4&&v<=12))return;cur.hh=v;const c=cards.find(c=>c.s===cur);if(c)spDraw(c.cv,cur,col);const pv=$('sp3v');if(pv)spDraw(pv,cur,col)});
 $('sp3c').onclick=sp3Close;$('sp3o').onclick=sp3Apply;
 M.addEventListener('keydown',e=>{if(e.key==='Escape')sp3Close();e.stopPropagation()});M.addEventListener('keyup',e=>e.stopPropagation());
@@ -122,6 +122,9 @@ const SPR={eng:null,cv:null,q:[],busy:false,cache:{},pend:{}};const SPRmain=(typ
 function sprEngine(){if(SPR.eng)return SPR.eng;const c=document.createElement('canvas');c.width=960;c.height=600;c.style.cssText='position:fixed;left:-9999px;top:0;width:960px;height:600px';document.body.appendChild(c);SPR.cv=c;
   SPR.eng=new BABYLON.Engine(c,true,{preserveDrawingBuffer:true,stencil:true,antialias:true});SPR.eng.setHardwareScalingLevel(1);
   /* v139 : le moteur des vignettes ne doit jamais devenir le moteur « courant » de la galerie */try{const I=BABYLON.EngineStore.Instances,j=I.indexOf(SPR.eng);if(j>0){I.splice(j,1);I.unshift(SPR.eng)}}catch(e){signale('aperçu 3D',e)}return SPR.eng}
+/* fenêtre fermée et vignettes finies : le second moteur 3D est arrêté et sa mémoire graphique rendue (les vignettes faites restent dans SPR.cache) ; il est recréé au besoin */
+const sprFermer=()=>{if(!SPR.eng||SPR.busy||SPR.q.length||M.classList.contains('on'))return;const cv=SPR.cv,gl=cv.getContext('webgl2')||cv.getContext('webgl');SPR.eng.dispose();SPR.eng=SPR.cv=null;cv.remove();
+  try{const x=gl&&gl.getExtension('WEBGL_lose_context');if(x)x.loseContext();if(SPRmain&&!SPRmain.isDisposed)BABYLON.EngineStore._LastCreatedScene=SPRmain}catch(e){signale('aperçu 3D',e)}};
 function sprTex(scene,kind){const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
   if(kind==='floor'){x.fillStyle='#cfcfcc';x.fillRect(0,0,N,N);const id=x.getImageData(0,0,N,N),d=id.data;let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
     const lo=[];for(let i=0;i<64;i++)lo.push(R());for(let y=0;y<N;y++)for(let X=0;X<N;X++){const i=(y*N+X)*4,a=lo[((y>>6)*8+(X>>6))&63],b=lo[(((y+32)>>6)*8+((X+32)>>6))&63],n=(R()-.5)*9+(a+b-1)*5;d[i]+=n;d[i+1]+=n;d[i+2]+=n-1}x.putImageData(id,0,0);
@@ -181,7 +184,7 @@ function sprBuild(scene,s,tint){const WH=s.hh||3,T=.28,CUT=Math.min(1.1,WH*.22),
   return {casters,WH,O}}
 function sprRender(s,tint,first){const key=s.n+'|'+(s.hh||3)+'|'+(tint||'');if(SPR.cache[key])return Promise.resolve(SPR.cache[key]);if(SPR.pend[key]){const i=SPR.q.findIndex(j=>j.key===key);if(first&&i>0)SPR.q.unshift(SPR.q.splice(i,1)[0]);return SPR.pend[key]}
   let res;const p=new Promise(r=>res=r);SPR.pend[key]=p;SPR.q[first?'unshift':'push']({s:Object.assign({},s),tint,key,res});sprPump();return p}
-function sprPump(){if(SPR.busy||!SPR.q.length)return;SPR.busy=true;const job=SPR.q.shift();setTimeout(async()=>{let url=null;try{url=await sprOne(job.s,job.tint)}catch(e){signale('vignette',e)}if(url)SPR.cache[job.key]=url;delete SPR.pend[job.key];job.res(url);SPR.busy=false;sprPump()},16)}
+function sprPump(){if(SPR.busy||!SPR.q.length)return;SPR.busy=true;const job=SPR.q.shift();setTimeout(async()=>{let url=null;try{url=await sprOne(job.s,job.tint)}catch(e){signale('vignette',e)}if(url)SPR.cache[job.key]=url;delete SPR.pend[job.key];job.res(url);SPR.busy=false;sprPump();sprFermer()},16)}
 async function sprOne(s,tint){const eng=sprEngine(),scene=new BABYLON.Scene(eng);scene.clearColor=new BABYLON.Color4(.955,.958,.965,1);scene.ambientColor=new BABYLON.Color3(1,1,1);
   const G=sprBuild(scene,s,tint),xs=G.O.map(q=>q[0]),zs=G.O.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,R=Math.hypot(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs))/2;
   const cam=new BABYLON.ArcRotateCamera('c',Math.PI/4,0.86,10,new BABYLON.Vector3(cx,G.WH*.18,cz),scene);cam.fov=.42;cam.minZ=.5;cam.maxZ=500;cam.radius=(R+G.WH*.2)/Math.sin(cam.fov/2)*.8;
