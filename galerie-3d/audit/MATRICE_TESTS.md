@@ -49,7 +49,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | calculs/format-seul.js | 9 | Format des projets seul, sans navigateur : conversion, refus, réparation, aller-retour |
 | ecran/murs-suivis.js | 29 | Ouverture déplacée, salle rétrécie, murs abaissés : tableaux, textes, croix, couleurs et noms suivent leur mur ; champs d'un tableau limités au mur |
 | ecran/tableaux-ecartes.js | 27 | Tableau agrandi : il reste en place, les voisins s'écartent, message si la place manque, rien ne bouge à la réouverture |
-| ecran/champs-limites.js | 64 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |
+| ecran/champs-limites.js | 68 | Champs chiffrés : limites appliquées (plan, toit, halle, œuvre, texte, cube, ouverture, plan 2D), champ vidé, frappe au clavier, règle propre de la plinthe gardée |
 | ecran/piles.js | 44 | Tableaux superposés : menu, ordre, espace, alignement, refus si trop haut, glisser, fenêtre, mur abaissé, plan 2D, annuler, enregistrer et rouvrir, fichiers abîmés, visite, 400 actions au hasard |
 | ecran/glisser-3d.js | 4 | Un tableau, puis une pile, suivent la souris pendant le geste ; aucune fonction du navigateur écrasée |
 | ecran/murs-courbes.js | 10 | Salles rondes et pans courts : tableaux gardés, cadres hors du mur, pas de chevauchement, textes sur le mur |
@@ -110,7 +110,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | performances/memoire-3d.js | 15 | Mémoire 3D stable quand on répète une opération |
 | performances/rendu-repos.js | 8 | À l'arrêt, 4 images par seconde au plus ; tout geste ou changement réveille l'affichage |
 | ecran/objets-souris.js | 11 | Vue 3D, vraie souris : un cube, un fauteuil ou une chaise ne traverse pas les murs ; Suppr efface l'objet choisi, jamais derrière le plan |
-| **Total (65 fichiers)** | **873** | |
+| **Total (65 fichiers)** | **877** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

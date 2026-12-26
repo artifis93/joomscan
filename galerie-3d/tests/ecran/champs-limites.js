@@ -34,6 +34,9 @@ const {ok,ouvrir}=require('../outils');
   /* textes, cubes et meubles : mêmes règles, et un champ vidé reprend sa valeur */
   await p.evaluate(()=>{$('plx').hidden=true;newText('text')});
   const clavier=async(id,v)=>{await p.evaluate(id=>$(id).dispatchEvent(new Event('beforeinput',{bubbles:true})),id);return +await saisir(id,v)};
+  await p.evaluate(()=>{const k=works[0];sel=k.id;selB=selT=selC=null;syncPanel()});
+  for(const [x,att] of [['9999',100],['-50',.1],['4',4],['',4]]){v=await clavier('e_k',x);s=await p.evaluate(()=>works[0].t);ok('œuvre, profondeur : « '+x+' » donne '+att,+v===att&&s===att,{v,s})}
+  await p.evaluate(()=>selText(texts[texts.length-1]));
   for(const [id,k,trop,max,bas,min] of [['et_s','size','99999',200,'-7',1],['et_w','w','99999',1200,'-7',10]]){
     for(const [x,att] of [[trop,max],['40',40],['',40],[bas,min]]){v=await clavier(id,x);s=await p.evaluate(k=>selT[k],k);ok('texte, '+id+' : « '+x+' » donne '+att,v===att&&s===att,{v,s})}}
   await saisir('et_w','120');v=+await saisir('et_y','9999');s=await p.evaluate(()=>[selT.y+selT.h/200,h]);ok('texte : hauteur du centre limitée au mur',s[0]<=s[1]+.001&&v<=300,{v,s});

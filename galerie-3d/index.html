@@ -671,7 +671,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <div id="ed" hidden><div class="tabs"><button id="tab1" class="on" type="button">Informations de base</button><button id="tab2" type="button">Affichage 3D</button><button id="tab3" type="button">Superposer</button></div>
 <div id="p1" class="pn"><label>Titre<input id="e_t"></label><label>Année<input id="e_yr" type="number" step="1"></label><label>Artiste<input id="e_a"></label>
 <label>Unité<select id="e_un"><option value="1">cm</option><option value="10">mm</option><option value="0.01">m</option><option value="0.3937">pouces</option></select></label>
-<label>Hauteur<input id="e_h" type="number" min="1" step="any"></label><label>Largeur<input id="e_w" type="number" min="1" step="any"></label><label>Profondeur<input id="e_k" type="number" min="0.1" step="any"></label>
+<label>Hauteur<input id="e_h" type="number" min="1" step="any"></label><label>Largeur<input id="e_w" type="number" min="1" step="any"></label><label>Profondeur<input id="e_k" type="number" min="0.1" max="100" step="any"></label>
 <label>Hauteur du centre (cm)<input id="e_y" type="number"></label><label>N° d’ordre (visite)<input id="e_ord" type="number" min="1" step="1"></label><label>Ordre automatique gauche → droite<input type="checkbox" id="e_oa"></label><label>Technique<input id="e_md"></label><label>Genre<input id="e_g" list="gl" placeholder="Peinture, photo…"></label><datalist id="gl"><option>Peinture</option><option>Dessin</option><option>Photographie</option><option>Gravure</option><option>Sculpture</option><option>Vidéo</option><option>Affiche</option></datalist>
 <label class="w1">Description<textarea id="e_s" rows="3"></textarea></label><button id="e_sb" type="button"><b>B</b> mettre la sélection en gras</button><label class="w1">Lien web (https://…)<input id="e_l" placeholder="https://"></label></div>
 <div id="p2" class="pn" hidden><b>Épaisseur du cadre</b><div class="chips"><button type="button" data-f="0">N/A</button><button type="button" data-f="1">1 cm</button><button type="button" data-f="2">2 cm</button><button type="button" data-f="3.5">3,5 cm</button></div>
@@ -1850,7 +1850,7 @@ $('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value)
    Les autres champs ont déjà leur règle (valeur refusée, arrondie, angle qui reboucle…) : ne pas les ajouter ici.
    En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ».
    Un champ quitté vide reprend la valeur qu'il avait (avant : 1 cm, 5 cm ou 0 selon le champ). */
-const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','e_f','e_m','pxx','pxz','pxw','pxd','et_s','et_w','et_hh','et_y','eb_w','eb_h','eb_d','eb_x','eb_z','eb_r',
+const BORNES=['pw','rfr','rfb','rby','rbw','rrg','rep','e_tr','e_sc','e_f','e_m','e_k','pxx','pxz','pxw','pxd','et_s','et_w','et_hh','et_y','eb_w','eb_h','eb_d','eb_x','eb_z','eb_r',
   'tb_w','tb_d','tb_h','rzl','rzh','bkd','bkh','bke','m3h','dw','dwa','sfz','hlbs','hlnp','hlcl','hlhr','sup_g'],AVANT={};
 const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id))return;if(e.type==='beforeinput'){/* juste avant la première frappe */AVANT[i.id]=AVANT[i.id]||i.value;return}
   const av=AVANT[i.id];if(e.type==='change')delete AVANT[i.id];
@@ -2349,7 +2349,8 @@ function select(k){unSeulChoisi('sel');if(sel!==k.id){sel=k.id;buildWorks()}sync
 function oterOeuvre(k){works=works.filter(x=>x!==k);if(sel===k.id)sel=null;buildWorks();syncPanel()}
 function del(){const k=cur();if(k)oterOeuvre(k)}
 [['e_t','title'],['e_w','w'],['e_h','h'],['e_f','f'],['e_m','m'],['e_y','y'],['e_c','fc'],['e_mc','mc'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;
-  k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);buildWorks()});
+  k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);if(key==='t')k.t=Math.max(0,Math.min(100,k.t));/* 1 m au plus, quelle que soit l'unité affichée */buildWorks()});
+$('e_k').onchange=()=>syncPanel();
 [['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
 /* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
 const CT={e_w:'w',e_h:'h',e_f:'f',e_m:'m',e_y:'y',e_sc:'sc'};let RT0=null;const finTaille=e=>{const r=RT0,p=e&&CT[e.target.id];RT0=null;if(r&&works.includes(r.k)){if(p&&e.target.value==='')r.k[p]=r.av[p];/* champ laissé vide : l'ancienne valeur revient */ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};

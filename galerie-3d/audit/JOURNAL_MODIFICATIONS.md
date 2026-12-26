@@ -1548,6 +1548,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/objets-souris.js`. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Profondeur d'un tableau : limitée
+- **Défaut :** le champ « Profondeur » acceptait −50 ou un milliard, et le tableau était dessiné ainsi.
+- **Correction :** de 0,1 cm à 1 m, quelle que soit l'unité affichée ; un champ vidé reprend sa valeur (`page.html`, `reglages.js`, `fiche.js`).
+- **Vérifié :** `tests/ecran/champs-limites.js`, 4 contrôles de plus. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
