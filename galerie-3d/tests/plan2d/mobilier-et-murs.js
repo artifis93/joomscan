@@ -4,7 +4,9 @@
 // il reste dedans ; « Annuler » le remet exactement où il était.
 const {ok,ouvrir}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1200,height:800},console:'avert'});
-await p.evaluate(()=>{eng.stopRenderLoop();if(mode!=='edit')$('mode').click();chairs=[{id:'a',x:0,z:0,ry:0},{id:'t',k:'f',x:2,z:0,ry:0}];blocks=[{id:'q',x:-2,z:0,w:60,h:60,d:60,ry:0,c:'#aa3333'}];buildChairs();buildBlocks();$('plb').click()});await p.waitForTimeout(1200);
+/* d'abord, l'exposition de départ : chaque modèle d'espace, avec les chaises posées par le logiciel */
+{const r=await p.evaluate(async()=>{eng.stopRenderLoop();const j=projectText(),o=[];if(mode!=='edit')$('mode').click();for(const c of document.querySelectorAll('#sp3g .cd')){spOpen();c.click();$('sp3o').click();await new Promise(r=>setTimeout(r,30));if([...chairs,...blocks].some(q=>!auSol(q.x,q.z)))o.push(c.querySelector('b').textContent)}const n=chairs.length;loadProject(JSON.parse(j));return [n,o]});ok('espaces proposés : aucune chaise de départ dans un mur',r[0]>2&&!r[1].length,r)}
+await p.evaluate(()=>{if(mode!=='edit')$('mode').click();chairs=[{id:'a',x:0,z:0,ry:0},{id:'t',k:'f',x:2,z:0,ry:0}];blocks=[{id:'q',x:-2,z:0,w:60,h:60,d:60,ry:0,c:'#aa3333'}];buildChairs();buildBlocks();$('plb').click()});await p.waitForTimeout(1200);
 await p.evaluate(()=>{PX.lk.or=0;document.querySelector('[data-tool=sel]').click();
  window.__o=id=>[...chairs,...blocks].find(o=>o.id===id);window.__e=()=>Object.fromEntries(['a','t','q'].map(i=>{const o=__o(i);return [i,[+o.x.toFixed(2),+o.z.toFixed(2),inRoom(o.x,o.z),o._n?+o._n.position.x.toFixed(2):null]]}))});
 const ecran=(x,z)=>p.evaluate(([x,z])=>{const r=pxc.getBoundingClientRect();return [r.left+sx(x),r.top+sz(z)]},[x,z]);

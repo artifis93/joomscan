@@ -1818,6 +1818,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/mobilier-et-murs.js` (2 contrôles ajoutés, en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Espace « Deux salles » : plus de chaise dans la cloison
+- **Avant :** une des trois chaises posées par le logiciel tombait dans le mur de séparation. **Maintenant :** elle se pose à la place libre la plus proche.
+- **Fichier :** `src/mobilier/chaises-tables.js` (`meublesNouvelleSalle`).
+- **Vérifié :** `tests/plan2d/mobilier-et-murs.js` (contrôle ajouté pour tous les espaces proposés, en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

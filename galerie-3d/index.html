@@ -1709,7 +1709,7 @@ function meubles(){chN.forEach(n=>n.dispose());chN=[];
    tout le reste est le mobilier de l'utilisateur : gardé quand la salle change (avant : effacé et remplacé par trois chaises) */
 let POSES=null;const etatMeuble=({_n,...c})=>JSON.stringify(c),noterPoses=L=>L.forEach(c=>(POSES||(POSES=new Map())).set(c.id,etatMeuble(c)));
 function meublesNouvelleSalle(){if(!POSES||![...POSES].every(([id,t])=>chairs.some(c=>c.id===id&&etatMeuble(c)===t)))return;
-  const siens=chairs.filter(c=>!POSES.has(c.id));defChairs();chairs=[...siens,...chairs.filter(c=>siens.every(o=>Math.hypot(o.x-c.x,o.z-c.z)>rayonAuSol(o)+.4))];POSES=new Map;noterPoses(chairs.filter(c=>!siens.includes(c)))}
+  const siens=chairs.filter(c=>!POSES.has(c.id));defChairs();ramenerDansLaSalle(chairs);/* une chaise de départ peut tomber dans une cloison */chairs=[...siens,...chairs.filter(c=>siens.every(o=>Math.hypot(o.x-c.x,o.z-c.z)>rayonAuSol(o)+.4))];POSES=new Map;noterPoses(chairs.filter(c=>!siens.includes(c)))}
 /* un meuble ou un cube qui était dans la salle et ne l'est plus revient à la place libre la plus proche ; renvoie leur nombre */
 const rayonAuSol=o=>{if(blocks.includes(o))return Math.hypot(o.w,o.d)/200;const [w,d]=o.k==='t'?[o.tw,o.sh==='round'?o.tw:o.td]:RZD(o);return o.sh==='round'?w/2:Math.hypot(w,d)/2};
 function ramenerDansLaSalle(etaientDedans){const perdus=etaientDedans.filter(o=>(chairs.includes(o)||blocks.includes(o))&&!inRoom(o.x,o.z));if(!perdus.length)return 0;
