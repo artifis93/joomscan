@@ -1644,6 +1644,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/murs-sens.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Point ou pilier ajouté, retiré : chaque mur garde sa couleur, chaque œuvre sa place
+- **Défaut :** ajouter un point au plan décalait d'un mur les couleurs, matières, noms et tranches ; les œuvres du mur coupé glissaient de plusieurs mètres. Retirer un pilier donnait ses couleurs au suivant.
+- **Cause :** seuls les œuvres, textes et repères suivaient la nouvelle numérotation des murs, et leur position restait comptée depuis le milieu de l'ancien mur.
+- **Correction :** `src/plan2d/modele.js`, `remapMurs` (une seule fonction pour tout ce qui porte un numéro de mur) et `surPlace` ; `pxPlan` calcule les contours sans reconstruire la salle ; annuler rend ses couleurs à un pilier supprimé (`champs.js`, `historique.js`, `suivreCouleurs`).
+- **Vérifié :** `tests/plan2d/murs-sens.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

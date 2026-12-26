@@ -9,7 +9,7 @@ sont dans les autres documents du dossier `audit/`.
 |---|---|---|
 | Audit, cartographie, dépendances, doublons | Fait, cartographie refaite le 25/12/2026 | AUDIT_TECHNIQUE, CARTOGRAPHIE_FONCTIONS, DETECTION_DOUBLONS, AUDIT_BABYLON |
 | Fonctions inutilisées | Aucune : 795 noms globaux, tous lus ailleurs qu'à leur définition | CARTOGRAPHIE § 5 |
-| Tests fonctionnels Playwright | Fait : suite de 54 contrôles et 69 tests ciblés | MATRICE_TESTS, `tests/lancer-tout.sh` |
+| Tests fonctionnels Playwright | Fait : suite de 54 contrôles et 70 tests ciblés | MATRICE_TESTS, `tests/lancer-tout.sh` |
 | Tests unitaires de géométrie | Fait : `unitaires-geometrie.js`, 2 secondes, sans navigateur | `tests/` |
 | Tests d'enregistrement et de restauration | Fait : `format-seul`, `format-projet`, `reprise-auto`, `sauvegarde-images`, `enregistrer-fichier`, `fichier-incomplet`, `mobilier-abime` | `tests/` |
 | Tests de performances | Fait pour ce qui ne dépend pas de la machine : `performances.js`, `memoire-3d.js` | § 3 |

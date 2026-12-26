@@ -5,6 +5,8 @@
   /* les images (textures importées des meubles…) ne sont gardées qu'une fois : chaque état de l'historique n'en garde qu'une référence */
   const IMG=[],IMK=new Map(),pack=t=>t.replace(/data:[^"\\]{2000,}/g,u=>{let k=IMK.get(u);if(k===undefined){k=IMG.length;IMG.push(u);IMK.set(u,k)}return '@@g3dimg'+k+'@@'}),unpack=t=>t.replace(/@@g3dimg(\d+)@@/g,(m,k)=>IMG[+k]||m);
   const stOf=()=>pack(JSON.stringify({p:pxState(),w:S.win||[],b:bOf()}));
+  /* aspect des murs, gardé à côté de l'état : il sert à rendre ses couleurs à un mur supprimé puis rétabli */
+  const clOf=()=>pack(JSON.stringify([SF,S.wn||{},S.weW||{}]));
   const thumb=()=>{try{const c=document.createElement('canvas');c.width=56;c.height=38;const g=c.getContext('2d'),W=pxc.width,Hh=pxc.height,k=Math.max(W/56,Hh/38);g.fillStyle='#fff';g.fillRect(0,0,56,38);g.drawImage(pxc,(56-W/k)/2,(38-Hh/k)/2,W/k,Hh/k);return c.toDataURL('image/jpeg',.6)}catch(_){return ''}};
   const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   const MODEL={move:'Déplacer',size:'Redimensionner',vtx:'Déplacer un point',seg:'Déplacer un côté',draw:'Dessiner',guide:'Repère',gmove:'Déplacer un repère',dmove:'Déplacer l’ouverture',dw:'Largeur de l’ouverture',sdrag:'Déplacer un emplacement',ly:'Déplacer le calque de fond'};
@@ -16,11 +18,11 @@
   const ICON={Fen:'▭',Ouv:'⇆',Sup:'✕',Rec:'▢',Mur:'▬',Ron:'◯',Dép:'✥',Red:'⤡',Pl:'✒',Emp:'▣',Rep:'┼',Ali:'☰',Piv:'↻',Mir:'⇋',Dup:'⧉',Cou:'◧',Ouvrir:'📂'};
   const ico=l=>{if(/^Instantané/.test(l))return '📷';if(/fenêtre/i.test(l))return '<span style="color:#1a6fe0">▭</span>';if(/^Supprimer/.test(l))return '✕';for(const k in ICON)if(l.indexOf(k)===0)return ICON[k];return '•'};
   function record(lbl){if(H.busy||document.getElementById('plx').hidden)return;const n=stOf(),c=H.L[H.cur];if(c&&c.s===n){act=null;return}
-    const L=lbl||name(c?c.s:n,n);H.L.length=H.cur+1;H.L.push({s:n,l:L,t:hm(),im:thumb()});while(H.L.length>MAX)H.L.shift();H.cur=H.L.length-1;act=null;draw()}
+    const L=lbl||name(c?c.s:n,n);H.L.length=H.cur+1;H.L.push({s:n,cl:clOf(),l:L,t:hm(),im:thumb()});while(H.L.length>MAX)H.L.shift();H.cur=H.L.length-1;act=null;draw()}
   let pend=null;const later=(l,ms)=>{if(l==null&&tmr&&pend)l=pend;pend=l;clearTimeout(tmr);tmr=setTimeout(()=>{tmr=0;pend=null;record(l)},ms||60)};
-  function go(i,fromSnap){if(tmr){/* action en attente : l'enregistrer (avec son libellé) puis retrouver l'entrée visée, dont le numéro a pu changer (historique plein) ; une étape « suivante » effacée par cette action n'existe plus */const tg=fromSnap?null:H.L[i];clearTimeout(tmr);tmr=0;const l=pend;pend=null;record(l);if(!fromSnap){i=H.L.indexOf(tg);if(i<0)return}}const e=fromSnap?H.snaps[i]:H.L[i];if(!e)return;H.busy=true;try{const o=JSON.parse(unpack(e.s));S.win=JSON.parse(JSON.stringify(o.w||[]));try{window._winDesel&&window._winDesel()}catch(e){signale('fenêtres',e)}pxRestore(o.p);try{window._winMemo&&window._winMemo()}catch(e){signale('fenêtres',e)}if(o.b&&typeof blocks!=='undefined'&&JSON.stringify(o.b)!==JSON.stringify(bOf())){blocks=o.b.map(x=>({...x}));const has=b=>b&&blocks.find(z=>z.id===b.id)||null;try{selB=has(selB)}catch(e){signale('sélection',e)}try{const P=window._PXB;if(P){P.sel=has(P.sel);P.hov=null;P.drag=null}}catch(e){signale('sélection',e)}try{buildBlocks()}catch(e){signale('cubes',e)}try{syncPanel()}catch(e){signale('panneau',e)}}try{winUI.fill&&winUI.fill()}catch(e){signale('fenêtres',e)}}finally{H.busy=false}
-    if(fromSnap){H.L.length=H.cur+1;H.L.push({s:e.s,l:e.l,t:hm(),im:e.im});H.cur=H.L.length-1}else H.cur=i;draw()}
-  function reset(l){H.L=[{s:stOf(),l:l||'Ouverture du plan',t:hm(),im:thumb()}];H.cur=0;draw()}
+  function go(i,fromSnap){if(tmr){/* action en attente : l'enregistrer (avec son libellé) puis retrouver l'entrée visée, dont le numéro a pu changer (historique plein) ; une étape « suivante » effacée par cette action n'existe plus */const tg=fromSnap?null:H.L[i];clearTimeout(tmr);tmr=0;const l=pend;pend=null;record(l);if(!fromSnap){i=H.L.indexOf(tg);if(i<0)return}}const e=fromSnap?H.snaps[i]:H.L[i];if(!e)return;H.busy=true;try{const o=JSON.parse(unpack(e.s));S.win=JSON.parse(JSON.stringify(o.w||[]));try{window._winDesel&&window._winDesel()}catch(e){signale('fenêtres',e)}pxRestore(o.p,e.cl&&JSON.parse(unpack(e.cl)));try{window._winMemo&&window._winMemo()}catch(e){signale('fenêtres',e)}if(o.b&&typeof blocks!=='undefined'&&JSON.stringify(o.b)!==JSON.stringify(bOf())){blocks=o.b.map(x=>({...x}));const has=b=>b&&blocks.find(z=>z.id===b.id)||null;try{selB=has(selB)}catch(e){signale('sélection',e)}try{const P=window._PXB;if(P){P.sel=has(P.sel);P.hov=null;P.drag=null}}catch(e){signale('sélection',e)}try{buildBlocks()}catch(e){signale('cubes',e)}try{syncPanel()}catch(e){signale('panneau',e)}}try{winUI.fill&&winUI.fill()}catch(e){signale('fenêtres',e)}}finally{H.busy=false}
+    if(fromSnap){H.L.length=H.cur+1;H.L.push({s:e.s,cl:e.cl,l:e.l,t:hm(),im:e.im});H.cur=H.L.length-1}else H.cur=i;draw()}
+  function reset(l){H.L=[{s:stOf(),cl:clOf(),l:l||'Ouverture du plan',t:hm(),im:thumb()}];H.cur=0;draw()}
   /* panneau */
   const sec=document.createElement('section');sec.className='pp';sec.id='pxhis';
   sec.innerHTML='<div class="pph"><b>Historique</b><span><button id="pxhb" title="Étape précédente (Ctrl+Z)">↶</button><button id="pxhf" title="Étape suivante (Ctrl+Maj+Z)">↷</button></span></div><div id="pxhl"></div><div class="ppf"><span id="pxhc"></span><button id="pxhsn" title="Créer un instantané de l’état actuel (il reste en haut de la liste, même si l’historique est effacé)">📷 Instantané</button><button id="pxhdl" title="Supprimer cet état et tous ceux qui suivent">🗑</button><button id="pxhcl" title="Effacer l’historique (garde l’état actuel)">Effacer</button></div>';
@@ -32,7 +34,7 @@
     $h('pxhc').textContent=(H.cur+1)+' / '+H.L.length+' état'+(H.L.length>1?'s':'');$h('pxhb').disabled=H.cur<=0;$h('pxhf').disabled=H.cur>=H.L.length-1;$h('pxhdl').disabled=H.cur<=0}
   hl.addEventListener('click',e=>{const r=e.target.closest('.hr');if(!r)return;if(r.dataset.s!==undefined)go(+r.dataset.s,true);else go(+r.dataset.i)});
   $h('pxhb').onclick=()=>{flush();if(H.cur>0)go(H.cur-1)};$h('pxhf').onclick=()=>{flush();if(H.cur<H.L.length-1)go(H.cur+1)};
-  $h('pxhsn').onclick=()=>{record();const e=H.L[H.cur];H.snaps.push({s:e.s,l:'Instantané '+(H.snaps.length+1),t:hm(),im:thumb()});draw()};
+  $h('pxhsn').onclick=()=>{record();const e=H.L[H.cur];H.snaps.push({s:e.s,cl:e.cl,l:'Instantané '+(H.snaps.length+1),t:hm(),im:thumb()});draw()};
   $h('pxhdl').onclick=()=>{if(H.cur<=0)return;const i=H.cur;go(i-1);H.L.length=i;draw()};
   $h('pxhcl').onclick=()=>{reset('État actuel')};
   /* Annuler / Rétablir de la barre du plan et Ctrl+Z passent par l'historique (fenêtres comprises) */
@@ -50,7 +52,7 @@
     if(el.id==='pxjf')l='Ouvrir un plan';later(l,120)},true);
   addEventListener('keyup',e=>{if(plx.hidden||inField(e))return;const k=e.key;if(k==='Delete'||k==='Backspace')act='Supprimer';else if(/^Arrow/.test(k))act='Déplacer (clavier)';else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='d')act='Dupliquer';else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(k))return;later(null,80)},true);
   /* à l'ouverture du plan : historique repart de l'état courant (s'il a changé ailleurs) */
-  new MutationObserver(()=>{if(!plx.hidden){setTimeout(()=>{const n=stOf(),c=H.L[H.cur];if(!c)reset();else if(c.s!==n){H.L.length=H.cur+1;H.L.push({s:n,l:'Modifié hors du plan',t:hm(),im:thumb()});H.cur=H.L.length-1;draw()}},350)}}).observe(plx,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{if(!plx.hidden){setTimeout(()=>{const n=stOf(),c=H.L[H.cur];if(!c)reset();else if(c.s!==n){H.L.length=H.cur+1;H.L.push({s:n,cl:clOf(),l:'Modifié hors du plan',t:hm(),im:thumb()});H.cur=H.L.length-1;draw()}},350)}}).observe(plx,{attributes:true,attributeFilter:['hidden']});
   /* autre projet ouvert : historique et instantanés sont ceux de l'exposition précédente (« Annuler » remettait ses murs et ses cubes dans la nouvelle) */
   OUVRIR.apres.push(()=>{clearTimeout(tmr);tmr=0;pend=act=null;H.L=[];H.cur=-1;H.snaps=[];IMG.length=0;IMK.clear();draw();setTimeout(()=>{if(!plx.hidden&&H.cur<0)reset()},400)});
   if(!plx.hidden)setTimeout(reset,300);draw()}}

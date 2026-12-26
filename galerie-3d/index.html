@@ -1329,10 +1329,10 @@ function aretes(){const pts=PL(),E=[];
 /* Déplacer l'ouverture change les numéros des murs (av, ap : murs avant et après). Ce qui est attaché à un mur le suit d'après sa vraie position */
 const memeLigne=(e,q)=>e.n[0]*q.n[0]+e.n[1]*q.n[1]>.999&&Math.abs((q.m[0]-e.m[0])*e.n[0]+(q.m[1]-e.m[1])*e.n[1])<.02,
  surMur=(e,x,z)=>(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];
-/* couleurs, matières, noms et tranches : chaque mur reprend ceux de l'ancien mur qu'il recouvre le plus */
-function suivreCouleurs(av,ap){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q,j)=>{if(!memeLigne(e,q))return;const t=surMur(e,q.m[0],q.m[1]),c=Math.min(e.len/2,t+q.len/2)-Math.max(-e.len/2,t-q.len/2);if(c>m){m=c;b=j}});return b});
+/* couleurs, matières, noms et tranches : chaque mur reprend ceux de l'ancien mur qu'il recouvre le plus ; avant (annuler) : celles d'un mur qui n'existait plus */
+function suivreCouleurs(av,ap,avant){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q,j)=>{if(!memeLigne(e,q))return;const t=surMur(e,q.m[0],q.m[1]),c=Math.min(e.len/2,t+q.len/2)-Math.max(-e.len/2,t-q.len/2);if(c>m){m=c;b=j}});return avant&&m<=1e-6?-1:b});
   if(de.length===av.length&&de.every((j,i)=>i===j))return;
-  [SF,S.wn,S.weW].forEach(o=>{if(!o)return;const v={...o};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
+  [SF,S.wn,S.weW].forEach((o,n)=>{if(!o)return;const v={...o},a=avant&&avant[n]||{};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=j<0?a[i]:v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
 /* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
 function suivreMurs(av,ap){suivreCouleurs(av,ap);
   [[blocs(),o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
@@ -2939,11 +2939,13 @@ HINT.pen='Plume : cliquez dans le vide pour tracer une nouvelle forme point par 
     const lb=fmN(b.x1-b.x0)+' × '+fmN(b.z1-b.z0)+' m'+(SC.on&&SC.mv?'  ('+Math.round(SC.sx*100)+' % × '+Math.round(SC.sz*100)+' %)':'');c.font='bold 11.5px system-ui';c.textAlign='center';c.lineWidth=3.5;c.strokeStyle='#fff';c.strokeText(lb,(X0+X1)/2,Y0-10);c.fillStyle='#2f4fd8';c.fillText(lb,(X0+X1)/2,Y0-10);c.restore()});}
 /* ---- Modèle : application à la 3D, suppression, ajout, alignement ---- */
 function colors3D(){let o=0;(S.rects||[]).forEach(q=>{const n=pxN(q);if(q.c3&&q.fill)for(let k=0;k<n;k++){const e=sf(o+k);e.c=q.fill;e.t='none';e.img=null}o+=n})}
-function pxApply(){pxEtapes('avant');const R=S.rects||[],bi=R.findIndex(q=>q.base);if(bi>0)R.unshift(R.splice(bi,1)[0]);
+/* contours de la salle d'après les formes du plan (sans rien construire) */
+function pxPlan(){const R=S.rects||[],bi=R.findIndex(q=>q.base);if(bi>0)R.unshift(R.splice(bi,1)[0]);
   if(R.length&&R[0].base){const bp=shapePoly(R[0]),xs=bp.map(p=>p[0]);S.plan=bp;S.planW=Math.max(.5,Math.max(...xs)-Math.min(...xs));S.holes=R.slice(1).map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q));S.solid=false;S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'};S.door.e=Math.min(S.door.e|0,bp.length-1)}
   else if(!R.length){S.plan=null;S.holes=null;S.solid=false}
   else{const H=R.map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q)),xs=H.flat().map(p=>p[0]),zs=H.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=6;
-    S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=H;S.solid=true;S.planW=x1-x0+2*mg}
+    S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=H;S.solid=true;S.planW=x1-x0+2*mg}}
+function pxApply(){pxEtapes('avant');pxPlan();
   S.rm=true;colors3D();
   buildRoom();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
   buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
@@ -2970,7 +2972,7 @@ function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; o
     /* un seul emplacement par pile */if(S.crosses)all.forEach(b=>{if(b instanceof Bloc)oterReperes(b,S.crosses.find(c=>skm(c,lieu(b))))});
     slotSpread()});if(SPR.moved)pxMsg(SPR.moved+' tableau'+(SPR.moved>1?'x':'')+' déplacé'+(SPR.moved>1?'s':'')+' sur un repère libre d’un autre mur (pas assez de place sur ce mur).')}catch(_){signale('plan 2D',_)}}
 function pxRemove(list){[...list].filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(b)-S.rects.indexOf(a)).forEach(q=>{const k=S.rects.indexOf(q);if(k<0)return;const o=S.rects.slice(0,k).reduce((t,p)=>t+pxN(p),0),n=pxN(q);S.rects.splice(k,1);
-    const rm=p=>{if(p.wall>=o&&p.wall<o+n)p.wall=-1;else if(p.wall>=o+n)p.wall-=n};wallHolders().forEach(rm)});if(S.crosses)S.crosses=S.crosses.filter(c=>c.wall>=0)}
+    const rm=p=>{if(p.wall>=o&&p.wall<o+n)p.wall=-1;else if(p.wall>=o+n)p.wall-=n};remapMurs(rm)});if(S.crosses)S.crosses=S.crosses.filter(c=>c.wall>=0)}
 /* v180 : cadenas « Plan 3D d’origine » fermé = la pièce de base ne bouge pas par erreur */
 function orLk(L){L=(L||[]).filter(Boolean);if(!L.length||!PX.lk)return false;if(PX.lk.sh){PX._lkw='sh';return true}if(PX.lk.or&&L.some(q=>q.base)){PX._lkw='or';return true}return false}
 function shLk(){if(PX.lk&&PX.lk.sh&&PX.ms.length){PX._lkw='sh';orMsg();return true}return false}
@@ -2979,14 +2981,26 @@ function pxDelete(){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de
 function pxCreate(t,x,z,w,d){const q={x,z,w,d,t,th:.3,r:0};if(t==='circle'){q.t='circle'}S.rects.push(q);PX.sel=q;PX.ms=[q];return q}
 const DEFD={rect:[3,2],wall:[3,.2],circle:[2,2],L:[4,4],T:[4,3],Lr:[4,4]};
 /* Indices d'arêtes : on déplace les tableaux avec les murs quand un point est ajouté ou supprimé */
+/* Les murs changent de numéro (point ou forme ajouté, retiré, retourné) : rm(p) donne le nouveau numéro à p.wall. Œuvres, textes et repères suivent, et aussi
+   couleurs, matières, noms et tranches des murs (avant, elles restaient sur l'ancien numéro et passaient au mur voisin). Un mur nouveau de la forme (n murs à partir de o) reprend l'aspect du mur précédent */
+function remapMurs(rm,o=0,n=0){wallHolders().forEach(rm);const va=GE.E.map((e,i)=>{const p={wall:i,a:0};rm(p);return p.wall});
+  [SF,S.wn,S.weW].forEach(t=>{if(!t)return;const v={...t};Object.keys(t).forEach(k=>{if(+k>=0)delete t[k]});va.forEach((w,i)=>{if(w>=0&&v[i]!==undefined&&t[w]===undefined)t[w]=v[i]});
+    if(t!==S.wn)for(let i=o+1;i<o+n;i++)if(!va.includes(i)&&t[i-1]!==undefined)t[i]=typeof t[i-1]==='object'?{...t[i-1]}:t[i-1]})}
 function remapEdges(q,fn,newCount){const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,p)=>t+pxN(p),0),c=pxN(q),dl=newCount-c;
-  const rm=p=>{if(p.wall<o)return;if(p.wall<o+c)p.wall=o+fn(p.wall-o);else p.wall+=dl};wallHolders().forEach(rm)}
+  const rm=p=>{if(p.wall<o)return;if(p.wall<o+c)p.wall=o+fn(p.wall-o);else p.wall+=dl};remapMurs(rm,o,newCount)}
 function baseRemap(fnK,newN){const b=S.rects[0],n=b.P.length,gp=GE.gapI>=0,di=gp?GE.gapI-1:-1,cnt=n+(gp?1:0),newCnt=newN+(gp?1:0),nd=gp?fnK(di):-1;
-  wallHolders().forEach(p=>{if(p.wall<0)return;if(p.wall<cnt){const {k,pt}=baseK(p.wall,di,gp);p.wall=baseE(fnK(k),pt,nd,gp)}else p.wall+=newCnt-cnt});
+  remapMurs(p=>{if(p.wall<0)return;if(p.wall<cnt){const {k,pt}=baseK(p.wall,di,gp);p.wall=baseE(fnK(k),pt,nd,gp)}else p.wall+=newCnt-cnt},0,newCnt);
   if(S.door)S.door.e=fnK(Math.min(S.door.e|0,n-1))}
-function addVertex(h){pxSnap();const q=h.q;toPoly(q);const P=shapePoly(q),fk=j=>j>h.i?j+1:j;if(q.base)baseRemap(fk,P.length+1);else remapEdges(q,fk,P.length+1);P.splice(h.i+1,0,h.pt);setPts(q,P);PX.sel=q;PX.ms=[q];return h.i+1}
+/* Point ajouté ou retiré : œuvres, textes, repères et ouverture gardent leur place dans la salle, même sur le mur coupé en deux ou recollé. À appeler avant ; la fonction rendue, après */
+function surPlace(){const L=wallHolders().filter(p=>p.wall>=0&&GE.E[p.wall]).map(p=>[p,pos(p.wall,p.a||0,0)]),g=GE.gap,po=g&&[g.e.m[0]+g.e.d[0]*g.a,g.e.m[1]+g.e.d[1]*g.a];
+  return ()=>{pxPlan();if(po&&S.plan&&S.door){let b=null;S.plan.forEach((a,i)=>{const c=S.plan[(i+1)%S.plan.length],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1e-6,d=[(c[0]-a[0])/l,(c[1]-a[1])/l],t=(po[0]-a[0])*d[0]+(po[1]-a[1])*d[1],k=Math.max(0,Math.min(l,t)),r=Math.hypot(po[0]-a[0]-d[0]*k,po[1]-a[1]-d[1]*k);if(!b||r<b.r-1e-6)b={i,r,a:t-l/2,l}});
+      if(b&&b.r<.05&&b.l>=1.2){S.door.e=b.i;S.door.a=rd2(b.a)}}
+    const E=aretes().E;L.forEach(([p,q])=>{const e=E[p.wall];if(!e)return;let i=p.wall,t=surMur(e,q[0],q[2]);
+      if(Math.abs(t)>e.len/2+1e-6||Math.abs((q[0]-e.m[0])*e.n[0]+(q[2]-e.m[1])*e.n[1])>.02){let m=null;E.forEach((x,j)=>{const s=surMur(x,q[0],q[2]);if(Math.abs((q[0]-x.m[0])*x.n[0]+(q[2]-x.m[1])*x.n[1])<=.02&&Math.abs(s)<=x.len/2+1e-6&&(!m||Math.abs(s)<Math.abs(m.s)))m={j,s}});if(m){i=m.j;t=m.s}}
+      p.wall=i;p.a=t})}}
+function addVertex(h){pxSnap();const q=h.q;toPoly(q);const P=shapePoly(q),fk=j=>j>h.i?j+1:j,garder=surPlace();if(q.base)baseRemap(fk,P.length+1);else remapEdges(q,fk,P.length+1);P.splice(h.i+1,0,h.pt);setPts(q,P);garder();PX.sel=q;PX.ms=[q];return h.i+1}
 function delVertex(q,k){const P=shapePoly(q),c=P.length;if(c<=3){pxMsg('Une forme doit garder au moins 3 points.',true);return false}pxSnap();toPoly(q);
-  const fk=j=>{if(j===k)j=(k-1+c)%c;return j>k?j-1:j};if(q.base)baseRemap(fk,c-1);else remapEdges(q,fk,c-1);P.splice(k,1);setPts(q,P);return true}
+  const fk=j=>{if(j===k)j=(k-1+c)%c;return j>k?j-1:j},garder=surPlace();if(q.base)baseRemap(fk,c-1);else remapEdges(q,fk,c-1);P.splice(k,1);setPts(q,P);garder();return true}
 /* Pathfinder */
 function pxPath(op){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de base est ignorée par le Pathfinder.');const L=PX.ms.filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(a)-S.rects.indexOf(b));if(L.length<2){pxMsg('Pathfinder : sélectionnez au moins 2 formes (Maj + clic).',true);return}
   let res;try{res=PF.run(op,L.map(shapePoly))}catch(e){pxMsg(e.message==='trou'?'Impossible : le résultat contiendrait un trou fermé (anneau). Gardez des formes séparées, ou faites déborder la forme.':'Pathfinder : opération impossible sur ces formes.',true);return}
@@ -3006,7 +3020,7 @@ const pxOri=q=>q.ang!=null?q.ang:(((4-((q.r|0)%4))%4)*90),pxNorm=a=>{a=Math.roun
 function pxRot(n){if(!PX.ms.length)return;if(orLk(PX.ms)){orMsg();return}pxSnap();PX.ms.forEach(q=>{const a=pxOri(q);for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}if(n%4)q.ang=pxNorm(a-90*n)});pxApply();pxFill();pxDraw()}
 function pxFlip(ax){if(shLk())return;const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}pxSnap();L.forEach(q=>{if(q.t==='rect'||q.t==='circle')return;toPoly(q);const c=q.P.length;
     q.P=q.P.map(([u,v])=>ax==='h'?[1-u,v]:[u,1-v]).reverse();
-    const rm=p=>{const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,s)=>t+pxN(s),0);if(p.wall>=o&&p.wall<o+c){p.wall=o+((c-2-(p.wall-o))%c+c)%c;p.a=-p.a}};wallHolders().forEach(rm)});pxApply();pxFill();pxDraw()}
+    const rm=p=>{const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,s)=>t+pxN(s),0);if(p.wall>=o&&p.wall<o+c){p.wall=o+((c-2-(p.wall-o))%c+c)%c;p.a=-p.a}};remapMurs(rm)});pxApply();pxFill();pxDraw()}
 function pxRep(n,dx,dz){const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('La forme de base ne peut pas être dupliquée.',true);return}n=Math.max(1,Math.min(50,n|0||1));pxSnap();let last=[];
   for(let k=1;k<=n;k++){last=L.map(q=>{const c=JSON.parse(JSON.stringify(q));c.x=rd2(q.x+dx*k);c.z=rd2(q.z+dz*k);return c});S.rects.push(...last)}
   PX.ms=last;PX.sel=last[last.length-1];pxApply();pxFill();pxDraw();pxMsg(n*L.length+' forme'+(n*L.length>1?'s':'')+' créée'+(n*L.length>1?'s':'')+'.')}
@@ -3171,7 +3185,7 @@ $('lyo').oninput=e=>{if(S.layer){S.layer.op=(+e.target.value||5)/100;pxDraw()}};
 [['lyw','w'],['lyx','x'],['lyz','z'],['lyr','rot']].forEach(([id,k])=>$(id).onchange=e=>{const L=S.layer;if(!L)return;let v=+e.target.value;if(!isFinite(v))v=0;if(k==='w')v=Math.max(.5,v);L[k]=v;lyFill();pxDraw()});
 $('lyc').onclick=()=>{if(!S.layer)return;PX.cal=PX.cal?null:[];$('lyc').textContent=PX.cal?'Cliquez le 1er point…':'Calibrer l’échelle (2 clics)'};
 $('lyd').onclick=()=>{S.layer=null;PX.lyS=PX.lyI=null;PX.cal=null;lyFill();pxFill();pxDraw()};
-function pxRestore(j){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.stringify((S.rects||[])[0]),b0=bas();S.rects=o.r||[];S.guides=o.g||[];if(o.d)S.door=o.d;if(bas()===b0)suivreCouleurs(av,aretes().E);S.crosses=o.c||null;S.off=o.o||0;S.slotGap=o.sg||0;
+function pxRestore(j,cl){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.stringify((S.rects||[])[0]),b0=bas();S.rects=o.r||[];S.guides=o.g||[];if(o.d)S.door=o.d;if(bas()===b0)suivreCouleurs(av,aretes().E);{const a1=aretes().E;pxPlan();const a2=aretes().E;if(a2.length!==a1.length)suivreCouleurs(a1,a2,cl||[])}S.crosses=o.c||null;S.off=o.o||0;S.slotGap=o.sg||0;
   if(o.w)o.w.forEach(v=>{const k=works.find(z=>z.id===v[3]);if(k){k.wall=v[0];k.a=v[1];k.y=v[2];if(v.length>4){if(v[4])k.pile=v[4];else delete k.pile}}});if(o.t&&o.t.length===texts.length)o.t.forEach((v,i)=>{texts[i].wall=v[0];texts[i].a=v[1];texts[i].y=v[2]});if(o.m){const ids=o.m.map(c=>c.id).join('|');if(ids!==chairs.map(c=>c.id).join('|')||o.m.some((c,i)=>JSON.stringify(c)!==JSON.stringify((({_n,...z})=>z)(chairs[i])))){const pos=o.m.every((c,i)=>{const z=chairs[i];if(!z||z.id!==c.id)return false;const{_n,...a}=z;return JSON.stringify({...a,x:0,z:0,ry:0})===JSON.stringify({...c,x:0,z:0,ry:0})});if(pos)o.m.forEach((c,i)=>{const z=chairs[i];z.x=c.x;z.z=c.z;z.ry=c.ry;try{z._n&&placeChair(z)}catch(e){signale('placement',e)}});else{chairs=JSON.parse(JSON.stringify(o.m));try{if(typeof selC!=='undefined')selC=null}catch(e){signale('sélection',e)}buildChairs()}}}
   PX.sel=null;PX.ms=[];PX.ss=[];pxApply();pxFill();pxDraw()}
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
@@ -4803,6 +4817,8 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   /* les images (textures importées des meubles…) ne sont gardées qu'une fois : chaque état de l'historique n'en garde qu'une référence */
   const IMG=[],IMK=new Map(),pack=t=>t.replace(/data:[^"\\]{2000,}/g,u=>{let k=IMK.get(u);if(k===undefined){k=IMG.length;IMG.push(u);IMK.set(u,k)}return '@@g3dimg'+k+'@@'}),unpack=t=>t.replace(/@@g3dimg(\d+)@@/g,(m,k)=>IMG[+k]||m);
   const stOf=()=>pack(JSON.stringify({p:pxState(),w:S.win||[],b:bOf()}));
+  /* aspect des murs, gardé à côté de l'état : il sert à rendre ses couleurs à un mur supprimé puis rétabli */
+  const clOf=()=>pack(JSON.stringify([SF,S.wn||{},S.weW||{}]));
   const thumb=()=>{try{const c=document.createElement('canvas');c.width=56;c.height=38;const g=c.getContext('2d'),W=pxc.width,Hh=pxc.height,k=Math.max(W/56,Hh/38);g.fillStyle='#fff';g.fillRect(0,0,56,38);g.drawImage(pxc,(56-W/k)/2,(38-Hh/k)/2,W/k,Hh/k);return c.toDataURL('image/jpeg',.6)}catch(_){return ''}};
   const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
   const MODEL={move:'Déplacer',size:'Redimensionner',vtx:'Déplacer un point',seg:'Déplacer un côté',draw:'Dessiner',guide:'Repère',gmove:'Déplacer un repère',dmove:'Déplacer l’ouverture',dw:'Largeur de l’ouverture',sdrag:'Déplacer un emplacement',ly:'Déplacer le calque de fond'};
@@ -4814,11 +4830,11 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
   const ICON={Fen:'▭',Ouv:'⇆',Sup:'✕',Rec:'▢',Mur:'▬',Ron:'◯',Dép:'✥',Red:'⤡',Pl:'✒',Emp:'▣',Rep:'┼',Ali:'☰',Piv:'↻',Mir:'⇋',Dup:'⧉',Cou:'◧',Ouvrir:'📂'};
   const ico=l=>{if(/^Instantané/.test(l))return '📷';if(/fenêtre/i.test(l))return '<span style="color:#1a6fe0">▭</span>';if(/^Supprimer/.test(l))return '✕';for(const k in ICON)if(l.indexOf(k)===0)return ICON[k];return '•'};
   function record(lbl){if(H.busy||document.getElementById('plx').hidden)return;const n=stOf(),c=H.L[H.cur];if(c&&c.s===n){act=null;return}
-    const L=lbl||name(c?c.s:n,n);H.L.length=H.cur+1;H.L.push({s:n,l:L,t:hm(),im:thumb()});while(H.L.length>MAX)H.L.shift();H.cur=H.L.length-1;act=null;draw()}
+    const L=lbl||name(c?c.s:n,n);H.L.length=H.cur+1;H.L.push({s:n,cl:clOf(),l:L,t:hm(),im:thumb()});while(H.L.length>MAX)H.L.shift();H.cur=H.L.length-1;act=null;draw()}
   let pend=null;const later=(l,ms)=>{if(l==null&&tmr&&pend)l=pend;pend=l;clearTimeout(tmr);tmr=setTimeout(()=>{tmr=0;pend=null;record(l)},ms||60)};
-  function go(i,fromSnap){if(tmr){/* action en attente : l'enregistrer (avec son libellé) puis retrouver l'entrée visée, dont le numéro a pu changer (historique plein) ; une étape « suivante » effacée par cette action n'existe plus */const tg=fromSnap?null:H.L[i];clearTimeout(tmr);tmr=0;const l=pend;pend=null;record(l);if(!fromSnap){i=H.L.indexOf(tg);if(i<0)return}}const e=fromSnap?H.snaps[i]:H.L[i];if(!e)return;H.busy=true;try{const o=JSON.parse(unpack(e.s));S.win=JSON.parse(JSON.stringify(o.w||[]));try{window._winDesel&&window._winDesel()}catch(e){signale('fenêtres',e)}pxRestore(o.p);try{window._winMemo&&window._winMemo()}catch(e){signale('fenêtres',e)}if(o.b&&typeof blocks!=='undefined'&&JSON.stringify(o.b)!==JSON.stringify(bOf())){blocks=o.b.map(x=>({...x}));const has=b=>b&&blocks.find(z=>z.id===b.id)||null;try{selB=has(selB)}catch(e){signale('sélection',e)}try{const P=window._PXB;if(P){P.sel=has(P.sel);P.hov=null;P.drag=null}}catch(e){signale('sélection',e)}try{buildBlocks()}catch(e){signale('cubes',e)}try{syncPanel()}catch(e){signale('panneau',e)}}try{winUI.fill&&winUI.fill()}catch(e){signale('fenêtres',e)}}finally{H.busy=false}
-    if(fromSnap){H.L.length=H.cur+1;H.L.push({s:e.s,l:e.l,t:hm(),im:e.im});H.cur=H.L.length-1}else H.cur=i;draw()}
-  function reset(l){H.L=[{s:stOf(),l:l||'Ouverture du plan',t:hm(),im:thumb()}];H.cur=0;draw()}
+  function go(i,fromSnap){if(tmr){/* action en attente : l'enregistrer (avec son libellé) puis retrouver l'entrée visée, dont le numéro a pu changer (historique plein) ; une étape « suivante » effacée par cette action n'existe plus */const tg=fromSnap?null:H.L[i];clearTimeout(tmr);tmr=0;const l=pend;pend=null;record(l);if(!fromSnap){i=H.L.indexOf(tg);if(i<0)return}}const e=fromSnap?H.snaps[i]:H.L[i];if(!e)return;H.busy=true;try{const o=JSON.parse(unpack(e.s));S.win=JSON.parse(JSON.stringify(o.w||[]));try{window._winDesel&&window._winDesel()}catch(e){signale('fenêtres',e)}pxRestore(o.p,e.cl&&JSON.parse(unpack(e.cl)));try{window._winMemo&&window._winMemo()}catch(e){signale('fenêtres',e)}if(o.b&&typeof blocks!=='undefined'&&JSON.stringify(o.b)!==JSON.stringify(bOf())){blocks=o.b.map(x=>({...x}));const has=b=>b&&blocks.find(z=>z.id===b.id)||null;try{selB=has(selB)}catch(e){signale('sélection',e)}try{const P=window._PXB;if(P){P.sel=has(P.sel);P.hov=null;P.drag=null}}catch(e){signale('sélection',e)}try{buildBlocks()}catch(e){signale('cubes',e)}try{syncPanel()}catch(e){signale('panneau',e)}}try{winUI.fill&&winUI.fill()}catch(e){signale('fenêtres',e)}}finally{H.busy=false}
+    if(fromSnap){H.L.length=H.cur+1;H.L.push({s:e.s,cl:e.cl,l:e.l,t:hm(),im:e.im});H.cur=H.L.length-1}else H.cur=i;draw()}
+  function reset(l){H.L=[{s:stOf(),cl:clOf(),l:l||'Ouverture du plan',t:hm(),im:thumb()}];H.cur=0;draw()}
   /* panneau */
   const sec=document.createElement('section');sec.className='pp';sec.id='pxhis';
   sec.innerHTML='<div class="pph"><b>Historique</b><span><button id="pxhb" title="Étape précédente (Ctrl+Z)">↶</button><button id="pxhf" title="Étape suivante (Ctrl+Maj+Z)">↷</button></span></div><div id="pxhl"></div><div class="ppf"><span id="pxhc"></span><button id="pxhsn" title="Créer un instantané de l’état actuel (il reste en haut de la liste, même si l’historique est effacé)">📷 Instantané</button><button id="pxhdl" title="Supprimer cet état et tous ceux qui suivent">🗑</button><button id="pxhcl" title="Effacer l’historique (garde l’état actuel)">Effacer</button></div>';
@@ -4830,7 +4846,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     $h('pxhc').textContent=(H.cur+1)+' / '+H.L.length+' état'+(H.L.length>1?'s':'');$h('pxhb').disabled=H.cur<=0;$h('pxhf').disabled=H.cur>=H.L.length-1;$h('pxhdl').disabled=H.cur<=0}
   hl.addEventListener('click',e=>{const r=e.target.closest('.hr');if(!r)return;if(r.dataset.s!==undefined)go(+r.dataset.s,true);else go(+r.dataset.i)});
   $h('pxhb').onclick=()=>{flush();if(H.cur>0)go(H.cur-1)};$h('pxhf').onclick=()=>{flush();if(H.cur<H.L.length-1)go(H.cur+1)};
-  $h('pxhsn').onclick=()=>{record();const e=H.L[H.cur];H.snaps.push({s:e.s,l:'Instantané '+(H.snaps.length+1),t:hm(),im:thumb()});draw()};
+  $h('pxhsn').onclick=()=>{record();const e=H.L[H.cur];H.snaps.push({s:e.s,cl:e.cl,l:'Instantané '+(H.snaps.length+1),t:hm(),im:thumb()});draw()};
   $h('pxhdl').onclick=()=>{if(H.cur<=0)return;const i=H.cur;go(i-1);H.L.length=i;draw()};
   $h('pxhcl').onclick=()=>{reset('État actuel')};
   /* Annuler / Rétablir de la barre du plan et Ctrl+Z passent par l'historique (fenêtres comprises) */
@@ -4848,7 +4864,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     if(el.id==='pxjf')l='Ouvrir un plan';later(l,120)},true);
   addEventListener('keyup',e=>{if(plx.hidden||inField(e))return;const k=e.key;if(k==='Delete'||k==='Backspace')act='Supprimer';else if(/^Arrow/.test(k))act='Déplacer (clavier)';else if((e.ctrlKey||e.metaKey)&&k.toLowerCase()==='d')act='Dupliquer';else if((e.ctrlKey||e.metaKey)&&/^[zy]$/i.test(k))return;later(null,80)},true);
   /* à l'ouverture du plan : historique repart de l'état courant (s'il a changé ailleurs) */
-  new MutationObserver(()=>{if(!plx.hidden){setTimeout(()=>{const n=stOf(),c=H.L[H.cur];if(!c)reset();else if(c.s!==n){H.L.length=H.cur+1;H.L.push({s:n,l:'Modifié hors du plan',t:hm(),im:thumb()});H.cur=H.L.length-1;draw()}},350)}}).observe(plx,{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{if(!plx.hidden){setTimeout(()=>{const n=stOf(),c=H.L[H.cur];if(!c)reset();else if(c.s!==n){H.L.length=H.cur+1;H.L.push({s:n,cl:clOf(),l:'Modifié hors du plan',t:hm(),im:thumb()});H.cur=H.L.length-1;draw()}},350)}}).observe(plx,{attributes:true,attributeFilter:['hidden']});
   /* autre projet ouvert : historique et instantanés sont ceux de l'exposition précédente (« Annuler » remettait ses murs et ses cubes dans la nouvelle) */
   OUVRIR.apres.push(()=>{clearTimeout(tmr);tmr=0;pend=act=null;H.L=[];H.cur=-1;H.snaps=[];IMG.length=0;IMK.clear();draw();setTimeout(()=>{if(!plx.hidden&&H.cur<0)reset()},400)});
   if(!plx.hidden)setTimeout(reset,300);draw()}}

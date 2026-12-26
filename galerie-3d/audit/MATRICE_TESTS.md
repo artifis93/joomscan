@@ -114,7 +114,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/textes-taille.js | 7 | Textes et affiches agrandis par la fiche, l'éditeur ou les poignées : jamais plus grands que leur mur |
 | ecran/saisies-hors-limites.js | 12 | Fenêtre, cube et forme : valeurs absurdes ramenées ou refusées ; tailles lisibles ; coller sans effet derrière le plan 2D |
 | ecran/marche-murs.js | 5 | Visite : contre un mur, le regard reste à sa hauteur et l'on longe le mur |
-| **Total (69 fichiers)** | **907** | |
+| plan2d/murs-sens.js | 12 | Murs tournés vers la salle, croisements refusés, couleurs et œuvres qui suivent leur mur |
+| **Total (70 fichiers)** | **919** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
