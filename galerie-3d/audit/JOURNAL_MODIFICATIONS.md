@@ -1681,6 +1681,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/enregistrement/salle-abimee.js`. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Navigateurs de 2021-2022 : copier et superposer fonctionnent
+- **Défaut :** `structuredClone`, `at` et `roundRect` manquent aux Safari antérieurs à 15.4 et 16 (audit É6).
+- **Correction :** `src/commun/outils.js` les ajoute seulement s'ils manquent.
+- **Vérifié :** `tests/ecran/navigateurs-anciens.js` (nouveau, 4 contrôles) retire ces fonctions du navigateur. Essayé aussi dans Firefox 162 et WebKit 2.52 pour Linux (le moteur de Safari, pas Safari lui-même), sans erreur : ouverture, 14 toits, 62 variantes de meubles, espaces, affiche, publication, vidéo, marche, plan 2D, sauvegarde. Ces deux essais ont été faits à la main, ils ne sont pas dans la série automatique. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

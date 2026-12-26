@@ -9,7 +9,7 @@
     c.lineWidth=1.6;c.strokeStyle=col;c.fillStyle=col;c.beginPath();c.moveTo(...A2);c.lineTo(...B2);c.stroke();
     [[A2,1],[B2,-1]].forEach(([Q,s])=>{c.beginPath();c.moveTo(Q[0],Q[1]);c.lineTo(Q[0]+s*ux*ah-uy*ah*.45,Q[1]+s*uy*ah+ux*ah*.45);c.lineTo(Q[0]+s*ux*ah+uy*ah*.45,Q[1]+s*uy*ah-ux*ah*.45);c.closePath();c.fill()});
     const mx=(A2[0]+B2[0])/2,my=(A2[1]+B2[1])/2;c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';
-    const tw=c.measureText(t).width+10;c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();if(c.roundRect)c.roundRect(mx-tw/2,my-9,tw,18,4);else c.rect(mx-tw/2,my-9,tw,18);c.fill();c.stroke();
+    const tw=c.measureText(t).width+10;c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();c.roundRect(mx-tw/2,my-9,tw,18,4);c.fill();c.stroke();
     c.fillStyle=col;c.fillText(t,mx,my+.5);c.restore()};
   /* éléments posés sur la même ligne de mur : [t0,t1,type] (t = abscisse le long du mur, 0 au milieu) */
   const feats=(ln,skipS,skipW)=>{const out=[],on=p=>{const vx=p[0]-ln.m[0],vz=p[1]-ln.m[1],t=vx*ln.d[0]+vz*ln.d[1],o=Math.abs(vx*ln.d[1]-vz*ln.d[0]);return o<.35&&t>=-ln.L/2-.05&&t<=ln.L/2+.05?t:null};

@@ -810,6 +810,11 @@ const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true),b=d.qu
  const l=d.querySelector('#ldr');l.removeAttribute('class');l.querySelector('#ldrb').removeAttribute('style');l.querySelector('#ldrt').textContent='Ouverture de la galerie…';l.querySelector('#ldrh').textContent='Galerie 3D';l.querySelector('#ldrh').removeAttribute('class');
  return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
 
+/* fonctions absentes des navigateurs de 2021-2022 (Safari 15.3 et 15.6, Firefox 111) : ajoutées seulement si elles manquent. structuredClone ne sert ici qu'à des fiches simples (nombres, textes, listes) */
+if(!window.structuredClone)window.structuredClone=o=>JSON.parse(JSON.stringify(o));
+if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{configurable:true,writable:true,value:function(i){i=Math.trunc(i)||0;return this[i<0?this.length+i:i]}});
+if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(+r||0,Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+
 const $=id=>document.getElementById(id),notify=(t)=>{try{let b=document.getElementById('g3dnote');if(!b){b=document.createElement('div');b.id='g3dnote';b.setAttribute('role','alert');b.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);max-width:min(560px,92vw);background:#1f2430;color:#fff;padding:12px 18px;border-radius:10px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px #0006;z-index:calc(var(--z-toast) + 1);cursor:pointer;white-space:pre-wrap';b.onclick=()=>b.remove();document.body.appendChild(b)}b.textContent=t;clearTimeout(notify.t);notify.t=setTimeout(()=>b.remove(),8000)}catch(e){signale('commande',e)}},esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 /* une erreur rattrapée n'arrête pas la galerie, mais laisse une trace dans la console : une seule fois par problème, même si elle se répète à chaque image ; signale.nb les compte par sujet */
 function signale(ou,e){const n=signale.nb;n[ou]=(n[ou]||0)+1;const k=ou+'|'+(e&&e.message||e);if(signale.vus.has(k))return;signale.vus.add(k);
@@ -5112,7 +5117,7 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
     c.lineWidth=1.6;c.strokeStyle=col;c.fillStyle=col;c.beginPath();c.moveTo(...A2);c.lineTo(...B2);c.stroke();
     [[A2,1],[B2,-1]].forEach(([Q,s])=>{c.beginPath();c.moveTo(Q[0],Q[1]);c.lineTo(Q[0]+s*ux*ah-uy*ah*.45,Q[1]+s*uy*ah+ux*ah*.45);c.lineTo(Q[0]+s*ux*ah+uy*ah*.45,Q[1]+s*uy*ah-ux*ah*.45);c.closePath();c.fill()});
     const mx=(A2[0]+B2[0])/2,my=(A2[1]+B2[1])/2;c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle';
-    const tw=c.measureText(t).width+10;c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();if(c.roundRect)c.roundRect(mx-tw/2,my-9,tw,18,4);else c.rect(mx-tw/2,my-9,tw,18);c.fill();c.stroke();
+    const tw=c.measureText(t).width+10;c.fillStyle='#fff';c.strokeStyle=col;c.lineWidth=1.2;c.beginPath();c.roundRect(mx-tw/2,my-9,tw,18,4);c.fill();c.stroke();
     c.fillStyle=col;c.fillText(t,mx,my+.5);c.restore()};
   /* éléments posés sur la même ligne de mur : [t0,t1,type] (t = abscisse le long du mur, 0 au milieu) */
   const feats=(ln,skipS,skipW)=>{const out=[],on=p=>{const vx=p[0]-ln.m[0],vz=p[1]-ln.m[1],t=vx*ln.d[0]+vz*ln.d[1],o=Math.abs(vx*ln.d[1]-vz*ln.d[0]);return o<.35&&t>=-ln.L/2-.05&&t<=ln.L/2+.05?t:null};

@@ -118,7 +118,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/moteur-verifie.js | 2 | Moteur 3D : empreinte juste, fichier modifié refusé, site suivant essayé |
 | enregistrement/deux-onglets.js | 8 | Navigateur coupé avec deux onglets : les deux expositions sont proposées et se reprennent |
 | enregistrement/salle-abimee.js | 8 | 22 réglages de salle abîmés : projet ouvert et utilisable ; plan 2D abîmé refusé sans rien changer, coins arrondis relus |
-| **Total (73 fichiers)** | **942** | |
+| ecran/navigateurs-anciens.js | 4 | Navigateur sans structuredClone, at, roundRect ni verrous : copier, superposer, sauvegarder |
+| **Total (74 fichiers)** | **946** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
