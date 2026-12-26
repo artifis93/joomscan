@@ -8,6 +8,16 @@ function pxApply(){pxEtapes('avant');const R=S.rects||[],bi=R.findIndex(q=>q.bas
   S.rm=true;colors3D();
   buildRoom();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
   buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
+/* Plan ouvert depuis un fichier : la salle doit tourner dans un sens et les piliers dans l'autre, sinon leurs murs regardent du mauvais côté.
+   Le contour est retourné ; œuvres, textes, repères, ouverture, fenêtres et couleurs restent exactement à leur place. Rend vrai si quelque chose a changé */
+function redresserPlan(){const av=aretes().E,R=S.rm&&S.rects||[],o=!S.solid&&R[0]&&R[0].base?1:0;let n=0;
+  const tour=q=>{if(!q)return;const r=Array.isArray(q.cr)?q.cr.slice().reverse():null;toPoly(q);q.P=q.P.slice().reverse();if(r)q.cr=r};
+  if(!S.solid&&S.plan&&S.plan.length>2&&aireP(S.plan)<0){const c=S.plan.length,vers=p=>{if(!p)return;p.e=((c-2-(p.e|0))%c+c)%c;p.a=-(+p.a||0)};S.plan=S.plan.slice().reverse();if(o)tour(R[0]);vers(S.door);(Array.isArray(S.win)?S.win:[]).forEach(vers);n++}
+  if(S.plan&&S.holes)S.holes=S.holes.map((H,k)=>{if(aireP(H)<=0)return H;tour(R[k+o]);n++;return H.slice().reverse()});
+  if(!n)return false;
+  const ap=aretes().E,ou=av.map(e=>ap.findIndex(q=>Math.hypot(q.m[0]-e.m[0],q.m[1]-e.m[1])<1e-4&&Math.abs(q.len-e.len)<1e-4));
+  wallHolders().forEach(p=>{const e=av[p.wall],i=e?ou[p.wall]:-1;if(i<0)return;if(ap[i].d[0]*e.d[0]+ap[i].d[1]*e.d[1]<0)p.a=-p.a;p.wall=i});
+  [SF,S.wn,S.weW].forEach(t=>{if(!t)return;const v={...t};ou.forEach((i,j)=>{if(i<0)return;if(v[j]===undefined)delete t[i];else t[i]=v[j]})});return true}
 /* Toute œuvre accrochée hors d'un repère reçoit le sien (sinon elle n'aurait pas de numéro) : le repère libre le plus proche vient à elle, ou un nouveau est créé.
    L'œuvre ne bouge pas (avant : ouvrir le plan la déplaçait jusqu'à 90 cm, sur le repère). Le départ de la visite reste au même endroit. */
 const lieu=o=>({wall:o.wall,a:o.a,y:o.y||1.5});
@@ -42,7 +52,7 @@ function delVertex(q,k){const P=shapePoly(q),c=P.length;if(c<=3){pxMsg('Une form
 function pxPath(op){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de base est ignorée par le Pathfinder.');const L=PX.ms.filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(a)-S.rects.indexOf(b));if(L.length<2){pxMsg('Pathfinder : sélectionnez au moins 2 formes (Maj + clic).',true);return}
   let res;try{res=PF.run(op,L.map(shapePoly))}catch(e){pxMsg(e.message==='trou'?'Impossible : le résultat contiendrait un trou fermé (anneau). Gardez des formes séparées, ou faites déborder la forme.':'Pathfinder : opération impossible sur ces formes.',true);return}
   res=res.filter(P=>P&&P.length>=3);if(!res.length){pxMsg('Le résultat est vide : aucune modification.',true);return}
-  pxSnap();pxRemove(L);const nw=res.map(P=>newPoly(P.slice().reverse()));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();pxFill();pxDraw();
+  pxSnap();pxRemove(L);const nw=res.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();pxFill();pxDraw();
   pxMsg('Pathfinder : '+({u:'union',d:'soustraction',i:'intersection',x:'exclusion'}[op])+' effectuée ('+nw.length+' forme'+(nw.length>1?'s':'')+'). Les tableaux des formes fusionnées sont à replacer.')}
 /* Alignement : sur la sélection (≥ 2 formes), sur l'ensemble du plan ou sur l'origine ; répartition régulière (≥ 3 formes) */
 function pxAlign(m){if(shLk())return;const L=PX.ms.filter(q=>!q.base),A=S.rects.filter(q=>!q.base);if(!L.length)return;pxSnap();let ref=$('pxref').value;if(ref==='sel'&&L.length<2)ref='all';const bs=ref==='sel'?L:A,o=ref==='org',

@@ -223,8 +223,8 @@
   function draw(){if(fm.hidden)return;if(fmTab==='new')paint($('pxfmc'),[gen(ty,prm())]);else holes(true)}
   /* modifier la dernière forme créée, si elle est encore sélectionnée et inchangée */
   let tm=0;function live(commit){draw();if(!lastQ||!S.rects.includes(lastQ)||PX.ms.length!==1||PX.ms[0]!==lastQ||sig(lastQ)!==lastSig)return;
-    setPts(lastQ,at(gen(ty,prm()),lastC[0],lastC[1]));lastSig=sig(lastQ);pxDraw();clearTimeout(tm);tm=setTimeout(()=>{try{pxApply();pxFill();pxDraw();lastSig=sig(lastQ)}catch(e){signale('forme',e)}if(commit)done('Forme : '+TN[ty].toLowerCase())},commit?0:150)}
-  function create(){if(plx.hidden)return;const c=[rd2(PX.v.x),rd2(PX.v.z)];pxSnap();const q=newPoly(at(gen(ty,prm()),c[0],c[1]));q.th=.3;S.rects.push(q);PX.ms=[q];PX.sel=q;pxApply();refresh();
+    setPts(lastQ,enPilier(at(gen(ty,prm()),lastC[0],lastC[1])));lastSig=sig(lastQ);pxDraw();clearTimeout(tm);tm=setTimeout(()=>{try{pxApply();pxFill();pxDraw();lastSig=sig(lastQ)}catch(e){signale('forme',e)}if(commit)done('Forme : '+TN[ty].toLowerCase())},commit?0:150)}
+  function create(){if(plx.hidden)return;const c=[rd2(PX.v.x),rd2(PX.v.z)];pxSnap();const q=newPoly(enPilier(at(gen(ty,prm()),c[0],c[1])));q.th=.3;S.rects.push(q);PX.ms=[q];PX.sel=q;pxApply();refresh();
     lastQ=q;lastSig=sig(q);lastC=c;done(TN[ty]);$('pxfmn').classList.remove('bad');$('pxfmn').textContent='« '+TN[ty]+' » créé. Modifiez les réglages : la forme suit tant qu’elle reste sélectionnée.'}
   /* percer : trous en grille, centrés sur la forme sélectionnée */
   function holePolys(q){const P=shapePoly(q),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2+val('ox',0),cz=(Math.min(...zs)+Math.max(...zs))/2+val('oz',0);
@@ -236,11 +236,11 @@
     if(shLk())return;
     if(F('hg').checked&&((val('hc',1)>=1.5&&Math.abs(val('hx',2))<val('hw',.6))||(val('hr',1)>=1.5&&Math.abs(val('hz',2))<val('hd',.6)))){n.classList.add('bad');n.textContent='Les trous se chevauchent : l’entraxe doit être au moins égal à la taille du trou.';return}
     if(q.base){const B=shapePoly(q);if(H.some(P=>P.some(([x,z])=>!ptIn(x,z,B)))){n.classList.add('bad');n.textContent='Un trou dépasse de la pièce : réduisez-le ou déplacez-le (décalage).';return}
-      pxSnap();const nw=H.map(P=>newPoly(P));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer : '+nw.length+' pilier'+(nw.length>1?'s':''));
+      pxSnap();const nw=H.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer : '+nw.length+' pilier'+(nw.length>1?'s':''));
       n.classList.remove('bad');n.textContent=nw.length+' pilier'+(nw.length>1?'s':'')+' ajouté'+(nw.length>1?'s':'')+' dans la pièce.';return}
     let res;try{res=PF.run('d',[shapePoly(q),...H])}catch(e){n.classList.add('bad');n.textContent=e&&e.message==='trou'?'Impossible : le trou serait fermé à l’intérieur de cette forme. Faites-le déborder du bord (décalage), ou percez la pièce elle-même.':'Perçage impossible sur cette forme.';return}
     res=(res||[]).filter(P=>P&&P.length>=3);if(!res.length){n.classList.add('bad');n.textContent='Le trou couvre toute la forme : rien n’est modifié.';return}
-    pxSnap();pxRemove([q]);const nw=res.map(P=>newPoly(P.slice().reverse()));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer');n.classList.remove('bad');n.textContent='Forme entaillée.'}
+    pxSnap();pxRemove([q]);const nw=res.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer');n.classList.remove('bad');n.textContent='Forme entaillée.'}
   function showForms(t){if(plx.hidden)return;fm.hidden=false;if(!fm.style.left){const W=$('pxcw').getBoundingClientRect();fm.style.left=Math.max(4,W.right-262-14)+'px';fm.style.top=(W.top+10)+'px'}if(t)fmTabSet(t);draw()}
   function fmTabSet(t){fmTab=t;fm.querySelectorAll('[data-ft]').forEach(b=>b.classList.toggle('on',b.dataset.ft===t));fm.querySelectorAll('[data-fp]').forEach(p=>p.hidden=p.dataset.fp!==t);draw()}
   fm.querySelector('.pvh').addEventListener('click',e=>{if(e.target.closest('[data-v="x"]'))fm.hidden=true});

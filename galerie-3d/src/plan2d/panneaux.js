@@ -73,7 +73,7 @@ const pdPt=(X,Y,sh)=>{let x=snapV(wx(X),'x'),z=snapV(wz(Y),'z');const P=PD.P;if(
 function pdFinish(){const P=PD.P;PD.P=null;PD.m=null;if(!P||P.length<3){if(P)pxMsg('Il faut au moins 3 points pour faire une forme.',true);pxDraw();return}
   let Q=P.filter((p,i)=>!i||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])>.01);if(Q.length>3&&Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<.01)Q.pop();
   if(Q.length<3||Math.abs(PF.area(Q))<.01){pxMsg('Forme trop petite : elle n’a pas été créée.',true);pxDraw();return}
-  if(PF.area(Q)>0)Q=Q.slice().reverse();pxSnap();S.rects=S.rects||[];const q=newPoly(Q);S.rects.push(q);PX.sel=q;PX.ms=[q];pxApply();pxFill();pxDraw();pxMsg('Forme créée ('+Q.length+' côtés, '+fmN(polyArea(Q))+' m²).')}
+  Q=enPilier(Q);pxSnap();S.rects=S.rects||[];const q=newPoly(Q);S.rects.push(q);PX.sel=q;PX.ms=[q];pxApply();pxFill();pxDraw();pxMsg('Forme créée ('+Q.length+' côtés, '+fmN(polyArea(Q))+' m²).')}
 ['pointerdown','mousedown'].forEach(t=>window.addEventListener(t,e=>{if(e.target!==pxc||PX.tool!=='pen'||$('plx').hidden||e.button>0||PX.space)return;
   const r=pxc.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
   if(!PD.P){if(X<RUL||Y<RUL)return;if(vtxHit(X,Y)||edgeHit(X,Y,6))return;const h=pxHit(X,Y);if(h&&!h.base)return}

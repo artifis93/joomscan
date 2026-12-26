@@ -1614,6 +1614,13 @@ Elles sont décrites dans TESTS.md.
 ### 26/12/2026 — Commentaire : bon chemin du test de format
 - `src/projet/format.js` cite maintenant `tests/calculs/format-seul.js`. Aucun effet sur le logiciel.
 
+### 26/12/2026 — Piliers et salles « à l'envers » : leurs murs regardent de nouveau la salle
+- **Défaut :** une œuvre accrochée sur un pilier créé par « Formes » ou « Percer » était cachée à l'intérieur du pilier ; dans une salle enregistrée à l'envers, toutes les œuvres étaient dehors.
+- **Cause :** le côté visible d'un mur dépend du sens de son contour, et ces deux outils créaient le contour dans l'autre sens.
+- **Correction :** `src/plan2d/plan.js` (`enPilier`), utilisé par `barre-menus.js`, `modele.js` et `panneaux.js` ; `redresserPlan` (`src/plan2d/modele.js`) remet à l'endroit les anciens projets et les plans importés, sans rien déplacer.
+- **Vérifié :** `tests/plan2d/murs-sens.js` (nouveau, 12 contrôles pour cette correction et les suivantes ; 10 échouent sur l'ancienne version). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

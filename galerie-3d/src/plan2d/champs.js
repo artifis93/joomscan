@@ -67,7 +67,7 @@ $('pxjf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
     S.rects=R.map(q=>{const o={x:+q.x||0,z:+q.z||0,w:Math.max(.01,+q.w||1),d:Math.max(.01,+q.d||1),t:(PT[q.t]!==undefined||q.t==='poly')?q.t:'rect',th:+q.th||.3,r:(q.r|0)%4};
       if(o.t==='poly'){if(Array.isArray(q.P)&&q.P.length>=3)o.P=q.P.map(p=>[+p[0]||0,+p[1]||0]);else o.t='rect'}if(q.base)o.base=true;if(hexOk(q.fill)){o.fill=hexOk(q.fill);if(q.c3)o.c3=true}return o});
     if(!Array.isArray(j)){if(j.door&&typeof j.door==='object')S.door=j.door;S.slotGap=+j.slotGap||0;S.off=+j.off||0;S.crosses=Array.isArray(j.crosses)?j.crosses:null}
-    if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();pxFill();pxFit()}catch(_){notify('Fichier de plan invalide.')}};
+    if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();if(redresserPlan())pxApply();pxFill();pxFit()}catch(_){notify('Fichier de plan invalide.')}};
 $('pxok').onclick=()=>$('plx').hidden=true;
 function pxEnter(){if(S.rm&&S.rects&&S.rects.length&&(S.solid||S.rects[0].base))return;
   pxCapOrig();S.rects=[];

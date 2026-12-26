@@ -26,7 +26,7 @@ const remplacer=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n
 /* chargement échoué en cours de route : l'exposition qui était ouverte revient comme avant */
 function remettre(a){try{remplacer(S,JSON.parse(a.S));remplacer(SF,JSON.parse(a.SF));works=a.works;chairs=a.chairs;blocks=a.blocks;texts=a.texts;sel=null;rebuildAll();syncPanel()}catch(e){signale('retour à l’exposition précédente',e)}}
 function chargerProjet(j){const lu=lireFormat(j,Array.isArray(j)?{S,SF,chairs}:JSON.parse(OUVRIR.depart));remplacer(S,lu.S);remplacer(SF,lu.SF);try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){signale('projet',e)}
-  POSES=null;works=lu.works;texts=lu.texts;blocks=lu.blocks;chairs=lu.chairs;verifierPiles();Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
+  POSES=null;works=lu.works;texts=lu.texts;blocks=lu.blocks;chairs=lu.chairs;verifierPiles();try{redresserPlan()}catch(e){signale('sens du plan',e)}Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;

@@ -31,6 +31,8 @@ const shapePoly=q=>shapeBase(q).map(([x,z])=>[q.x+x,q.z+z]);
 const bboxOf=P=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});return {x0,x1,z0,z1}};
 function setPts(q,P){const b=bboxOf(P);q.t='poly';q.r=0;q.x=b.x0;q.z=b.z0;q.w=Math.max(.01,b.x1-b.x0);q.d=Math.max(.01,b.z1-b.z0);q.P=P.map(([x,z])=>[(x-q.x)/q.w,(z-q.z)/q.d]);return q}
 const toPoly=q=>(q.t==='poly'&&!(q.r|0))?q:setPts(q,shapePoly(q));
+/* contour d'un pilier, d'une cloison ou d'un volume : sens horaire, pour que ses murs regardent la salle (dans l'autre sens, une œuvre accrochée dessus était cachée à l'intérieur) */
+const enPilier=P=>aireP(P)>0?P.slice().reverse():P;
 const newPoly=P=>{const q={x:0,z:0,w:1,d:1,t:'poly',th:.3,r:0,P:[]};return setPts(q,P)};
 /* Repères et accrochage */
 /* position de la souris dans le plan, en pixels */
