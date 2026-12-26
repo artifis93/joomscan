@@ -39,7 +39,7 @@ const {ok,ouvrir}=require('../outils');
   await p.evaluate(()=>selText(texts[texts.length-1]));
   /* largeur : 12 m au plus, et pas plus que le mur */const mur=await p.evaluate(()=>Math.min(1200,Math.round(GE.E[selT.wall].len*1e4)/100));
   for(const [id,k,trop,max,bas,min] of [['et_s','size','99999',200,'-7',1],['et_w','w','99999',mur,'-7',10]]){
-    for(const [x,att] of [[trop,max],['40',40],['',40],[bas,min]]){v=await clavier(id,x);s=await p.evaluate(k=>selT[k],k);ok('texte, '+id+' : « '+x+' » donne '+att,v===att&&s===att,{v,s})}}
+    for(const [x,att] of [[trop,max],['40',40],['',40],[bas,min]]){v=await clavier(id,x);s=await p.evaluate(k=>selT[k],k);if(k==='size'&&x===trop){/* 200 au plus, et moins si le texte ne tient pas dans la hauteur du mur : les lettres prennent la plus grande taille qui tient */const H=await p.evaluate(()=>[selT.h/100,h]);ok('texte, et_s : « 99999 » donne 200 au plus, sans dépasser la hauteur du mur',v===s&&s<=max&&H[0]<=H[1]+.01&&(s===max||H[0]>H[1]*.85),{v,s,H});continue}ok('texte, '+id+' : « '+x+' » donne '+att,v===att&&s===att,{v,s})}}
   await saisir('et_w','120');v=+await saisir('et_y','9999');s=await p.evaluate(()=>[selT.y+selT.h/200,h]);ok('texte : hauteur du centre limitée au mur',s[0]<=s[1]+.001&&v<=300,{v,s});
   await p.evaluate(()=>{newText('poster');selT.w=60;selT.h=300;buildTexts();fillText()});v=+await saisir('et_w','1200');s=await p.evaluate(()=>[selT.w,selT.h]);ok('affiche : en gardant ses proportions, elle ne dépasse pas la hauteur du mur (3 m)',v===60&&Math.abs(s[0]-60)<.01&&Math.abs(s[1]-300)<.01,{v,s});
   await p.evaluate(()=>{selT=null;buildTexts();$('ab').click()});

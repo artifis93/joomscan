@@ -95,6 +95,9 @@ const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
 function ajusterTexte(t,lettres){if(t.wall<0||!GE.E[t.wall])return false;const av=[t.w,t.a,t.y]+'',P=t.kind==='poster'||!!t.img,k=Math.min(1,200*(bordMur(t.wall,99,0)+99)/t.w,P&&t.h?100*h/t.h:1);
   if(k<1){const r=v=>Math.round(v*k*100)/100;t.w=r(t.w);if(P)t.h=r(t.h);if(lettres){t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)})}notify((P?'Affiche réduite':'Texte réduit')+' à la taille du mur.')}
   tenirTexte(t);return av!==[t.w,t.a,t.y]+''}
+/* texte construit plus haut que le mur (lettres énormes, ou trop de lignes) : ses lettres rétrécissent jusqu'à ce qu'il tienne ; avant, il traversait le sol et le plafond */
+function tenirLettres(t){if(t.wall<0||t.kind==='poster'||t.img)return;let n=0;while(t.h>100*h+.1&&n<40){const k=Math.min(.95,Math.max(.1,100*h/t.h)),r=v=>Math.max(.5,Math.floor(v*k*10)/10);t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)});n++;buildTexts()}
+  if(n){tenirTexte(t);buildTexts();notify('Lettres réduites : le texte était plus haut que le mur.')}}
 /* mur devenu trop étroit pour un tableau : il va sur un autre mur */
 function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
   const orphelins=texts.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});

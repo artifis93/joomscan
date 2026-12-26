@@ -41,7 +41,7 @@ $('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';const 
 $('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=Math.min(v,1200/r);t.h=t.w*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
 $('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=Math.min(v,1200/r);t.w=t.h*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
 /* le champ montre la valeur gardée : 12 m au plus, et pas plus que le mur */
-$('et_w').onchange=$('et_hh').onchange=()=>{if(selT){ajusterTexte(selT);buildTexts()}fillText()};
+$('et_w').onchange=$('et_hh').onchange=$('et_s').onchange=()=>{if(selT){ajusterTexte(selT);buildTexts();tenirLettres(selT)}fillText()};
 /* Éditeur de lignes : chaque ligne a son texte, sa police, sa taille, son gras / italique */
 function renderLines(){} /* remplacée par la version de l'éditeur de texte (plus bas) */
 function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=GE.E[t.wall%GE.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;

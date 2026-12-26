@@ -1629,6 +1629,14 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/murs-sens.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Texte mural : des lettres géantes ne traversent plus le sol et le plafond
+- **Défaut :** « 99999 » tapé comme taille dans l'éditeur donnait un texte de 22 m de haut sur un mur de 3 m.
+- **Cause :** la limite de 200 du champ n'était pas appliquée, et la hauteur d'un texte n'était jamais comparée à celle du mur.
+- **Correction :** `src/interface/editeur-texte.js` (200 au plus) ; `src/salle/murs-sol.js` (`tenirLettres`) réduit les lettres jusqu'à ce que le texte tienne, avec un message.
+- **Comportement changé :** un texte plus haut que son mur voit ses lettres réduites quand on l'enregistre ou qu'on change sa taille.
+- **Vérifié :** `tests/ecran/saisies-hors-limites.js` (2 contrôles de plus) ; `tests/ecran/champs-limites.js` attendait 200 quelle que soit la hauteur du texte : il vérifie maintenant 200 au plus, dans la hauteur du mur. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

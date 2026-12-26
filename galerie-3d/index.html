@@ -1351,6 +1351,9 @@ const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
 function ajusterTexte(t,lettres){if(t.wall<0||!GE.E[t.wall])return false;const av=[t.w,t.a,t.y]+'',P=t.kind==='poster'||!!t.img,k=Math.min(1,200*(bordMur(t.wall,99,0)+99)/t.w,P&&t.h?100*h/t.h:1);
   if(k<1){const r=v=>Math.round(v*k*100)/100;t.w=r(t.w);if(P)t.h=r(t.h);if(lettres){t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)})}notify((P?'Affiche réduite':'Texte réduit')+' à la taille du mur.')}
   tenirTexte(t);return av!==[t.w,t.a,t.y]+''}
+/* texte construit plus haut que le mur (lettres énormes, ou trop de lignes) : ses lettres rétrécissent jusqu'à ce qu'il tienne ; avant, il traversait le sol et le plafond */
+function tenirLettres(t){if(t.wall<0||t.kind==='poster'||t.img)return;let n=0;while(t.h>100*h+.1&&n<40){const k=Math.min(.95,Math.max(.1,100*h/t.h)),r=v=>Math.max(.5,Math.floor(v*k*10)/10);t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)});n++;buildTexts()}
+  if(n){tenirTexte(t);buildTexts();notify('Lettres réduites : le texte était plus haut que le mur.')}}
 /* mur devenu trop étroit pour un tableau : il va sur un autre mur */
 function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
   const orphelins=texts.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});
@@ -2344,7 +2347,7 @@ $('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';const 
 $('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=Math.min(v,1200/r);t.h=t.w*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
 $('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=Math.min(v,1200/r);t.w=t.h*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
 /* le champ montre la valeur gardée : 12 m au plus, et pas plus que le mur */
-$('et_w').onchange=$('et_hh').onchange=()=>{if(selT){ajusterTexte(selT);buildTexts()}fillText()};
+$('et_w').onchange=$('et_hh').onchange=$('et_s').onchange=()=>{if(selT){ajusterTexte(selT);buildTexts();tenirLettres(selT)}fillText()};
 /* Éditeur de lignes : chaque ligne a son texte, sa police, sa taille, son gras / italique */
 function renderLines(){} /* remplacée par la version de l'éditeur de texte (plus bas) */
 function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=GE.E[t.wall%GE.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;
@@ -4479,14 +4482,14 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   const keepSel=()=>{const s=getSelection();RT.rg=s.rangeCount&&ed.contains(s.anchorNode)?s.getRangeAt(0).cloneRange():null};const putSel=()=>{ed.focus();if(RT.rg){const s=getSelection();s.removeAllRanges();s.addRange(RT.rg)}};
   ['fnt','sz'].forEach(k=>q('[data-c='+k+']').addEventListener('mousedown',keepSel));q('[data-c=sz]').addEventListener('focus',keepSel);
   q('[data-c=fnt]').onchange=e=>{const f=e.target.value;if(!f)return;putSel();selLine();try{document.execCommand('styleWithCSS',false,true)}catch(_){/* normal : commande inconnue de ce navigateur */}document.execCommand('fontName',false,f);try{document.execCommand('styleWithCSS',false,false)}catch(_){/* normal : commande inconnue de ce navigateur */}st();live()};
-  q('[data-c=sz]').onchange=e=>{const v=+String(e.target.value).replace(',','.');if(!(v>0))return;const px=RT.mode==='text'?v*RT.K:Math.max(8,Math.min(72,v));putSel();selLine();try{document.execCommand('styleWithCSS',false,false)}catch(_){/* normal : commande inconnue de ce navigateur */}document.execCommand('fontSize',false,'7');
+  q('[data-c=sz]').onchange=e=>{const v=Math.min(200,+String(e.target.value).replace(',','.'));if(!(v>0))return;const px=RT.mode==='text'?v*RT.K:Math.max(8,Math.min(72,v));putSel();selLine();try{document.execCommand('styleWithCSS',false,false)}catch(_){/* normal : commande inconnue de ce navigateur */}document.execCommand('fontSize',false,'7');
     ed.querySelectorAll('font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.style.fontSize=px+'px';if(f.getAttribute('face'))sp.style.fontFamily=f.getAttribute('face');if(f.getAttribute('color'))sp.style.color=f.getAttribute('color');while(f.firstChild)sp.appendChild(f.firstChild);f.replaceWith(sp)});
     ed.querySelectorAll('[style*="xxx-large"]').forEach(x=>x.style.fontSize=px+'px');st();live()};
   q('[data-c=link]').onmousedown=e=>e.preventDefault();q('[data-c=link]').onclick=()=>{let u=prompt('Adresse du lien (https://…)','https://');if(!u)return;if(!/^(https?:|mailto:)/i.test(u))u='https://'+u;ed.focus();document.execCommand('createLink',false,u)};
   ed.addEventListener('input',()=>{cnt();live()});ed.addEventListener('keyup',st);ed.addEventListener('mouseup',st);
   ed.addEventListener('paste',e=>{const h=e.clipboardData&&e.clipboardData.getData('text/html'),t=e.clipboardData&&e.clipboardData.getData('text/plain');e.preventDefault();if(h)document.execCommand('insertHTML',false,rtClean(h));else if(t)document.execCommand('insertText',false,t);live()});
   q('[data-c=x]').onclick=()=>close();q('[data-c=cancel]').onclick=()=>close();m.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();if(ajusterTexte(t))buildTexts();fillText()}catch(e){signale('textes',e)}close(1);return}
+  q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();if(ajusterTexte(t))buildTexts();tenirLettres(t);fillText()}catch(e){signale('textes',e)}close(1);return}
     const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
   window._RT=RT;
   const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};APRES.etat.push(sync);sync()}}
