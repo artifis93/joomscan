@@ -27,8 +27,8 @@ m=await p.evaluate(()=>({c:S.crosses?S.crosses.filter(c=>c.wall===oeu('q0').wall
 await clic('#sup_l .ci[data-id=q2] button[data-s="-1"]');e=await etat();bon('monter un tableau',e,e.P[0]==='q0,q2,q1');
 await saisir('#sup_g','20');e=await etat();bon('espace de 20 cm',e,(await p.evaluate(()=>oeu('q0').pile.g))===20);
 await saisir('#sup_g','1');e=await etat();m=await p.evaluate(()=>[oeu('q0').pile.g,$('sup_g').value]);bon('espace de 1 cm : ramené à 5 cm',e,m[0]===5&&m[1]==='5',m);
-await clic('#sup_a [data-al=g]');e=await etat();m=await p.evaluate(()=>['q0','q1','q2'].map(i=>+(oeu(i).a+hx(oeu(i)).w).toFixed(4)));bon('aligner à gauche',e,new Set(m).size===1,m);
-await clic('#sup_a [data-al=d]');m=await p.evaluate(()=>['q0','q1','q2'].map(i=>+(oeu(i).a-hx(oeu(i)).w).toFixed(4)));ok('aligner à droite',new Set(m).size===1,m);await clic('#sup_a [data-al=c]');
+const cad0=await p.evaluate(()=>works.map(k=>k.f));await clic('#sup_a [data-al=g]');e=await etat();m=await p.evaluate(()=>['q0','q1','q2'].map(i=>+(oeu(i).a+hx(oeu(i)).w).toFixed(4)));bon('aligner à gauche',e,new Set(m).size===1,m);
+await clic('#sup_a [data-al=d]');m=await p.evaluate(()=>['q0','q1','q2'].map(i=>+(oeu(i).a-hx(oeu(i)).w).toFixed(4)));ok('aligner à droite',new Set(m).size===1,m);await clic('#sup_a [data-al=c]');{const c=await p.evaluate(()=>works.map(k=>k.f));ok('aligner une pile ne touche pas aux cadres',JSON.stringify(c)===JSON.stringify(cad0)&&c.every(v=>v!==null),{cad0,c})}
 await saisir('#sup_y','900');e=await etat();bon('hauteur de 9 m demandée : la pile reste sur le mur',e);
 m=await p.evaluate(()=>{const c=$('sup_c'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>180&&d[i+1]<80&&d[i+2]<80)n++;return n});ok('dessin du mur : le tableau rouge y est',m>300,m);
 m=await p.evaluate(()=>{const v=$('e_vr'),k=cur(),r=[v.getClientRects().length];k.video=true;syncPanel();r.push(v.getClientRects().length);delete k.video;syncPanel();return r});ok('« Charger la vidéo » : seulement pour une vidéo',!m[0]&&m[1]===1,m);

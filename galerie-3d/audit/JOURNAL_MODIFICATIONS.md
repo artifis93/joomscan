@@ -1774,6 +1774,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/arrondis-et-numeros.js` (nouveau, 11 contrôles ; la version d'avant échoue dès le premier arrondi), et des suites de gestes tirés au hasard. Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Superposer : aligner une pile n'efface plus un cadre
+- **Avant :** les boutons Gauche, Centré et Droite de l'onglet « Superposer » déclenchaient aussi le réglage du cadre : le tableau choisi perdait son épaisseur de cadre (valeur illisible), et sa place sur le mur était mal calculée.
+- **Maintenant :** ils ne font qu'aligner. Un fichier enregistré avec ce défaut s'ouvre : le tableau est alors sans cadre, à remettre d'un clic (l'épaisseur d'origine n'y est plus).
+- **Fichier :** `src/oeuvres/fiche.js` (seuls les boutons d'épaisseur règlent le cadre).
+- **Vérifié :** `tests/ecran/piles.js` (contrôle ajouté, en échec sur la version d'avant). Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

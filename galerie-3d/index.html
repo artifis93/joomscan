@@ -2440,7 +2440,7 @@ addEventListener('keydown',e=>{if(mode==='edit'&&sel&&(e.key==='Delete'||e.key==
 /* panneau Tableau : onglets, unités, valeurs 3D */
 const UN=()=>+$('e_un').value||1,uv=(v)=>Math.round(v*UN()*100)/100;
 $('e_un').onchange=()=>syncPanel();
-document.querySelectorAll('#ed .chips button').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;retailler(k,k=>{k.f=+b.dataset.f});buildWorks();syncPanel()});
+document.querySelectorAll('#ed .chips button[data-f]').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;retailler(k,k=>{k.f=+b.dataset.f});buildWorks();syncPanel()});
 [['e_c','e_ch','fc'],['e_mc','e_mh','mc']].forEach(([c,h,key])=>{$(h).oninput=e=>{const v=e.target.value.trim(),k=cur();if(k&&/^#[0-9a-fA-F]{6}$/.test(v)){k[key]=v;$(c).value=v;buildWorks()}};$(h).onchange=()=>{$(h).value=$(c).value};$(c).addEventListener('input',e=>{$(h).value=e.target.value})});
 $('e_g').oninput=e=>{const w=cur();if(w)w.genre=e.target.value};
 [['e_tr','tr'],['e_sc','sc']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;k[key]=+e.target.value||0;buildWorks()});
