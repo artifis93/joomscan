@@ -17,7 +17,7 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. |
 | `TESTS.md` | Le rapport du test complet. |
 | `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |
-| `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `calculs`, `ecran`, `plan2d`, `enregistrement` et `performances`) et ses images d'essai. `lancer-express.sh` : test express d'environ 10 minutes après chaque modification ; `lancer-tout.sh` : la batterie complète. Mode d'emploi dans `TESTS.md`. |
+| `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `calculs`, `ecran`, `plan2d`, `enregistrement` et `performances`) et ses images d'essai. `lancer-express.sh` : test express après chaque modification (environ 25 minutes, 5 avec `SANS_SUITE=1`) ; `lancer-tout.sh` : la batterie complète. Mode d'emploi dans `TESTS.md`. |
 
 ## Utilisation
 

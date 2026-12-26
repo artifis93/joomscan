@@ -735,3 +735,35 @@ pas installés dans cet environnement.
 
 L'artefact contient cette version (b05b636). Les 12 commits arrivés pendant la
 batterie (442e65b → 6efd94a) ne sont pas couverts par cette batterie.
+
+## Étapes 1 et 2 de la feuille de route (26/12) : règles de travail, test express, textures
+
+**Étape 1.** `CLAUDE.md` : les règles lues par chaque session (construire la page,
+empreinte, tests selon le dossier touché, une seule session à la fois, sauvegarde).
+`tests/lancer-express.sh` : test express à lancer après chaque modification.
+- Il vérifie que la page est bien celle que produit `build.sh`, que l'empreinte de
+  `LISEZMOI.md` est la bonne, lance le test complet sur ordinateur (Chromium) puis
+  les calculs et dix tests rapides, au moins un par dossier.
+- Durée mesurée ici (rendu 3D sans carte graphique) : 24 minutes, dont 20 pour le test
+  complet. `SANS_SUITE=1` : 4 minutes.
+- Premier passage : il a trouvé deux défauts, corrigés. L'empreinte de `LISEZMOI.md`
+  était restée à une ancienne page ; mon script cherchait `erreurs-muettes` dans le
+  mauvais dossier (il retrouve maintenant les tests par leur nom, comme `CIBLES`).
+
+**Étape 2.** Les 3 textures intégrées au code (tissu, relief du tissu, mur blanc :
+290 Ko en base64) sont des fichiers `.jpg` dans `src/images/`. `build.sh` les écrit
+dans la page, qui reste un fichier unique.
+- `mobilier/chaises-tables.js` passe de 180 à 20 Ko, `rendu/scene.js` de 136 à 12 Ko.
+- **Page identique à l'octet près** (`cmp`) avant et après.
+- L'assemblage s'arrête si une image est absente, inutilisée ou appelée deux fois
+  (les trois cas essayés), ou si un `{{…}}` reste dans la page.
+- `enregistrement/erreurs-muettes.js` comparait la taille de `src/` à celle de la page
+  pour prouver qu'il avait tout lu : il compte maintenant les images à leur taille dans
+  la page. Ce qu'il vérifie ne change pas.
+
+**Résultats** :
+- test express complet : page, empreinte, test complet sur ordinateur 24/24 OK, et
+  les tests rapides OK, sauf les deux défauts ci-dessus ;
+- après correction, test express `SANS_SUITE=1` : tout est OK (80 contrôles) ;
+- pas de batterie complète relancée : la page est identique, seuls les deux tests qui
+  lisent `src/` pouvaient changer, et ils passent.

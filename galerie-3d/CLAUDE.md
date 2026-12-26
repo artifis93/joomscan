@@ -42,7 +42,8 @@ les tests ont toujours du retard, et l'artefact aussi.
 
 | Quand | Quoi | Durée |
 |---|---|---|
-| Après chaque modification | `cd tests && bash lancer-express.sh` | environ 10 min |
+| Après chaque modification | `cd tests && bash lancer-express.sh` | environ 25 min ici, moins sur un Mac |
+| Pour un petit changement, entre deux | `cd tests && SANS_SUITE=1 bash lancer-express.sh` | environ 5 min |
 | Selon le dossier touché | `cd tests && SANS_SUITE=1 CIBLES="…" bash lancer-tout.sh` (liste ci-dessous) | quelques minutes |
 | Une fois par jour, sur une copie figée | `cd tests && bash lancer-tout.sh` | environ 2 h 30 |
 | Sur le Mac (Chromium, Firefox, WebKit) | `cd tests && bash lancer-tout.sh` | plus long |
