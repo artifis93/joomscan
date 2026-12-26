@@ -1579,6 +1579,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/saisies-hors-limites.js` (ajouté avec la dernière correction de saisie). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Coller pendant que le plan 2D est ouvert
+- **Défaut :** Ctrl+V dans le plan ajoutait un texte sur un mur de la salle, invisible derrière le plan.
+- **Correction :** `src/oeuvres/textes.js`, le collage 3D ne fait rien tant que le plan est ouvert.
+- **Vérifié :** `tests/ecran/saisies-hors-limites.js`, au vrai clavier. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

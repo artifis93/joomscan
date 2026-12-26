@@ -2343,7 +2343,8 @@ $('et_del').onclick=()=>{texts=texts.filter(t=>t!==selT);selT=null;buildTexts();
 addEventListener('keydown',e=>{if(inField(e)||mode!=='edit')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&selT){e.preventDefault();dupText()}
   else if(selT&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();$('et_del').click()}});
-addEventListener('paste',e=>{if(inField(e)||mode!=='edit')return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
+/* plan 2D ouvert : rien n'est collé (avant : un texte apparaissait sur un mur, derrière le plan) */
+addEventListener('paste',e=>{if(inField(e)||mode!=='edit'||!$('plx').hidden)return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
 buildTexts();
 const HINT0=$('hint').textContent,cur=()=>works.find(k=>k.id===sel);
 function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);const r=.01+creuxMur(k.wall,k.a,hx(k).w);k._r.position.set(px+n[0]*r,py,pz+n[1]*r);k._r.rotation.y=Math.atan2(-n[0],-n[1])}

@@ -51,5 +51,6 @@ $('et_del').onclick=()=>{texts=texts.filter(t=>t!==selT);selT=null;buildTexts();
 addEventListener('keydown',e=>{if(inField(e)||mode!=='edit')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&selT){e.preventDefault();dupText()}
   else if(selT&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();$('et_del').click()}});
-addEventListener('paste',e=>{if(inField(e)||mode!=='edit')return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
+/* plan 2D ouvert : rien n'est collé (avant : un texte apparaissait sur un mur, derrière le plan) */
+addEventListener('paste',e=>{if(inField(e)||mode!=='edit'||!$('plx').hidden)return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
 buildTexts();
