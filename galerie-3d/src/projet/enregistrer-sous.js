@@ -23,5 +23,5 @@ async function ecrire(text,def,desc){def=cleanName(lastSaveName&&desc==='Galerie
   if(inViewer()){const v=await askName(def,desc);if(v===null)return;const nm=cleanName(v);if(desc==='Galerie 3D')lastSaveName=nm;return dlSave(nm+'.json',text)}
   if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:def+'.json',types:[{description:desc,accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(text);await w.close();if(desc==='Galerie 3D')lastSaveName=h.name.replace(/\.json$/i,'');return true}catch(e){if(e&&e.name==='AbortError')return}}
   /* v128 : une seule étape : plus de fenêtre « Nom du fichier », le téléchargement part directement */const nm=cleanName(def);if(desc==='Galerie 3D')lastSaveName=nm;
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=nm+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},2000);return true}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=nm+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},60000);return true}
 

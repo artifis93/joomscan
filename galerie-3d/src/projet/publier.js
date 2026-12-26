@@ -78,7 +78,7 @@ async function telechargerDossier({$$,folder,hr,url}){const en=new TextEncoder()
     const fn=d+'.zip';
     if(inViewer()){await dlSave(fn,blob);return}
     if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:fn,types:[{description:'Archive ZIP',accept:{'application/zip':['.zip']}}]});const w=await h.createWritable();await w.write(blob);await w.close();return}catch(e){if(e&&e.name==='AbortError')return}}
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},3000)}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},60000/* un appareil lent n'a pas fini d'écrire un gros dossier après 3 s */)}
 $('pub').onclick=()=>{
   const json=texteAEnregistrer();if(!json)return;const nv=works.filter(k=>k.video&&k.wall>=0).length,mb=(json.length/1048576),sv0=(()=>{try{return JSON.parse(localStorage.getItem('g3dpub')||'{}')}catch(_){return{}}})();
   const o=document.createElement('div');o.className='pbd';
