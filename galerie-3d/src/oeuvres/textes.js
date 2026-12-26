@@ -20,7 +20,9 @@ function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
     const cr=.012+creuxMur(t.wall,t.a,t.w/200);root.position.set(px+n[0]*cr,py,pz+n[1]*cr);root.rotation.y=Math.atan2(-n[0],-n[1]);pl.parent=root;pl.position.z=-.003;pl.material=m;pl.metadata={text:t};t._r=root;tN.push(root);
     if(t===selT){pl.renderOutline=true;pl.outlineColor=new BABYLON.Color3(.16,.24,.61);pl.outlineWidth=.01}
     if(t===selT&&mode==='edit'){const hh=c.height/PX/100/2,hw=t.w/200;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const hd=BABYLON.MeshBuilder.CreatePlane('th',{size:.08},scene),hm=new BABYLON.StandardMaterial('thm',scene);hm.disableLighting=true;hm.emissiveColor=new BABYLON.Color3(.16,.24,.61);hm.backFaceCulling=false;hd.material=hm;hd.parent=root;hd.position.set(sx*hw,sy*hh,-.008);hd.metadata={thandle:t}})}})}
-function fillText(){const t=selT;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=t.size;$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=t.w;$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
+/* valeur lisible dans un champ : une décimale au plus (étiré à la souris, 142.46912 s'affichait en entier) */
+const court=v=>Math.round(v*10)/10;
+function fillText(){const t=selT;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=court(t.size);$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=court(t.w);$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
 function selText(t){sel=null;unSeulChoisi('selT');selT=t;buildWorks();buildTexts();syncPanel();fillText()}
 /* Mur visé par le centre de l'écran (sinon le plus long) : sert à placer textes, affiches et chaises */
 function viewTarget(){const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metadata&&m.metadata.wall!==undefined);

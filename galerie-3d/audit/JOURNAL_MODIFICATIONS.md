@@ -1573,6 +1573,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/textes-taille.js` (nouveau, 7 contrôles ; 4 échouent sur l'ancienne version) ; `champs-limites.js` adapté à la nouvelle limite. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Affiche étirée : tailles lisibles dans la fiche
+- **Défaut :** après un étirement par les poignées, la fiche affichait « 142.46912 » cm et « 14.246912 ».
+- **Correction :** `src/oeuvres/textes.js`, une décimale au plus à l'affichage ; la valeur enregistrée reste exacte.
+- **Vérifié :** `tests/ecran/saisies-hors-limites.js` (ajouté avec la dernière correction de saisie). Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
