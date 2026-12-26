@@ -3,6 +3,7 @@
 # Les fichiers sont rangés par thème. L'ordre de la liste ci-dessous est l'ordre d'exécution :
 # un fichier peut utiliser tout de suite ce que définissent les fichiers placés avant lui.
 # Pour en ajouter un : le ranger dans son dossier et écrire son nom ici (un oubli arrête l'assemblage).
+# Images (textures) : dans images/, appelées dans le code par '{{images/nom.jpg}}' ; elles sont écrites dans la page à l'assemblage.
 cd "$(dirname "$0")" && python3 - <<'P'
 import glob,sys
 A='''
@@ -46,5 +47,11 @@ s+=js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'+lire('page/
 css=re.findall(r'\{\{(styles/[\w-]+\.css)\}\}\n',s);ecarts=sorted(set(css)^{f.replace('\\','/') for f in glob.glob('styles/*.css')})
 if ecarts or len(set(css))!=len(css):sys.exit('Assemblage arrêté : fichier de styles absent, oublié dans la page, ou placé deux fois : '+', '.join(ecarts or css))
 for f in css:s=s.replace('{{'+f+'}}\n',lire(f),1)
+# images : chaque {{images/nom.jpg}} du code est remplacé par l'image, écrite dans la page (data:…;base64), qui reste un fichier unique
+import base64
+img=re.findall(r'\{\{(images/[\w-]+\.(?:jpg|png))\}\}',s);ecarts=sorted(set(img)^{f.replace('\\','/') for f in glob.glob('images/*')})
+if ecarts or len(set(img))!=len(img):sys.exit("Assemblage arrêté : image absente, inutilisée, ou appelée deux fois : "+', '.join(ecarts or img))
+for f in img:s=s.replace('{{'+f+'}}','data:image/'+('png' if f.endswith('png') else 'jpeg')+';base64,'+base64.b64encode(open(f,'rb').read()).decode(),1)
+if re.search(r'\{\{[\w/.-]+\}\}',s):sys.exit('Assemblage arrêté : un {{…}} reste dans la page : '+re.search(r'\{\{[\w/.-]+\}\}',s).group(0))
 open('../index.html','w',encoding='utf-8',newline='').write(s)
 P
