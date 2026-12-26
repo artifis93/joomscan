@@ -725,3 +725,13 @@ L'artefact contient cette version (ab6f7d8). Les 7 commits arrivés pendant la
 batterie (c80489a → c7781f6 : affiche étirée, Coller en 3D avec le plan ouvert,
 valeurs absurdes de fenêtre, cube hors de la salle, 500 m au plus dans le
 panneau Formes, regard contre un mur) ne sont pas couverts par cette batterie.
+
+## Batterie complète du 26/12 (commit b05b636) — tout est OK
+
+Lancée avec `lancer-tout.sh`, Chromium seulement : Firefox et WebKit ne sont
+pas installés dans cet environnement.
+- Test complet (ordinateur, téléphone, tablette, visiteur) : 54/54 OK.
+- 70 tests ciblés : 919 contrôles OK, 0 échec, 2 non vérifiables ici (vidéo).
+
+L'artefact contient cette version (b05b636). Les 12 commits arrivés pendant la
+batterie (442e65b → 6efd94a) ne sont pas couverts par cette batterie.
