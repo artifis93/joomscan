@@ -23,6 +23,8 @@ $('cd').onclick=()=>{chairs=chairs.filter(c=>c!==selC);selC=null;buildChairs();s
 $('ac').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;
   poserMeuble({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])})};
 $('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;poserMeuble({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])})};
+/* Suppr efface aussi un meuble ou un cube, comme un tableau ou un texte (le plan 2D a sa propre touche Suppr) */
+addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&mode==='edit'&&(selC||selB)&&$('plx').hidden&&!inField(e)){e.preventDefault();$(selC?'cd':'eb_del').click()}});
 addEventListener('keydown',e=>{if(mode==='edit'&&selC&&!inField(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
 /* motif à l'échelle : un mètre de cube = une fois le motif (× répétition), sans étirement, lu à l'endroit sur chaque face */
 function uvMetres(m,b){const P=m.getVerticesData('position'),N=m.getVerticesData('normal'),U=[],k=b.s||1,W=b.w/200,H=b.h/200,D=b.d/200;

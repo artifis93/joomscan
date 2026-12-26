@@ -1542,6 +1542,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/objets-souris.js` (nouveau, vraie souris, 11 contrôles avec l'entrée suivante ; 6 échouent sur l'ancienne version). Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Suppr efface aussi un cube ou un meuble
+- **Défaut :** en vue 3D, Suppr effaçait un tableau ou un texte choisi, mais rien ne se passait pour un cube ou un meuble.
+- **Correction :** `src/mobilier/deplacer.js` ; même effet que le bouton « Supprimer » de la fiche. Rien ne s'efface derrière le plan 2D ou une fenêtre.
+- **Vérifié :** `tests/ecran/objets-souris.js`. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

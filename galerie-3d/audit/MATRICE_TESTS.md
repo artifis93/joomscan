@@ -109,7 +109,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | performances/lissage-3d.js | 6 | Anticrénelage MSAA + FXAA, résolution à l'arrêt |
 | performances/memoire-3d.js | 15 | Mémoire 3D stable quand on répète une opération |
 | performances/rendu-repos.js | 8 | À l'arrêt, 4 images par seconde au plus ; tout geste ou changement réveille l'affichage |
-| **Total (64 fichiers)** | **862** | |
+| ecran/objets-souris.js | 11 | Vue 3D, vraie souris : un cube, un fauteuil ou une chaise ne traverse pas les murs ; Suppr efface l'objet choisi, jamais derrière le plan |
+| **Total (65 fichiers)** | **873** | |
 
 ## 2. État réel, vérifié aujourd'hui
 
