@@ -93,7 +93,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/mobilier-abime.js | 4 | 318 fichiers aux valeurs illisibles : le projet s'ouvre, l'objet est là, les valeurs correctes sont gardées |
 | enregistrement/publication.js | 9 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
 | enregistrement/changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
-| enregistrement/visiteur-pannes.js | 7 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
+| enregistrement/visiteur-pannes.js | 8 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
 | enregistrement/diagnostic.js | 7 | Journal des erreurs, diagnostic copié sans contenu personnel, visiteurs épargnés |
 | enregistrement/format-projet.js | 10 | Fichier numéroté et migré, réglages jamais repris du projet précédent, œuvres sans identifiant, messages d'ouverture et d'enregistrement, page publiée propre |
 | enregistrement/fichier-piege.js | 4 | Projet piégé : HTML, police, image → rien ne s'exécute ; plan illisible refusé |
@@ -120,7 +120,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/salle-abimee.js | 8 | 22 réglages de salle abîmés : projet ouvert et utilisable ; plan 2D abîmé refusé sans rien changer, coins arrondis relus |
 | ecran/navigateurs-anciens.js | 4 | Navigateur sans structuredClone, at, roundRect ni verrous : copier, superposer, sauvegarder |
 | performances/ressources.js | 5 | Fichiers vidéo, images de l'historique et second moteur 3D rendus quand ils ne servent plus |
-| **Total (75 fichiers)** | **951** | |
+| **Total (75 fichiers)** | **952** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

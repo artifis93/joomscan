@@ -6199,7 +6199,9 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://unpkg.com/babylonjs@6.49.0/babylon.js'],
     SCEAU='sha512-R5pYJgsdjTFuomqMpzpQpSHichcD7UrIMmQxFUa3Cqdl0Wd52TBrTGy1AghcnB0DZMn5AET/LU48TB93V+DLlQ==';
   let i=0;
-  function run(){const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.append(s)}
+  function run(){const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.append(s);
+    /* la galerie s'est arrêtée avant même d'avoir une scène : sans cela, l'écran de chargement s'effaçait sur une page vide */
+    try{void scene}catch(_){const gl=BABYLON.Engine.IsSupported;window.__ldrPanne(gl?'La galerie ne peut pas démarrer':'Ce navigateur n’affiche pas la 3D',gl?'Ce navigateur est peut-être trop ancien. Mettez-le à jour ou essayez avec un autre (Chrome, Edge, Firefox ou Safari récent).':'L’affichage 3D (WebGL) est désactivé ou absent. Activez l’accélération graphique dans les réglages du navigateur, mettez-le à jour, ou essayez avec un autre navigateur ou un autre appareil.')}}
   function fail(){window.__ldrPanne('La galerie ne peut pas démarrer','Le moteur 3D (Babylon.js) n’a pas pu être téléchargé. Vérifiez votre connexion et désactivez le bloqueur de publicités, puis réessayez.')}
   function next(){if(window.BABYLON)return run();if(i>=urls.length)return fail();
     const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=SCEAU;s.src=urls[i++];s.onload=()=>window.BABYLON?run():next();s.onerror=next;document.head.append(s)}

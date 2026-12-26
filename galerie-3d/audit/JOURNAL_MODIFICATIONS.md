@@ -1717,6 +1717,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** toutes les séries. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Navigateur sans 3D : un message au lieu d'une page vide
+- **Défaut :** sans WebGL, l'écran de chargement disparaissait et la page restait vide (trouvé en essayant Firefox).
+- **Correction :** `src/page/fin.html` explique la cause et propose de réessayer.
+- **Vérifié :** `tests/enregistrement/visiteur-pannes.js` (1 contrôle de plus). Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

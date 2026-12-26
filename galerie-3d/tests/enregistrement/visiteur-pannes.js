@@ -13,6 +13,9 @@ ok('« Réessayer » : l’exposition s’ouvre',await p.evaluate(()=>S.title===
 /* exposition lente : pas de salle vide montrée en attendant */
 let lacher;rep=async q=>{await new Promise(z=>lacher=z);q.fulfill({body:bon})};await p.goto('http://galerie.test/index.html');await p.waitForFunction(()=>window.__ldrDone&&window.__ldrDone.voulu,null,{timeout:60000}).catch(()=>{});await p.waitForTimeout(1500);
 const lent=await p.evaluate(()=>{const l=document.getElementById('ldr');return !!l&&!l.classList.contains('out')});lacher&&lacher();const fin=await p.waitForFunction(()=>S.title==='Été'&&!document.getElementById('ldr'),null,{timeout:30000}).then(()=>true,()=>false);ok('exposition lente : l’écran de chargement attend, puis s’ouvre',lent&&fin,{lent,fin});
+/* pas de 3D dans ce navigateur */
+{const {b:b2,p:p2}=await ouvrir(f,{viewport:{width:700,height:480},charger:false,init:()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}}});
+ await p2.goto('file://'+f);await p2.waitForFunction(()=>document.querySelector('#ldr.panne'),null,{timeout:40000}).catch(()=>{});await p2.waitForTimeout(1500);const s=await p2.evaluate(()=>{const l=document.getElementById('ldr');return {vu:!!l&&l.classList.contains('panne')&&+getComputedStyle(l).opacity===1,texte:l&&l.innerText}});ok('navigateur sans 3D : expliqué à l’écran, au lieu d’une page vide',s.vu&&/WebGL/.test(s.texte),s);await b2.close()}
 /* moteur 3D bloqué */
 await p.route('**/babylon.js',q=>q.abort());await p.goto('http://galerie.test/index.html');await attendre();const m=await panne();ok('moteur 3D bloqué : expliqué à l’écran tout de suite',m.vu&&/Babylon/.test(m.texte)&&m.bouton,m);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();
