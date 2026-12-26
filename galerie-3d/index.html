@@ -1340,6 +1340,11 @@ function tenirObjet(o,L,H){if(o.wall<0)return;if(!GE.E[o.wall]){o.wall=-1;return
     if(Math.abs(o.a)>bordMur(o.wall,L,0)+1e-6){const l=Math.max(0,bordMur(o.wall,L));o.a=Math.max(-l,Math.min(l,o.a))}
     const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)}
 const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
+/* taille choisie (fiche, éditeur ou poignées) : un texte ou une affiche ne dépasse pas son mur, comme un tableau ; les proportions de l'affiche sont gardées.
+   lettres : les lettres suivent (poignées). La hauteur d'un texte seul vient de ses lignes : elle n'est pas forcée. Rend true si quelque chose a changé */
+function ajusterTexte(t,lettres){if(t.wall<0||!GE.E[t.wall])return false;const av=[t.w,t.a,t.y]+'',P=t.kind==='poster'||!!t.img,k=Math.min(1,200*(bordMur(t.wall,99,0)+99)/t.w,P&&t.h?100*h/t.h:1);
+  if(k<1){const r=v=>Math.round(v*k*100)/100;t.w=r(t.w);if(P)t.h=r(t.h);if(lettres){t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)})}notify((P?'Affiche réduite':'Texte réduit')+' à la taille du mur.')}
+  tenirTexte(t);return av!==[t.w,t.a,t.y]+''}
 /* mur devenu trop étroit pour un tableau : il va sur un autre mur */
 function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
   const orphelins=texts.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});
@@ -1767,7 +1772,7 @@ scene.onPointerObservable.add(pi=>{
     const tt=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.text;if(tt){if(!T.lock){drag=tt;moved=0;cam.detachControl($('c'))}selText(tt)}
     const pc=scene.pick(scene.pointerX,scene.pointerY,m=>!!(m.metadata&&(m.metadata.chair||m.metadata.block))&&m.isVisible),c=pc.hit&&(!p.hit||pc.distance<=p.distance+.05)&&(pc.pickedMesh.metadata.chair||pc.pickedMesh.metadata.block);
     if(c){const g=groundPt();dragOff=g?{x:c.x-g.x,z:c.z-g.z}:{x:0,z:0};dragC=c;moved=0;cam.detachControl($('c'));if(blocks.includes(c))selBlock(c);else selChair(c)}}
-  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&TR){TR=null;cam.attachControl($('c'),true);buildTexts();fillText();return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&TR){ajusterTexte(TR.t,true);TR=null;cam.attachControl($('c'),true);buildTexts();fillText();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&dragC){dragC=null;cam.attachControl($('c'),true)}
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&drag){if(DX.w)dxDrop();drag=null;cam.attachControl($('c'),true);if(moved>2){buildWorks();syncPanel();if(selT)fillText()}}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&dragC){moveChair();return}
@@ -2322,11 +2327,11 @@ $('et_y').onchange=()=>fillText();
 $('et_al').onchange=e=>{if(selT){selT.al=e.target.value;buildTexts()}};
 $('et_im').onclick=()=>$('et_if').click();
 $('et_if').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const c=fitCv(l.im,1400);
-  const png=/png/i.test(f.type),nw=!selT;if(nw)newText('poster');const t=selT;if(nw)t.text='';t.kind='poster';t.img=c.toDataURL(png?'image/png':'image/jpeg',.9);t.nb=png;t.h=t.w*c.height/c.width;t._ar=1;buildTexts();fillText()};
+  const png=/png/i.test(f.type),nw=!selT;if(nw)newText('poster');const t=selT;if(nw)t.text='';t.kind='poster';t.img=c.toDataURL(png?'image/png':'image/jpeg',.9);t.nb=png;t.h=t.w*c.height/c.width;t._ar=1;ajusterTexte(t);buildTexts();fillText()};
 $('et_w').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if((t.kind==='poster'||t.img)&&t.w>0){const r=t.h/t.w;t.w=Math.min(v,1200/r);t.h=t.w*r;$('et_hh').value=Math.round(t.h)}else t.w=v;buildTexts()};
 $('et_hh').oninput=e=>{const t=selT;if(!t)return;const v=+e.target.value||10;if(t.w>0&&t.h>0){const r=t.w/t.h;t.h=Math.min(v,1200/r);t.w=t.h*r;$('et_w').value=Math.round(t.w)}else t.h=v;buildTexts()};
-/* les proportions d'une affiche limitent aussi l'autre côté à 12 m : le champ montre la valeur gardée */
-$('et_w').onchange=$('et_hh').onchange=()=>{if(selT){tenirTexte(selT);buildTexts()}fillText()};
+/* le champ montre la valeur gardée : 12 m au plus, et pas plus que le mur */
+$('et_w').onchange=$('et_hh').onchange=()=>{if(selT){ajusterTexte(selT);buildTexts()}fillText()};
 /* Éditeur de lignes : chaque ligne a son texte, sa police, sa taille, son gras / italique */
 function renderLines(){} /* remplacée par la version de l'éditeur de texte (plus bas) */
 function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=GE.E[t.wall%GE.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;
@@ -4455,7 +4460,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   ed.addEventListener('input',()=>{cnt();live()});ed.addEventListener('keyup',st);ed.addEventListener('mouseup',st);
   ed.addEventListener('paste',e=>{const h=e.clipboardData&&e.clipboardData.getData('text/html'),t=e.clipboardData&&e.clipboardData.getData('text/plain');e.preventDefault();if(h)document.execCommand('insertHTML',false,rtClean(h));else if(t)document.execCommand('insertText',false,t);live()});
   q('[data-c=x]').onclick=()=>close();q('[data-c=cancel]').onclick=()=>close();m.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-  q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();fillText()}catch(e){signale('textes',e)}close(1);return}
+  q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();if(ajusterTexte(t))buildTexts();fillText()}catch(e){signale('textes',e)}close(1);return}
     const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
   window._RT=RT;
   const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};APRES.etat.push(sync);sync()}}

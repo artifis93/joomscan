@@ -90,6 +90,11 @@ function tenirObjet(o,L,H){if(o.wall<0)return;if(!GE.E[o.wall]){o.wall=-1;return
     if(Math.abs(o.a)>bordMur(o.wall,L,0)+1e-6){const l=Math.max(0,bordMur(o.wall,L));o.a=Math.max(-l,Math.min(l,o.a))}
     const y=o.y||1.5;if(y-H<-1e-6||y+H>h+1e-6)o.y=bornerY(y,H)}
 const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
+/* taille choisie (fiche, éditeur ou poignées) : un texte ou une affiche ne dépasse pas son mur, comme un tableau ; les proportions de l'affiche sont gardées.
+   lettres : les lettres suivent (poignées). La hauteur d'un texte seul vient de ses lignes : elle n'est pas forcée. Rend true si quelque chose a changé */
+function ajusterTexte(t,lettres){if(t.wall<0||!GE.E[t.wall])return false;const av=[t.w,t.a,t.y]+'',P=t.kind==='poster'||!!t.img,k=Math.min(1,200*(bordMur(t.wall,99,0)+99)/t.w,P&&t.h?100*h/t.h:1);
+  if(k<1){const r=v=>Math.round(v*k*100)/100;t.w=r(t.w);if(P)t.h=r(t.h);if(lettres){t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)})}notify((P?'Affiche réduite':'Texte réduit')+' à la taille du mur.')}
+  tenirTexte(t);return av!==[t.w,t.a,t.y]+''}
 /* mur devenu trop étroit pour un tableau : il va sur un autre mur */
 function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
   const orphelins=texts.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});

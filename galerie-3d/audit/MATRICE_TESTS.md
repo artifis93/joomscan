@@ -111,7 +111,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | performances/rendu-repos.js | 8 | À l'arrêt, 4 images par seconde au plus ; tout geste ou changement réveille l'affichage |
 | ecran/objets-souris.js | 11 | Vue 3D, vraie souris : un cube, un fauteuil ou une chaise ne traverse pas les murs ; Suppr efface l'objet choisi, jamais derrière le plan |
 | ecran/catalogue.js | 6 | Tableau du catalogue déposé sur un emplacement : jamais par-dessus un autre, ni hors du mur ; plinthe, « Image perso » |
-| **Total (66 fichiers)** | **883** | |
+| ecran/textes-taille.js | 7 | Textes et affiches agrandis par la fiche, l'éditeur ou les poignées : jamais plus grands que leur mur |
+| **Total (67 fichiers)** | **890** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

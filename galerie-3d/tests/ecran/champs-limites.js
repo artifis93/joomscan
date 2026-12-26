@@ -37,10 +37,11 @@ const {ok,ouvrir}=require('../outils');
   await p.evaluate(()=>{const k=works[0];sel=k.id;selB=selT=selC=null;syncPanel()});
   for(const [x,att] of [['9999',100],['-50',.1],['4',4],['',4]]){v=await clavier('e_k',x);s=await p.evaluate(()=>works[0].t);ok('œuvre, profondeur : « '+x+' » donne '+att,+v===att&&s===att,{v,s})}
   await p.evaluate(()=>selText(texts[texts.length-1]));
-  for(const [id,k,trop,max,bas,min] of [['et_s','size','99999',200,'-7',1],['et_w','w','99999',1200,'-7',10]]){
+  /* largeur : 12 m au plus, et pas plus que le mur */const mur=await p.evaluate(()=>Math.min(1200,Math.round(GE.E[selT.wall].len*1e4)/100));
+  for(const [id,k,trop,max,bas,min] of [['et_s','size','99999',200,'-7',1],['et_w','w','99999',mur,'-7',10]]){
     for(const [x,att] of [[trop,max],['40',40],['',40],[bas,min]]){v=await clavier(id,x);s=await p.evaluate(k=>selT[k],k);ok('texte, '+id+' : « '+x+' » donne '+att,v===att&&s===att,{v,s})}}
   await saisir('et_w','120');v=+await saisir('et_y','9999');s=await p.evaluate(()=>[selT.y+selT.h/200,h]);ok('texte : hauteur du centre limitée au mur',s[0]<=s[1]+.001&&v<=300,{v,s});
-  await p.evaluate(()=>{newText('poster');selT.w=60;selT.h=300;buildTexts();fillText()});v=+await saisir('et_w','1200');s=await p.evaluate(()=>[selT.w,selT.h]);ok('affiche : en gardant ses proportions, aucun côté ne dépasse 12 m',v===240&&Math.abs(s[0]-240)<.01&&Math.abs(s[1]-1200)<.01,{v,s});
+  await p.evaluate(()=>{newText('poster');selT.w=60;selT.h=300;buildTexts();fillText()});v=+await saisir('et_w','1200');s=await p.evaluate(()=>[selT.w,selT.h]);ok('affiche : en gardant ses proportions, elle ne dépasse pas la hauteur du mur (3 m)',v===60&&Math.abs(s[0]-60)<.01&&Math.abs(s[1]-300)<.01,{v,s});
   await p.evaluate(()=>{selT=null;buildTexts();$('ab').click()});
   for(const [id,k,max] of [['eb_w','w',2000],['eb_h','h',1200],['eb_d','d',2000]])for(const [x,att] of [['99999',max],['60',60],['',60],['-7',5]]){v=await clavier(id,x);s=await p.evaluate(k=>selB[k],k);ok('cube, '+id+' : « '+x+' » donne '+att,v===att&&s===att,{v,s})}
   /* vrai clavier : vider puis quitter ; et la valeur d'un cube ne passe pas à un autre */

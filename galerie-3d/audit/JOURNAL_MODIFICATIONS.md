@@ -1566,6 +1566,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/catalogue.js`. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
 - **Annulation :** `git revert` de ce commit.
 
+### 25/12/2026 — Textes et affiches : jamais plus grands que leur mur
+- **Défaut :** agrandis par les poignées, l'éditeur de texte ou la fiche, ils traversaient le sol, le plafond ou le mur voisin (affiche de 11 × 14,7 m sur un mur de 3 m).
+- **Correction :** `ajusterTexte` (`src/salle/murs-sol.js`), la même règle pour les trois façons ; les proportions de l'affiche sont gardées et un message l'explique.
+- **Comportement changé :** la limite était de 12 m par côté ; c'est maintenant aussi la taille du mur, comme pour les tableaux. Un projet déjà enregistré s'ouvre sans changement.
+- **Vérifié :** `tests/ecran/textes-taille.js` (nouveau, 7 contrôles ; 4 échouent sur l'ancienne version) ; `champs-limites.js` adapté à la nouvelle limite. Suite (54) et 67 tests ciblés réussis sur la version finale ; reflets-reseau : un échec intermittent dû au test lui-même (corrigé dans 2aafe45), puis 6 passages sur 6.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

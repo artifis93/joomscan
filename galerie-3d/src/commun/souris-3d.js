@@ -14,7 +14,7 @@ scene.onPointerObservable.add(pi=>{
     const tt=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.text;if(tt){if(!T.lock){drag=tt;moved=0;cam.detachControl($('c'))}selText(tt)}
     const pc=scene.pick(scene.pointerX,scene.pointerY,m=>!!(m.metadata&&(m.metadata.chair||m.metadata.block))&&m.isVisible),c=pc.hit&&(!p.hit||pc.distance<=p.distance+.05)&&(pc.pickedMesh.metadata.chair||pc.pickedMesh.metadata.block);
     if(c){const g=groundPt();dragOff=g?{x:c.x-g.x,z:c.z-g.z}:{x:0,z:0};dragC=c;moved=0;cam.detachControl($('c'));if(blocks.includes(c))selBlock(c);else selChair(c)}}
-  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&TR){TR=null;cam.attachControl($('c'),true);buildTexts();fillText();return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&TR){ajusterTexte(TR.t,true);TR=null;cam.attachControl($('c'),true);buildTexts();fillText();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&dragC){dragC=null;cam.attachControl($('c'),true)}
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&drag){if(DX.w)dxDrop();drag=null;cam.attachControl($('c'),true);if(moved>2){buildWorks();syncPanel();if(selT)fillText()}}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&dragC){moveChair();return}
