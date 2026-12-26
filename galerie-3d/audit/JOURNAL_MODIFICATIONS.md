@@ -1637,6 +1637,13 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/ecran/saisies-hors-limites.js` (2 contrôles de plus) ; `tests/ecran/champs-limites.js` attendait 200 quelle que soit la hauteur du texte : il vérifie maintenant 200 au plus, dans la hauteur du mur. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Plan 2D : un mur tiré par-dessus un autre est refusé
+- **Défaut :** verrou d'orientation ouvert, tirer un mur ou un coin au-delà du mur d'en face retournait la salle ou croisait ses murs : œuvres accrochées dehors.
+- **Cause :** aucune vérification du contour à la fin du geste.
+- **Correction :** `src/plan2d/souris.js` et `murCroise` (`src/plan2d/plan.js`) : la forme reprend son contour d'avant, avec un message. Un contour déjà croisé reste modifiable.
+- **Vérifié :** `tests/plan2d/murs-sens.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

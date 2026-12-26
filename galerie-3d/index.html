@@ -2649,6 +2649,9 @@ function shapeBase(q){const r=(q.r|0)%4,W=r%2?q.d:q.w,D=r%2?q.w:q.d,t=Math.max(.
   return P.map(([x,z])=>r===1?[D-z,x]:r===2?[W-x,D-z]:r===3?[z,W-x]:[x,z])}
 const shapePoly=q=>shapeBase(q).map(([x,z])=>[q.x+x,q.z+z]);
 const bboxOf=P=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});return {x0,x1,z0,z1}};
+/* deux murs d'un même contour se croisent-ils ? */
+const murCroise=P=>{const n=P.length,c=(a,b,p)=>Math.sign((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]));
+  return P.some((a,i)=>{const b=P[(i+1)%n];for(let j=i+2;j<n;j++){if(!i&&j===n-1)continue;const p=P[j],q=P[(j+1)%n];if(c(a,b,p)*c(a,b,q)<0&&c(p,q,a)*c(p,q,b)<0)return true}return false})};
 function setPts(q,P){const b=bboxOf(P);q.t='poly';q.r=0;q.x=b.x0;q.z=b.z0;q.w=Math.max(.01,b.x1-b.x0);q.d=Math.max(.01,b.z1-b.z0);q.P=P.map(([x,z])=>[(x-q.x)/q.w,(z-q.z)/q.d]);return q}
 const toPoly=q=>(q.t==='poly'&&!(q.r|0))?q:setPts(q,shapePoly(q));
 /* contour d'un pilier, d'une cloison ou d'un volume : sens horaire, pour que ses murs regardent la salle (dans l'autre sens, une œuvre accrochée dessus était cachée à l'intérieur) */
@@ -3049,9 +3052,9 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
     if(!e.shiftKey)PX.ss=[]}
   const g=(PX.tool==='sel'||PX.tool==='dsel')&&!onH&&!onV&&guideHit(X,Y);if(g){PX.mode='gmove';PX.st={g};return}
   if(PX.tool==='pen'){const vh=vtxHit(X,Y),eh0=!vh&&edgeHit(X,Y,9);if((vh&&orLk([vh.q]))||(eh0&&orLk([eh0.q]))){orMsg();return}if(vh){if(delVertex(vh.q,vh.i)){PX.sel=vh.q;PX.ms=[vh.q];pxApply();pxFill();pxDraw()}return}
-    const eh=edgeHit(X,Y,9);if(eh){const i=addVertex(eh);PX.mode='vtx';PX.st={q:eh.q,i};PX.dirty=1;pxFill();pxDraw();return}
+    const eh=edgeHit(X,Y,9);if(eh){const i=addVertex(eh);PX.mode='vtx';PX.st={q:eh.q,i,P:shapePoly(eh.q)};PX.dirty=1;pxFill();pxDraw();return}
     pxMsg('Plume : cliquez sur le contour d’une forme.');return}
-  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh&&orLk([vh.q])){orMsg();return}if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i};pxFill();pxDraw();return}
+  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh&&orLk([vh.q])){orMsg();return}if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i,P:shapePoly(vh.q)};pxFill();pxDraw();return}
     const eh=PX.ms.length&&edgeHit(X,Y,7);if(eh&&PX.ms.includes(eh.q)&&orLk([eh.q])){orMsg();return}if(eh&&PX.ms.includes(eh.q)){toPoly(eh.q);const P=shapePoly(eh.q);PX.mode='seg';PX.st={q:eh.q,i:eh.i,P,gx:wx(X),gz:wz(Y)};return}}
   if(PX.tool==='sel'||PX.tool==='dsel'){
     const h=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).find(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8);
@@ -3104,6 +3107,8 @@ pxc.onpointerup=e=>{const m=PX.mode,st=PX.st;PX.mode=null;
   if(m==='box'){pxMarquee(st.add,st.zoom);pxCursor();pxFill();pxDraw();return}
   if(m==='draw'&&!st.q){const D=DEFD[PX.tool],t=PX.tool==='wall'?'rect':PX.tool;pxSnap();pxCreate(t,rd2(st.gx-D[0]/2),rd2(st.gz-D[1]/2),D[0],D[1]);PX.dirty=1}
   PX.ms.forEach(q=>{q.w=Math.max(.01,q.w);q.d=Math.max(.01,q.d)});
+  /* point ou mur tiré par-dessus un autre : la salle serait retournée ou coupée en deux (œuvres accrochées dehors) ; la forme reprend son contour d'avant */
+  if(PX.dirty&&(m==='vtx'||m==='seg')&&!murCroise(st.P)){const P=shapePoly(st.q);if(murCroise(P)||aireP(P)*aireP(st.P)<=0){setPts(st.q,st.P);pxMsg('Les murs se croiseraient : la forme reprend son contour d’avant.',true)}}
   if(PX.dirty){PX.dirty=0;pxApply()}pxFill();pxDraw()};
 pxc.oncontextmenu=e=>e.preventDefault();
 pxc.onpointerleave=()=>{if(!PX.mode){PX.mi=false;pxRedraw()}};

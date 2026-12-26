@@ -35,9 +35,9 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
     if(!e.shiftKey)PX.ss=[]}
   const g=(PX.tool==='sel'||PX.tool==='dsel')&&!onH&&!onV&&guideHit(X,Y);if(g){PX.mode='gmove';PX.st={g};return}
   if(PX.tool==='pen'){const vh=vtxHit(X,Y),eh0=!vh&&edgeHit(X,Y,9);if((vh&&orLk([vh.q]))||(eh0&&orLk([eh0.q]))){orMsg();return}if(vh){if(delVertex(vh.q,vh.i)){PX.sel=vh.q;PX.ms=[vh.q];pxApply();pxFill();pxDraw()}return}
-    const eh=edgeHit(X,Y,9);if(eh){const i=addVertex(eh);PX.mode='vtx';PX.st={q:eh.q,i};PX.dirty=1;pxFill();pxDraw();return}
+    const eh=edgeHit(X,Y,9);if(eh){const i=addVertex(eh);PX.mode='vtx';PX.st={q:eh.q,i,P:shapePoly(eh.q)};PX.dirty=1;pxFill();pxDraw();return}
     pxMsg('Plume : cliquez sur le contour d’une forme.');return}
-  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh&&orLk([vh.q])){orMsg();return}if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i};pxFill();pxDraw();return}
+  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh&&orLk([vh.q])){orMsg();return}if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i,P:shapePoly(vh.q)};pxFill();pxDraw();return}
     const eh=PX.ms.length&&edgeHit(X,Y,7);if(eh&&PX.ms.includes(eh.q)&&orLk([eh.q])){orMsg();return}if(eh&&PX.ms.includes(eh.q)){toPoly(eh.q);const P=shapePoly(eh.q);PX.mode='seg';PX.st={q:eh.q,i:eh.i,P,gx:wx(X),gz:wz(Y)};return}}
   if(PX.tool==='sel'||PX.tool==='dsel'){
     const h=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).find(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8);
@@ -90,6 +90,8 @@ pxc.onpointerup=e=>{const m=PX.mode,st=PX.st;PX.mode=null;
   if(m==='box'){pxMarquee(st.add,st.zoom);pxCursor();pxFill();pxDraw();return}
   if(m==='draw'&&!st.q){const D=DEFD[PX.tool],t=PX.tool==='wall'?'rect':PX.tool;pxSnap();pxCreate(t,rd2(st.gx-D[0]/2),rd2(st.gz-D[1]/2),D[0],D[1]);PX.dirty=1}
   PX.ms.forEach(q=>{q.w=Math.max(.01,q.w);q.d=Math.max(.01,q.d)});
+  /* point ou mur tiré par-dessus un autre : la salle serait retournée ou coupée en deux (œuvres accrochées dehors) ; la forme reprend son contour d'avant */
+  if(PX.dirty&&(m==='vtx'||m==='seg')&&!murCroise(st.P)){const P=shapePoly(st.q);if(murCroise(P)||aireP(P)*aireP(st.P)<=0){setPts(st.q,st.P);pxMsg('Les murs se croiseraient : la forme reprend son contour d’avant.',true)}}
   if(PX.dirty){PX.dirty=0;pxApply()}pxFill();pxDraw()};
 pxc.oncontextmenu=e=>e.preventDefault();
 pxc.onpointerleave=()=>{if(!PX.mode){PX.mi=false;pxRedraw()}};

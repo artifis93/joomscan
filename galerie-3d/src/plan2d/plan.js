@@ -29,6 +29,9 @@ function shapeBase(q){const r=(q.r|0)%4,W=r%2?q.d:q.w,D=r%2?q.w:q.d,t=Math.max(.
   return P.map(([x,z])=>r===1?[D-z,x]:r===2?[W-x,D-z]:r===3?[z,W-x]:[x,z])}
 const shapePoly=q=>shapeBase(q).map(([x,z])=>[q.x+x,q.z+z]);
 const bboxOf=P=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});return {x0,x1,z0,z1}};
+/* deux murs d'un même contour se croisent-ils ? */
+const murCroise=P=>{const n=P.length,c=(a,b,p)=>Math.sign((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]));
+  return P.some((a,i)=>{const b=P[(i+1)%n];for(let j=i+2;j<n;j++){if(!i&&j===n-1)continue;const p=P[j],q=P[(j+1)%n];if(c(a,b,p)*c(a,b,q)<0&&c(p,q,a)*c(p,q,b)<0)return true}return false})};
 function setPts(q,P){const b=bboxOf(P);q.t='poly';q.r=0;q.x=b.x0;q.z=b.z0;q.w=Math.max(.01,b.x1-b.x0);q.d=Math.max(.01,b.z1-b.z0);q.P=P.map(([x,z])=>[(x-q.x)/q.w,(z-q.z)/q.d]);return q}
 const toPoly=q=>(q.t==='poly'&&!(q.r|0))?q:setPts(q,shapePoly(q));
 /* contour d'un pilier, d'une cloison ou d'un volume : sens horaire, pour que ses murs regardent la salle (dans l'autre sens, une œuvre accrochée dessus était cachée à l'intérieur) */
