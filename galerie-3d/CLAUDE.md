@@ -26,6 +26,8 @@ les tests ont toujours du retard, et l'artefact aussi.
   partagent la même portée), ou si des styles sont écrits dans le code (ils vont dans `src/styles/`).
 - Images (textures) : dans `src/images/`, appelées dans le code par `'{{images/nom.jpg}}'`.
   `build.sh` les écrit dans la page. Une image absente, inutilisée ou appelée deux fois arrête l'assemblage.
+- Moteur 3D : dans `src/moteur/`, fichiers officiels de Babylon.js 6.49.0, à ne jamais modifier. `build.sh` les écrit dans la page
+  à la place de `{{moteur/nom}}`. La galerie ne doit rien demander à un autre site : `tests/enregistrement/moteur-verifie.js` le contrôle.
 - Après chaque assemblage, mettre à jour l'empreinte de `index.html` dans `LISEZMOI.md` :
   ``H=$(sha256sum index.html|cut -d' ' -f1); sed -i -E "s/\`[0-9a-f]{64}\`/\`$H\`/" LISEZMOI.md``
 - Un changement qui ne doit rien changer à la galerie (rangement, commentaires) doit donner une page

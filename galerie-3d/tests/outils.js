@@ -64,7 +64,10 @@ const facade=p=>p.evaluate(([noms,alias])=>{const manque=[];for(const n of noms)
 /* la galerie est prête quand l'écran de chargement a disparu (et les alias de la façade sont remis, après un rechargement) */
 const pret=async p=>{await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});return facade(p)};
 
-/* babylon.js servi depuis le disque ; en-tête CORS : la galerie contrôle son empreinte */
+/* page telle que « Publier » l'écrit : le moteur 3D n'est plus dedans, il est dans un fichier à côté */
+const sansMoteur=page=>page.replace(/<script id="moteur3d">[\s\S]*?<\/script>/,()=>'<script id="moteur3d" src="moteur/babylon-6.49.0.js"></script>');
+
+/* le moteur est dans la page. Ses sites de secours (galerie publiée dont le dossier moteur/ manque) sont servis depuis le disque ; en-tête CORS : la galerie contrôle son empreinte */
 const servirBabylon=p=>p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}}));
 
 /* sur une machine lente, une durée fixe peut s'écouler avant que la page ait traité le geste précédent : après chaque durée,
@@ -88,4 +91,4 @@ async function ouvrir(fichier,o={}){
     await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
   return {b,ctx,p,errs}}
 
-module.exports={ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};
+module.exports={sansMoteur,ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};

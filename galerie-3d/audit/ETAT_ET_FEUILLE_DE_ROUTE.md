@@ -9,7 +9,7 @@ sont dans les autres documents du dossier `audit/`.
 |---|---|---|
 | Audit, cartographie, dépendances, doublons | Fait, cartographie refaite le 25/12/2026 | AUDIT_TECHNIQUE, CARTOGRAPHIE_FONCTIONS, DETECTION_DOUBLONS, AUDIT_BABYLON |
 | Fonctions inutilisées | Aucune : 795 noms globaux, tous lus ailleurs qu'à leur définition | CARTOGRAPHIE § 5 |
-| Tests fonctionnels Playwright | Fait : suite de 54 contrôles et 81 tests ciblés | MATRICE_TESTS, `tests/lancer-tout.sh` |
+| Tests fonctionnels Playwright | Fait : suite de 78 contrôles et 81 tests ciblés | MATRICE_TESTS, `tests/lancer-tout.sh` |
 | Tests unitaires de géométrie | Fait : `unitaires-geometrie.js`, 2 secondes, sans navigateur | `tests/` |
 | Tests d'enregistrement et de restauration | Fait : `format-seul`, `format-projet`, `reprise-auto`, `sauvegarde-images`, `enregistrer-fichier`, `fichier-incomplet`, `mobilier-abime` | `tests/` |
 | Tests de performances | Fait pour ce qui ne dépend pas de la machine : `performances.js`, `memoire-3d.js` | § 3 |
@@ -54,9 +54,9 @@ mesurée** : le rendu se fait ici sur processeur.
 
 | Problème | Conséquence | Gravité |
 |---|---|---|
-| Firefox et Safari jamais essayés | Défauts possibles, surtout sur iPhone et iPad | **Haute avant une vente** |
+| Firefox et le moteur de Safari (WebKit) essayés une seule fois, sur Mac, avec la v175 | Défauts possibles, surtout sur iPhone et iPad | **Haute avant une vente** |
 | Aucun essai sur de vrais appareils tactiles ni sur de vraies cartes graphiques | Fluidité et gestes non garantis | **Haute avant une vente** |
-| La galerie publiée charge Babylon.js depuis des serveurs tiers | Une panne ou un blocage de ces serveurs arrête la galerie | Moyenne |
+| ~~La galerie charge Babylon.js depuis des serveurs tiers~~ Réglé : moteur dans la page, ou dans le dossier publié | Reste : une forme 3D importée et compressée (Draco, KTX2) demande un outil de lecture au site de Babylon.js | Faible |
 | Projet enregistré en un seul fichier avec ses images | Limite de taille du navigateur (un message l'explique) | Moyenne |
 | Portée commune à tous les modules, 47 passages par `window.*` | Les modules ne sont pas étanches ; `build.sh` refuse déjà deux fonctions du même nom | Moyenne |
 | 157 attentes fixes dans les tests | Échecs possibles sur une machine très chargée | Faible |
@@ -72,7 +72,7 @@ mesurée** : le rendu se fait ici sur processeur.
 | Étape | Contenu | Il faut |
 |---|---|---|
 | **A. Fiabilité prouvée** | Essais sur iPhone, iPad, Android, Firefox, Safari, Windows avec carte modeste ; correction des écarts | Vos appareils ou un service d'essai |
-| **B. Autonomie** | Babylon.js livré dans le dossier publié ; images à part du fichier de projet | Rien |
+| **B. Autonomie** | Fait : la galerie et le dossier publié ne demandent rien à un autre site. Reste : images à part du fichier de projet | Rien |
 | **C. Cadre légal** | Voir ci-dessous | Un juriste |
 | **D. Vente simple** | Licence, page de présentation, démonstration, aide en ligne, adresse d'assistance (le diagnostic est prêt) | Vos choix de prix et de nom |
 | **E. Service en ligne** | Comptes, stockage des expositions, paiement, sauvegardes, RGPD | Un serveur : c'est un second projet |

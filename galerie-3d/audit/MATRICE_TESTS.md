@@ -91,7 +91,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
 | enregistrement/fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
 | enregistrement/mobilier-abime.js | 4 | 318 fichiers aux valeurs illisibles : le projet s'ouvre, l'objet est là, les valeurs correctes sont gardées |
-| enregistrement/publication.js | 9 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
+| enregistrement/publication.js | 11 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
 | enregistrement/changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
 | enregistrement/visiteur-pannes.js | 8 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
 | enregistrement/diagnostic.js | 7 | Journal des erreurs, diagnostic copié sans contenu personnel, visiteurs épargnés |
@@ -115,7 +115,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/saisies-hors-limites.js | 12 | Fenêtre, cube et forme : valeurs absurdes ramenées ou refusées ; tailles lisibles ; coller sans effet derrière le plan 2D |
 | ecran/marche-murs.js | 5 | Visite : contre un mur, le regard reste à sa hauteur et l'on longe le mur |
 | plan2d/murs-sens.js | 12 | Murs tournés vers la salle, croisements refusés, couleurs et œuvres qui suivent leur mur |
-| enregistrement/moteur-verifie.js | 2 | Moteur 3D : empreinte juste, fichier modifié refusé, site suivant essayé |
+| enregistrement/moteur-verifie.js | 7 | Moteur 3D et lecteur de formes 3D écrits dans la page, rien demandé à internet ; dossier `moteur/` oublié : site de secours, fichier modifié refusé |
 | enregistrement/deux-onglets.js | 8 | Navigateur coupé avec deux onglets : les deux expositions sont proposées et se reprennent |
 | enregistrement/salle-abimee.js | 8 | 22 réglages de salle abîmés : projet ouvert et utilisable ; plan 2D abîmé refusé sans rien changer, coins arrondis relus |
 | ecran/navigateurs-anciens.js | 4 | Navigateur sans structuredClone, at, roundRect ni verrous : copier, superposer, sauvegarder |
@@ -126,7 +126,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/arrondis-et-numeros.js | 11 | Forme arrondie, désarrondie, retaillée, supprimée, retournée : tableaux, repères et couleurs restent en place |
 | ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
 | ecran/visite-guidee.js | 9 | Visite guidée : s'arrête quand on ouvre un projet, édite ou entre dans le plan ; suit les tableaux accrochés |
-| **Total (81 fichiers)** | **1025** | |
+| **Total (81 fichiers)** | **1032** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

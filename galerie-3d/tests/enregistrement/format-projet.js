@@ -1,14 +1,14 @@
 // Usage : node enregistrement/format-projet.js ../index.html
 // Fichier de projet numéroté et migré ; messages d'ouverture et d'enregistrement compréhensibles ; page publiée sans aucun reste d'affichage
-const {ok,ouvrir,pret}=require('../outils');const path=require('path'),fs=require('fs');
+const {ok,ouvrir,pret,sansMoteur}=require('../outils');const path=require('path'),fs=require('fs');
 (async()=>{const f=path.resolve(process.argv[2]);const {b,p,errs}=await ouvrir(f,{viewport:{width:900,height:600},dialogues:true,charger:false});
 /* extension de navigateur : des attributs et des éléments s'ajoutent avant le démarrage */
 await p.addInitScript(()=>document.addEventListener('DOMContentLoaded',()=>{if(!/ext/.test(location.hash))return;document.documentElement.setAttribute('data-ext','1');document.body.setAttribute('data-ext','1');const s=document.createElement('style');s.id='ext';document.head.append(s);const d=document.createElement('div');d.id='ext-boite';document.body.append(d);document.documentElement.append(document.createElement('ext-panneau'))}));
 await p.goto('file://'+f);await pret(p);const nue=await p.evaluate(()=>PRISTINE);
 await p.goto('about:blank');await p.goto('file://'+f+'#ext');await pret(p);const sale=await p.evaluate(()=>[PRISTINE,!!document.getElementById('ext-boite')]);
 ok('page publiée : identique avec une extension de navigateur',nue===sale[0]&&sale[1]&&nue.length>1e6,[nue.length,sale[0].length,sale[1]]);
-const N=t=>p.evaluate(t=>new DOMParser().parseFromString(t,'text/html').documentElement.outerHTML.replace(/\s+/g,' ').replace(/ (?=<\/(body|html)>)/g,''),t);const r=await N(nue),src=await N(fs.readFileSync(f,'utf8'));
-let i=0;while(i<r.length&&r[i]===src[i])i++;ok('page publiée : la même que le fichier de départ',r===src,r===src?r.length:[r.slice(Math.max(0,i-60),i+80),src.slice(Math.max(0,i-60),i+80)]);
+const N=t=>p.evaluate(t=>new DOMParser().parseFromString(t,'text/html').documentElement.outerHTML.replace(/\s+/g,' ').replace(/ (?=<\/(body|html)>)/g,''),t);const r=await N(nue),/* seule différence voulue : le moteur 3D et le lecteur de formes sont dans des fichiers à côté */src=await N(sansMoteur(fs.readFileSync(f,'utf8')).replace(/<script id="lecteur3d" type="text\/plain">[\s\S]*?<\/script>/,()=>'<script id="lecteur3d" type="text/plain" data-src="moteur/lecteur-formes-6.49.0.js"></script>'));
+let i=0;while(i<r.length&&r[i]===src[i])i++;ok('page publiée : la même que le fichier de départ, moteur 3D à côté',r===src,r===src?r.length:[r.slice(Math.max(0,i-60),i+80),src.slice(Math.max(0,i-60),i+80)]);
 await p.waitForFunction(()=>!document.getElementById('ldr'),null,{timeout:60000});
 await p.evaluate(()=>{eng.stopRenderLoop();window.__mot=()=>(document.getElementById('g3dnote')||{textContent:''}).textContent;window.__ouvre=async(t,nom='x.json')=>{notify('-');/* question « modifications non enregistrées » : oui */const oui=setInterval(()=>{const x=document.querySelector('.nmd .pri');if(x)x.click()},50),r=await ouvrirFichier(new File([t],nom));clearInterval(oui);return [r,__mot()]}});
 const v=await p.evaluate(()=>{loadProject(JSON.parse(projectText()))/* range les champs */;const a=projectText(),j=JSON.parse(a);loadProject(JSON.parse(a));return {v:j.v,premier:Object.keys(j)[0],pareil:projectText()===a}});

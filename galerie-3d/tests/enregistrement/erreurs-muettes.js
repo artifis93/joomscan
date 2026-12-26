@@ -5,9 +5,11 @@
 //  3. vidéo : un refus du navigateur est normal, un fichier illisible est signalé.
 const {ok,ouvrir}=require('../outils');const fs=require('fs'),path=require('path');
 (async()=>{const src=path.join(__dirname,'..','..','src'),vides=[];
-let lus=0;for(const f of fs.readdirSync(src,{recursive:true}).filter(f=>/\.(js|html|css)$/.test(f))){const s=fs.readFileSync(path.join(src,f),'utf8');lus+=s.length;for(const m of s.matchAll(/catch ?(\([\w$]*\))? ?\{\s*\}|\.catch\(\(?\w*\)?=>\{\s*\}\)/g))vides.push(f+':'+s.slice(0,m.index).split('\n').length)}
+let lus=0;for(const f of fs.readdirSync(src,{recursive:true}).filter(f=>/\.(js|html|css)$/.test(f)&&!/^moteur/.test(f))){const s=fs.readFileSync(path.join(src,f),'utf8');lus+=s.length;for(const m of s.matchAll(/catch ?(\([\w$]*\))? ?\{\s*\}|\.catch\(\(?\w*\)?=>\{\s*\}\)/g))vides.push(f+':'+s.slice(0,m.index).split('\n').length)}
 /* images de src/images : écrites dans la page par build.sh (base64), elles comptent dans sa taille sans être du code */
 for(const f of fs.readdirSync(path.join(src,'images')).filter(f=>/\.(jpg|png)$/.test(f)))lus+=Math.ceil(fs.statSync(path.join(src,'images',f)).size/3)*4+23
+/* src/moteur : fichiers officiels de Babylon.js, jamais modifiés ; ils comptent dans la taille de la page, leur code n'est pas le nôtre */
+for(const f of fs.readdirSync(path.join(src,'moteur')).filter(f=>!/\.md$/.test(f))){const n=fs.statSync(path.join(src,'moteur',f)).size;lus+=/\.js$/.test(f)?fs.readFileSync(path.join(src,'moteur',f),'utf8').length:Math.ceil(n/3)*4}
 /* lus : tout le code doit avoir été parcouru, sous-dossiers compris (la page assemblée sert de mesure) */
 const tout=fs.readFileSync(path.join(src,'..','index.html'),'utf8').length;ok('aucune erreur ignorée sans explication dans le code',vides.length===0&&lus>tout*.99,vides.length||lus<=tout*.99?{vides,lus,tout}:undefined);
 const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:700,height:460}});const av=[];p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))av.push(m.text())});

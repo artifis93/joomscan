@@ -1824,6 +1824,16 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/mobilier-et-murs.js` (contrôle ajouté pour tous les espaces proposés, en échec sur la version d'avant). Test complet réussi (78 contrôles) et 24 tests ciblés voisins réussis (277 contrôles) sur la version finale ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Autonomie : le moteur 3D est fourni avec la galerie
+- **Avant :** Babylon.js et son lecteur de formes 3D étaient téléchargés sur des sites extérieurs à chaque ouverture ; sans Internet, ou si ces sites étaient bloqués, rien ne s'ouvrait. **Maintenant :** `index.html` les contient, et « Publier » les place dans le dossier `moteur/` du site, que le navigateur du visiteur garde en mémoire.
+- **Inchangé :** même version (6.49.0), fichiers officiels à l'octet près ; un seul fichier à ouvrir. Les anciens sites ne servent plus que de secours, si le dossier `moteur/` a été oublié sur le site.
+- **Contrepartie :** `index.html` passe de 1,3 à 6,5 Mo.
+- **À savoir :** chez un hébergeur qui ne compresse pas les fichiers `.js`, le moteur pèse 5 Mo à la première visite (1,1 Mo compressé), puis reste en mémoire dans le navigateur.
+- **Limite :** une forme 3D importée et compressée (Draco, KTX2) demande encore un outil de lecture au site de Babylon.js.
+- **Fichiers :** `src/moteur/`, `src/build.sh`, `src/page/page.html`, `src/page/fin.html`, `src/commun/outils.js`, `src/mobilier/formes-importees.js`, `src/projet/publier.js`.
+- **Tests :** `moteur-verifie` (7 contrôles au lieu de 2), `publication` (11 au lieu de 9) ; `visiteur-pannes`, `erreurs-muettes`, `format-projet` et `performances` adaptés, avec les mêmes contrôles (la limite de 1,5 Mo porte sur la galerie sans le moteur fourni). Batterie complète sur cette étape (moteur et reflets) : test complet 78/78 ; tests ciblés 1029 contrôles OK, 3 échecs dus aux tests eux-mêmes (`format-projet`, `lumiere-verrieres`, `performances`), adaptés puis relancés : tout est OK ; 2 contrôles vidéo non vérifiables ici. Chromium seulement.
+- **Annulation :** `git revert` de ce commit (après celui des reflets).
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

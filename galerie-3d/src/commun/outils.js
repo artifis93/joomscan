@@ -1,3 +1,4 @@
+const FICHIERS_MOTEUR=[['moteur3d','src','moteur/babylon-6.49.0.js'],['lecteur3d','data-src','moteur/lecteur-formes-6.49.0.js']];
 /* page d'origine, reprise par « Publier » : le fichier ne peut pas se relire lui-même quand il est ouvert depuis l'ordinateur. On n'en garde que ce que l'assemblage a écrit :
    ni l'avancement de l'écran de chargement, ni les classes d'appareil, ni ce que les extensions du navigateur ajoutent. L'état de l'exposition n'y est jamais : il est dans expo.json */
 const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true),b=d.querySelector('body');
@@ -5,6 +6,8 @@ const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true),b=d.qu
  for(const e of [...d.children])if(!/^(HEAD|BODY)$/.test(e.tagName))e.remove();
  d.querySelectorAll('head link,head script,head style').forEach(n=>{if(n.tagName!=='STYLE'||n.attributes.length)n.remove()});
  for(let n=d.querySelector('#main').nextElementSibling;n&&n.nextSibling;)n.nextSibling.remove();
+ /* galerie publiée : moteur et lecteur de formes dans des fichiers à part (dossier moteur/), que le navigateur du visiteur garde d'une visite à l'autre */
+ for(const [id,a,nom] of FICHIERS_MOTEUR){const e=d.querySelector('#'+id);if(e.textContent){e.textContent='';e.setAttribute(a,nom)}}
  const l=d.querySelector('#ldr');l.removeAttribute('class');l.querySelector('#ldrb').removeAttribute('style');l.querySelector('#ldrt').textContent='Ouverture de la galerie…';l.querySelector('#ldrh').textContent='Galerie 3D';l.querySelector('#ldrh').removeAttribute('class');
  return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
 

@@ -3,6 +3,7 @@
 # Les fichiers sont rangés par thème. L'ordre de la liste ci-dessous est l'ordre d'exécution :
 # un fichier peut utiliser tout de suite ce que définissent les fichiers placés avant lui.
 # Pour en ajouter un : le ranger dans son dossier et écrire son nom ici (un oubli arrête l'assemblage).
+# Moteur 3D : dans moteur/, fichiers officiels jamais modifiés, écrits dans la page tels quels par {{moteur/nom}} : la galerie marche sans aucun serveur extérieur.
 # Images (textures) : dans images/, appelées dans le code par '{{images/nom.jpg}}' ; elles sont écrites dans la page à l'assemblage.
 cd "$(dirname "$0")" && python3 - <<'P'
 import glob,sys
@@ -26,7 +27,7 @@ mobilier/fauteuils-chaises-v188 mobilier/fiche projet/ouvrir toit/raccord rendu/
 '''.split()
 D=['plan2d/barre-menus']
 lire=lambda f:open(f,encoding='utf-8',newline='').read()
-liste=[n+'.js' for n in A+B+C+D];presents=[f.replace('\\','/') for f in glob.glob('**/*.js',recursive=True)]
+liste=[n+'.js' for n in A+B+C+D];presents=[g for g in (f.replace('\\','/') for f in glob.glob('**/*.js',recursive=True)) if not g.startswith('moteur/')]
 ecarts=sorted(set(presents)^set(liste))
 if ecarts:sys.exit('Assemblage arrêté : fichier absent, ou oublié dans la liste de build.sh : '+', '.join(ecarts))
 if len(set(liste))!=len(liste):sys.exit('Assemblage arrêté : un fichier est écrit deux fois dans la liste de build.sh')
@@ -52,6 +53,16 @@ import base64
 img=re.findall(r'\{\{(images/[\w-]+\.(?:jpg|png))\}\}',s);ecarts=sorted(set(img)^{f.replace('\\','/') for f in glob.glob('images/*')})
 if ecarts or len(set(img))!=len(img):sys.exit("Assemblage arrêté : image absente, inutilisée, ou appelée deux fois : "+', '.join(ecarts or img))
 for f in img:s=s.replace('{{'+f+'}}','data:image/'+('png' if f.endswith('png') else 'jpeg')+';base64,'+base64.b64encode(open(f,'rb').read()).decode(),1)
-if re.search(r'\{\{[\w/.-]+\}\}',s):sys.exit('Assemblage arrêté : un {{…}} reste dans la page : '+re.search(r'\{\{[\w/.-]+\}\}',s).group(0))
+reste=re.search(r'\{\{(?!moteur/)[\w/.-]+\}\}',s)
+if reste:sys.exit('Assemblage arrêté : un {{…}} reste dans la page : '+reste.group(0))
+# moteur 3D : écrit en dernier, son code ne doit être ni lu ni modifié par les étapes précédentes
+mot=re.findall(r'\{\{(moteur/[\w.-]+)\}\}',s);ecarts=sorted(set(mot)^{g for g in (f.replace('\\','/') for f in glob.glob('moteur/*')) if not g.endswith('.md')})
+if ecarts or len(set(mot))!=len(mot):sys.exit('Assemblage arrêté : fichier du moteur absent, inutilisé, ou appelé deux fois : '+', '.join(ecarts or mot))
+for f in mot:
+  if f.endswith('.js'):
+    t=lire(f)
+    if re.search(r'</script|<!--',t,re.I):sys.exit('Assemblage arrêté : '+f+' ne peut pas être écrit dans la page (</script ou <!--)')
+  else:t=base64.b64encode(open(f,'rb').read()).decode()
+  a,z=s.split('{{'+f+'}}');s=a+t+z
 open('../index.html','w',encoding='utf-8',newline='').write(s)
 P

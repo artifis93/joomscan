@@ -16,10 +16,11 @@ const r=await p.evaluate(async()=>{eng.stopRenderLoop();const w=ms=>new Promise(
  const durees={chargement:Math.round(chargement),toit:tps(buildRoof),oeuvres:tps(buildWorks),salle:tps(rebuildAll),enregistrement:tps(projectText)};await rendre(6);
  const o={vues,objets:scene.meshes.length,matieres:scene.materials.length,lumieres:scene.lights.length,textures:scene.textures.length,texturesMo:Math.round(oct/1048576),durees};
 return o});
-const page=fs.statSync(process.argv[2]).size,M={page_Mo:+(page/1048576).toFixed(2),ouverture_ms:ouverture,...r};if(process.env.JSON)fs.writeFileSync(process.env.JSON,JSON.stringify(M,null,1));
+/* galerie_Mo : la page sans les fichiers officiels de Babylon.js qu'elle contient (moteur, lecteur de formes, image des reflets) ; moteur-verifie contrôle ceux-là à l'octet près */
+const Mo=n=>+(n/1048576).toFixed(2),texte=fs.readFileSync(process.argv[2],'utf8'),seule=texte.replace(/(<script id="(?:moteur3d|lecteur3d|reflets3d)"[^>]*>)[\s\S]*?<\/script>/g,'$1</script>'),M={page_Mo:Mo(Buffer.byteLength(texte)),galerie_Mo:Mo(Buffer.byteLength(seule)),ouverture_ms:ouverture,...r};if(process.env.JSON)fs.writeFileSync(process.env.JSON,JSON.stringify(M,null,1));
 const max=k=>Math.max(...r.vues.map(v=>v[k]));
 console.log('MESURES '+JSON.stringify(M));
 ok('appels de dessin par image',max('appels')>0&&max('appels')<=+(process.env.MAX_APPELS||320),max('appels'));
 ok('triangles par image',max('triangles')>0&&max('triangles')<=+(process.env.MAX_TRI||32000),max('triangles'));
 ok('mémoire des textures (Mo)',r.texturesMo>0&&r.texturesMo<=+(process.env.MAX_MO||290),r.texturesMo);
-ok('page de moins de 1,5 Mo',M.page_Mo<1.5,M.page_Mo);ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();
+ok('page de moins de 1,5 Mo, sans le moteur 3D fourni',M.galerie_Mo>.5&&M.galerie_Mo<1.5,[M.galerie_Mo,M.page_Mo]);ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();

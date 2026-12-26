@@ -1,7 +1,7 @@
 // Usage : node enregistrement/visiteur-pannes.js ../index.html
 // Galerie publiée : si l'exposition ou le moteur 3D ne se charge pas, l'écran de chargement l'explique et permet de réessayer ; exposition lente = on attend
-const {ok,ouvrir}=require('../outils');const fs=require('fs'),path=require('path');
-(async()=>{const f=path.resolve(process.argv[2]),page=fs.readFileSync(f,'utf8').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="g3d-visiteur" content="1">');
+const {ok,ouvrir,sansMoteur}=require('../outils');const fs=require('fs'),path=require('path');
+(async()=>{const f=path.resolve(process.argv[2]);let page=fs.readFileSync(f,'utf8').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="g3d-visiteur" content="1">');
 const {b,p,errs}=await ouvrir(f,{viewport:{width:700,height:480},charger:false});let rep=null,appels=0;
 const bon=JSON.stringify({S:{title:'Été'},works:[],chairs:[],blocks:[],texts:[]});
 await p.route('http://galerie.test/**',async q=>{const u=q.request().url();if(/expo\.json/.test(u)){appels++;return rep(q)}q.fulfill(/index/.test(u)?{body:page,contentType:'text/html; charset=utf-8'}:{status:404,body:''})});
@@ -16,6 +16,6 @@ const lent=await p.evaluate(()=>{const l=document.getElementById('ldr');return !
 /* pas de 3D dans ce navigateur */
 {const {b:b2,p:p2}=await ouvrir(f,{viewport:{width:700,height:480},charger:false,init:()=>{const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,...a){return /webgl/.test(t)?null:g.call(this,t,...a)}}});
  await p2.goto('file://'+f);await p2.waitForFunction(()=>document.querySelector('#ldr.panne'),null,{timeout:40000}).catch(()=>{});await p2.waitForTimeout(1500);const s=await p2.evaluate(()=>{const l=document.getElementById('ldr');return {vu:!!l&&l.classList.contains('panne')&&+getComputedStyle(l).opacity===1,texte:l&&l.innerText}});ok('navigateur sans 3D : expliqué à l’écran, au lieu d’une page vide',s.vu&&/WebGL/.test(s.texte),s);await b2.close()}
-/* moteur 3D bloqué */
-await p.route('**/babylon.js',q=>q.abort());await p.goto('http://galerie.test/index.html');await attendre();const m=await panne();ok('moteur 3D bloqué : expliqué à l’écran tout de suite',m.vu&&/Babylon/.test(m.texte)&&m.bouton,m);
+/* moteur 3D absent du dossier publié, et sites de secours bloqués */
+page=sansMoteur(page);await p.route('**/babylon.js',q=>q.abort());await p.goto('http://galerie.test/index.html');await attendre();const m=await panne();ok('moteur 3D bloqué : expliqué à l’écran tout de suite',m.vu&&/Babylon/.test(m.texte)&&m.bouton,m);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();

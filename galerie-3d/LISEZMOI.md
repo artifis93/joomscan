@@ -4,16 +4,17 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`531c135baa78b77f4fb52464bb1c7280c0dc36aedd087849a47ef0c05bff4f07`.
+`409b851585d49f9f9d03a5b78cf349927e26141f451c73b5aff9b611aa0ececd`.
 
 ## Contenu
 
 | Chemin | Rôle |
 |---|---|
-| `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 1 Mo. |
+| `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 7 Mo, moteur 3D compris : il fonctionne sans Internet. |
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
 | `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'animation d'ouverture. |
 | `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
+| `src/moteur/` | Les fichiers officiels de Babylon.js 6.49.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. |
 | `TESTS.md` | Le rapport du test complet. |
 | `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |
@@ -22,8 +23,9 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 ## Utilisation
 
 - **Ouvrir la galerie sur votre ordinateur** : double-cliquez sur `index.html`
-  (Chrome ou Edge conseillés). Il faut un accès à Internet pour charger le
-  moteur 3D Babylon.js.
+  (Chrome ou Edge conseillés). Aucun accès à Internet n'est nécessaire. Seule
+  exception : une forme 3D importée dont le fichier est compressé (Draco, KTX2)
+  demande encore un outil de lecture au site de Babylon.js.
 - **Mettre une exposition sur un site** : ouvrez la galerie, puis cliquez sur
   « Publier sur un site » et suivez les étapes.
 - **Vos expositions** sont dans les fichiers `.json` créés par le bouton
