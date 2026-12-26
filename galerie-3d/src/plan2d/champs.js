@@ -95,7 +95,7 @@ addEventListener('keydown',e=>{if($('plx').hidden)return;if(inField(e)){if(e.key
   else if(mod&&k==='-'){e.preventDefault();zoomAt(1/1.25,W_()/2,H_()/2)}
   else if(e.key.startsWith('Arrow')&&PX.ms.length&&orLk(PX.ms)){e.preventDefault();orMsg()}
   else if(e.key.startsWith('Arrow')&&PX.ms.length){e.preventDefault();const s=e.shiftKey?.25:.05,dx=e.key==='ArrowLeft'?-s:e.key==='ArrowRight'?s:0,dz=e.key==='ArrowUp'?s:e.key==='ArrowDown'?-s:0;
-    pxSnap();PX.ms.forEach(q=>{q.x=rd2(q.x+dx);q.z=rd2(q.z+dz)});pxApply();pxFill();pxDraw()}
+    pxSnap();if(window._PXF)_PXF.avec(dx,dz);PX.ms.forEach(q=>{q.x=rd2(q.x+dx);q.z=rd2(q.z+dz)});pxApply();pxFill();pxDraw()}
   else if(!mod&&e.shiftKey&&k==='z'){setTool('zoomout')}
   else if(!mod&&TK[k]){setTool(TK[k])}
   else if(e.key==='Escape'){PX.ms=[];PX.sel=null;setTool('sel')}

@@ -2131,6 +2131,11 @@ function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .t
 function unSeulChoisi(garde){if(garde!=='sel'&&sel!=null){sel=null;buildWorks()}if(garde!=='selT'&&selT){selT=null;buildTexts()}if(garde!=='selB'&&selB){selB=null;buildBlocks()}
   if(garde!=='selC'&&selC){selC=null;chairs.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))}}
 function selChair(c){unSeulChoisi('selC');selC=c;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
+/* dans la salle et pas dans un pilier (sans la marge de passage devant les murs) */
+const auSol=(x,z,trous=HL())=>dansPoly(GE.pts,x,z)&&!trous.some(q=>dansPoly(q,x,z));
+/* Plan 2D : déplace ensemble les objets L = [[objet, x, z]…]. Comme en 3D, un objet ne traverse pas les murs : visé trop loin, le groupe glisse le long du mur ou s'arrête. Déjà dehors, il reste libre, pour pouvoir rentrer. Rend faux si le déplacement est bloqué */
+function deplacerAuSol(L){const T=HL(),bon=(fx,fz)=>L.every(([o,x,z])=>{const nx=fx?x:o.x,nz=fz?z:o.z;return !auSol(o.x,o.z,T)||auSol(nx,nz,T)}),q=[[1,1],[1,0],[0,1]].find(([a,b])=>bon(a,b));if(!q)return false;
+  L.forEach(([o,x,z])=>{if(q[0])o.x=x;if(q[1])o.z=z});return !!(q[0]&&q[1])}
 /* Point du sol (y = 0) sous le pointeur : intersection du rayon de la caméra avec le plan du sol */
 function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY,BABYLON.Matrix.Identity(),cam);if(r.direction.y>=-1e-4)return null;const t=-r.origin.y/r.direction.y;if(t>40)return null;return {x:r.origin.x+r.direction.x*t,z:r.origin.z+r.direction.z*t}}
 /* Déplacer l'objet saisi : les meubles à fiche (RZK) glissent par pas de 5 cm sans sortir de la salle ; chaises, tables simples et cubes suivent la règle d'origine */
@@ -3279,7 +3284,7 @@ addEventListener('keydown',e=>{if($('plx').hidden)return;if(inField(e)){if(e.key
   else if(mod&&k==='-'){e.preventDefault();zoomAt(1/1.25,W_()/2,H_()/2)}
   else if(e.key.startsWith('Arrow')&&PX.ms.length&&orLk(PX.ms)){e.preventDefault();orMsg()}
   else if(e.key.startsWith('Arrow')&&PX.ms.length){e.preventDefault();const s=e.shiftKey?.25:.05,dx=e.key==='ArrowLeft'?-s:e.key==='ArrowRight'?s:0,dz=e.key==='ArrowUp'?s:e.key==='ArrowDown'?-s:0;
-    pxSnap();PX.ms.forEach(q=>{q.x=rd2(q.x+dx);q.z=rd2(q.z+dz)});pxApply();pxFill();pxDraw()}
+    pxSnap();if(window._PXF)_PXF.avec(dx,dz);PX.ms.forEach(q=>{q.x=rd2(q.x+dx);q.z=rd2(q.z+dz)});pxApply();pxFill();pxDraw()}
   else if(!mod&&e.shiftKey&&k==='z'){setTool('zoomout')}
   else if(!mod&&TK[k]){setTool(TK[k])}
   else if(e.key==='Escape'){PX.ms=[];PX.sel=null;setTool('sel')}
@@ -5278,10 +5283,10 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
     if(PX.mode==='move'&&PX.sel){if(!e.shiftKey&&!F.prev.includes(PX.sel))F.ms=[];F.co=lk()?null:F.ms.map(c=>({c,x:c.x,z:c.z}))}
     else if((PX.mode==='box'||PX.mode==='sdrag'||PX.mode==='size')&&!e.shiftKey)F.ms=[]});
   addEventListener('pointermove',e=>{const D=F.drag;if(!D)return;e.stopPropagation();const [X,Y]=XY(e),c=D.c,gx=wx(X),gz=wz(Y);
-    if(D.mode==='move'){const dx=gx-D.gx,dz=gz-D.gz;D.o.forEach(k=>{k.c.x=rnd(k.x+dx);k.c.z=rnd(k.z+dz);move(k.c)});D.q.forEach(k=>{k.q.x=rd2(k.x+dx);k.q.z=rd2(k.z+dz)})}
+    if(D.mode==='move'){const dx=gx-D.gx,dz=gz-D.gz;{const L=D.o.map(k=>[k.c,rnd(k.x+dx),rnd(k.z+dz)]);/* des formes bougent avec eux : ils les suivent */if(D.q.length)L.forEach(([c,x,z])=>{c.x=x;c.z=z});else deplacerAuSol(L);D.o.forEach(k=>move(k.c))}D.q.forEach(k=>{k.q.x=rd2(k.x+dx);k.q.z=rd2(k.z+dz)})}
     else{let a=Math.atan2(gx-c.x,gz-c.z);const st=(e.shiftKey?15:1)*Math.PI/180;a=Math.round(a/st)*st;c.ry=Math.round(a*1e4)/1e4;move(c)}
     D.moved=1;pxc.style.cursor=D.mode==='rot'?'grabbing':'move';pxDraw()},true);
-  addEventListener('pointerup',()=>{F.co=null;const D=F.drag;if(D){F.drag=null;if(D.moved&&D.q.length)pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()}},true);
+  addEventListener('pointerup',()=>{F.suivis=new Set((F.drag&&F.drag.q.length?F.drag.o:F.co||[]).map(k=>k.c));F.co=null;const D=F.drag;if(D){F.drag=null;if(D.moved&&D.q.length)pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()}},true);
   pxc.addEventListener('pointermove',e=>{if(F.drag||PX.mode){hideTip();return}const X=e.offsetX,Y=e.offsetY;let c=hit(X,Y);
     const onR=showRot()&&(h=>Math.hypot(h.X-X,h.Y-Y)<=9)(rotH(F.sel));if(onR)c=F.sel;
     if(c!==F.hov){F.hov=c;pxDraw()}
@@ -5292,9 +5297,11 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
     if(vis()&&typeof chairs!=='undefined'){const inn=chairs.filter(c=>inB(c.x,c.z));F.ms=add?[...new Set([...F.ms,...inn])]:inn}
     if(PX.lv.sl)try{const ss=slotsNow().filter(t=>{const E=GE.E[t.wall];return E&&inB(E.m[0]+E.d[0]*t.a,E.m[1]+E.d[1]*t.a)}).map(t=>({wall:t.wall,a:t.a,y:t.y}));
       PX.ss=add?[...PX.ss,...ss.filter(z=>!PX.ss.some(q=>skm(q,z)))]:ss}catch(e){signale('emplacements',e)}});
+  /* flèches avec des formes : les meubles choisis avancent avec elles, avant que la salle soit refaite (sinon ils auraient avancé deux fois avec une salle entière) */
+  F.avec=(dx,dz)=>{F.ms=F.ms.filter(live);if(!F.ms.length||lk())return;F.ms.forEach(c=>{c.x=rnd(c.x+dx);c.z=rnd(c.z+dz);move(c)});F.suivis=new Set(F.ms);F.fait=true};
   /* clavier : flèches, Suppr, Échap sur les meubles choisis (les formes choisies en même temps sont traitées par le plan) */
   addEventListener('keydown',e=>{F.ms=F.ms.filter(live);if(!F.ms.length||plx().hidden||inField(e)||e.ctrlKey||e.metaKey)return;const k=e.key;
-    if(k.startsWith('Arrow')){if(lk()){lkMsg()}else{const s=e.shiftKey?.25:.05;F.ms.forEach(c=>{c.x=rnd(c.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0));c.z=rnd(c.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0));move(c)})}}
+    if(k.startsWith('Arrow')){if(F.fait)F.fait=false;else if(lk()){lkMsg()}else{const s=e.shiftKey?.25:.05;const L=F.ms.map(c=>[c,rnd(c.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0)),rnd(c.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0))]);deplacerAuSol(L);F.ms.forEach(move)}}
     else if(k==='Delete'||k==='Backspace'){if(lk()){lkMsg()}else{F.ms.forEach(c=>{const i=chairs.indexOf(c);if(i>=0)chairs.splice(i,1);try{if(typeof selC!=='undefined'&&selC===c)selC=null}catch(e){signale('sélection',e)}});F.ms=[];buildChairs();try{syncPanel()}catch(e){signale('panneau',e)}}}
     else if(k==='Escape'){F.ms=[]}
     else return;
@@ -5310,13 +5317,14 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
         :'<input data-i="'+i+'" type="text" inputmode="decimal" value="'+esc(p.v)+'"'+(p.dis?' disabled':'')+'>')+(p.u?'<i>'+p.u+'</i>':'')+'</label>'+
       (p.pre?'<select class="pre" data-i="'+i+'" title="Réglages prédéfinis"'+(p.dis?' disabled':'')+'><option value="">▾</option>'+p.pre.map(o=>'<option value="'+o+'">'+o+(p.u||'')+'</option>').join('')+'</select></span>':'')).join('');
     I1._parts=parts;I1.title=parts.map(p=>typeof p==='string'?p:p.l+' '+p.v+(p.u||'')).join(' · ')};
+  const poser=(c,x,z)=>{if(!deplacerAuSol([[c,x,z]]))notify('Cette position est hors de la salle : le meuble reste où il était.');move(c)};
   const furnParts=c=>{const d=lk(),[W,D]=fp(c),P=[];
     if(c.k==='t'){if(c.sh==='round')P.push({l:'Ø',v:v2(c.tw),u:'m',dis:d,t:'Diamètre de la table',set:v=>{c.tw=Math.max(.4,Math.min(4,v));buildChairs()}});
       else{P.push({l:'L',v:v2(c.tw),u:'m',dis:d,t:'Longueur de la table',set:v=>{c.tw=Math.max(.4,Math.min(6,v));buildChairs()}});P.push({l:'P',v:v2(c.td),u:'m',dis:d,t:'Profondeur de la table',set:v=>{c.td=Math.max(.4,Math.min(4,v));buildChairs()}})}}
     else if(['bn','bm','po','dk'].includes(c.k))P.push({l:'L',v:v2(c.L||(RZC[c.k]&&RZC[c.k].L)||W),u:'m',dis:d,t:'Longueur',set:v=>{c.L=Math.max(.6,Math.min(8,v));buildChairs()}},v2(D)+' m de prof.');
     else P.push(round(c)?'Ø '+v2(W)+' m':v2(W)+' × '+v2(D)+' m');
     P.push({l:'Orientation',v:deg(+c.ry||0),u:'°',dis:d,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>{c.ry=Math.round(((((v%360)+360)%360)*Math.PI/180)*1e4)/1e4;move(c)}});
-    P.push({l:'X',v:v2(c.x),u:'m',dis:d,set:v=>{c.x=rnd(v);move(c)}},{l:'Z',v:v2(c.z),u:'m',dis:d,set:v=>{c.z=rnd(v);move(c)}});
+    P.push({l:'X',v:v2(c.x),u:'m',dis:d,set:v=>poser(c,rnd(v),c.z)},{l:'Z',v:v2(c.z),u:'m',dis:d,set:v=>poser(c,c.x,rnd(v))});
     if(d)P.push('verrouillé');return P};
   const topInfo=()=>{const S1=document.getElementById('pxsel'),I1=document.getElementById('pxinfo');if(!S1||!I1)return;F.ms=F.ms.filter(live);
     const nF=F.ms.length,nS=PX.ms.length,nT=PX.ss.length,A=window._winAPI,w=A&&A.WS>=0?A.wins()[A.WS]:null;let s=null,key='',parts=null;
@@ -5780,13 +5788,13 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
     e.stopPropagation();e.preventDefault();B.sel=b;try{window._PXF.ms=[]}catch(e){signale('sélection',e)}PX.sel=null;PX.ms=[];PX.ss=[];
     if(blk()){try{pxMsg('Calque « Mobilier » verrouillé : ouvrez son cadenas (Calques) pour déplacer les cubes.',true)}catch(e){signale('message du plan',e)}pxDraw();return}
     B.drag={b,gx:wx(X),gz:wz(Y),x:b.x,z:b.z,moved:0};pxAct('Déplacer : cube');try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()},true);
-  addEventListener('pointermove',e=>{const D=B.drag;if(!D)return;e.stopPropagation();const [X,Y]=XY(e),r2=rd2;D.b.x=r2(D.x+wx(X)-D.gx);D.b.z=r2(D.z+wz(Y)-D.gz);D.moved=1;moveMesh(D.b);pxc.style.cursor='move';pxDraw()},true);
+  addEventListener('pointermove',e=>{const D=B.drag;if(!D)return;e.stopPropagation();const [X,Y]=XY(e),r2=rd2;deplacerAuSol([[D.b,r2(D.x+wx(X)-D.gx),r2(D.z+wz(Y)-D.gz)]]);D.moved=1;moveMesh(D.b);pxc.style.cursor='move';pxDraw()},true);
   addEventListener('pointerup',()=>{const D=B.drag;if(!D)return;B.drag=null;if(D.moved){try{buildBlocks()}catch(e){signale('cubes',e)}try{if(selB===D.b)fillBlock()}catch(e){signale('fiche du cube',e)}}pxDraw()},true);
   pxc.addEventListener('pointermove',e=>{if(B.drag||PX.mode)return;const b=bhit(e.offsetX,e.offsetY);let ch=null;try{ch=window._PXF&&window._PXF.hov}catch(e){signale('sélection',e)}
     const nb=ch?null:b;if(nb!==B.hov){B.hov=nb;pxDraw()}if(nb){const t=$e('pxftip');if(t){t.textContent='Cube '+nb.w+' × '+nb.d+' cm'+(blk()?' — verrouillé':'');t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY+16)+'px';t.style.display='block'}if(PX.tool==='sel')pxc.style.cursor=blk()?'not-allowed':'move'}});
   addEventListener('keydown',e=>{if(!B.sel||plxH()||inField(e)||e.ctrlKey||e.metaKey)return;const k=e.key,b=B.sel;
     if(k==='Delete'||k==='Backspace'){if(blk())return;pxAct('Supprimer : cube');blocks=blocks.filter(z=>z!==b);if(selB===b)selB=null;B.sel=null;buildBlocks();try{syncPanel()}catch(e){signale('panneau',e)}}
-    else if(k.startsWith('Arrow')){if(blk())return;const s=e.shiftKey?.25:.05,r2=rd2;b.x=r2(b.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0));b.z=r2(b.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0));buildBlocks()}
+    else if(k.startsWith('Arrow')){if(blk())return;const s=e.shiftKey?.25:.05,r2=rd2;deplacerAuSol([[b,r2(b.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0)),r2(b.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0))]]);buildBlocks()}
     else if(k==='Escape')B.sel=null;else return;e.preventDefault();e.stopPropagation();pxDraw()},true);
   /* -- f. fauteuil lounge : coussins aux arêtes arrondies (boîte « gonflée » : arrondi de 3,5 cm) -- */
   const rbox=(r,c,w,h,d,rad,x,y,z,mat,rx)=>{const s=BABYLON.MeshBuilder.CreateSphere('rzc',{segments:24,diameter:2,updatable:true},scene),P=s.getVerticesData('position'),N=[];

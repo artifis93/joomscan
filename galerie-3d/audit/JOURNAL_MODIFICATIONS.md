@@ -1733,6 +1733,13 @@ Elles sont décrites dans TESTS.md.
 - **Test corrigé au passage :** dans `tests/suite.js`, T05 (« Œuvre suivante / précédente ») faisait renvoyer l'œuvre entière, objets 3D compris, par le navigateur, qui refusait parfois ; il ne demande plus que si une œuvre est affichée.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Plan 2D : un meuble ou un cube ne sort plus de la salle
+- **Avant :** dans le plan, un meuble ou un cube tiré à la souris, poussé aux flèches ou placé par ses champs X et Z traversait les murs et les piliers ; il devenait invisible en 3D.
+- **Maintenant :** il glisse le long du mur ou s'arrête, comme en 3D. Une position saisie hors de la salle est refusée, avec la raison. Un objet déjà dehors (ancien fichier) peut toujours être ramené. Une forme et un meuble choisis ensemble avancent du même pas aux flèches.
+- **Fichiers :** `src/mobilier/deplacer.js` (`auSol`, `deplacerAuSol`), `src/mobilier/fiche.js`, `src/plan2d/mobilier.js`, `src/plan2d/champs.js`.
+- **Vérifié :** `tests/plan2d/mobilier-et-murs.js` (nouveau, 13 contrôles pour cette correction et les deux suivantes ; 9 échouent sur la version d'avant). Test complet réussi sur la version finale (78 contrôles). Les 79 tests ciblés réussis : 16 sur la version finale, les autres juste avant les deux dernières corrections (« Superposer » et « bon mur ») ; 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

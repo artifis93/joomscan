@@ -3,6 +3,11 @@
 function unSeulChoisi(garde){if(garde!=='sel'&&sel!=null){sel=null;buildWorks()}if(garde!=='selT'&&selT){selT=null;buildTexts()}if(garde!=='selB'&&selB){selB=null;buildBlocks()}
   if(garde!=='selC'&&selC){selC=null;chairs.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))}}
 function selChair(c){unSeulChoisi('selC');selC=c;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
+/* dans la salle et pas dans un pilier (sans la marge de passage devant les murs) */
+const auSol=(x,z,trous=HL())=>dansPoly(GE.pts,x,z)&&!trous.some(q=>dansPoly(q,x,z));
+/* Plan 2D : déplace ensemble les objets L = [[objet, x, z]…]. Comme en 3D, un objet ne traverse pas les murs : visé trop loin, le groupe glisse le long du mur ou s'arrête. Déjà dehors, il reste libre, pour pouvoir rentrer. Rend faux si le déplacement est bloqué */
+function deplacerAuSol(L){const T=HL(),bon=(fx,fz)=>L.every(([o,x,z])=>{const nx=fx?x:o.x,nz=fz?z:o.z;return !auSol(o.x,o.z,T)||auSol(nx,nz,T)}),q=[[1,1],[1,0],[0,1]].find(([a,b])=>bon(a,b));if(!q)return false;
+  L.forEach(([o,x,z])=>{if(q[0])o.x=x;if(q[1])o.z=z});return !!(q[0]&&q[1])}
 /* Point du sol (y = 0) sous le pointeur : intersection du rayon de la caméra avec le plan du sol */
 function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY,BABYLON.Matrix.Identity(),cam);if(r.direction.y>=-1e-4)return null;const t=-r.origin.y/r.direction.y;if(t>40)return null;return {x:r.origin.x+r.direction.x*t,z:r.origin.z+r.direction.z*t}}
 /* Déplacer l'objet saisi : les meubles à fiche (RZK) glissent par pas de 5 cm sans sortir de la salle ; chaises, tables simples et cubes suivent la règle d'origine */
