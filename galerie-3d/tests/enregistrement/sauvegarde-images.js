@@ -8,7 +8,7 @@
 //  6. une sauvegarde de l'ancien format est proposée, relue, puis convertie ;
 //  7. stockage principal bloqué : repli dans localStorage, relu aussi ;
 //  8. navigateur tué pendant une sauvegarde : exposition entière à la réouverture.
-const {ok,ouvrir,pret,facade,BJS}=require('../outils');const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),os=require('os');
+const {ok,ouvrir,pret,facade,servirBabylon}=require('../outils');const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),os=require('os');
 const HTML=process.argv[2];
 const outils=()=>{window.__T={
   image:(n,c=300)=>{const k=document.createElement('canvas');k.width=k.height=c;const x=k.getContext('2d'),d=x.createImageData(c,c);let g=n*7919+1;for(let i=0;i<d.data.length;i++)d.data[i]=i%4===3?255:(g=(g*16807)%2147483647)&255;x.putImageData(d,0,0);return k.toDataURL('image/png')},
@@ -35,7 +35,7 @@ await p.evaluate(()=>localStorage.removeItem('g3dAuto'));ok('… et l’ancienne
 await p.evaluate(()=>{delete document.visibilityState});await sauver();ok('sauvegarde suivante normale',await p.evaluate(()=>__T.egal()));
 {const r=await p.evaluate(async()=>{S.title='Première';const a=_autoSave.tick(true);await new Promise(z=>setTimeout(z,0));S.title='Seconde';await _autoSave.tick();const r=await _autoSave.get();return r.title});ok('demande faite pendant une écriture : prise en compte',r==='Seconde',r)}
 // 5. deux onglets
-const q=await ctx.newPage();q.setDefaultTimeout(90000);await q.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await q.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
+const q=await ctx.newPage();q.setDefaultTimeout(90000);await servirBabylon(q);await q.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
 await q.goto('file://'+path.resolve(HTML));await pret(q);await q.waitForSelector('#g3drec');await q.click('#g3drn');await pretAuto(q);
 await q.evaluate(()=>{__T.oeuvres(2,310);S.title='Onglet B'});await sauver(q);const B=await q.evaluate(()=>__T.egal());
 await p.evaluate(()=>{S.title='Onglet A'});await sauver();const A=await p.evaluate(()=>__T.egal());ok('deux onglets : la dernière sauvegarde de chacun est entière',A&&B,{A,B});await q.close();
@@ -53,7 +53,7 @@ await p.evaluate(async()=>{await _autoSave.del();__T.oeuvres(2,120);S.title='Rep
 ok('stockage principal bloqué : repli complet dans localStorage',await p.evaluate(async()=>!!localStorage.getItem('g3dAuto')&&await __T.egal()));await b.close();
 // 8. navigateur tué pendant une sauvegarde
 const dos=fs.mkdtempSync(path.join(os.tmpdir(),'g3d-'));
-const lancer=async()=>{const c=await chromium.launchPersistentContext(dos,{viewport:{width:700,height:460},args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0']});await c.addInitScript(outils);const g=c.pages()[0];g.setDefaultTimeout(90000);g.on('dialog',d=>d.accept());await g.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await g.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());await g.goto('file://'+path.resolve(HTML));await pret(g);return {c,g}};
+const lancer=async()=>{const c=await chromium.launchPersistentContext(dos,{viewport:{width:700,height:460},args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0']});await c.addInitScript(outils);const g=c.pages()[0];g.setDefaultTimeout(90000);g.on('dialog',d=>d.accept());await servirBabylon(g);await g.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());await g.goto('file://'+path.resolve(HTML));await pret(g);return {c,g}};
 const tuer=()=>{for(const d of fs.readdirSync('/proc').filter(x=>/^\d+$/.test(x))){try{if(fs.readFileSync('/proc/'+d+'/cmdline','utf8').includes(dos))process.kill(+d,'SIGKILL')}catch(_){}}};
 if(!fs.existsSync('/proc/self/cmdline'))require('../outils').nonVerifie('navigateur tué pendant une sauvegarde','essai écrit pour Linux');
 else{let {c,g}=await lancer();await pretAuto(g);await g.evaluate(async()=>{__T.oeuvres(3,400);S.title='Sûre';await _autoSave.tick(true)});await g.waitForTimeout(3000);

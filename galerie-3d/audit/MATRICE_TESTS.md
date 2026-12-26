@@ -115,7 +115,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/saisies-hors-limites.js | 12 | Fenêtre, cube et forme : valeurs absurdes ramenées ou refusées ; tailles lisibles ; coller sans effet derrière le plan 2D |
 | ecran/marche-murs.js | 5 | Visite : contre un mur, le regard reste à sa hauteur et l'on longe le mur |
 | plan2d/murs-sens.js | 12 | Murs tournés vers la salle, croisements refusés, couleurs et œuvres qui suivent leur mur |
-| **Total (70 fichiers)** | **919** | |
+| enregistrement/moteur-verifie.js | 2 | Moteur 3D : empreinte juste, fichier modifié refusé, site suivant essayé |
+| **Total (71 fichiers)** | **921** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

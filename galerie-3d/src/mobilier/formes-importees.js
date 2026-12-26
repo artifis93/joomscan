@@ -2,8 +2,10 @@
 RZC.pl.vs.import=['#cfcfcf','Forme 3D importée'];
 const M3={},M3L={p:null};
 function m3Loaders(){if(BABYLON.SceneLoader&&BABYLON.SceneLoader.IsPluginForExtensionAvailable&&BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return Promise.resolve();if(M3L.p)return M3L.p;
-  const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/loaders/babylonjs.loaders.min.js','https://cdn.jsdelivr.net/npm/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js','https://cdn.babylonjs.com/v6.49.0/loaders/babylonjs.loaders.min.js'];
-  return M3L.p=new Promise((ok,ko)=>{let i=0;const nx=()=>{if(BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return ok();if(i>=urls.length){M3L.p=null;return ko(new Error('chargeur glTF indisponible'))}const s=document.createElement('script');s.src=urls[i++];s.onload=nx;s.onerror=nx;document.head.appendChild(s)};nx()})}
+  /* même principe que pour le moteur (page/fin.html) ; SCEAU : empreinte du fichier du paquet npm. cdnjs ne propose pas ce fichier */
+  const urls=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js','https://unpkg.com/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js'],
+    SCEAU='sha512-zuEkB53FRmoZLtx3koFLnaoPJ5Wks6cXpL+pmQ/Vq9OzKkaip64/REILGUy57uWM8yAHD7sfikEyFd4qVXCNCg==';
+  return M3L.p=new Promise((ok,ko)=>{let i=0;const nx=()=>{if(BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return ok();if(i>=urls.length){M3L.p=null;return ko(new Error('chargeur glTF indisponible'))}const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=SCEAU;s.src=urls[i++];s.onload=nx;s.onerror=nx;document.head.appendChild(s)};nx()})}
 const m3B64=u=>{const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
 function m3Parse(ext,buf){if(ext==='3ds'){const g=m3Parse3ds(buf);if(!g)throw new Error('fichier .3ds illisible');return g}
   const P=[],I=[];const txt=()=>new TextDecoder().decode(new Uint8Array(buf));

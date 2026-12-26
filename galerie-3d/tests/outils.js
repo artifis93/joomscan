@@ -64,6 +64,9 @@ const facade=p=>p.evaluate(([noms,alias])=>{const manque=[];for(const n of noms)
 /* la galerie est prête quand l'écran de chargement a disparu (et les alias de la façade sont remis, après un rechargement) */
 const pret=async p=>{await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});return facade(p)};
 
+/* babylon.js servi depuis le disque ; en-tête CORS : la galerie contrôle son empreinte */
+const servirBabylon=p=>p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}}));
+
 async function ouvrir(fichier,o={}){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
@@ -73,11 +76,11 @@ async function ouvrir(fichier,o={}){
   if(o.console==='avert')p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
   else if(o.console==='tout')p.on('console',m=>{if(/Galerie3D/.test(m.text()))errs.push(o.pile?m.text().slice(0,300):m.text())});
   if(o.dialogues)p.on('dialog',d=>d.accept());
-  await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));
+  await servirBabylon(p);
   await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
   if(o.charger!==false){await p.goto('file://'+path.resolve(fichier));const manque=await pret(p);
     if(manque.length)ok('façade de test : noms internes de l’application introuvables (à ajouter dans ALIAS de tests/outils.js)',false,manque);
     await p.waitForTimeout(o.pause===undefined?1500:o.pause)}
   return {b,ctx,p,errs}}
 
-module.exports={ok,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};
+module.exports={ok,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};

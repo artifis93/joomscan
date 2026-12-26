@@ -4329,8 +4329,10 @@ RZF.push(c=>{const g=$;if(!g('sfcl'))return;const t=c&&c.k==='sf';g('sfcl').hidd
 RZC.pl.vs.import=['#cfcfcf','Forme 3D importée'];
 const M3={},M3L={p:null};
 function m3Loaders(){if(BABYLON.SceneLoader&&BABYLON.SceneLoader.IsPluginForExtensionAvailable&&BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return Promise.resolve();if(M3L.p)return M3L.p;
-  const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/loaders/babylonjs.loaders.min.js','https://cdn.jsdelivr.net/npm/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js','https://cdn.babylonjs.com/v6.49.0/loaders/babylonjs.loaders.min.js'];
-  return M3L.p=new Promise((ok,ko)=>{let i=0;const nx=()=>{if(BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return ok();if(i>=urls.length){M3L.p=null;return ko(new Error('chargeur glTF indisponible'))}const s=document.createElement('script');s.src=urls[i++];s.onload=nx;s.onerror=nx;document.head.appendChild(s)};nx()})}
+  /* même principe que pour le moteur (page/fin.html) ; SCEAU : empreinte du fichier du paquet npm. cdnjs ne propose pas ce fichier */
+  const urls=['https://cdn.jsdelivr.net/npm/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js','https://unpkg.com/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js'],
+    SCEAU='sha512-zuEkB53FRmoZLtx3koFLnaoPJ5Wks6cXpL+pmQ/Vq9OzKkaip64/REILGUy57uWM8yAHD7sfikEyFd4qVXCNCg==';
+  return M3L.p=new Promise((ok,ko)=>{let i=0;const nx=()=>{if(BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return ok();if(i>=urls.length){M3L.p=null;return ko(new Error('chargeur glTF indisponible'))}const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=SCEAU;s.src=urls[i++];s.onload=nx;s.onerror=nx;document.head.appendChild(s)};nx()})}
 const m3B64=u=>{const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
 function m3Parse(ext,buf){if(ext==='3ds'){const g=m3Parse3ds(buf);if(!g)throw new Error('fichier .3ds illisible');return g}
   const P=[],I=[];const txt=()=>new TextDecoder().decode(new Uint8Array(buf));
@@ -6127,12 +6129,14 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
 <script>
 (function(){
   window.addEventListener('error',function(e){var m=(e.message||'')+(e.lineno?' (ligne '+e.lineno+')':'');if(!m||/ResizeObserver/.test(m)||document.querySelector('meta[name=g3d-visiteur]'))return;/* un visiteur ne peut rien en faire : l'erreur reste dans le journal */var d=document.getElementById('errb');if(!d){d=document.createElement('div');d.id='errb';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--z-modal) + 5);background:#b3322b;color:#fff;font:12px/1.4 sans-serif;padding:6px 10px;max-height:30vh;overflow:auto';d.onclick=function(){d.remove()};document.body.append(d)}d.textContent='Erreur : '+m+' — votre exposition reste ouverte. Pour demander de l’aide : Fichier › Copier le diagnostic. (Cliquez pour fermer.)'});
-  const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://cdn.babylonjs.com/v6.49.0/babylon.js'];
+  /* trois sites indépendants servent exactement le même fichier. SCEAU : son empreinte (publiée par cdnjs, identique à celle du paquet npm) ; le navigateur refuse un fichier modifié et l'on passe au site suivant. À changer avec la version */
+  const urls=['https://cdnjs.cloudflare.com/ajax/libs/babylonjs/6.49.0/babylon.js','https://cdn.jsdelivr.net/npm/babylonjs@6.49.0/babylon.js','https://unpkg.com/babylonjs@6.49.0/babylon.js'],
+    SCEAU='sha512-R5pYJgsdjTFuomqMpzpQpSHichcD7UrIMmQxFUa3Cqdl0Wd52TBrTGy1AghcnB0DZMn5AET/LU48TB93V+DLlQ==';
   let i=0;
   function run(){const s=document.createElement('script');s.textContent=document.getElementById('main').textContent;document.body.append(s)}
   function fail(){window.__ldrPanne('La galerie ne peut pas démarrer','Le moteur 3D (Babylon.js) n’a pas pu être téléchargé. Vérifiez votre connexion et désactivez le bloqueur de publicités, puis réessayez.')}
   function next(){if(window.BABYLON)return run();if(i>=urls.length)return fail();
-    const s=document.createElement('script');s.src=urls[i++];s.onload=()=>window.BABYLON?run():next();s.onerror=next;document.head.append(s)}
+    const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=SCEAU;s.src=urls[i++];s.onload=()=>window.BABYLON?run():next();s.onerror=next;document.head.append(s)}
   next();
 })();
 </script></body></html>

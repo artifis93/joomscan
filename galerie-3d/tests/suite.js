@@ -1,6 +1,6 @@
 // Batterie de tests complète de la Galerie 3D — usage : node suite.js <chemin new.html> <profil: desktop|tablet|phone|visitor> [urlVisiteur]
 const PW=require('playwright'),{devices}=PW;const NAV=process.env.NAVIGATEUR||'chromium';const fs=require('fs'),path=require('path');
-const {BJS}=require('./outils');/* vérifie aussi la version du moteur */
+const {servirBabylon}=require('./outils');/* vérifie aussi la version du moteur */
 const QA=__dirname,HTML=path.resolve(process.argv[2]),PROF=process.argv[3]||'desktop',VURL=process.argv[4];
 const R=[];let errs=[];
 const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';try{const r=await fn();det=r===undefined?'':String(r);if(/^ECHEC/.test(det))st='ECHEC'}catch(e){st='ECHEC';det=String(e.message||e).split('\n')[0].slice(0,220)}
@@ -14,7 +14,7 @@ const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';tr
  p.on('pageerror',e=>errs.push(e.message.slice(0,140)));
  p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ReadPixels|GL Driver|WebGL|Failed to load resource|net::ERR|assets\.babylonjs|fonts\.g/.test(t))errs.push(t.slice(0,140))});
  p.on('dialog',d=>d.accept().catch(()=>{}));
- await p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript'}));await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
+ await servirBabylon(p);await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
  const ev=(f,a)=>p.evaluate(f,a);const W=ms=>p.waitForTimeout(ms);
  const touch=PROF==='phone'||PROF==='tablet';const cdp=touch?await ctx.newCDPSession(p):null;
  const tdrag=async(x0,y0,x1,y1)=>{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y:y0}]});for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+(x1-x0)*i/10,y:y0+(y1-y0)*i/10}]});await W(30)}await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await W(1200)};

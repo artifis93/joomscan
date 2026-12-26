@@ -1651,6 +1651,12 @@ Elles sont décrites dans TESTS.md.
 - **Vérifié :** `tests/plan2d/murs-sens.js`. Sur la version finale du lot : suite principale et calculs (76 contrôles) et tous les tests ciblés réussis ; 2 contrôles vidéo non vérifiables ici.
 - **Annulation :** `git revert` de ce commit.
 
+### 26/12/2026 — Moteur 3D : un fichier modifié est refusé
+- **Défaut :** Babylon.js venait de sites externes sans contrôle (audit M5). Le chargeur de formes 3D était aussi cherché sur cdnjs, qui ne le propose pas.
+- **Correction :** empreinte de contrôle dans `src/page/fin.html` et `src/mobilier/formes-importees.js` (même version 6.49.0 ; empreinte publiée par cdnjs, identique au paquet npm). Le troisième site devient unpkg.com, qui sert exactement ce paquet, à la place de cdn.babylonjs.com, dont le fichier n'a pas pu être comparé. Une politique de sécurité (CSP) qui autorisait cdn.babylonjs.com doit autoriser unpkg.com.
+- **Vérifié :** `tests/enregistrement/moteur-verifie.js` (nouveau, 2 contrôles) : un fichier modifié n'est pas exécuté et le site suivant prend le relais. Sur la version finale du lot : suite principale et calculs réussis (78 contrôles), tous les tests ciblés réussis ; les 7 tests liés à la sauvegarde ont été relancés après la dernière correction. 2 contrôles vidéo non vérifiables ici.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

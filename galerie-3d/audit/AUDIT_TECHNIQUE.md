@@ -30,7 +30,7 @@ bibliothèques n'est utilisée.**
 
 | Annoncé | Réel |
 |---|---|
-| Three.js | **Babylon.js 6.49**, chargé depuis 3 CDN de secours (cdnjs, jsdelivr, cdn.babylonjs.com) |
+| Three.js | **Babylon.js 6.49**, chargé depuis 3 CDN de secours (cdnjs, jsdelivr, unpkg), empreinte contrôlée |
 | Tailwind CSS | CSS écrit à la main : ≈ 33 Ko dans la page, plus 25 feuilles injectées par le script |
 | Lucide | Icônes SVG écrites à la main dans le code |
 
