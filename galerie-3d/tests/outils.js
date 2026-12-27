@@ -81,6 +81,11 @@ async function ouvrir(fichier,o={}){
   const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.tactile?{hasTouch:true,isMobile:true}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
   if(o.init)await ctx.addInitScript(o.init);
   const p=attentesSures(await ctx.newPage());/* sans carte graphique, un clic peut attendre plus de 20 s */p.setDefaultTimeout(90000);const errs=[];
+  /* cause d'un arrêt en cours de test (enquête du 27/12, voir TESTS.md) : un signal reçu par node fait fermer Chromium
+     par Playwright (« Target page, context or browser has been closed ») ; un plantage de Chromium donne « Target crashed ».
+     Ces lignes s'ajoutent à l'erreur : le test reste en échec, aucun contrôle n'est retiré. */
+  if(!ouvrir.signaux){ouvrir.signaux=1;for(const s of ['SIGTERM','SIGINT','SIGHUP'])process.once(s,()=>ok('test arrêté de l’extérieur (signal '+s+' reçu par node, par exemple la limite de durée d’une commande) : ce n’est ni un plantage de Chromium ni un défaut de la galerie',false))}
+  p.on('crash',()=>ok('Chromium a planté (processus de rendu ou GPU tué, par exemple faute de mémoire)',false));
   p.on('pageerror',e=>errs.push(o.pile?e.stack.slice(0,900):e.message));
   if(o.console==='avert')p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
   else if(o.console==='tout')p.on('console',m=>{if(/Galerie3D/.test(m.text()))errs.push(o.pile?m.text().slice(0,300):m.text())});

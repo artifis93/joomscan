@@ -867,3 +867,36 @@ Chromium seulement ; téléphones et tablette simulés, aucun appareil réel.
 
 Les autres tests ciblés (œuvres, mobilier, toits…) n'ont pas été relancés. L'artefact
 contient cette version ; son affichage dans l'artefact lui-même n'a pas été vérifié.
+
+## memoire-3d.js arrêté le 27/12 : enquête (commit 62ab040) — cause : le test était coupé de l'extérieur
+
+Constaté : `tests/performances/memoire-3d.js` s'arrêtait avec « page.evaluate: Target page, context or browser
+has been closed » (ou « cdpSession.send: … closed »), après « appliquer le plan 2D » puis, à la relance, après
+« plan 2D : panneau Formes ». Même arrêt sur a089232, sans la vitrine.
+
+**Ce n'est ni la galerie ni un plantage de Chromium.** Preuves, dans un conteneur Linux, Chromium et SwiftShader,
+`BABYLON_JS=../src/moteur/babylon-6.49.0.js SANS_INSTALL=1 NAVS=chromium` :
+
+| Essai | Résultat |
+|---|---|
+| Test seul sur 62ab040, lancé en arrière-plan | **tout est OK** (11 contrôles), y compris les deux étapes « gorges allumées », en **17 min 18 s** |
+| Même test, `/dev/shm` réduit à 64 Mo (défaut de Docker) | **tout est OK**, 17 min 37 s ; `/dev/shm` n'est jamais utilisé |
+| Mémoire de Chromium pendant le test (relevée toutes les 10 s) | stable : 0,6 à 0,74 Go pour le plus gros processus, pas de croissance ; tas JavaScript identique au début et à la fin |
+| Signal SIGTERM, SIGINT ou SIGHUP envoyé à `node` en cours de test | Playwright ferme Chromium : **exactement les deux messages constatés** (« cdpSession.send: … closed » ou « page.evaluate: … closed ») |
+| Processus de rendu ou GPU de Chromium tué (`kill -9`, comme un manque de mémoire) | message différent : « page.evaluate: **Target crashed** » |
+
+Donc « … has been closed » veut dire que Playwright a fermé le navigateur lui-même, ce qu'il fait quand `node`
+reçoit un signal d'arrêt. Le plus probable : la limite de durée d'une commande lancée au premier plan par la session
+(10 min au plus), alors que ce test dure environ 17 min sous rendu logiciel. L'étape où il s'arrête dépend de la vitesse
+de la machine, ce qui explique les deux arrêts différents et l'arrêt identique sur a089232. Dans les batteries
+(`lancer-tout.sh`, lancées en arrière-plan), le test n'est pas coupé : c'est pourquoi il passait sur 5a98ec5.
+La bissection entre 5a98ec5 et a089232 n'a pas été faite : le test passe en entier sur la version actuelle, il n'y a
+pas de commit fautif à chercher.
+
+Mesure prise, sans retirer aucun contrôle : `tests/outils.js` écrit maintenant une ligne ÉCHEC qui nomme la cause
+quand un test est interrompu — « test arrêté de l'extérieur (signal …) » ou « Chromium a planté ». Les deux cas ont été
+reproduits et donnent bien leur ligne ; le code de sortie reste en échec. `calculs/format-seul.js` (7 ouvertures de la
+galerie) reste OK avec cet ajout.
+
+À retenir : lancer `memoire-3d.js` (et toute batterie) **en arrière-plan** ou avec `nohup`, jamais dans une commande
+au premier plan limitée à 10 min.
