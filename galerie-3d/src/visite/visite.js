@@ -18,19 +18,19 @@ let LANG='fr',tourT=null,tourI=0,focusW=null,goalYaw=null,lastOK=null;const KR={
 const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Démarrer la visite guidée',stop:'Arrêter la visite guidée',list:'Liste des œuvres',about:'À propos de l’Exposition',how:'Comment ?',
  h1:'<b>cliquer et déplacer la souris</b> pour tourner la caméra',h2:'Utilisez les <b>touches fléchées</b> ou les <b>boutons à l’écran</b> pour naviguer',h3:'<b>cliquez sur l’œuvre</b> ou sur le sol pour vous rendre directement à cet endroit',
  h4:'<b>pincez / écartez deux doigts</b> pour zoomer · <b>un doigt</b> pour tourner · touchez le sol ou une œuvre pour y aller',
- kb:'Raccourcis de navigation au clavier',k1:'Naviguez avec les touches fléchées ou WASD + QE',k2:'Sélectionnez les menus et les éléments d’interface',k3:'Sélectionnez une œuvre visible en 3D',k4:'Affichez les détails de l’œuvre sélectionnée',k5:'Démarrer/arrêter la visite guidée',k6:'Basculer en plein écran',works:'œuvre(s)',dim:'h x l'},
+ kb:'Raccourcis de navigation au clavier',k1:'Naviguez avec les touches fléchées ou WASD + QE',k2:'Sélectionnez les menus et les éléments d’interface',k3:'Sélectionnez une œuvre visible en 3D',k4:'Affichez les détails de l’œuvre sélectionnée',k5:'Démarrer/arrêter la visite guidée',k6:'Basculer en plein écran',works:'œuvre(s)',prix:'Prix',dim:'h x l'},
  en:{fs:'Enter fullscreen',help:'Help',back:'Back to start',tour:'Start guided tour',stop:'Stop guided tour',list:'List of works',about:'About the Exhibition',how:'How to?',
  h1:'<b>click and drag the mouse</b> to turn the camera',h2:'Use the <b>arrow keys</b> or the <b>on-screen buttons</b> to navigate',h3:'<b>click on an artwork</b> or on the floor to go straight there',
  h4:'<b>pinch / spread two fingers</b> to zoom · <b>one finger</b> to look around · tap the floor or an artwork to go there',
- kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',dim:'h x w'},
+ kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',prix:'Price',dim:'h x w'},
  de:{fs:'Vollbild',help:'Hilfe',back:'Zurück',tour:'Geführte Tour starten',stop:'Tour beenden',list:'Werkliste',about:'Über die Ausstellung',how:'Wie?',
  h1:'<b>Maus klicken und ziehen</b>, um die Kamera zu drehen',h2:'Mit den <b>Pfeiltasten</b> oder den <b>Bildschirmtasten</b> navigieren',h3:'<b>Klicken Sie auf ein Werk</b> oder auf den Boden, um direkt dorthin zu gehen',
  h4:'<b>Zwei Finger zusammenziehen / spreizen</b> zum Zoomen · <b>ein Finger</b> zum Umsehen · Boden oder Werk antippen, um dorthin zu gehen',
- kb:'Tastenkürzel für die Navigation',k1:'Navigieren mit den Pfeiltasten oder WASD + QE',k2:'Menüs und Bedienelemente auswählen',k3:'Ein sichtbares Werk auswählen',k4:'Details des ausgewählten Werks anzeigen',k5:'Geführte Tour starten/beenden',k6:'Vollbild umschalten',works:'Werk(e)',dim:'H x B'},
+ kb:'Tastenkürzel für die Navigation',k1:'Navigieren mit den Pfeiltasten oder WASD + QE',k2:'Menüs und Bedienelemente auswählen',k3:'Ein sichtbares Werk auswählen',k4:'Details des ausgewählten Werks anzeigen',k5:'Geführte Tour starten/beenden',k6:'Vollbild umschalten',works:'Werk(e)',prix:'Preis',dim:'H x B'},
  es:{fs:'Pantalla completa',help:'Ayuda',back:'Volver',tour:'Iniciar la visita guiada',stop:'Detener la visita',list:'Lista de obras',about:'Acerca de la exposición',how:'¿Cómo?',
  h1:'<b>haga clic y arrastre el ratón</b> para girar la cámara',h2:'Use las <b>teclas de flecha</b> o los <b>botones en pantalla</b> para desplazarse',h3:'<b>haga clic en una obra</b> o en el suelo para ir directamente allí',
  h4:'<b>junte / separe dos dedos</b> para hacer zoom · <b>un dedo</b> para mirar alrededor · toque el suelo o una obra para ir allí',
- kb:'Atajos de teclado',k1:'Desplácese con las teclas de flecha o WASD + QE',k2:'Seleccione los menús y elementos de la interfaz',k3:'Seleccione una obra visible',k4:'Muestre los detalles de la obra seleccionada',k5:'Iniciar/detener la visita guiada',k6:'Pantalla completa',works:'obra(s)',dim:'al. x an.'}};
+ kb:'Atajos de teclado',k1:'Desplácese con las teclas de flecha o WASD + QE',k2:'Seleccione los menús y elementos de la interfaz',k3:'Seleccione una obra visible',k4:'Muestre los detalles de la obra seleccionada',k5:'Iniciar/detener la visita guiada',k6:'Pantalla completa',works:'obra(s)',prix:'Precio',dim:'al. x an.'}};
 const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
 /* infobulles et noms lus aux personnes malvoyantes : en, de, es (le français est dans la page) */
 const LIBELLES={'Menu':['Menu','Menü','Menú'],'Fermer':['Close','Schließen','Cerrar'],'Aller au centre de la pièce':['Go to the centre of the room','Zur Raummitte gehen','Ir al centro de la sala'],'Recentrer':['Recentre','Zentrieren','Recentrar'],'Recentrer la caméra':['Recentre the camera','Kamera zentrieren','Recentrar la cámara'],
@@ -77,7 +77,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 /* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
 function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').textContent=w.title||'';
-  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')'].filter(Boolean).join('<br>');
+  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')',w.price!=null&&w.price!==''?esc(tr('prix')+' : '+prixTexte(w.price)):''].filter(Boolean).join('<br>');
   const u=$('cu');if(/^https?:\/\//i.test(w.url||'')){u.href=w.url;u.textContent=w.url;u.hidden=false}else u.hidden=true;$('card').hidden=false}
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};
 function fillVL(){const L=$('vll');L.innerHTML='';works.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';

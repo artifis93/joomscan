@@ -224,6 +224,12 @@ button.dg:hover,.act button.dg:hover,#et .ppn button.dg:hover,#eb .ppn button.dg
 #erz .cws button.sw2{width:25px;height:25px;min-height:0;min-width:0;padding:0;display:block;flex:none;border-radius:7px}
 #erz .erzn{margin:0;font-size:13px;color:#555;line-height:1.4}#erz #rzop{display:grid!important;gap:10px}#erz #rzop[hidden],#erz .erzn[hidden]{display:none!important}#erz #rzop label{display:grid!important;grid-template-columns:1fr 120px;gap:6px;align-items:center}#erz #rzop label[hidden]{display:none!important}#erz #rzop input,#erz #rzop select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px;width:100%;box-sizing:border-box}#erz .ptabs button[hidden]{display:none}
 
+/* fiches Excel liées : nom de la feuille, Recharger, Délier */
+#cfl{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:12.5px;line-height:1.35;color:#444}#cfl[hidden]{display:none}
+#cfn{flex:1;min-width:0;overflow-wrap:anywhere}
+#cfr{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:9px;font-size:12.5px;white-space:nowrap}
+#cfr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cfd{padding:3px 8px;border-radius:9px;font-size:15px;line-height:1}
 body.pub #add,body.pub #addv,body.pub #spb,body.pub #plb,body.pub #mode,body.pub #sv,body.pub #op,body.pub #pub,body.pub #fs,body.pub #mh,body.pub #mhb{display:none!important}body.pub #ttl{max-width:none}
 .pbd{position:fixed;inset:0;background:#0007;z-index:calc(var(--z-modal) + 2);display:flex;align-items:center;justify-content:center;padding:12px}
 .pbd .bx{background:#fff;border-radius:18px;padding:22px;width:min(760px,100%);max-height:94vh;overflow:auto;display:grid;gap:14px;box-shadow:0 10px 40px #0005;color:#1b1f27;font-size:14px;line-height:1.5}
@@ -685,7 +691,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <label>Unité<select id="e_un"><option value="1">cm</option><option value="10">mm</option><option value="0.01">m</option><option value="0.3937">pouces</option></select></label>
 <label>Hauteur<input id="e_h" type="number" min="1" step="any"></label><label>Largeur<input id="e_w" type="number" min="1" step="any"></label><label>Profondeur<input id="e_k" type="number" min="0.1" max="100" step="any"></label>
 <label>Hauteur du centre (cm)<input id="e_y" type="number"></label><label>N° d’ordre (visite)<input id="e_ord" type="number" min="1" step="1"></label><label>Ordre automatique gauche → droite<input type="checkbox" id="e_oa"></label><label>Technique<input id="e_md"></label><label>Genre<input id="e_g" list="gl" placeholder="Peinture, photo…"></label><datalist id="gl"><option>Peinture</option><option>Dessin</option><option>Photographie</option><option>Gravure</option><option>Sculpture</option><option>Vidéo</option><option>Affiche</option></datalist>
-<label class="w1">Description<textarea id="e_s" rows="3"></textarea></label><button id="e_sb" type="button"><b>B</b> mettre la sélection en gras</button><label class="w1">Lien web (https://…)<input id="e_l" placeholder="https://"></label></div>
+<label class="w1">Description<textarea id="e_s" rows="3"></textarea></label><button id="e_sb" type="button"><b>B</b> mettre la sélection en gras</button><label class="w1">Lien web (https://…)<input id="e_l" placeholder="https://"></label><label class="w1">Prix<input id="e_px" placeholder="1250 ou « Vendu »"></label></div>
 <div id="p2" class="pn" hidden><b>Épaisseur du cadre</b><div class="chips"><button type="button" data-f="0">N/A</button><button type="button" data-f="1">1 cm</button><button type="button" data-f="2">2 cm</button><button type="button" data-f="3.5">3,5 cm</button></div>
 <label>Cadre (cm)<input id="e_f" type="number" min="0" step=".5"></label><label>Couleur du cadre<span class="cc"><input id="e_c" type="color"><input id="e_ch" maxlength="7"></span></label>
 <b>Passe-partout</b><label>Marge (cm)<input id="e_m" type="number" min="0" step=".5"></label><label>Couleur<span class="cc"><input id="e_mc" type="color" value="#f5f0e1"><input id="e_mh" maxlength="7"></span></label>
@@ -2250,19 +2256,19 @@ let LANG='fr',tourT=null,tourI=0,focusW=null,goalYaw=null,lastOK=null;const KR={
 const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Démarrer la visite guidée',stop:'Arrêter la visite guidée',list:'Liste des œuvres',about:'À propos de l’Exposition',how:'Comment ?',
  h1:'<b>cliquer et déplacer la souris</b> pour tourner la caméra',h2:'Utilisez les <b>touches fléchées</b> ou les <b>boutons à l’écran</b> pour naviguer',h3:'<b>cliquez sur l’œuvre</b> ou sur le sol pour vous rendre directement à cet endroit',
  h4:'<b>pincez / écartez deux doigts</b> pour zoomer · <b>un doigt</b> pour tourner · touchez le sol ou une œuvre pour y aller',
- kb:'Raccourcis de navigation au clavier',k1:'Naviguez avec les touches fléchées ou WASD + QE',k2:'Sélectionnez les menus et les éléments d’interface',k3:'Sélectionnez une œuvre visible en 3D',k4:'Affichez les détails de l’œuvre sélectionnée',k5:'Démarrer/arrêter la visite guidée',k6:'Basculer en plein écran',works:'œuvre(s)',dim:'h x l'},
+ kb:'Raccourcis de navigation au clavier',k1:'Naviguez avec les touches fléchées ou WASD + QE',k2:'Sélectionnez les menus et les éléments d’interface',k3:'Sélectionnez une œuvre visible en 3D',k4:'Affichez les détails de l’œuvre sélectionnée',k5:'Démarrer/arrêter la visite guidée',k6:'Basculer en plein écran',works:'œuvre(s)',prix:'Prix',dim:'h x l'},
  en:{fs:'Enter fullscreen',help:'Help',back:'Back to start',tour:'Start guided tour',stop:'Stop guided tour',list:'List of works',about:'About the Exhibition',how:'How to?',
  h1:'<b>click and drag the mouse</b> to turn the camera',h2:'Use the <b>arrow keys</b> or the <b>on-screen buttons</b> to navigate',h3:'<b>click on an artwork</b> or on the floor to go straight there',
  h4:'<b>pinch / spread two fingers</b> to zoom · <b>one finger</b> to look around · tap the floor or an artwork to go there',
- kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',dim:'h x w'},
+ kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',prix:'Price',dim:'h x w'},
  de:{fs:'Vollbild',help:'Hilfe',back:'Zurück',tour:'Geführte Tour starten',stop:'Tour beenden',list:'Werkliste',about:'Über die Ausstellung',how:'Wie?',
  h1:'<b>Maus klicken und ziehen</b>, um die Kamera zu drehen',h2:'Mit den <b>Pfeiltasten</b> oder den <b>Bildschirmtasten</b> navigieren',h3:'<b>Klicken Sie auf ein Werk</b> oder auf den Boden, um direkt dorthin zu gehen',
  h4:'<b>Zwei Finger zusammenziehen / spreizen</b> zum Zoomen · <b>ein Finger</b> zum Umsehen · Boden oder Werk antippen, um dorthin zu gehen',
- kb:'Tastenkürzel für die Navigation',k1:'Navigieren mit den Pfeiltasten oder WASD + QE',k2:'Menüs und Bedienelemente auswählen',k3:'Ein sichtbares Werk auswählen',k4:'Details des ausgewählten Werks anzeigen',k5:'Geführte Tour starten/beenden',k6:'Vollbild umschalten',works:'Werk(e)',dim:'H x B'},
+ kb:'Tastenkürzel für die Navigation',k1:'Navigieren mit den Pfeiltasten oder WASD + QE',k2:'Menüs und Bedienelemente auswählen',k3:'Ein sichtbares Werk auswählen',k4:'Details des ausgewählten Werks anzeigen',k5:'Geführte Tour starten/beenden',k6:'Vollbild umschalten',works:'Werk(e)',prix:'Preis',dim:'H x B'},
  es:{fs:'Pantalla completa',help:'Ayuda',back:'Volver',tour:'Iniciar la visita guiada',stop:'Detener la visita',list:'Lista de obras',about:'Acerca de la exposición',how:'¿Cómo?',
  h1:'<b>haga clic y arrastre el ratón</b> para girar la cámara',h2:'Use las <b>teclas de flecha</b> o los <b>botones en pantalla</b> para desplazarse',h3:'<b>haga clic en una obra</b> o en el suelo para ir directamente allí',
  h4:'<b>junte / separe dos dedos</b> para hacer zoom · <b>un dedo</b> para mirar alrededor · toque el suelo o una obra para ir allí',
- kb:'Atajos de teclado',k1:'Desplácese con las teclas de flecha o WASD + QE',k2:'Seleccione los menús y elementos de la interfaz',k3:'Seleccione una obra visible',k4:'Muestre los detalles de la obra seleccionada',k5:'Iniciar/detener la visita guiada',k6:'Pantalla completa',works:'obra(s)',dim:'al. x an.'}};
+ kb:'Atajos de teclado',k1:'Desplácese con las teclas de flecha o WASD + QE',k2:'Seleccione los menús y elementos de la interfaz',k3:'Seleccione una obra visible',k4:'Muestre los detalles de la obra seleccionada',k5:'Iniciar/detener la visita guiada',k6:'Pantalla completa',works:'obra(s)',prix:'Precio',dim:'al. x an.'}};
 const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
 /* infobulles et noms lus aux personnes malvoyantes : en, de, es (le français est dans la page) */
 const LIBELLES={'Menu':['Menu','Menü','Menú'],'Fermer':['Close','Schließen','Cerrar'],'Aller au centre de la pièce':['Go to the centre of the room','Zur Raummitte gehen','Ir al centro de la sala'],'Recentrer':['Recentre','Zentrieren','Recentrar'],'Recentrer la caméra':['Recentre the camera','Kamera zentrieren','Recentrar la cámara'],
@@ -2309,7 +2315,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 /* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
 function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').textContent=w.title||'';
-  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')'].filter(Boolean).join('<br>');
+  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')',w.price!=null&&w.price!==''?esc(tr('prix')+' : '+prixTexte(w.price)):''].filter(Boolean).join('<br>');
   const u=$('cu');if(/^https?:\/\//i.test(w.url||'')){u.href=w.url;u.textContent=w.url;u.hidden=false}else u.hidden=true;$('card').hidden=false}
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};
 function fillVL(){const L=$('vll');L.innerHTML='';works.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';
@@ -2458,14 +2464,14 @@ function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metada
   if(drag.slotc){const c=drag.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}const o=w||drag;if(w){const fa=freeA(w,wi,a,y,lim);if(fa===null)return;a=fa}if(w&&DX.w!==w)dxBind(w);if(DX.c&&DX.w===w){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}o.wall=wi;o.a=a;o.y=y;(o.m instanceof Array?o.m:[o]).forEach(k=>{place(k);placeLbl(k)});if(drag.id===sel)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(drag.id===sel)$('e_y').value=Math.round(drag.y*100)}
 function syncPanel(){panneau();etapes('panneau')}
 function panneau(){const k=cur();$('ec').hidden=!(mode==='edit'&&selC);$('etb').hidden=!(mode==='edit'&&selC&&selC.k==='t');$('ef').hidden=!(mode==='edit'&&selC&&selC.k==='f');$('et').hidden=!(mode==='edit'&&selT);$('eb').hidden=!(mode==='edit'&&selB);$('ed').hidden=!(mode==='edit'&&k);if(!k||mode!=='edit')return;
-  $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_f').value=k.f;$('e_m').value=k.m;$('e_g').value=k.genre||'';$('e_tr').value=k.tr||0;$('e_sc').value=k.sc||1;$('e_np').checked=!!k.np;$('e_ch').value=k.fc||S.fc;$('e_mh').value=k.mc||'#f5f0e1';$('e_y').value=Math.round(k.y*100);$('e_c').value=k.fc||S.fc;$('e_mc').value=k.mc||'#f5f0e1';$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
+  $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_px').value=k.price??'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_f').value=k.f;$('e_m').value=k.m;$('e_g').value=k.genre||'';$('e_tr').value=k.tr||0;$('e_sc').value=k.sc||1;$('e_np').checked=!!k.np;$('e_ch').value=k.fc||S.fc;$('e_mh').value=k.mc||'#f5f0e1';$('e_y').value=Math.round(k.y*100);$('e_c').value=k.fc||S.fc;$('e_mc').value=k.mc||'#f5f0e1';$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
 function select(k){unSeulChoisi('sel');if(sel!==k.id){sel=k.id;buildWorks()}syncPanel()}
 function oterOeuvre(k){works=works.filter(x=>x!==k);if(sel===k.id)sel=null;buildWorks();syncPanel()}
 function del(){const k=cur();if(k)oterOeuvre(k)}
 [['e_t','title'],['e_w','w'],['e_h','h'],['e_f','f'],['e_m','m'],['e_y','y'],['e_c','fc'],['e_mc','mc'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;
   k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);if(key==='t')k.t=Math.max(0,Math.min(100,k.t));/* 1 m au plus, quelle que soit l'unité affichée */buildWorks()});
 $('e_k').onchange=()=>syncPanel();
-[['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
+[['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium'],['e_px','price']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
 /* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
 const CT={e_w:'w',e_h:'h',e_f:'f',e_m:'m',e_y:'y',e_sc:'sc'};let RT0=null;const finTaille=e=>{const r=RT0,p=e&&CT[e.target.id];RT0=null;if(r&&works.includes(r.k)){if(p&&e.target.value==='')r.k[p]=r.av[p];/* champ laissé vide : l'ancienne valeur revient */ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
 $('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||(RT0&&RT0.k===k))return;finTaille();RT0={k,av:taille(k)}},true);
@@ -6070,6 +6076,85 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
  eng.onContextRestoredObservable.add(()=>{for(const id in TX){const it=TX[id]._texture;if(it&&it.plein){it.url=it.adr;it.niv=0;it.vu=0;it.width=it.plein[0];it.height=it.plein[1]}}});
  window._photos={passage,besoins,etat:()=>Object.keys(TX).map(id=>{const it=TX[id]._texture;return it&&it.plein?{id,n:it.niv,w:it.width,h:it.height,plein:it.plein,mo:it.width*it.height*4*4/3/1e6}:{id}}),
    arreter:v=>{arret=v||!ACTIF},charge,reduire,recharger}}
+/* ===== Fiches des œuvres depuis une feuille Excel (.xlsx), liée à la galerie =====
+   Colonnes reconnues par leur titre, sur la ligne qui contient « Ordre » : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien.
+   Chaque ligne remplit l'œuvre accrochée qui porte ce N° d'ordre (celui de la fiche de l'œuvre). Une ligne sans rien d'autre que son numéro
+   ne change rien. Une colonne absente ne touche pas au champ correspondant.
+   Liaison : S.fiches = {nom, lu, mod} est enregistré avec l'exposition ; « Recharger » relit la feuille. Dans Chrome et Edge, quand le
+   navigateur permet de garder l'accès au fichier (showOpenFilePicker), la feuille est relue toute seule dès qu'elle est enregistrée.
+   Ailleurs, ou si la galerie est ouverte dans un cadre qui l'interdit, « Recharger » redemande le fichier : une page web ne peut pas
+   relire seule un fichier de l'ordinateur.
+   Lecture sans bibliothèque ni autre site : un .xlsx est un zip de fichiers XML, décompressés par le navigateur (DecompressionStream). */
+/* erreur attendue (fichier qui n'est pas un classeur, sans colonne « Ordre »…) : expliquée à l'utilisateur, pas inscrite au journal comme une panne */
+const ficheErr=m=>Object.assign(new Error(m),{attendue:true});
+const normeTxt=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+/* 1. zip → textes des fichiers utiles du classeur */
+async function xlsxFichiers(buf){const v=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw ficheErr('ce n’est pas un fichier Excel (.xlsx)');
+  const n=v.getUint16(e+10,true),out={};let p=v.getUint32(e+16,true);
+  for(let k=0;k<n&&p+46<=buf.byteLength;k++){if(v.getUint32(p,true)!==0x02014b50)break;
+    const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true),nom=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!/^xl\/(workbook\.xml|sharedStrings\.xml|worksheets\/[^/]+\.xml|_rels\/workbook\.xml\.rels)$/.test(nom))continue;
+    const d=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),brut=u8.subarray(d,d+cs);
+    if(meth===0)out[nom]=td.decode(brut);
+    else if(meth===8){if(typeof DecompressionStream==='undefined')throw ficheErr('ce navigateur ne sait pas lire les fichiers Excel (mettez-le à jour)');
+      out[nom]=await new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}}
+  return out}
+/* 2. classeur → la première feuille qui a une colonne « Ordre » : sa ligne de titres et les lignes suivantes (valeurs calculées des formules) */
+function xlsxTableau(F){const X=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)],txt=n=>tags(n,'t').map(t=>t.textContent).join('');
+  const SS=F['xl/sharedStrings.xml']?tags(X(F['xl/sharedStrings.xml']),'si').map(txt):[];
+  let noms=Object.keys(F).filter(k=>/worksheets\//.test(k)).sort();
+  try{const cible={};tags(X(F['xl/_rels/workbook.xml.rels']),'Relationship').forEach(r=>{cible[r.getAttribute('Id')]='xl/'+r.getAttribute('Target').replace(/^\/?xl\//,'')});
+    const o=tags(X(F['xl/workbook.xml']),'sheet').map(s=>cible[s.getAttribute('r:id')]).filter(k=>F[k]);if(o.length)noms=o}catch(e){/* ordre des feuilles illisible : ordre des noms de fichier */}
+  const col=r=>{let c=0;for(const ch of String(r).replace(/\d+$/,''))c=c*26+ch.charCodeAt(0)-64;return c-1};
+  for(const nm of noms){const L=[];tags(X(F[nm]),'row').forEach((row,ir)=>{const ligne=[];tags(row,'c').forEach((c,ic)=>{const t=c.getAttribute('t'),vv=tags(c,'v')[0],brut=vv?vv.textContent:'';
+      const val=t==='s'?(SS[+brut]??''):t==='inlineStr'?txt(c):t==='str'||t==='e'||t==='b'?brut:brut===''?'':isFinite(+brut)?+brut:brut;ligne[c.getAttribute('r')?col(c.getAttribute('r')):ic]=val});
+    L[(+row.getAttribute('r')||ir+1)-1]=ligne});
+    const tete=L.findIndex(l=>l&&l.some(v=>normeTxt(v)==='ordre'||/^n.? ?d.?ordre$/.test(normeTxt(v))));if(tete>=0)return {tete:L[tete],lignes:L.slice(tete+1).filter(Boolean)}}
+  throw ficheErr('aucune feuille n’a de colonne « Ordre »')}
+/* 3. lignes → œuvres accrochées, par N° d'ordre */
+const FCOL={ordre:/^(n.? ?d.?)?ordre$|^n°$|^numero$/,nom:/^nom|^titre/,tech:/^techni/,desc:/^descr/,prix:/^prix/,lien:/^lien|^url|^site/};
+function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(h);for(const k in FCOL)if(ix[k]==null&&FCOL[k].test(n))ix[k]=i});
+  const H=works.filter(k=>k.wall>=0),faits=[],manquent=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
+  T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','desc','prix','lien'].some(k=>a(l,k)))return;/* ligne vide : l'œuvre garde ses informations */
+    const w=H[o-1];if(!w){manquent.push(o);return}
+    const nom=a(l,'nom');if(nom){const m=nom.match(/^(.*?)[\s,;–—-]*\b(\d{4})$/);w.title=m&&m[1].trim()?m[1].trim():nom;if(m&&m[1].trim())w.year=m[2]}
+    const tech=a(l,'tech');if(tech!==null)w.medium=tech.split(/\n+/).map(x=>x.replace(/^[\s–—•·*-]+/,'').trim()).filter(Boolean).join(', ');
+    if(ix.desc!=null)w.desc=a(l,'desc');if(ix.lien!=null)w.url=a(l,'lien');
+    if(ix.prix!=null){const p=l[ix.prix];if(typeof p==='number')w.price=p;else if(a(l,'prix'))w.price=a(l,'prix');else delete w.price}
+    faits.push(o)});
+  return {faits,manquent}}
+/* prix affiché : un nombre devient « 1 250 € », un texte (« Vendu », « Sur demande ») reste tel quel */
+function prixTexte(p){if(p==null||p==='')return '';const n=typeof p==='number'?p:/^\d+([.,]\d+)?$/.test(String(p).trim())?+String(p).replace(',','.'):NaN;
+  return isFinite(n)?n.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €':String(p)}
+/* 4. bouton, liaison, rechargement */
+{const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='';
+  const bt=document.createElement('button');bt.id='cfiche';bt.type='button';bt.className='wide';bt.textContent='Importer les fiches (Excel)…';bt.title='Feuille Excel : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien';
+  const lien=document.createElement('div');lien.id='cfl';lien.hidden=true;
+  lien.innerHTML='<span id="cfn"></span><button type="button" id="cfr" title="Relire la feuille Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>Recharger</button><button type="button" id="cfd" title="Ne plus lier cette feuille à la galerie (les informations restent)" aria-label="Délier la feuille">×</button>';
+  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';inp.hidden=true;
+  cadd.after(bt,lien,inp);/* juste sous « Ajouter des images » */
+  const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  const etat=()=>{const f=S.fiches;lien.hidden=!f;if(!f)return;$('cfn').textContent='Feuille liée : '+f.nom+(dernier?' — '+dernier:'')+(FH?' (relue toute seule)':'')};
+  async function lire(file,seul){if(lecture)return;lecture=true;try{const T=xlsxTableau(await xlsxFichiers(await file.arrayBuffer())),r=fichesAppliquer(T);
+      S.fiches={nom:file.name,lu:Date.now(),mod:file.lastModified||0};
+      dernier=(seul?'mise à jour ':'lue ')+'à '+heure(Date.now())+' : '+r.faits.length+' œuvre'+(r.faits.length>1?'s':'')+(r.manquent.length?' ; sans œuvre accrochée : n° '+r.manquent.join(', '):'');
+      buildWorks();syncPanel();etapes('oeuvres');if(typeof curW!=='undefined'&&curW&&!$('card').hidden)showCard(curW)}
+    catch(e){if(!(e&&e.attendue))signale('fiches Excel',e);dernier='illisible : '+(e&&e.message||e);if(!seul)alert('Feuille Excel illisible : '+(e&&e.message||e))}
+    finally{lecture=false;etat()}}
+  /* Chrome, Edge : accès gardé au fichier ; il est relu dès qu'il change (toutes les 3 s, onglet visible, en édition) */
+  const surveiller=()=>{clearInterval(veille);veille=0;if(!FH)return;veille=setInterval(async()=>{if(!FH||document.hidden||lecture||!S.fiches)return;
+      try{const f=await FH.getFile();if(f.lastModified!==S.fiches.mod)lire(f,true)}catch(e){FH=null;surveiller();etat()}},3000)};
+  async function choisir(){if(window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'Feuille Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});
+        FH=h;await lire(await h.getFile());surveiller();return}catch(e){if(e&&e.name==='AbortError')return;/* sélecteur refusé (page dans un cadre) : champ de fichier classique */}}
+    inp.value='';inp.click()}
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f){FH=null;surveiller();lire(f)}};
+  bt.onclick=choisir;
+  $('cfr').onclick=async()=>{if(FH){try{await lire(await FH.getFile());return}catch(e){FH=null;surveiller()}}choisir()};
+  $('cfd').onclick=()=>{delete S.fiches;FH=null;dernier='';surveiller();etat();etapes('oeuvres')};
+  OUVRIR.apres.push(()=>{FH=null;dernier='';surveiller();etat()});etat();
+  window.FICHES={lire,etat}}
 
 /* ===== 30. v190 : plan 2D — barre de menus façon Illustrator (Fichier, Édition, Objet, Sélection, Affichage, Galerie, Fenêtre, Aide),
    fenêtre d'aperçu 3D (orbite, coupe, agrandissable) et panneau « Formes » (formes paramétriques, percer) ===== */
@@ -6219,7 +6304,13 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
       x0=Math.min(x0,a.x);x1=Math.max(x1,e.x);z0=Math.min(z0,a.z);z1=Math.max(z1,e.z);y1=Math.max(y1,e.y)}catch(e){signale('cadrage de l’aperçu',e)}});box(/^floor$/);if(!(x1>x0))box(/^wp$/);
     if(!(x1>x0))[x0,x1,z0,z1]=[-6,6,-4,4];c.target=new BABYLON.Vector3((x0+x1)/2,Math.min(1.2,y1/3),(z0+z1)/2);c.alpha=-Math.PI/2;c.beta=.85;
     const ext=Math.max(x1-x0,z1-z0,4);c.radius=ext/(2*Math.tan(c.fov/2))*.95+2;c.lowerRadiusLimit=.5;c.upperRadiusLimit=ext*6+20}
-  function pvCut(){const orb=pv.on&&!plx.hidden&&!pv.vis;if(orb&&pv.fog===undefined){pv.fog=scene.fogEnabled;scene.fogEnabled=false}else if(!orb&&pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}scene.clipPlane=pv.on&&!plx.hidden&&!pv.vis&&pv.cut?new BABYLON.Plane(0,1,0,-((typeof h==='number'?h:3)-.01)):null}
+  function pvCut(){const orb=pv.on&&!plx.hidden&&!pv.vis;if(orb&&pv.fog===undefined){pv.fog=scene.fogEnabled;scene.fogEnabled=false}else if(!orb&&pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}scene.clipPlane=pvCoupe()?new BABYLON.Plane(0,1,0,-((typeof h==='number'?h:3)+.004)):null}
+  /* « Coupe » : on voit le dessus des murs (leur épaisseur de 20 cm), comme sur une maquette. Le plan de coupe passe 4 mm au-dessus
+     des murs (il tranche pignons et rives), et le toit (roofN : plafond, poutres, verrières, rails) est masqué pendant le dessin de
+     l'aperçu seulement, puis remis à chaque image : un toit reconstruit pendant que l'aperçu est ouvert est masqué lui aussi. */
+  const pvCoupe=()=>pv.on&&!plx.hidden&&!pv.vis&&pv.cut;let pvCache=null;
+  scene.onBeforeRenderObservable.add(()=>{if(!pvCoupe()||typeof roofN==='undefined')return;pvCache=roofN.filter(m=>m&&!m.isDisposed()&&m.isVisible);pvCache.forEach(m=>{m.isVisible=false})});
+  scene.onAfterRenderObservable.add(()=>{if(!pvCache)return;pvCache.forEach(m=>{if(!m.isDisposed())m.isVisible=true});pvCache=null});
   function rect(){const W=$('pxcw').getBoundingClientRect();if(pv.big)return {x:W.left+6,y:W.top+6,w:W.width-12,h:W.height-36};
     /* écran étroit : toute la largeur, en bas ; le plan reste visible au-dessus */if(!pv.r)pv.r=W.width<500?{w:W.width-12,h:W.height*.42,x:W.left+6}:{w:Math.min(400,W.width*.45),h:Math.min(270,W.height*.45)};const r=pv.r;if(r.y==null){r.x??=W.right-r.w-14;r.y=W.bottom-r.h-34}
     r.w=Math.max(220,Math.min(r.w,innerWidth-8));r.h=Math.max(150,Math.min(r.h,innerHeight-8));r.x=Math.max(0,Math.min(r.x,innerWidth-r.w));r.y=Math.max(0,Math.min(r.y,innerHeight-r.h));return r}

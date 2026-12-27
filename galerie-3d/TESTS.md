@@ -867,3 +867,19 @@ Chromium seulement ; téléphones et tablette simulés, aucun appareil réel.
 
 Les autres tests ciblés (œuvres, mobilier, toits…) n'ont pas été relancés. L'artefact
 contient cette version ; son affichage dans l'artefact lui-même n'a pas été vérifié.
+
+## Tests ciblés du 27/12 au soir — vitrine, raccord mur/toit, aperçu 3D, fiches Excel
+
+Chromium seulement, dans le conteneur de travail (rendu logiciel). Aucun appareil réel.
+- Vitrine (54f6721) : nouveau `vitrine` 20/20 ; mobilier (`formes-3d`, `fiche-meubles`,
+  `mobilier-2d`, `matieres-objets`, `nouveaux-meubles`, `mobilier-outils`, `mobilier-abime`) : 99 OK.
+- Raccord mur/toit et menu des toits sans message (62ab040) : `etat-toit`, `raccord-toit`,
+  `lumiere-verrieres`, `toits-plan`, nouveau `raccord-mur-toit` 10/10, `vitrine`, enregistrement,
+  `une-fiche`, `catalogue` : 138 OK, 0 échec.
+- Aperçu 3D, coupe au-dessus des murs (b9ce334) : tout le dossier `plan2d` (14 tests) : OK, 0 échec.
+- Fiches Excel et prix des œuvres : nouveau `fiches-excel` 13/13 ; œuvres, menus, visiteur,
+  enregistrement, `selection-2d`, `toits-plan` : 238 OK, 0 échec.
+
+Non concluant ici : `memoire-3d` ferme le navigateur vers la fin (étapes « panneau Formes » ou
+« gorges allumées »), aussi sur la version précédente a089232 : le problème n'est pas dû à ces
+changements. À reprendre à part. Pas de batterie complète sur cette série.
