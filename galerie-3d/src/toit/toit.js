@@ -9,6 +9,13 @@ const ROOFPRE={flat:{r:1.5,c:'#f2f2f0',st:'none',sk:0,lu:0,bd:0},light:{r:1.5,c:
   vault:{r:2.6,c:'#e8e8e6',st:'wood',sc:'#b8893f',by:2.4,bw:10,pm:'glass'},vaultp:{r:2.6,c:'#f0ece4',st:'steel',tx:'wood',by:1.6,bw:9},
   coffer:{r:.6,c:'#c6c9c4',st:'none',tx:'concrete',by:2.4,bw:11,bd:.3,lt:'rail',lc:'#fff0d6'},lantern:{r:2.2,c:'#f6f6f4',st:'white',by:2.6,bw:10}};
 const defStC=R=>R.st==='wood'?'#8a6a49':R.st==='white'?R.c:'#1b1d20';
+/* Raccord mur / toit réglable (S.roof.jt, S.roof.jc). Sans réglage, il suit la forme du toit :
+   joint d'ombre gris sous un plafond plat, cornière de la couleur de la structure sous un toit en pente.
+   jt : 'ombre' (joint de 1,5 cm et ombre douce), 'corniere' (4 cm et ombre douce), 'fin' (trait de 6 mm, sans ombre), 'aucun'. */
+const RJT={ombre:{g:.015,o:-.006,ombre:1},corniere:{g:.04,o:-.04,ombre:1},fin:{g:.006,o:-.003,ombre:0},aucun:{g:0,o:0,ombre:0}};
+function raccordDefaut(R){R=R||{};const hall=R.t==='cathall',pente=hall||['gable','truss','gablegl','shed','vault'].includes(R.t),
+    stC=hall?(R.hc||'#2a2d31'):R.sc||defStC(R),jt=RJT[R.jt]?R.jt:pente?'corniere':'ombre',jc=/^#[0-9a-f]{6}$/i.test(R.jc||'')?R.jc:pente?stC:'#4a4a4c';
+  return {jt,jc}}
 /* Toit : une seule fonction, toujours appelée par ce nom ; ses étapes sont ci-dessous, dans l'ordre.
    Chaque section du logiciel fournit la sienne (TOIT.x = …). Une étape absente est sautée ; une étape en panne est signalée et n'arrête pas les suivantes. */
 var TOIT;

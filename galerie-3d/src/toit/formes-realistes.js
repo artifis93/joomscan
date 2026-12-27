@@ -12,7 +12,7 @@
   const card=sel.closest('.cd2'),h4=card.querySelector('h4');if(h4)h4.lastChild&&h4.lastChild.nodeType===3?h4.lastChild.nodeValue='Forme du toit':0;
   const ds=document.createElement('p');ds.id='rfdesc';ds.style.cssText='margin:-2px 0 4px;font-size:12.5px;line-height:1.4;color:#666';L('rft').after(ds);
   const grp=(id,t,ids)=>{const d=document.createElement('div');d.className='rfg';d.id=id;d.innerHTML='<b>'+t+'</b>';ids.forEach(i=>{const l=L(i);if(l)d.appendChild(l)});return d};
-  const after=g('hlop')||ds;const G=[grp('rfg1','Dimensions',['rfr','rep','rfb']),grp('rfg2','Structure',['rfs','rfsc','rby','rbw']),grp('rfg3','Lumière du jour',['rfk','rrg','rpm','rlj']),grp('rfg4','Plafond',['rfc','rfl'])];
+  const after=g('hlop')||ds;const G=[grp('rfg1','Dimensions',['rfr','rep','rfb']),grp('rfg2','Structure',['rfs','rfsc','rby','rbw']),grp('rfg3','Lumière du jour',['rfk','rrg','rpm','rlj']),grp('rfg4','Plafond',['rfc','rfl']),grp('rfg5','Raccord des murs',['rjt','rjc'])];
   let at=after;G.forEach(d=>{at.after(d);at=d});
   /* la case « Barres de spots » faisait doublon avec « Éclairage du toit » ; la couleur des rails rejoint l'éclairage */
   if(L('rlo'))L('rlo').style.setProperty('display','none','important');const lc=L('rlc');if(L('rrc')&&lc)lc.after(L('rrc'));
@@ -23,7 +23,7 @@
     ds.textContent=DESC[t]||'';DS(g('hlop'),t==='cathall','flex');
     show('rfr',IN(t,['gable','shed','truss','gablegl','vault','coffer','lantern']));show('rep',IN(t,['flat','light','glass','coffer','lantern']));show('rfb',cl);
     show('rfs',strOn);show('rfsc',strVis);show('rby',IN(t,['gable','shed','truss','gablegl','vault','coffer'])||(IN(t,['flat','light'])&&(st!=='none'||R.sk)));show('rbw',IN(t,['gable','shed','truss','gablegl','vault','coffer']));
-    show('rfk',IN(t,['flat','light','gable','shed','truss','gablegl']));show('rrg',IN(t,['gable','truss','gablegl']));show('rpm',pmOn);show('rlj',laisseJour(R));g('rlj').value=Math.round(100*(+R.lj||0));show('rfc',cl&&!(pmOn&&R.pm==='glass'));show('rfl',IN(t,['flat','light']));
+    show('rfk',IN(t,['flat','light','gable','shed','truss','gablegl']));show('rrg',IN(t,['gable','truss','gablegl']));show('rpm',pmOn);show('rlj',laisseJour(R));g('rlj').value=Math.round(100*(+R.lj||0));show('rfc',cl&&!(pmOn&&R.pm==='glass'));show('rfl',IN(t,['flat','light']));{const J=raccordDefaut(R);g('rjt').value=J.jt;g('rjc').value=J.jc;show('rjt',t!=='none');show('rjc',t!=='none'&&J.jt!=='aucun')}
     lbl('rfr',t==='lantern'?'Hauteur du lanterneau (m)':t==='coffer'?'Profondeur des caissons (m)':t==='vault'?'Hauteur de la voûte (m)':'Hauteur de pente (m)');
     lbl('rby',t==='coffer'?'Taille des caissons (m)':IN(t,['flat','light'])?'Entraxe des poutres (m)':'Entraxe des fermes (m)');lbl('rbw',t==='coffer'?'Section des nervures (cm)':'Section des poutres (cm)');lbl('rfc',t==='glass'?'Couleur de la grille':'Couleur du plafond');lbl('rpm','Couverture');lbl('rtx','Texture du plafond');lbl('rsx','Texture de la structure');{const o=g('rpm');if(o){o.options[0].text='Opaque';if(o.options[1])o.options[1].text='Vitrée'}}
     G.forEach(d=>{d.hidden=![...d.querySelectorAll('label')].some(l=>!l.hidden)});
@@ -34,7 +34,7 @@
     const lt=g('rlt')&&g('rlt').closest('.cd2');DS(lt,t!=='none');const lv=R.lt==null?(/^cat/.test(t)?'rail':'none'):R.lt;
     show('rlc',lv!=='none');show('rrc',cl&&(lv==='rail'||lv==='galerie'));show('rlx',lv!=='none')};
   TOIT.ancienneForme=()=>{const R=S.roof;if(R&&OLD[R.t])S.roof=Object.assign({},R,{t:OLD[R.t]},ROOFPRE[OLD[R.t]]||{})};TOIT.reglages=()=>rfVis();
-  ['rtx','rsx','rlt','rfs','rpm','rfk','rfb'].forEach(id=>{const e=g(id);if(e){e.addEventListener('change',()=>setTimeout(rfVis,0));e.addEventListener('input',()=>setTimeout(rfVis,0))}});
+  ['rtx','rsx','rlt','rfs','rpm','rfk','rfb','rjt'].forEach(id=>{const e=g(id);if(e){e.addEventListener('change',()=>setTimeout(rfVis,0));e.addEventListener('input',()=>setTimeout(rfVis,0))}});
   try{rfVis()}catch(e){signale('toit',e)}}}
 
 /* ===== 22. v165 : toits plus réalistes — bac acier nervuré, tirants et platines boulonnées, gorges d'ombre, caissons à lèvres, voûte à tirants ===== */

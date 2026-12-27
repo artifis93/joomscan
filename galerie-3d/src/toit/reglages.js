@@ -14,6 +14,8 @@ function applyRoofState(o,enDirect){S.roof=Object.assign({},S.roof||{t:'none'},o
   $('rlj').addEventListener('input',()=>{S.roof=Object.assign({},cur(),{lj:+$('rlj').value/100});lumiereJour()});$('rlj').addEventListener('change',rzEnvRefresh);TOIT=TOIT||{};TOIT.jour=lumiereJour;
   $('rfs').addEventListener('change',()=>{const st=$('rfs').value;applyRoofState({st,sc:'',sx:st==='steel'?'metal':st==='wood'?'wood':'none'})});
   sur(['rfr','rfc','rfb','rfsc','rlc','rby','rbw','rrg'],'input',direct);sur(['rfk','rfl','rpm','rep'],'change',up);
+  /* raccord mur / toit : gardé à part des autres champs, pour qu'il suive la forme du toit tant qu'on ne l'a pas réglé (rendu au réglage automatique à chaque changement de forme) */
+  $('rjt').addEventListener('change',()=>applyRoofState({jt:$('rjt').value}));$('rjc').addEventListener('input',()=>applyRoofState({jc:$('rjc').value},true));
   /* éclairage : neon = blanc froid, le reste = blanc chaud */
   const eclairer=(lt,o)=>applyRoofState({lt,lc:lt==='neon'?'#f4f8ff':'#fff0d6',...o});
   $('rlt').addEventListener('change',()=>eclairer($('rlt').value));

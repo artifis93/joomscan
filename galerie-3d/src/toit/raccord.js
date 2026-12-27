@@ -13,11 +13,11 @@ function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct'];
   const coins=P.filter((b,i)=>{const a=P[(i+n-1)%n],c=P[(i+1)%n],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];return Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]))>.05}).length;
   if(coins>8)return 'le plan a trop de côtés ou des murs arrondis';
   return A<(x1-x0)*(z1-z0)*(t==='coffer'?.97:.7)?'le plan est trop éloigné d’un rectangle':''}
-/* Menu « Forme du toit » : les toits inadaptés n'y sont plus. Un toit déjà choisi (ancien fichier, plan modifié ensuite) est gardé, avec un avertissement. */
-function limiterToits(){const e=document.getElementById('rft'),d=document.getElementById('rfdesc');if(!e||!GE)return;const t=(S.roof&&S.roof.t)||'none',abs=[];let pq='';
-  [...e.options].forEach(o=>{const r=toitRefuse(o.value),cache=!!r&&o.value!==t;if(o.disabled!==cache)o.disabled=o.hidden=cache;if(r&&!o.value.match(/^(pyr|dome|vaultp)$/)){abs.push(o.textContent.trim());pq=pq||r}});
+/* Menu « Forme du toit » : les toits inadaptés n'y sont plus, sans message (le menu s'adapte seul au plan). Un toit déjà choisi (ancien fichier, plan modifié ensuite) est gardé, avec un avertissement. */
+function limiterToits(){const e=document.getElementById('rft'),d=document.getElementById('rfdesc');if(!e||!GE)return;const t=(S.roof&&S.roof.t)||'none';
+  [...e.options].forEach(o=>{const r=toitRefuse(o.value),cache=!!r&&o.value!==t;if(o.disabled!==cache)o.disabled=o.hidden=cache});
   let n=document.getElementById('rflim');if(!n&&d){n=document.createElement('p');n.id='rflim';n.style.cssText='margin:0 0 4px;font-size:12.5px;line-height:1.4;color:#8a5a00';d.after(n)}
-  if(!n)return;const ici=toitRefuse(t);n.hidden=!abs.length;n.textContent=ici?'Ce toit convient mal : '+ici+'. Un plafond plat, une verrière ou un puits de lumière suivra mieux les murs.':abs.length?'Non proposés, car '+pq+' : '+abs.filter((x,i)=>abs.indexOf(x)===i).join(', ')+'.':''}
+  if(!n)return;const ici=toitRefuse(t);n.hidden=!ici;n.textContent=ici?'Ce toit convient mal : '+ici+'. Un plafond plat, une verrière ou un puits de lumière suivra mieux les murs.':''}
 /* Raccord murs → toit : ce qui manque entre le haut des murs et la toiture. Une seule fonction pour toutes les formes de toit :
    1. pignons : le mur monte jusqu'à la pente (même matière, texture continue) ; au-dessus d'un bandeau vitré, le vitrage monte jusqu'à la pente ;
    2. rive : couvre l'épaisseur des murs et déborde de 6 cm dehors, bord de toit épais ;
@@ -46,7 +46,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
     ombre=MT.ombre||(MT.ombre=(()=>{const c=cnv(4,64),g=c.getContext('2d');for(let y=0;y<64;y++){g.fillStyle='rgba(0,0,0,'+Math.pow(1-y/63,1.8).toFixed(3)+')';g.fillRect(0,y,4,1)}const m=new BABYLON.StandardMaterial('rombre',scene),x=new BABYLON.Texture(c.toDataURL(),scene);x.hasAlpha=true;x.wrapU=x.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
       m.diffuseTexture=x;m.useAlphaFromDiffuseTexture=true;m.diffuseColor=m.specularColor=m.emissiveColor=BABYLON.Color3.Black();m.disableLighting=true;m.alpha=.34;m.disableDepthWrite=true;return m})()),
     verre=hall&&CTM.cg||MT.verre||(MT.verre=(()=>{const m=new BABYLON.StandardMaterial('rverre',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.97,.98,1);m.backFaceCulling=false;return m})());
-  const DC={},kh=SKH(),Hh=Math.max(.5,h-kh),V1=y=>(y-kh)/Hh,rive=F(),trait=F(),shade=F(),vit=F(),men=F();let cum=0;
+  const JD=raccordDefaut(R),JR=RJT[JD.jt],DC={},kh=SKH(),Hh=Math.max(.5,h-kh),V1=y=>(y-kh)/Hh,rive=F(),trait=F(),shade=F(),vit=F(),men=F();let cum=0;
   pts.forEach((p,i)=>{const j=(i+1)%n,q=pts[j],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<.02)return;const nx=N[i][0],nz=N[i][1],D=[-nx,0,-nz],E=[nx,0,nz],d=[(q[0]-p[0])/L,(q[1]-p[1])/L],v=k=>{const m=mix(p,q,k);return along?m[1]:m[0]};
     /* découpe : faîtage, et 24 morceaux sous une voûte */
     const K=[0,1],va=v(0),vb=v(1);if(t==='vault'&&Math.abs(vb-va)>.05)for(let k=1;k<24;k++)K.push(k/24);if((va-vc)*(vb-vc)<0)K.push((vc-va)/(vb-va));K.sort((a,b)=>a-b);
@@ -58,9 +58,9 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
         rive.f([at(A,ya+e),at(B,yb+e),at(Br,yb+e),at(Ar,ya+e)],UP);rive.f([at(Ar,ya-r),at(Br,yb-r),at(Br,yb+e),at(Ar,ya+e)],E);rive.f([at(Ao,ya-r),at(Bo,yb-r),at(Br,yb-r),at(Ar,ya-r)],DN);
         if(vitre)rive.f([at(A,ya-.002),at(B,yb-.002),at(Bo,yb-.002),at(Ao,ya-.002)],DN)}
       /* dedans : cornière de 4 cm sous un toit en pente, joint d'ombre de 1,5 cm sous un plafond plat */
-      const g=plat?.015:.04,I=o=>{const X=dec1(o);return [mix(X[i],X[j],a),mix(X[i],X[j],b)]},[Ai,Bi]=I(plat?-.006:-.04),[As,Bs]=I(-.004);
-      trait.f([at(Ai,ya-g),at(Bi,yb-g),at(Bi,yb),at(Ai,ya)],D);trait.f([at(A,ya-g),at(B,yb-g),at(Bi,yb-g),at(Ai,ya-g)],[0,-1,0]);
-      if(!vitre)shade.f([at(As,ya-g-.085),at(Bs,yb-g-.085),at(Bs,yb-g),at(As,ya-g)],D,[[0,0],[1,0],[1,1],[0,1]])}
+      const g=JR.g,I=o=>{const X=dec1(o);return [mix(X[i],X[j],a),mix(X[i],X[j],b)]},[Ai,Bi]=I(JR.o),[As,Bs]=I(-.004);
+      if(g>0)trait.f([at(Ai,ya-g),at(Bi,yb-g),at(Bi,yb),at(Ai,ya)],D);if(g>0)trait.f([at(A,ya-g),at(B,yb-g),at(Bi,yb-g),at(Ai,ya-g)],[0,-1,0]);
+      if(!vitre&&JR.ombre)shade.f([at(As,ya-g-.085),at(Bs,yb-g-.085),at(Bs,yb-g),at(As,ya-g)],D,[[0,0],[1,0],[1,1],[0,1]])}
     if(mur)mur.fin('pignon',wmat(wi),true);
     /* meneaux du vitrage de pignon, alignés sur ceux du bandeau */
     if(vitre&&haut>.03){const c=Math.max(1,Math.round(L/(hall?1.25:1.4))),w=.0175;for(let k=0;k<=c;k++){const u=Math.max(w/L,Math.min(1-w/L,k/c)),yt=y(u);if(yt-base<.06)continue;const M=mix(...(hall?[dec1(.08)[i],dec1(.08)[j]]:[p,q]),u),a=[M[0]-d[0]*w-nx*w*2,M[1]-d[1]*w-nz*w*2],b=[M[0]+d[0]*w-nx*w*2,M[1]+d[1]*w-nz*w*2],a2=[a[0]+nx*w*2,a[1]+nz*w*2],b2=[b[0]+nx*w*2,b[1]+nz*w*2];
@@ -71,7 +71,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
     if(hall&&vitre){const G=dec1(.02)[i],H=dec1(.12)[i],w=.05,q4=[[G[0]-w,G[1]-w],[G[0]+w,G[1]-w],[G[0]+w,G[1]+w],[G[0]-w,G[1]+w]].map(c=>[c[0]+(H[0]-G[0])/2,c[1]+(H[1]-G[1])/2]);[[0,-1],[1,0],[0,1],[-1,0]].forEach((dd,k)=>{const a=q4[k],b=q4[(k+1)%4];men.f([at(a,h),at(b,h),at(b,y(0)),at(a,y(0))],[dd[0],0,dd[1]])})}
     cum+=L});
   function dec1(o){return DC[o]||(DC[o]=dec(o))}
-  rive.fin('rive',peint(stC),true);trait.fin('cornière',peint(plat?'#4a4a4c':stC));shade.fin('ombre-haut',ombre);vit.fin('pignon-vitre',verre);men.fin('meneaux',peint(stC));return out}
+  rive.fin('rive',peint(stC),true);trait.fin('cornière',peint(JD.jc));shade.fin('ombre-haut',ombre);vit.fin('pignon-vitre',verre);men.fin('meneaux',peint(stC));return out}
 /* Finitions du toit : dernière étape de buildRoof (après chaque buildRoom et à chaque changement de toit).
    R5 (audit Babylon) : murs, sol, plinthes, gorges et toit sont reconstruits, jamais déplacés ; leur position est figée et Babylon ne la recalcule plus à chaque image. */
 {const figer=n=>{if(!n.freezeWorldMatrix||n.isDisposed()||n.billboardMode)return;/* halos des lampes : ils se tournent vers la caméra, à ne pas figer */n.freezeWorldMatrix();n.getChildMeshes(false).forEach(figer)};

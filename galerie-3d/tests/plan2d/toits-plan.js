@@ -8,10 +8,10 @@ const tour=(n,rx,rz)=>Array.from({length:n},(_,i)=>{const a=2*Math.PI*(i+.5)/n;r
 const PENTE=['gable','gablegl','truss','shed','vault','cathall','coffer'],LIB=['none','flat','light','glass','cat','catoct'];
 let r=await plan([[-6,-4],[6,-4],[6,4],[-6,4]],'flat');T('rectangle : tous les toits proposés, aucun message',!r.non.length&&!r.texte,r);
 for(const [n,P] of [['L',[[-6,-4],[6,-4],[6,0],[0,0],[0,4],[-6,4]]],['U',[[-6,-4],[6,-4],[6,4],[3,4],[3,-1],[-3,-1],[-3,4],[-6,4]]],['croix',[[-2,-6],[2,-6],[2,-2],[6,-2],[6,2],[2,2],[2,6],[-2,6],[-2,2],[-6,2],[-6,-2],[-2,-2]]]]){r=await plan(P,'flat');
-  T('plan en '+n+' : pentes, voûte et caissons retirés',PENTE.every(t=>r.non.includes(t)),r.non);T('plan en '+n+' : plafonds plats, verrière et puits toujours là',LIB.every(t=>r.ok.includes(t)));T('plan en '+n+' : la raison est écrite',/murs rentrants/.test(r.texte),r.texte)}
-r=await plan(tour(24,6,6),'flat');T('salle ronde : retirés, raison « arrondis »',PENTE.every(t=>r.non.includes(t))&&/arrondis/.test(r.texte),r.texte);
+  T('plan en '+n+' : pentes, voûte et caissons retirés',PENTE.every(t=>r.non.includes(t)),r.non);T('plan en '+n+' : plafonds plats, verrière et puits toujours là',LIB.every(t=>r.ok.includes(t)));T('plan en '+n+' : aucun message, le menu s’adapte seul',!r.texte,r.texte)}
+r=await plan(tour(24,6,6),'flat');T('salle ronde : retirés, sans message',PENTE.every(t=>r.non.includes(t))&&!r.texte,r.texte);
 r=await plan(tour(4,6,6),'flat');T('carré droit : tous proposés',!r.non.length,r.non);
-r=await plan([[0,-6],[6,0],[0,6],[-6,0]],'flat');T('carré posé en losange : pentes retirées',PENTE.every(t=>r.non.includes(t))&&/rectangle/.test(r.texte),r.texte);
+r=await plan([[0,-6],[6,0],[0,6],[-6,0]],'flat');T('carré posé en losange : pentes retirées, sans message',PENTE.every(t=>r.non.includes(t))&&!r.texte,r.texte);
 r=await plan([[-6,-4],[6,-4],[4,4],[-4,4]],'flat');T('trapèze : pentes gardées, caissons retirés',r.ok.includes('gable')&&r.ok.includes('vault')&&r.non.includes('coffer'),r.non);
 r=await plan([[-6,-4],[0,-4],[6,-4],[6,4],[0,4],[-6,4]],'flat');T('rectangle avec points au milieu des murs : tous proposés',!r.non.length,r.non);
 r=await plan([[-6,-4],[6,-4],[6,0],[0,0],[0,4],[-6,4]],'gable');T('ancien projet en L à deux pentes : toit gardé, avertissement',r.toit==='gable'&&r.choisi==='gable'&&/convient mal/.test(r.texte),r);
