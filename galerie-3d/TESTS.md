@@ -842,3 +842,16 @@ pas installés dans cet environnement. Durée : 2 h 30.
 L'artefact contient cette version (5a98ec5) : une seule page de 6,9 Mo, moteur 3D
 compris. Je n'ai pas pu vérifier l'affichage dans l'artefact lui-même.
 Les 2 commits arrivés pendant la batterie (2f7eed4, 9296d6d) ne sont pas couverts.
+
+## Test express du 27/12 (commit 8109d6f) — tout est OK
+
+Pour la correction du menu visiteur sur téléphone (2f7eed4), arrivée pendant la
+batterie précédente. Chromium seulement.
+- `lancer-express.sh` : page = `build.sh`, empreinte, test complet sur ordinateur
+  24/24, calculs et 10 tests rapides : tout est OK, en 16 minutes.
+- Test complet en mode téléphone : 12/12 OK.
+- Menus et commandes (`menu-bas`, `menu-haut`, `commandes-visibles`,
+  `visiteur-langues`, `touches`) : 57 contrôles OK, 0 échec.
+
+Pas de batterie complète sur cette version : la modification tient en une ligne du
+menu du haut.
