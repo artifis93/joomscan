@@ -85,7 +85,7 @@ function vignette(cv,s,tint){const W=cv.width,H=cv.height,x=cv.getContext('2d'),
 const M=document.createElement('div');M.id='spx3';M.setAttribute('role','dialog');M.setAttribute('aria-modal','true');
 M.innerHTML='<header><h2>Choisir un espace</h2><div class="bt"><button type="button" class="bc" id="sp3c">Annuler</button><button type="button" class="bo" id="sp3o" disabled>Appliquer</button></div></header>'+
  '<div class="bd"><div class="gl" id="sp3g"></div><aside class="sd"><h3>Votre sélection</h3><div id="sp3s"><p class="em">Cliquez sur un espace pour le voir ici en grand, puis choisissez la couleur des murs.</p></div>'+
- '<div class="lb">Hauteur des murs</div><label class="hw"><input id="sp3h" inputmode="decimal" disabled> m <small>(2,4 à 12 m)</small></label><div class="lb">Couleur des murs</div><div class="sw" id="sp3w"></div>'+
+ '<div class="lb">Hauteur des murs</div><label class="hw"><input id="sp3h" inputmode="decimal" disabled> m <small>(2,4 à 12 m)</small></label><div class="lb">Couleur des murs</div><div class="sw" id="sp3w"></div><button type="button" class="tl" id="sp3t" aria-haspopup="dialog"><i></i><span>Autre couleur (TSL)…</span></button>'+
  '<label class="kw"><input type="checkbox" id="sp3k" checked> Garder mes œuvres accrochées</label></aside></div>';
 document.body.appendChild(M);
 let cur=null,col=null;const cards=[];
@@ -94,13 +94,22 @@ const card=s=>{const d=document.createElement('div');d.className='cd';d.tabIndex
   t.innerHTML='<div class="no">'+s.no+'</div><b>'+esc(s.n)+'</b><span>'+esc(s.d)+'</span><small>≈ '+s.pos+' emplacements · '+s.m2+' m² · '+s.ml+' m de murs · '+s.dim+' · '+String(s.hh||3).replace('.',',')+' m de haut</small>';d.append(t);
   d.onclick=()=>sp3Pick(s);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sp3Pick(s)}};d.ondblclick=()=>{sp3Pick(s);sp3Apply()};cards.push({d,cv,s});return d};
 SPC.forEach(s=>$('sp3g').append(card(s)));
-const redraw=()=>{cards.forEach(c=>spDraw(c.cv,c.s,col));const v=$('sp3v');if(v&&cur)spDraw(v,cur,col)};
+/* vignettes en attente devenues inutiles : autre couleur choisie, fenêtre fermée */
+const oublierVignettes=utile=>{SPR.q=SPR.q.filter(j=>utile(j)||(delete SPR.pend[j.key],j.res(null),false))};
+const redraw=()=>{oublierVignettes(j=>(j.tint||null)===col);cards.forEach(c=>spDraw(c.cv,c.s,col));const v=$('sp3v');if(v&&cur)spDraw(v,cur,col)};
 function sp3Pick(s){choisir(s);maquette(s)}
 function choisir(s){cur=s;cards.forEach(c=>c.d.classList.toggle('on',c.s===s));$('sp3o').disabled=false;const hi=$('sp3h');hi.disabled=false;hi.value=String(s.hh||3).replace('.',',');
   $('sp3s').innerHTML='<canvas id="sp3v" width="660" height="412"></canvas><div class="tx"><b>'+esc(s.n)+'</b><span>'+esc(s.d)+'</span><small>≈ '+s.pos+' emplacements pour vos œuvres<br>'+s.m2+' m² au sol · '+s.ml+' m de murs · '+s.dim+'<br>'+(s.win&&s.win.length?s.win.length+' fenêtre(s) · ':'')+(s.roof?'toit '+(s.roof==='lantern'?'à lanterneau':'en verrière')+' · ':'')+'entrée : point bleu</small></div>';spDraw($('sp3v'),s,col)}
-const sw=$('sp3w');{const k=document.createElement('span');k.className='kp on';k.textContent='actuel';k.title='Garder la couleur actuelle des murs';k.onclick=()=>{col=null;[...sw.children].forEach(x=>x.classList.toggle('on',x===k));redraw()};sw.append(k)}
-SWC.slice(0,15).forEach(c=>{const k=document.createElement('span');k.style.background=c;k.title=c;k.onclick=()=>{col=c;[...sw.children].forEach(x=>x.classList.toggle('on',x===k));redraw()};sw.append(k)});
-function sp3Apply(){const s=cur;poserEspace();if(s)etapes('espace',s,SPC.indexOf(s))}
+const sw=$('sp3w');{const k=document.createElement('span');k.className='kp on';k.textContent='actuel';k.title='Garder la couleur actuelle des murs';k.onclick=()=>choixCouleur(null,k);sw.append(k)}
+SWC.slice(0,15).forEach(c=>{const k=document.createElement('span');k.style.background=c;k.title=c;k.onclick=()=>choixCouleur(c,k);sw.append(k)});
+const choixCouleur=(c,b)=>{col=c;[...sw.children,$('sp3t')].forEach(x=>x.classList.toggle('on',x===b));redraw()};
+/* couleur libre : le sélecteur TSL du plan 2D. Pendant le réglage, seul le dessin de l'espace choisi suit ; les images sont calculées au OK */
+{const b=$('sp3t'),t=b.querySelector('i');let perso=null;b.onclick=()=>{/* écran étroit : l'espace choisi reste visible au-dessus du sélecteur */const v=$('sp3v');if(v&&innerWidth<=820)v.scrollIntoView({block:'start'});pxTSL(perso||col||sf(0).c,{title:'Couleur des murs',at:b,
+  live:c=>{t.style.background=c;const v=$('sp3v');if(v&&cur){v.__k='';v.classList.remove('ld');vignette(v,cur,c)}},
+  ok:c=>{perso=c;t.style.background=c;choixCouleur(c,b)},
+  cancel:()=>{t.style.background=perso||'';const v=$('sp3v');if(v&&cur)spDraw(v,cur,col)}})}}
+const fermerTsl=id=>{const b=document.querySelector('#pxtsl #'+id);if(b)b.click()};
+function sp3Apply(){/* sélecteur resté ouvert : la couleur réglée est prise */fermerTsl('tslok');const s=cur;poserEspace();if(s)etapes('espace',s,SPC.indexOf(s))}
 function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=s.p.map(q=>q[0]);
   S.plan=s.p.map(q=>q.slice());S.holes=s.h.length?s.h.map(q=>q.map(v=>v.slice())):null;S.planW=Math.max(...xs)-Math.min(...xs);S.solid=false;S.rm=false;S.rects=null;
   S.door=Object.assign({c:'#d2d5da'},S.door||{},{e:s.door||0,a:0,w:3});S.wh=s.hh||3;S.win=(s.win||[]).filter(w=>w[4]+w[3]<S.wh-.15).map(w=>({e:w[0],a:w[1],w:w[2],hh:w[3],y:w[4],c:'#2a2c30',f:5,li:60}));
@@ -111,7 +120,7 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   if(col)try{GE.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){signale('salle',e)}
   sp3Close();if(typeof notify==='function')notify('Espace « '+s.n+' » appliqué : vous pouvez le modifier dans Plan 2D.')}
 function sp3Open(){M.classList.add('on');redraw();setTimeout(()=>{const c=M.querySelector('.cd.on')||M.querySelector('.cd');if(c)c.focus()},50)}
-function sp3Close(){M.classList.remove('on');sprFermer()}
+function sp3Close(){fermerTsl('tslc');M.classList.remove('on');oublierVignettes(()=>false);sprFermer()}
 $('sp3h').addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!cur||!(v>=2.4&&v<=12))return;cur.hh=v;const c=cards.find(c=>c.s===cur);if(c)spDraw(c.cv,cur,col);const pv=$('sp3v');if(pv)spDraw(pv,cur,col)});
 $('sp3c').onclick=sp3Close;$('sp3o').onclick=sp3Apply;
 M.addEventListener('keydown',e=>{if(e.key==='Escape')sp3Close();e.stopPropagation()});M.addEventListener('keyup',e=>e.stopPropagation());

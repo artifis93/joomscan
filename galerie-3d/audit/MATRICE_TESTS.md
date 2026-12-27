@@ -127,7 +127,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
 | ecran/visite-guidee.js | 9 | Visite guidée : s'arrête quand on ouvre un projet, édite ou entre dans le plan ; suit les tableaux accrochés |
 | plan2d/apercu-3d.js | 20 | Aperçu 3D du plan : image visible, bouton à l'écran, gestes à un et deux doigts |
-| **Total (82 fichiers)** | **1053** | |
+| ecran/couleur-espace.js | 15 | Choisir un espace : couleur des murs libre avec le sélecteur TSL |
+| **Total (83 fichiers)** | **1068** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

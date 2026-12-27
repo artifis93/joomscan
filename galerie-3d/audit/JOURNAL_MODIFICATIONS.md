@@ -1855,6 +1855,14 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `plan2d/apercu-3d` (nouveau, 20 contrôles : ordinateur, deux téléphones, tablette). Chromium seulement, pas d'appareil réel.
 - **Annulation :** `git revert` de ce commit.
 
+### 27/12/2026 — Choisir un espace : couleur des murs libre (TSL)
+- **Ajouté (demandé) :** bouton « Autre couleur (TSL)… » sous les couleurs toutes faites. Il ouvre le sélecteur du plan 2D (teinte, saturation, luminosité, code Hex) : aucun nouveau sélecteur. L'espace choisi change de couleur pendant le réglage ; « Appliquer » prend la couleur en cours.
+- **Corrigé au passage :** sur un écran d'ordinateur peu haut, la colonne « Votre sélection » passait sous le bas de l'écran sans pouvoir défiler. Les vignettes 3D d'une couleur abandonnée ou d'une fenêtre fermée ne sont plus calculées.
+- **Au doigt :** sélecteur entier sur un écran de 360 px, champs et boutons plus grands.
+- **Fichiers :** `src/salle/choisir-espace.js`, `src/styles/fenetres.css`, `src/styles/plan-panneaux.css`.
+- **Tests :** `ecran/couleur-espace` (nouveau, 15 contrôles). Chromium seulement, pas d'appareil réel.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
