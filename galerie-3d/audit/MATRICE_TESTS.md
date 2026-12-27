@@ -53,7 +53,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/piles.js | 46 | Tableaux superposés : menu, ordre, espace, alignement, refus si trop haut, glisser, fenêtre, mur abaissé, plan 2D, annuler, enregistrer et rouvrir, fichiers abîmés, visite, 400 actions au hasard |
 | ecran/glisser-3d.js | 4 | Un tableau, puis une pile, suivent la souris pendant le geste ; aucune fonction du navigateur écrasée |
 | ecran/murs-courbes.js | 10 | Salles rondes et pans courts : tableaux gardés, cadres hors du mur, pas de chevauchement, textes sur le mur |
-| ecran/menu-haut.js | 24 | Menu du haut : chaque commande, clavier, six tailles d'écran, exposition publiée |
+| ecran/menu-haut.js | 25 | Menu du haut : chaque commande, clavier, six tailles d'écran, exposition publiée |
 | ecran/commandes-visibles.js | 7 | Sept tailles d'écran : aucune commande cachée ni recouverte, fiches ouvertes comprises |
 | ecran/matieres-objets.js | 16 | Les 100 modèles du catalogue, cube et table : couleur, 7 matières et image importée sur chaque partie ; réouverture ; mémoire ; noms de plantes |
 | ecran/fiche-meubles.js | 16 | Fiche d'un meuble, matières, texture importée, cube dans le plan |
@@ -126,7 +126,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/arrondis-et-numeros.js | 11 | Forme arrondie, désarrondie, retaillée, supprimée, retournée : tableaux, repères et couleurs restent en place |
 | ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
 | ecran/visite-guidee.js | 9 | Visite guidée : s'arrête quand on ouvre un projet, édite ou entre dans le plan ; suit les tableaux accrochés |
-| **Total (81 fichiers)** | **1032** | |
+| **Total (81 fichiers)** | **1033** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

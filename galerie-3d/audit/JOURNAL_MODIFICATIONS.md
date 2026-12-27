@@ -1841,6 +1841,12 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `reflets-reseau` et `reflets-salle` adaptés (image absente, illisible, en retard), même nombre de contrôles. `lumiere-verrieres` mesure maintenant un cube gris clair, même seuil : avec l'image des reflets, le dessus d'un cube blanc est déjà au plus clair (mêmes valeurs dans la version précédente). Batterie complète sur cette étape (moteur et reflets) : test complet 78/78 ; tests ciblés 1029 contrôles OK, 3 échecs dus aux tests eux-mêmes (`format-projet`, `lumiere-verrieres`, `performances`), adaptés puis relancés : tout est OK ; 2 contrôles vidéo non vérifiables ici. Chromium seulement.
 - **Annulation :** `git revert` de ce commit.
 
+### 27/12/2026 — Téléphone : le menu visiteur ☰ ne passe plus par-dessus le menu principal
+- **Défaut :** ☰ laissé ouvert, puis « Menu » ouvert : le premier couvrait la droite du second. **Maintenant :** ouvrir le menu principal ferme ☰.
+- **Fichier :** `src/interface/menu-haut.js`.
+- **Tests :** `menu-haut` (25 contrôles au lieu de 24) ; le nouveau échoue sur la version d'avant. Batterie complète non relancée ; test express fait. Chromium seulement.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

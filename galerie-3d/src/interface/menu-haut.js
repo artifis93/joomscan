@@ -4,7 +4,7 @@
 {const nav=$('mh'),sac=$('mhb'),TT0=[...nav.querySelectorAll('.mt0')],petit=()=>getComputedStyle(sac).display!=='none';
   const ouvert=()=>TT0.find(b=>b.getAttribute('aria-expanded')==='true');
   const montrer=t=>TT0.forEach(b=>b.setAttribute('aria-expanded',b===t));
-  const feuille=v=>{nav.classList.toggle('ouv',v);sac.setAttribute('aria-expanded',v)};
+  const feuille=v=>{/* le menu visiteur ☰ passerait par-dessus */if(v)$('vm').hidden=true;nav.classList.toggle('ouv',v);sac.setAttribute('aria-expanded',v)};
   const fermerTout=()=>{montrer(null);feuille(false)};
   sac.onclick=()=>feuille(!nav.classList.contains('ouv'));
   TT0.forEach(t=>{t.onclick=()=>montrer(ouvert()===t?null:t);
