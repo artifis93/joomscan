@@ -10,7 +10,7 @@
   const ROLES=['p','s','t'],PIECE=[[/^(soil|pebble|spine|gap|scr|spath|pet[wo]|potsh)$/,'-'],[/^(pgl|leaf|tleaf)/,'s'],[/^(pot|oakleg)/,'p'],[/^(dtop|sfoak)/,'s']];
   const piece=m=>{const k=(m.metadata.origMat||m.material)._piece,f=k&&PIECE.find(q=>q[0].test(k));return f?f[1]:''};
   const LAB={'':['Assise et dossier','Pieds'],c:['Assise et dossier','Pieds'],lf:['Coussins','Cadre bois'],ct:['Coque','Pieds'],tv:['Plateau','Pieds'],tb:['Plateau','Pieds'],
-    bn:['Assise','Pieds'],bm:['Assise','Pieds'],bk:['Cuir','Pieds'],sf:['Revêtement','Pieds'],pl:['Socle','Sculpture'],tr:['Pot','Feuillage','Tronc'],po:['Cordon','Potelets'],dk:['Meuble','Plateau'],vt:['Socle','Cadre']};
+    bn:['Assise','Pieds'],bm:['Assise','Pieds'],bk:['Cuir','Pieds'],sf:['Revêtement','Pieds'],pl:['Socle','Sculpture'],tr:['Pot','Feuillage','Tronc'],po:['Cordon','Potelets'],dk:['Meuble','Plateau'],vt:['Socle','Sculpture']};
   const labs=c=>LAB[c.k||'']||['Matière principale','Structure'];
   const parts=c=>!c||!c._n?[]:c._n.getChildMeshes(false).filter(m=>m.metadata&&m.metadata.chair===c&&m.material&&m.isVisible!==false&&!(m.thinInstanceCount>0&&piece(m)!=='s')&&!(m.material.alpha<1)&&m.name!=='cs'&&!/^sel/.test(m.name));
   const roleOf=(m,c)=>{const md=m.metadata;if(md.role)return md.role;const mt=md.origMat||m.material,q=piece(m);if(q)return q;if(c.k==='tr')return 't';if(c.k==='pl')return m.name==='rzs'?'s':'p';if(!c.k||c.k==='c')return mt===chW?'p':'s';return (mt.metallic||0)>=.5?'s':'p'};

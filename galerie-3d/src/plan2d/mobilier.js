@@ -54,11 +54,12 @@
     else if(k==='bn'||k==='bm'||k==='bk'){R(-w2,-d2,w2,d2);paint(F,E,2);if(big){if(k==='bn'){const n=Math.max(2,Math.round(w/.3));for(let i=1;i<n;i++)for(const z of [-d2/2,d2/2]){circ(-w2+w*i/n,z,.018);paint(D)}}else{const n=Math.max(2,Math.round(w/.6));for(let i=1;i<n;i++){const x=-w2+w*i/n;line([x,-d2],[x,d2],D,1)}}}}
     else if(k==='t'||k==='tv'||k==='tb'){R(-w2,-d2,w2,d2);paint(F,E,2);if(big){R(-w2+.06,-d2+.06,w2-.06,d2-.06);paint(null,D,1)}}
     else if(k==='dk'){R(-w2,-d2,w2,d2);paint(F,E,2);if(big){R(-w2,-d2,w2,-d2+Math.min(.3,d*.3));paint(mix(F,'#000',.15),E,1.2)}}
-    else if(k==='vt'){R(-w2,-d2,w2,d2);paint(F,E,2);if(big){const m=Math.min(.09,w*.12);R(-w2+m,-d2+m,w2-m,d2-m);paint('rgba(165,216,255,.75)',D,1)}}
+    else if(k==='vt'){const m=Math.min(.09,w*.12);/* socle cylindrique : vitrine ronde */if((c.pf||'cube')!=='cube'){circ(0,0,w2);paint(F,E,2);if(big){circ(0,0,Math.max(.02,w2-m));paint('rgba(165,216,255,.75)',D,1)}}
+      else{R(-w2,-d2,w2,d2);paint(F,E,2);if(big){R(-w2+m,-d2+m,w2-m,d2-m);paint('rgba(165,216,255,.75)',D,1)}}}
     else if(k==='pl'){R(-w2,-d2,w2,d2);paint(F,E,2);if(big){const m=Math.min(w,d)*.28;R(-m,-m,m,m);paint(mix(F,'#000',.4),E,1)}}
     else if(k==='po'){const x=w2-.12;line([-x,0],[x,0],F,Math.max(2.5,.05*ps));const n=w>1.8?3:2;for(let i=0;i<n;i++){circ(-x+2*x*i/(n-1),0,.07);paint('#adb5bd','#343a40',1.4)}}
     else{R(-w2,-d2,w2,d2);paint(F,E,2)}
-    if(on||hv){cx.beginPath();if(isRound||k==='tr'){const C=W(0,0);cx.arc(C[0],C[1],Math.max(2,w2*ps)+2,0,7)}else{const P=[W(-w2,-d2),W(w2,-d2),W(w2,d2),W(-w2,d2)];poly(P)}
+    if(on||hv){cx.beginPath();if(isRound||k==='tr'||(k==='vt'&&(c.pf||'cube')!=='cube')){const C=W(0,0);cx.arc(C[0],C[1],Math.max(2,w2*ps)+2,0,7)}else{const P=[W(-w2,-d2),W(w2,-d2),W(w2,d2),W(-w2,d2)];poly(P)}
       if(on){cx.fillStyle='rgba(25,113,194,.12)';cx.fill()}cx.setLineDash(on?[]:[4,3]);cx.strokeStyle='#1971c2';cx.lineWidth=on?2.4:1.8;cx.stroke();cx.setLineDash([])}
     cx.restore()};
   window.pxFurn=function(cx){if(typeof chairs==='undefined'||!chairs||!chairs.length||!vis())return;const ps=PX.v.ps;

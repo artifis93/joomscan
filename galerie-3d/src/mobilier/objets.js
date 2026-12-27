@@ -74,8 +74,6 @@ function rzDesk(r,c){const L=c.L||2.2,v=c.v||'blanc',bd=rzMat('desk'+v,()=>rzP(v
   const t=Box({width:L+.04,height:.04,depth:.76},'rzb');t.parent=r;t.position.y=1.1;t.material=tp;t.metadata={chair:c};
   const led=Box({width:L-.12,height:.006,depth:.01},'rzb');led.parent=r;led.position.set(0,.058,-.3);led.material=rzMat('ledw',()=>{const m=new BABYLON.StandardMaterial('l',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(1,.86,.65);return m});
   const sc=Box({width:.5,height:.32,depth:.02},'rzb');sc.parent=r;sc.position.set(L*.18,1.3,.12);sc.rotation.x=.18;sc.material=rzMat('scr',()=>rzP('#0d0e10',.25,.4));sc.metadata={chair:c}}
-function rzVitrine(r,c){const v=c.v||'blanc',bd=rzMat('desk'+v,()=>rzP(v==='noir'?'#1f1f21':'#efeeeb',v==='noir'?.4:.75,0));const b=Box({width:.6,height:1,depth:.6},'rzb');b.parent=r;b.position.y=.5;b.material=bd;b.metadata={chair:c};
-  const g=Box({width:.58,height:.55,depth:.58},'rzb');g.parent=r;g.position.y=1.28;g.material=rzMat('vglass',()=>{const q=rzP('#ffffff',.02,0);q.alpha=.12;q.transparencyMode=2;q.environmentIntensity=1.2;q.backFaceCulling=false;return q});g.metadata={chair:c};
-  const o=BABYLON.MeshBuilder.CreateTorusKnot('rzs',{radius:.08,tube:.022,radialSegments:120,tubularSegments:16,p:3,q:2},scene);o.parent=r;o.position.y=1.15;o.material=rzMat('bronze',()=>rzP('#b07d3e',.22,1));o.metadata={chair:c}}
-RZK={bn:rzBench,bm:rzMono,pl:rzPlinth,tr:rzTree,po:rzPosts,dk:rzDesk,vt:rzVitrine};
+/* vitrine : construite dans formes-importees.js (vtConstruire), qui sait y poser une forme importée */
+RZK={bn:rzBench,bm:rzMono,pl:rzPlinth,tr:rzTree,po:rzPosts,dk:rzDesk};
 
