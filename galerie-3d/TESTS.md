@@ -177,24 +177,49 @@ web, comme sur un vrai site.
 | V04 | Pas de sauvegarde automatique ni d'éditeur | ✅ |
 | V05 | Clic sur un tableau → la caméra va devant | ✅ |
 
-## À vérifier à la main sur Mac et Windows (10 minutes)
+## Gestes à essayer sur de vrais appareils
 
-À faire dans **Chrome** ou **Edge**, puis dans **Safari** (Mac) et **Firefox** :
+Les tests automatiques ne remplacent pas ces essais : ni vraie carte graphique, ni vrai Safari, ni
+vrai doigt. Noter pour chaque ligne : appareil, navigateur, numéro, OK ou ce qui s'est passé.
+En cas de souci, « Copier le diagnostic » (menu Fichier) donne un texte à coller, sans image ni texte
+de l'exposition.
 
-1. Ouvrir `index.html`. L'animation s'affiche, puis la galerie.
-2. Glisser 3 images dans la fenêtre. Elles s'accrochent aux murs.
-3. Cliquer sur un tableau. La caméra se place devant.
-4. Mode édition → Choisir un espace → en appliquer un autre. Les tableaux suivent.
-5. Murs → Texture → « Image perso ». La fenêtre de choix de fichier s'ouvre.
-6. Plan 2D : tracer un rectangle, ajouter une fenêtre (touche F), un
-   renfoncement (touche R), puis Ctrl+Z (⌘+Z sur Mac).
-7. « Enregistrer ». Le fichier .json est créé et la pastille orange s'éteint.
-8. Recharger la page, puis rouvrir le fichier. Tout est revenu.
-9. Modifier sans enregistrer, puis recharger. La fenêtre « Exposition non
-   enregistrée retrouvée » apparaît.
-10. « Publier sur un site ». Décompresser le ZIP sur un site et l'ouvrir.
-11. Sur téléphone : avancer et tourner en glissant le doigt. Les cadres ne
-    scintillent pas.
+Sur téléphone et tablette, ouvrir la galerie par une adresse Internet (site publié ou lien) : un
+fichier `.html` reçu par message peut n'y montrer qu'un aperçu, sans la 3D.
+
+### Téléphone et tablette (5 minutes par appareil)
+
+| N° | Geste | Ce qui doit se passer |
+|---|---|---|
+| A1 | Ouvrir la galerie | La salle apparaît ; noter le nombre de secondes |
+| A2 | Glisser un doigt vers le haut, puis sur le côté | On avance, puis on tourne, sans à-coups |
+| A3 | Toucher un tableau éloigné | On va se placer devant, bien centré |
+| A4 | Devant ce tableau, le toucher une fois, puis fermer | Sa fiche s'ouvre et se ferme |
+| A5 | Toucher deux fois vite, puis écarter et pincer deux doigts | Le tableau grossit, puis revient |
+| A6 | Boutons ⏮ et ⏭ en bas | Tableau précédent, tableau suivant |
+| A7 | ☰ puis ▶ (visite guidée) ; l'arrêter après 3 tableaux | La visite avance seule et s'arrête |
+| A8 | Marcher le long d'un mur en regardant les cadres | Les bords ne scintillent pas |
+| A9 | Coucher l'appareil, puis le redresser | Tout reste visible, aucun bouton coupé |
+| A10 | Passer à une autre application 1 minute, puis revenir | La galerie est toujours là |
+| A11 | Crayon (mode édition) → Ajouter → « Des images… », 3 photos de l'appareil | Elles s'accrochent aux murs, dans le bon sens |
+| A12 | Déplacer un tableau au doigt | Il suit le doigt et reste où on le lâche |
+
+### Ordinateur (10 minutes, puis à refaire dans un autre navigateur : Chrome ou Edge, Safari, Firefox)
+
+| N° | Geste | Ce qui doit se passer |
+|---|---|---|
+| B1 | Couper Internet, puis ouvrir `index.html` | La galerie s'ouvre quand même ; rétablir Internet ensuite |
+| B2 | Glisser 3 images dans la fenêtre | Elles s'accrochent aux murs |
+| B3 | Cliquer sur un tableau en mode visite | La caméra se place devant |
+| B4 | Mode édition → « Choisir un espace », en appliquer un autre | Les tableaux suivent |
+| B5 | Murs → Texture → « Image perso » | Le choix du fichier s'ouvre, l'image couvre le mur |
+| B6 | Plan 2D : rectangle, fenêtre (F), renfoncement (R), puis Ctrl+Z (⌘+Z sur Mac) | Chaque forme apparaît, la dernière s'annule |
+| B7 | Ajouter → « Une vidéo… » | Elle se lit sur le mur et s'arrête à la demande |
+| B8 | « Enregistrer » | Un fichier `.json` est créé, la pastille orange s'éteint |
+| B9 | Recharger la page, puis Fichier → « Ouvrir un projet… » | Tout est revenu |
+| B10 | Modifier sans enregistrer, puis recharger | « Exposition non enregistrée retrouvée » apparaît |
+| B11 | Fichier → « Publier sur un site… », mettre en ligne tout le ZIP avec le dossier `moteur/` | L'adresse s'ouvre sur ordinateur et sur téléphone |
+| B12 | Laisser la visite guidée tourner 5 minutes | Elle reste fluide ; noter si l'appareil chauffe ou souffle |
 
 ## Relancer le test automatique (Mac M5, Linux)
 
