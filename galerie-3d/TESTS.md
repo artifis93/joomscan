@@ -855,3 +855,15 @@ batterie précédente. Chromium seulement.
 
 Pas de batterie complète sur cette version : la modification tient en une ligne du
 menu du haut.
+
+## Tests ciblés du 27/12 (commit cc9cfc2) — tout est OK
+
+Pour l'aperçu 3D du plan 2D (76c68f3) et la couleur des murs en TSL (cc9cfc2).
+Chromium seulement ; téléphones et tablette simulés, aucun appareil réel.
+- Test complet (ordinateur, téléphone, tablette, visiteur) et calculs : 78/78 OK.
+- Test express : tout est OK.
+- Tests ciblés du plan 2D, des menus, de la couleur, de l'enregistrement et du rendu
+  3D : 485 contrôles OK, 0 échec.
+
+Les autres tests ciblés (œuvres, mobilier, toits…) n'ont pas été relancés. L'artefact
+contient cette version ; son affichage dans l'artefact lui-même n'a pas été vérifié.
