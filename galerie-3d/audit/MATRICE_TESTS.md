@@ -126,7 +126,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/arrondis-et-numeros.js | 11 | Forme arrondie, désarrondie, retaillée, supprimée, retournée : tableaux, repères et couleurs restent en place |
 | ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
 | ecran/visite-guidee.js | 9 | Visite guidée : s'arrête quand on ouvre un projet, édite ou entre dans le plan ; suit les tableaux accrochés |
-| **Total (81 fichiers)** | **1033** | |
+| plan2d/apercu-3d.js | 20 | Aperçu 3D du plan : image visible, bouton à l'écran, gestes à un et deux doigts |
+| **Total (82 fichiers)** | **1053** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

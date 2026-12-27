@@ -63,7 +63,7 @@ function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1),on=RZ.o
 function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
 
 /* -- 3. Chaîne d'images « photo » : occlusion ambiante, tonalité filmique, halo des sources, grain et vignettage d'objectif -- */
-function rzPipe(){try{const q=DEVQ(),cams=[cam];
+function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.name==='pxpvCam');/* aussi la caméra de l'aperçu 3D du plan : sans ces effets, elle n'affichait rien en qualité haute */
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
   if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;RZ.ao=ao}catch(e){signale('occlusion',e)}}
   const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,cams);window._PP=p;/* lignes fines nettes : MSAA ×4 (WebGL 2) + FXAA ; pas de filtre de netteté, il accentuait les marches d'escalier */p.samples=eng.webGLVersion>=2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false;

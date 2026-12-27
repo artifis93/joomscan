@@ -1847,6 +1847,14 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `menu-haut` (25 contrôles au lieu de 24) ; le nouveau échoue sur la version d'avant. Batterie complète non relancée ; test express fait. Chromium seulement.
 - **Annulation :** `git revert` de ce commit.
 
+### 27/12/2026 — Plan 2D : l'aperçu 3D se voit de nouveau, et se règle au doigt
+- **Défaut (signalé sur téléphone) :** le bouton « Aperçu 3D » était hors de l'écran sur téléphone et tablette. Une fois ouverte, la fenêtre était vide sur tous les appareils, pour deux raisons : la vue 3D était rangée derrière le plan depuis le classement des couches d'écran du 25/12 (fe6cbe6, régression) ; et en qualité haute, les effets d'image n'étaient branchés que sur la caméra du visiteur.
+- **Maintenant :** « Aperçu 3D » et « Voir en 3D » restent visibles à droite du menu. L'aperçu a le même rendu que la galerie. Écran étroit : toute la largeur, en bas ; un doigt tourne, deux doigts zooment et déplacent ; boutons plus grands.
+- **Pourquoi les tests ne l'avaient pas vu :** ils contrôlaient la place de la fenêtre, pas son image. `apercu-3d` compare maintenant l'image avec et sans la vue 3D.
+- **Fichiers :** `src/plan2d/barre-menus.js`, `src/rendu/photo.js`, `src/styles/plan-menus.css`.
+- **Tests :** `plan2d/apercu-3d` (nouveau, 20 contrôles : ordinateur, deux téléphones, tablette). Chromium seulement, pas d'appareil réel.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

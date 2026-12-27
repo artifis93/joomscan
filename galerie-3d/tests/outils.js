@@ -11,6 +11,7 @@
 // Options (toutes facultatives) :
 //   viewport        {width, height}                 défaut 1500 × 1000
 //   echelle         deviceScaleFactor               défaut : celui de Playwright (1)
+//   tactile         true : écran tactile, comme un téléphone ou une tablette
 //   telechargements true : accepte les téléchargements
 //   dialogues       true : accepte les boîtes confirm() / alert()
 //   init            fonction exécutée dans la page avant le script de la galerie
@@ -77,7 +78,7 @@ const attentesSures=p=>{const w=p.waitForTimeout.bind(p);p.waitForTimeout=async 
 
 async function ouvrir(fichier,o={}){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
+  const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.tactile?{hasTouch:true,isMobile:true}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
   if(o.init)await ctx.addInitScript(o.init);
   const p=attentesSures(await ctx.newPage());/* sans carte graphique, un clic peut attendre plus de 20 s */p.setDefaultTimeout(90000);const errs=[];
   p.on('pageerror',e=>errs.push(o.pile?e.stack.slice(0,900):e.message));

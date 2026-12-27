@@ -7,7 +7,8 @@
 #pxmb .tg2{flex:none;height:22px;border:1px solid #c4c4c4;background:#fff;border-radius:4px;font:12px system-ui,sans-serif;padding:0 9px;margin-left:6px;cursor:pointer}
 #pxmb .tg2.on{background:#d5e2fb;border-color:#9db7ea}
 #pxmb #pxfmb{margin-left:auto}
-#pxmb #pxok{position:sticky;right:0;box-shadow:-8px 0 0 #f7f7f7;flex:none;height:22px;padding:0 11px;margin-left:6px;border:0;border-radius:4px;background:#1d5fd8;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
+#pxmbd{margin-left:4px;position:sticky;right:0;flex:none;display:flex;align-items:center;background:#f7f7f7;box-shadow:-4px 0 0 #f7f7f7}
+#pxmb #pxok{flex:none;height:22px;padding:0 11px;margin-left:6px;border:0;border-radius:4px;background:#1d5fd8;color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer}
 #pxmb .dn{flex:none;color:#555;font-size:12px;padding:0 8px;white-space:nowrap}
 #pxmb .dn i{color:#d23;font-style:normal}
 .pxdd{position:fixed;z-index:calc(var(--z-modal) + 3);min-width:236px;background:#fff;border:1px solid #bdbdbd;border-radius:5px;box-shadow:0 6px 22px #0003;padding:4px 0;font:13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:#222;user-select:none;-webkit-user-select:none}
@@ -22,7 +23,7 @@
 .pxdd .mi.dis.hi{background:#eef1f6;color:#aaa}
 .pxdd .sep{height:1px;background:#e2e2e2;margin:4px 0}
 .pxdd .mh{padding:6px 14px 4px 26px;color:#888;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
-@media (pointer:coarse){.pxdd .mi{height:38px;font-size:15px}#pxmb{height:38px}#pxmb .mt{height:32px;padding:0 11px}}
+@media (pointer:coarse){.pxdd .mi{height:38px;font-size:15px}#pxmb{height:38px}#pxmb .mt{height:32px;padding:0 11px}#pxmb .tg2,#pxmb #pxok{height:30px}}
 #pxmk{position:fixed;left:-60px;top:0;width:10px;height:10px;opacity:0}
 #pxtools.hid{display:none!important}
 #pxtop #pxsv,#pxtop #pxop,#pxtop #pxpan{display:none!important}
@@ -30,8 +31,9 @@
 .pxw[hidden]{display:none!important}
 .pxw{position:fixed;z-index:calc(var(--z-drawer) + 3);background:#f1f1f1;border:1px solid #9c9c9c;border-radius:6px;box-shadow:0 8px 26px #0004;display:flex;flex-direction:column;font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:#222}
 .pxw .pvh,#pxhelp .pvh{flex:none;display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 4px 0 10px;background:#e2e2e2;border-bottom:1px solid #c4c4c4;border-radius:6px 6px 0 0;cursor:move;user-select:none}
-.pxw .pvh span,#pxhelp .pvh span{display:flex;gap:2px}
-.pxw .pvh button,#pxhelp .pvh button{border:1px solid transparent;background:none;border-radius:4px;height:22px;min-width:24px;font:12px system-ui,sans-serif;cursor:pointer;color:#333}
+.pxw .pvh span,#pxhelp .pvh span{display:flex;flex:none;gap:2px}
+.pxw .pvh b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pxw .pvh button,#pxhelp .pvh button{border:1px solid transparent;background:none;border-radius:4px;height:22px;padding:0 7px;min-width:24px;font:12px system-ui,sans-serif;cursor:pointer;color:#333}
 .pxw .pvh button:hover{border-color:#bbb;background:#f6f6f6}
 .pxw .pvh button.on{background:#d5e2fb;border-color:#9db7ea}
 #pxpv{background:transparent;pointer-events:none}
@@ -47,6 +49,7 @@
 #pxhelp td,#pxhelp th{padding:4px 14px;text-align:left}
 #pxhelp th{padding-top:10px;color:#777;font-size:11px;text-transform:uppercase}
 #pxhelp kbd{font:12px ui-monospace,monospace;background:#f1f1f1;border:1px solid #ccc;border-radius:3px;padding:1px 5px}
+@media (pointer:coarse){.pxw .pvh{height:40px}.pxw .pvh button{height:34px;min-width:36px;font-size:13px}#pxpv .pvr{width:26px;height:26px}}
 /* panneau « Formes » */
 #pxfm{width:262px}
 #pxfm [hidden]{display:none!important}
