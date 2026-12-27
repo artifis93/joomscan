@@ -829,3 +829,16 @@ Les 3 échecs venaient des tests, pas de la galerie. Adaptés, puis relancés se
   plus clair et ne peut plus s'éclaircir. Mêmes valeurs dans la version précédente quand
   elle recevait cette image : ce n'est pas une régression. Il mesure un cube gris clair,
   avec le même seuil.
+
+## Batterie complète du 27/12 (commit 5a98ec5) — tout est OK
+
+Lancée avec `lancer-tout.sh`, Chromium seulement : Firefox et WebKit ne sont
+pas installés dans cet environnement. Durée : 2 h 30.
+- Test complet (ordinateur, téléphone, tablette, visiteur) : 54/54 OK.
+- 81 tests ciblés : 1032 contrôles OK, 0 échec, 2 non vérifiables ici (vidéo).
+- Elle couvre le moteur 3D et l'image des reflets fournis avec la galerie
+  (c5ebcd0, d72524b), et `fiche-meubles` corrigé le 26/12 (bbb6e20) : 16/16.
+
+L'artefact contient cette version (5a98ec5) : une seule page de 6,9 Mo, moteur 3D
+compris. Je n'ai pas pu vérifier l'affichage dans l'artefact lui-même.
+Les 2 commits arrivés pendant la batterie (2f7eed4, 9296d6d) ne sont pas couverts.
