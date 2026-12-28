@@ -22,6 +22,7 @@ ok('présentation : l’aperçu suit la frappe',r.pres==='Bonjour à tous',r.pre
 ok('plan : le panneau « Fenêtres » compte juste',/\(1\)/.test(r.fen[0])&&/\(2\)/.test(r.fen[1]),r.fen);
 ok('plan : une valeur illisible est remplacée par la valeur gardée',r.champ[1]===r.champ[0]&&r.champ[0]!=='',r.champ);
 ok('plan : le nom du document suit le titre, le point rouge suit la sauvegarde',/Rétrospective/.test(r.nom[1])&&/●/.test(r.nom[2]),r.nom);
-ok('aperçu 3D : la coupe suit la hauteur des murs',Math.abs(Math.abs(r.coupe[1])-(r.coupe[2]-.01))<1e-6&&r.coupe[2]===4.5,r.coupe);
+/* coupe 4 mm au-dessus du haut des murs (avant : 1 cm dessous, le dessus des murs était tranché) */
+ok('aperçu 3D : la coupe suit la hauteur des murs',Math.abs(Math.abs(r.coupe[1])-(r.coupe[2]+.004))<1e-6&&r.coupe[2]===4.5,r.coupe);
 ok('plusieurs changements d’une même action : au plus deux signaux',r.nb>=1&&r.nb<=2,r.nb);ok('rien de périmé à l’écran',r.stable===true,r.stable);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();
