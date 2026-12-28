@@ -52,7 +52,9 @@ function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(
   return {faits,manquent}}
 /* prix affiché : un nombre devient « 1 250 € », un texte (« Vendu », « Sur demande ») reste tel quel */
 function prixTexte(p){if(p==null||p==='')return '';const n=typeof p==='number'?p:/^\d+([.,]\d+)?$/.test(String(p).trim())?+String(p).replace(',','.'):NaN;
-  return isFinite(n)?n.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €':String(p)}
+  /* écrit à la façon de la langue du visiteur : « 1 250 € », « €1,250 », « 1.250 € », « 1250 € » */
+  const L={en:'en-GB',de:'de-DE',es:'es-ES'}[typeof LANG==='string'?LANG:'']||'fr-FR';
+  return isFinite(n)?n.toLocaleString(L,{style:'currency',currency:'EUR',maximumFractionDigits:n%1?2:0}):String(p)}
 /* 4. bouton, liaison, rechargement */
 {const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='',tente=0;/* tente : date du dernier fichier essayé par la veille (un fichier illisible n'est pas relu en boucle) */
   const bt=document.createElement('button');bt.id='cfiche';bt.type='button';bt.className='wide';bt.textContent='Importer les fiches (Excel)…';bt.title='Feuille Excel : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien';

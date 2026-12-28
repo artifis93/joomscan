@@ -77,7 +77,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 /* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
 function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').textContent=w.title||'';
-  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')',w.price!=null&&w.price!==''?esc(tr('prix')+' : '+prixTexte(w.price)):''].filter(Boolean).join('<br>');
+  $('cm').innerHTML=[w.desc?rich(w.desc):'',[w.year,w.medium].filter(Boolean).map(esc).join(', '),esc(w.h)+' x '+esc(w.w)+' cm ('+tr('dim')+')',w.price!=null&&w.price!==''?esc(tr('prix')+(LANG==='fr'?' : ':': ')+prixTexte(w.price)):''].filter(Boolean).join('<br>');
   const u=$('cu');if(/^https?:\/\//i.test(w.url||'')){u.href=w.url;u.textContent=w.url;u.hidden=false}else u.hidden=true;$('card').hidden=false}
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};
 function fillVL(){const L=$('vll');L.innerHTML='';works.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';

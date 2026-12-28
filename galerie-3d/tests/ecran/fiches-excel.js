@@ -44,6 +44,7 @@ ok('ligne 3 vide : l’œuvre garde ses informations',r.w[2].t==='image-2'&&r.w[
 ok('feuille liée, nom et bilan affichés (n° 9 sans œuvre signalé)',r.lie&&r.f&&r.f.nom==='fiches_tableaux.xlsx'&&/2 œuvres/.test(r.txt)&&/n° 9/.test(r.txt),r.txt);
 const carte=await p.evaluate(()=>{showCard(works[0]);const a=$('cm').innerText;showCard(works[1]);const b=$('cm').innerText;$('card').hidden=true;return [a,b]});
 ok('fiche du visiteur : prix affiché (« 550 € », « Vendu »)',/Prix : 550\s€/.test(carte[0])&&/Prix : Vendu/.test(carte[1]),carte);
+{const en=await p.evaluate(()=>{LANG='en';showCard(works[0]);const t=$('cm').innerText;LANG='fr';$('card').hidden=true;return t});ok('fiche du visiteur en anglais : « Price: €550 »',/Price: €550\b/.test(en),en.split('\n').pop())}
 r=await p.evaluate(()=>{select(works[0]);return {px:$('e_px').value,t:$('e_t').value}});ok('éditeur : champ Prix rempli',r.px==='550'&&r.t==='EFFLORESCENCE',r);
 {const av=await etat();await p.evaluate(()=>new Promise(z=>setTimeout(z,1100)));await choisir(V2,'fiches_tableaux.xlsx','#cfr');await attendre('lue',av)}r=await lire();
 ok('« Recharger » (sans accès gardé au fichier : le fichier est redemandé) : les changements de la feuille passent dans la galerie',r.w[0].t==='EFFLORESCENCE II'&&r.w[0].y==='2027'&&r.w[0].p===1250&&r.w[0].m==='Technique mixte sur toile'&&r.w[1].t==='Loup',r.w.slice(0,2));
