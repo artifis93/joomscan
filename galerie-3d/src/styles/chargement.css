@@ -20,3 +20,5 @@
 #ldrin>:first-child{margin-top:auto}#ldrin p{margin:0 0 .9em;font-size:inherit;letter-spacing:0;color:inherit;text-align:inherit;min-height:0}
 #ldrin h3{font-weight:300;font-size:26px;line-height:1.3;text-align:center;margin:0 0 1em}#ldrin h4{font-weight:600;font-size:17px;margin:1.2em 0 .5em}
 #ldr.panne #ldrin{display:none}
+/* « Entrer » : même dessin que les boutons de la galerie, en bleu */
+#ldr button{border-radius:999px;box-shadow:0 2px 6px #1d21232b}

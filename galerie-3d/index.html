@@ -683,6 +683,33 @@ body.pub.embed #hp{top:12px!important}
 #pxfm .go:disabled{background:#a9bde6;cursor:default}
 #pxfm .nt{font-size:11px;color:#666;line-height:1.35}
 #pxfm .nt.bad{color:#c0392b}
+/* Boutons de la galerie, un seul dessin : pilule claire, bordure fine, ombre légère, texte foncé. Chargé en dernier.
+   « :is(#_z#_z,*) » ne vise rien de plus : il donne assez de force pour passer devant les anciennes règles sans « !important ».
+   Exclus, car ce ne sont pas des boutons à texte : pastilles de couleur, lignes de menu, en-têtes de famille, commandes de la vidéo. */
+button:is(#_z#_z,*):not(.sw2,.msw,.mch,.gxc,.mi,.fh,#vp button,#sw button){
+  border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);color:#161a20;font-weight:500;
+  box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d}
+button:is(#_z#_z,*):not(.sw2,.msw,.mch,.gxc,.mi,.fh,#vp button,#sw button):hover:not(:disabled){border-color:#97a2b3;background:#fff;box-shadow:0 2px 4px #1d212321,0 6px 14px #1d212314}
+/* cartes et onglets : plusieurs lignes, donc des coins arrondis plutôt qu'une pilule */
+button:is(#_z#_z,*):is(.tile,.wide,.ptabs button,#rtabs button,.tabs button){border-radius:16px}
+button:is(#_z#_z,*):is(.ptabs button,#rtabs button,#ed .tabs button){font-size:11.5px;color:#2b313c;box-shadow:none;border-color:transparent;background:transparent}
+/* choix en cours : bleu, lisible d'un coup d'œil */
+button:is(#_z#_z,*):is(.on,[aria-pressed=true]):not(.sw2,.msw,.mch,.gxc,.mi,.fh){background:#e4eeff;border-color:#1a5fd6;color:#0f47a8;font-weight:600}
+/* action principale et suppression */
+button:is(#_z#_z,*):is(.pri,.ok){background:#1a5fd6;border-color:#1a5fd6;color:#fff;font-weight:600}
+button:is(#_z#_z,*):is(.pri,.ok):hover:not(:disabled){background:#1450b3;border-color:#1450b3}
+button:is(#_z#_z,*):is(.dg,#e_d){color:#a82c24;border-color:#e2aca7}
+button:is(#_z#_z,*):is(.dg,#e_d):hover:not(:disabled){background:#b3322b;border-color:#b3322b;color:#fff}
+button:is(#_z#_z,*):disabled{box-shadow:none}
+/* liens de la fiche visiteur, même dessin */
+#card a#cq,#card a#cu{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);color:#161a20;font-weight:500;text-decoration:none;box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d}
+/* barre du haut : les accès directs (lignes de menu ailleurs) sont aussi des pilules ; « Enregistrer » est l'action principale */
+.mg.dir .mi:is(#_z#_z,*){border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d;color:#161a20}
+#sv:is(#_z#_z,*){background:#1a5fd6;border-color:#1a5fd6;color:#fff;font-weight:600}
+#sv:is(#_z#_z,*):hover{background:#1450b3;border-color:#1450b3}
+/* groupes de boutons : de l'air entre les pilules */
+#tb:is(#_z#_z,*){gap:6px;padding:5px;border-radius:999px}
+.rw3:is(#_z#_z,*){display:flex;gap:8px;flex-wrap:wrap}.rw3:is(#_z#_z,*)>button{flex:1}
 </style><meta name="color-scheme" content="light only">
 </head><body><div id="ldr" role="status" aria-live="polite"><style>
 #ldr{position:fixed;inset:0;z-index:var(--z-loader);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#fbfaf7 0%,#efede8 60%,#e2dfd8 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2a2622;transition:opacity .9s ease,visibility .9s}
@@ -707,6 +734,8 @@ body.pub.embed #hp{top:12px!important}
 #ldrin>:first-child{margin-top:auto}#ldrin p{margin:0 0 .9em;font-size:inherit;letter-spacing:0;color:inherit;text-align:inherit;min-height:0}
 #ldrin h3{font-weight:300;font-size:26px;line-height:1.3;text-align:center;margin:0 0 1em}#ldrin h4{font-weight:600;font-size:17px;margin:1.2em 0 .5em}
 #ldr.panne #ldrin{display:none}
+/* « Entrer » : même dessin que les boutons de la galerie, en bleu */
+#ldr button{border-radius:999px;box-shadow:0 2px 6px #1d21232b}
 </style><svg viewBox="0 0 340 200" aria-hidden="true"><defs><linearGradient id="ldrL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6de" stop-opacity=".95"/><stop offset="1" stop-color="#fff6de" stop-opacity="0"/></linearGradient></defs>
 <path class="ln" d="M20 180 L110 130 L230 130 L320 180"/><path class="ln l2" d="M110 130 L110 30 L230 30 L230 130"/><path class="ln l3" d="M20 10 L110 30 M320 10 L230 30"/>
 <path class="gd" d="M114 34 L226 34"/><polygon class="sh" points="130,36 210,36 222,128 118,128"/>
@@ -809,7 +838,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <div id="tip"></div>
 <div id="hint"></div>
 <div id="card" hidden><div><img id="ci" alt=""><section><h3 id="ca"></h3><h2 id="ct"></h2><p id="cm"></p><div class="ccb"><a id="cu" target="_blank" rel="noopener noreferrer" hidden></a><a id="cq" target="_blank" rel="noopener" hidden></a></div></section><button class="rb x" id="cx" aria-label="Fermer">✕</button></div></div>
-<div id="wnav"><button class="rb" id="wp" aria-label="Œuvre précédente"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="rb" id="wn" aria-label="Œuvre suivante"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="lk" id="wl" hidden><span id="wlt"></span><button class="rb" id="wlb" aria-label="Ouvrir le lien"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg></button></div></div>
+<div id="wnav"><button class="rb" id="wp" aria-label="Œuvre précédente"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="rb" id="wn" aria-label="Œuvre suivante"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="lk" id="wl" hidden><button class="rb" id="wlb" aria-label="Ouvrir le lien"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg></button></div></div>
 <div id="plx" hidden>
 <div id="pxtop"><b class="pxlab" id="pxsel">Aucune sélection</b><span id="pxinfo"></span>
 <label id="pxtw" title="Épaisseur du mur des formes L, Té et L arrondi">Épaisseur <input id="pxt" type="number" step=".05" min=".05"> m</label>
@@ -2387,7 +2416,7 @@ function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').
   const T=lignesTechnique(w.medium).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(w.medium||''))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
   const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(w.price);
   $('cm').innerHTML=bloc('cl',T.map(t=>'– '+t).join('<br>'))+(w.desc||'').split(/\n{2,}/).filter(t=>t.trim()).map(t=>bloc('cl cj',rich(t.trim()))).join('')+(P?bloc('cl',estParticuliere(w.price)?'<b>'+esc(P)+'</b>':'<b>'+esc(tr('prix')+(LANG==='fr'?' :':':'))+'</b> '+esc(P)):'');
-  const u=$('cu'),q=$('cq'),A=contact(),ok=/^https?:\/\//i.test(w.url||'');u.hidden=!ok;if(ok){u.href=w.url;u.title=w.url;u.textContent=tr('site')}
+  const u=$('cu'),q=$('cq'),A=contact(),ok=/^https?:\/\//i.test(w.url||'');u.hidden=!ok;if(ok){u.href=w.url;u.textContent=tr('site')}
   /* le message s'ouvre dans la messagerie du visiteur, nom du tableau écrit dans l'objet. L'adresse n'est pas affichée sur la fiche. Limite : sans messagerie réglée sur l'appareil, rien ne s'ouvre */
   q.hidden=!A;if(A){const nom=lireNom(w)||tr('works');q.textContent=tr('info');q.href='mailto:'+encodeURIComponent(A).replace(/%40/g,'@')+'?subject='+encodeURIComponent(tr('sujet')+' : '+nom)+'&body='+encodeURIComponent([tr('msg'),'',nom,...lignesTechnique(w.medium),ok?w.url:''].join('\n').trim()+'\n\n')}$('card').hidden=false}
 /* adresse qui reçoit les demandes d'information : onglet Expo ; sinon celle écrite dans la page (<meta name="g3d-contact">) */
@@ -2422,7 +2451,7 @@ const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.p
 /* la cible : au centre de la salle (g3dCenter, dans plan2d/onglets.js) */
 $('ctr').onclick=()=>g3dCenter();
 function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=works.filter(k=>k.wall>=0);n.style.display=(L.length&&mode==='visit')?'flex':'none';
-  const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok;$('wlt').textContent=ok?w.url:''}
+  const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok}
 const stepW=d=>{const L=works.filter(k=>k.wall>=0);if(!L.length)return;let i=L.indexOf(curW);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;tour(0);toWork(L[i])};
 $('wp').onclick=()=>stepW(-1);$('wn').onclick=()=>stepW(1);
 $('wlb').onclick=()=>{if(curW&&/^https?:\/\//i.test(curW.url||''))window.open(curW.url,'_blank','noopener')};

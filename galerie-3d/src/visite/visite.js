@@ -81,7 +81,7 @@ function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').
   const T=lignesTechnique(w.medium).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(w.medium||''))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
   const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(w.price);
   $('cm').innerHTML=bloc('cl',T.map(t=>'– '+t).join('<br>'))+(w.desc||'').split(/\n{2,}/).filter(t=>t.trim()).map(t=>bloc('cl cj',rich(t.trim()))).join('')+(P?bloc('cl',estParticuliere(w.price)?'<b>'+esc(P)+'</b>':'<b>'+esc(tr('prix')+(LANG==='fr'?' :':':'))+'</b> '+esc(P)):'');
-  const u=$('cu'),q=$('cq'),A=contact(),ok=/^https?:\/\//i.test(w.url||'');u.hidden=!ok;if(ok){u.href=w.url;u.title=w.url;u.textContent=tr('site')}
+  const u=$('cu'),q=$('cq'),A=contact(),ok=/^https?:\/\//i.test(w.url||'');u.hidden=!ok;if(ok){u.href=w.url;u.textContent=tr('site')}
   /* le message s'ouvre dans la messagerie du visiteur, nom du tableau écrit dans l'objet. L'adresse n'est pas affichée sur la fiche. Limite : sans messagerie réglée sur l'appareil, rien ne s'ouvre */
   q.hidden=!A;if(A){const nom=lireNom(w)||tr('works');q.textContent=tr('info');q.href='mailto:'+encodeURIComponent(A).replace(/%40/g,'@')+'?subject='+encodeURIComponent(tr('sujet')+' : '+nom)+'&body='+encodeURIComponent([tr('msg'),'',nom,...lignesTechnique(w.medium),ok?w.url:''].join('\n').trim()+'\n\n')}$('card').hidden=false}
 /* adresse qui reçoit les demandes d'information : onglet Expo ; sinon celle écrite dans la page (<meta name="g3d-contact">) */
@@ -116,7 +116,7 @@ const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.p
 /* la cible : au centre de la salle (g3dCenter, dans plan2d/onglets.js) */
 $('ctr').onclick=()=>g3dCenter();
 function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=works.filter(k=>k.wall>=0);n.style.display=(L.length&&mode==='visit')?'flex':'none';
-  const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok;$('wlt').textContent=ok?w.url:''}
+  const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok}
 const stepW=d=>{const L=works.filter(k=>k.wall>=0);if(!L.length)return;let i=L.indexOf(curW);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;tour(0);toWork(L[i])};
 $('wp').onclick=()=>stepW(-1);$('wn').onclick=()=>stepW(1);
 $('wlb').onclick=()=>{if(curW&&/^https?:\/\//i.test(curW.url||''))window.open(curW.url,'_blank','noopener')};

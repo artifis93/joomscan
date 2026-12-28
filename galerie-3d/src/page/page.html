@@ -13,6 +13,7 @@
 {{styles/fenetres.css}}
 {{styles/plan-panneaux.css}}
 {{styles/plan-menus.css}}
+{{styles/boutons.css}}
 </style><meta name="color-scheme" content="light only">
 </head><body><script>/* v64 : classe d'appareil posée tout de suite, pour que les boutons smartphone s'affichent même si la suite du script rencontre une erreur */try{var _c=matchMedia('(pointer:coarse)').matches,_a=(new URLSearchParams(location.search).get('appareil')||'').toLowerCase(),_m={tel:'phone',telephone:'phone',smartphone:'phone',phone:'phone',tablette:'tablet',tablet:'tablet',ordi:'desktop',ordinateur:'desktop',desktop:'desktop'},_d=_m[_a]||(!_c?'desktop':(Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'phone':'tablet'));document.body.classList.add('dev-'+_d)}catch(_){console.warn('[Galerie3D]',_)}</script>
 <canvas id="c"></canvas><div id="skg"></div>
@@ -75,7 +76,7 @@
 <div id="tip"></div>
 <div id="hint"></div>
 <div id="card" hidden><div><img id="ci" alt=""><section><h3 id="ca"></h3><h2 id="ct"></h2><p id="cm"></p><div class="ccb"><a id="cu" target="_blank" rel="noopener noreferrer" hidden></a><a id="cq" target="_blank" rel="noopener" hidden></a></div></section><button class="rb x" id="cx" aria-label="Fermer">✕</button></div></div>
-<div id="wnav"><button class="rb" id="wp" aria-label="Œuvre précédente"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="rb" id="wn" aria-label="Œuvre suivante"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="lk" id="wl" hidden><span id="wlt"></span><button class="rb" id="wlb" aria-label="Ouvrir le lien"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg></button></div></div>
+<div id="wnav"><button class="rb" id="wp" aria-label="Œuvre précédente"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button class="rb" id="wn" aria-label="Œuvre suivante"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button><div class="lk" id="wl" hidden><button class="rb" id="wlb" aria-label="Ouvrir le lien"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12zM8 13h8v-2H8zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10z"/></svg></button></div></div>
 <div id="plx" hidden>
 <div id="pxtop"><b class="pxlab" id="pxsel">Aucune sélection</b><span id="pxinfo"></span>
 <label id="pxtw" title="Épaisseur du mur des formes L, Té et L arrondi">Épaisseur <input id="pxt" type="number" step=".05" min=".05"> m</label>
