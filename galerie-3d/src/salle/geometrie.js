@@ -52,12 +52,12 @@ function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?
   const T=c=>{const t=typeof c==='string'?new BABYLON.Texture(c,scene):TT(c);t.uScale=sc[0];t.vScale=sc[1];return t};
   m.albedoColor=(isF||isD)?col(s.c):col(s.c).scale(1.27);[m.albedoTexture,m.bumpTexture].forEach(t=>t&&t.dispose());m.albedoTexture=null;m.bumpTexture=null;if(isD){m.metallic=s.t==='metal'?.5:s.t==='none'?.15:0;m.roughness=s.t==='wood'?.55:.4}
   if(s.img)m.albedoTexture=T(s.img);
-  else if(s.t==='murblanc'){m.albedoTexture=T(MURB);m.bumpTexture=T(MURB);m.bumpTexture.level=isF||isD?.5:.2;if(!isF&&!isD)m.albedoColor=col(s.c).scale(1.43)}
+  else if(s.t==='murblanc'){if(isF||isD)m.albedoTexture=T(MURB);/* sur un mur, le relief seul : les taches de l'image le grisaient */else m.albedoColor=col(s.c).scale(1.07);m.bumpTexture=T(MURB);m.bumpTexture.level=isF||isD?.5:.2}
   else if(PRE[s.t]){const q=PC[s.t]||(PC[s.t]=PRE[s.t]());if(q[0])m.albedoTexture=T(q[0]);m.bumpTexture=T(PC[s.t+'_n']||(PC[s.t+'_n']=nrm(cp(q[1]),1.6)));m.bumpTexture.level=.2}
   if(!isF&&!isD)eclaircirMur(m,s)}
 /* peinture claire des murs : une part de lumière propre, teintée comme le mur, tient lieu de la lumière renvoyée par la salle
    (le rendu ne la calcule pas) ; sans elle les murs blancs sortaient gris et mouchetés. Ni les images ni les matières dessinées */
-function eclaircirMur(m,s){m.emissiveColor=!s.img&&['none','murblanc','whitewall','plaster','chaux'].includes(s.t)?col(s.c).scale(.2):BABYLON.Color3.Black()}
+function eclaircirMur(m,s){m.emissiveColor=!s.img&&['none','murblanc','whitewall','plaster','chaux'].includes(s.t)?col(s.c).scale(.5):BABYLON.Color3.Black()}
 const applyAll=()=>{applySurf('f');applySurf('d');GE.E.forEach((_,i)=>applySurf(i));applyPlinth()};
 function fillSurf(){const el=$('sfs'),v=el.value||'f';el.innerHTML='<option value="f">Sol</option>'+GE.E.map((_,i)=>`<option value="${i}">${esc(wallName(i))}</option>`).join('');
   el.value=[...el.options].some(o=>o.value===v)?v:'f';loadSurf()}
