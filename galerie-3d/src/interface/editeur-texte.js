@@ -12,7 +12,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
 /* icône ⓘ à côté du titre : ouvre la présentation */
 {const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>';
   APRES.titre.push(()=>{const b=document.querySelector('#ttl b');if(b&&(S.about||S.aboutH)&&!b.querySelector('.tti')){const x=document.createElement('button');x.type='button';x.className='tti';x.title=tr('about');x.setAttribute('aria-label',tr('about'));x.innerHTML=IC;x.onclick=e=>{e.stopPropagation();menuAct.about()};b.appendChild(x)}});
-  const _a=menuAct.about;menuAct.about=function(){_a.apply(this,arguments);const p=document.getElementById('ab2p');if(p)p.innerHTML=(S.artist?'<b>'+esc(S.artist)+'</b>'+(S.year?' · '+esc(S.year):'')+'<br>':'')+'<div style="margin-top:.6em">'+aboutHTML()+'</div><small style="color:#777">'+works.filter(k=>k.wall>=0).length+' '+tr('works')+'</small>'};
+  /* la fenêtre « À propos » est construite par menuAct.about dans interface/a-propos.js (chargé après ce fichier) */
   try{updTitle()}catch(e){signale('titre',e)}}
 /* mini traitement de texte */
 {const pa=document.getElementById('pa');if(pa&&!document.getElementById('rte')){const w=document.createElement('div');w.id='paw';pa.parentNode.insertBefore(w,pa);w.appendChild(pa);pa.readOnly=true;pa.placeholder='Cliquez pour écrire la présentation…';
