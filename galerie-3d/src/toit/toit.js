@@ -98,10 +98,16 @@ function toitCaissons({P3,Pu,Pv,R,W,add,beam,bw,inP,mP,mSky,pts,rise,umax,umin,v
     for(let i=0;i<=nU;i++){const u=uA+i*cs;coupeP(Pu,u).forEach(([a,b])=>beam(P3(u,a,yb+.2),P3(u,b,yb+.2),rb,.4,mP))}
     for(let j=0;j<=nV;j++){const v=vA+j*cs;coupeP(Pv,v).forEach(([a,b])=>beam(P3(a,v,yb+.2),P3(b,v,yb+.2),rb,.4,mP))}}
 /* plafond à lanterne : partie centrale surélevée et vitrée */
-function toitLanterne({add,cx,cz,glaze,mP,pts,rise,y0}){const f=.5,inner=pts.map(p=>[cx+(p[0]-cx)*f,cz+(p[1]-cz)*f]),yl=y0+Math.max(.6,rise),ps=[],ix=[],nm=[],uv=[],n=pts.length;
-    pts.forEach(p=>{ps.push(p[0],y0,p[1]);uv.push(p[0]/2.4,p[1]/2.4)});inner.forEach(p=>{ps.push(p[0],y0,p[1]);uv.push(p[0]/2.4,p[1]/2.4)});
-    for(let i=0;i<n;i++){const j=(i+1)%n;ix.push(i,j,n+i,j,n+j,n+i)}
-    BABYLON.VertexData.ComputeNormals(ps,ix,nm);{const vd=new BABYLON.VertexData(),mm=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(mm);mm.material=mP;add(mm)}
+/* Ouverture du lanterneau : sur un plan presque rectangulaire (petits décrochements) c'est un rectangle net,
+   sinon le plan réduit de moitié. */
+function ouvertureLanterne(pts){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),cx=(x0+x1)/2,cz=(z0+z1)/2,f=.5;
+    const aire=Math.abs(pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p[0]*q[1]-q[0]*p[1]},0))/2,base=aire>(x1-x0)*(z1-z0)*.88?[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]:pts;
+    return base.map(p=>[cx+(p[0]-cx)*f,cz+(p[1]-cz)*f])}
+/* surface horizontale percée d'une ouverture : triangles à plat, sans pli ni ombre parasite */
+function planPerce(pts,trou,y,mat){const flat=[],ps=[],uv=[],nm=[];pts.concat(trou).forEach(p=>{flat.push(p[0],p[1]);ps.push(p[0],y,p[1]);uv.push(p[0]/2.4,p[1]/2.4)});
+    const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('roof',scene);const ix=earcut(flat,[pts.length],2);BABYLON.VertexData.ComputeNormals(ps,ix,nm);/* normales selon le sens des triangles, sinon l'éclairage s'inverse */vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
+function toitLanterne({add,glaze,mP,pts,rise,y0}){const inner=ouvertureLanterne(pts),yl=y0+Math.max(.6,rise);
+    add(planPerce(pts,inner,y0,mP));
     glaze(inner,y0,yl,1.6);roofPoly(inner,()=>yl,mP)}
 /* pyramide ou dôme */
 function toitPointe({R,add,beam,cx,cz,mP,mS,pts,rise,y0}){const N=R.t==='dome'?8:1,rings=[];for(let k=0;k<=N;k++){const a=k/N*Math.PI/2,f=R.t==='dome'?Math.cos(a):1-k/N,y=R.t==='dome'?y0+rise*Math.sin(a):y0+rise*k/N;rings.push(pts.map(p=>[cx+(p[0]-cx)*f,y,cz+(p[1]-cz)*f]))}
@@ -115,8 +121,9 @@ function dalleToit({R,add,inP,matS,pts,th,y0}){const yb=y0+.006,out=.2,n=pts.len
     const O=pts.map((p,i)=>{const a=Nn[(i+n-1)%n],b=Nn[i],d=1+a[0]*b[0]+a[1]*b[1],k=d>.2?out/d:out;return[p[0]+(a[0]+b[0])*k,p[1]+(a[1]+b[1])*k]});
     const mE=matS(R.c,1.2);mE.backFaceCulling=false;mE.twoSidedLighting=true;const ps=[],ix=[];let c=0;const q4=(A,B,C,D)=>{ps.push(...A,...B,...C,...D);ix.push(c,c+1,c+2,c,c+2,c+3);c+=4};
     for(let i=0;i<n;i++){const j=(i+1)%n,a=pts[i],b=pts[j],A=O[i],B=O[j];q4([a[0],yb,a[1]],[b[0],yb,b[1]],[B[0],yb,B[1]],[A[0],yb,A[1]]);q4([A[0],yb,A[1]],[B[0],yb,B[1]],[B[0],yb+th,B[1]],[A[0],yb+th,A[1]])}
+    /* le dessus de la dalle laisse le lanterneau ouvert */
     const nm=[];BABYLON.VertexData.ComputeNormals(ps,ix,nm);const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.applyToMesh(m);m.material=mE;add(m);
-    roofPoly(O,()=>yb+th,mE)}
+    if(R.t==='lantern')add(planPerce(O,ouvertureLanterne(pts),yb+th,mE));else roofPoly(O,()=>yb+th,mE)}
 /* éclairage du toit : néons, spots encastrés, rails de spots (émissifs + halo lumineux) */
 function luminairesToit({C3,R,T,W,Yg,Ys,add,along,beam,cx,cz,inP,isG,isV,mS,matS,pts,rise,umax,umin,vc,vmax,vmin,x0,x1,y0,z0,z1}){const lc=C3(R.lc||'#f4f8ff'),mC=new BABYLON.StandardMaterial('rc',scene);mC.disableLighting=true;mC.emissiveColor=lc.scale(1);mC.backFaceCulling=false;
     const hc=cnv(128,128),hx=hc.getContext('2d'),gr=hx.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.25,'rgba(255,255,255,.32)');gr.addColorStop(1,'rgba(255,255,255,0)');hx.fillStyle=gr;hx.fillRect(0,0,128,128);
@@ -162,7 +169,7 @@ function toitDeBase(){roofN.forEach(m=>m.dispose(false,true));roofN=[];const R=O
     q.emissiveColor=C3(hx).scale(e*.22);/* v89 : opaque forcé, plus de lumières prises en compte, anti-crénelage des reflets (scintillement des fines pièces) */q.maxSimultaneousLights=12;q.transparencyMode=0;q.alpha=1;q.enableSpecularAntiAliasing=true;
     Object.defineProperty(q,'diffuseTexture',{get(){return q.albedoTexture},set(v){q.albedoTexture=v},configurable:true});Object.defineProperty(q,'diffuseColor',{get(){return q.albedoColor},set(v){q.albedoColor=v},configurable:true});return q};
   const texFor=(k,img)=>{if(k==='img'&&img)return new BABYLON.Texture(img,scene);if(k==='murblanc')return new BABYLON.Texture(MURB,scene);if(PRE[k]){const q=PC[k]||(PC[k]=PRE[k]());return TT(q[0])}return null};
-  const stC=R.sc||defStC(R),mS=matS(stC,R.st==='steel'?.25:.45),mP=matS(R.c,/* plafond plat : blanc de galerie, pas gris */(R.t==='flat'||R.t==='light')?2.35:(R.lt&&R.lt!=='none')?1.8:1.5);/* v89 : le plafond garde une lumière propre (renvoyée par la salle et par les luminaires), il ne se confond plus avec le ciel *//* v88 : sous une verrière ou des lucarnes, la structure projette son ombre dans la salle */mS._cs=R.pm==='glass'||!!R.sk||['glass','gablegl','vault','lantern'].includes(R.t);setTimeout(()=>{try{sunList()}catch(_){signale('toit',_)}},0);mP.backFaceCulling=false;mP.twoSidedLighting=true;
+  const stC=R.sc||defStC(R),mS=matS(stC,R.st==='steel'?.25:.45),mP=matS(R.c,/* plafond plat : blanc de galerie, pas gris */(R.t==='flat'||R.t==='light'||R.t==='lantern')?2.35:(R.lt&&R.lt!=='none')?1.8:1.5);/* v89 : le plafond garde une lumière propre (renvoyée par la salle et par les luminaires), il ne se confond plus avec le ciel *//* v88 : sous une verrière ou des lucarnes, la structure projette son ombre dans la salle */mS._cs=R.pm==='glass'||!!R.sk||['glass','gablegl','vault','lantern'].includes(R.t);setTimeout(()=>{try{sunList()}catch(_){signale('toit',_)}},0);mP.backFaceCulling=false;mP.twoSidedLighting=true;
   {const tp=texFor(R.tx,R.ti),ts=texFor(R.sx,R.si);if(tp)mP.diffuseTexture=tp;if(ts)mS.diffuseTexture=ts}
   const mL=new BABYLON.StandardMaterial('rl',scene);mL.disableLighting=true;mL.emissiveColor=new BABYLON.Color3(1,1,1);mL.backFaceCulling=false;
   /* v90 : verre dépoli à petits carreaux (comme les verrières des photos) : vitrage laiteux lumineux, meneaux de la couleur de la structure */
