@@ -133,7 +133,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/liste-oeuvres.js | 32 | Liste des tableaux : saisie immédiate, mise en page, lignes en attente, Excel aller et retour, fiche du visiteur, téléphone |
 | plan2d/espacement-voisins.js | 18 | Plan 2D : même espace à gauche et à droite, aimant, petits tableaux voisins, téléphone |
 | ecran/liste-deplacer.js | 21 | Liste des tableaux : déplacer une ligne change l'ordre et la place sur les murs ; tailles différentes, piles, place insuffisante, téléphone |
-| **Total (88 fichiers)** | **1173** | |
+| ecran/vitrine.js | 20 | Vitrine : réglages, vitre, éclairage et objets posés dedans |
+| **Total (89 fichiers)** | **1193** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

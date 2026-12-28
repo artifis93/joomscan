@@ -907,3 +907,11 @@ accrochées : ouverture en 4,9 s, aucune erreur.
 Non couvert : Firefox, WebKit (absents ici), appareils réels.
 Test express sur la dernière version (0b62187) : page = build.sh, empreinte, test complet sur ordinateur
 24/24 et 10 tests rapides : tout est OK, en 19 minutes.
+
+## Batterie du 28/12 (copie figée de bf9301c) — tout est OK
+Les 89 tests ciblés : 1 189 contrôles OK, 0 échec, 2 non vérifiables ici (`video` : ce navigateur met 13,5 s à lire une vidéo
+de 4 Ko, plus que l'attente de l'application). Test express ensuite : page = build.sh, empreinte, test complet sur ordinateur
+24/24 et 10 tests rapides, tout est OK en 14 minutes.
+Un premier passage, sur a07be13, avait trouvé 2 échecs dans `fiche-suit-tableau` (espace en trop après un titre sans année) :
+corrigé dans bf9301c. Après cette copie : aperçu 3D sans vitres (fb0886d), 6 tests de fenêtres et de plan, 116 contrôles OK.
+Test complet sur téléphone, tablette et visiteur non relancé. Non couvert : Firefox, WebKit (absents ici), appareils réels.
