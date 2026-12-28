@@ -63,13 +63,13 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
   const C={nom:[lireNom,ecrireNom],tech:[o=>tiret(lireTech(o)),ecrireTech],taille:[o=>tiret(lireTaille(o)),ecrireTaille],desc:[o=>o.desc||'',(o,t)=>{o.desc=t}],prix:[o=>prixTexte(ecrirePrix(o.price??'')),(o,t)=>{const p=ecrirePrix(t);if(p==='')delete o.price;else o.price=p}],lien:[o=>o.url||'',(o,t)=>{o.url=adresseSite(t)}]};
   const montrer=(cel,k,o)=>{const t=C[k][0](o);if(cel._t===t)return;cel._t=t;if(k==='desc')cel.innerHTML=rich(t);else cel.textContent=t};
   function ligne(id){const tr=document.createElement('tr');tr.dataset.id=id;
-    tr.innerHTML='<td class="lv"><button type="button"></button></td><td class="lo" data-l="Ordre"><input inputmode="numeric" aria-label="Ordre"></td>'
+    tr.innerHTML='<td class="lv"><button type="button"></button></td><td class="lo" data-l="Ordre"><button type="button" class="lp" aria-label="Déplacer la ligne (flèches haut et bas)" title="Glissez pour déplacer la ligne : l’ordre de l’exposition suit">'+I('M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01')+'</button><input inputmode="numeric" aria-label="Ordre"></td>'
      +['nom','tech','taille','desc','prix','lien'].map((k,i)=>'<td class="l-'+k+'" data-l="'+COLS[i+2]+'"><div class="ce" data-k="'+k+'" contenteditable="true" role="textbox" aria-multiline="'+['tech','taille','desc'].includes(k)+'" aria-label="'+COLS[i+2]+'" spellcheck="'+(k==='desc')+'"></div>'+(k==='prix'?'<button type="button" class="cpart" aria-pressed="false">Collection particulière</button>':k==='lien'?'<a class="lvoir" target="_blank" rel="noopener noreferrer" hidden>Ouvrir ↗</a>':'')+'</td>').join('')
      +'<td class="lx"><button type="button" aria-label="Supprimer la ligne" title="Supprimer la ligne">✕</button></td>';return tr}
   function maj(tr,{o,rang}){const l=estLigne(o),v=tr.querySelector('.lv button'),im=l?'':o.img,q=tr.querySelector('.lo input'),act=document.activeElement;
     if(v._i!==im||!v.firstChild){v._i=im;v.innerHTML=im?'<img alt="" loading="lazy" decoding="async">':I(PLUS)+'<span>Image</span>';if(im)v.firstChild.src=im}
     v.title=l?'Choisir l’image : le tableau s’accroche tout de suite':o.video?'Vidéo':'Changer l’image';v.setAttribute('aria-label',v.title);v.disabled=!!o.video;tr.classList.toggle('att',l);
-    if(q!==act)q.value=rang??'';q.disabled=rang===null;q.placeholder=rang===null?'–':'';q.title=rang===null?'Rangé dans le catalogue : accrochez-le pour lui donner un numéro':'Numéro dans la visite';
+    if(q!==act)q.value=rang??'';q.disabled=rang===null;tr.querySelector('.lp').hidden=rang===null;q.placeholder=rang===null?'–':'';q.title=rang===null?'Rangé dans le catalogue : accrochez-le pour lui donner un numéro':'Numéro dans la visite';
     tr.querySelectorAll('.ce').forEach(c=>{if(c!==act)montrer(c,c.dataset.k,o)});/* aucune taille écrite : celle du tableau dans la galerie, en gris */tr.querySelector('.l-taille .ce').dataset.vide=o.h?tailleCm(o):'';const cp=estParticuliere(o.price);tr.querySelector('.cpart').setAttribute('aria-pressed',cp);
     const a=tr.querySelector('.lvoir'),ok=/^https?:\/\//i.test(o.url||'');a.hidden=!ok;if(ok)a.href=o.url}
   function afficher(){if(m.hidden)return;const L=rangees(),vus=new Set(L.map(x=>x.o.id));for(const [id,tr] of R)if(!vus.has(id)){tr.remove();R.delete(id)}
@@ -89,8 +89,28 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
   corps.addEventListener('keydown',e=>{const c=e.target.closest('.ce');if(e.target.closest('.lo')&&e.key==='Enter'){e.target.blur();return}if(!c||e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(c.getAttribute('aria-multiline')==='true')document.execCommand('insertLineBreak');else c.blur()});
   corps.addEventListener('paste',e=>{const c=e.target.closest('.ce');if(!c)return;e.preventDefault();const d=e.clipboardData,h=d.getData('text/html');let t=d.getData('text/plain').replace(/\r/g,'');
     if(c.dataset.k==='desc'){if(h)t=marques(new DOMParser().parseFromString(h,'text/html').body,true)||t;document.execCommand('insertHTML',false,rich(t.trim()))}else document.execCommand('insertText',false,/^(tech|taille)$/.test(c.dataset.k)?t.trim():t.replace(/\s+/g,' ').trim())});
-  corps.addEventListener('change',e=>{if(!e.target.closest('.lo'))return;const o=de(e.target.closest('tr').dataset.id),n=Math.round(+e.target.value);if(o&&n>=1){if(estLigne(o)){o.rang=n;etatModifie()}else changerOrdre(o,n)}e.target.blur();afficher()});
-  corps.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const o=de(b.closest('tr').dataset.id);if(!o)return;
+  corps.addEventListener('change',e=>{if(!e.target.closest('.lo'))return;const o=de(e.target.closest('tr').dataset.id),n=Math.round(+e.target.value);if(o&&n>=1){if(estLigne(o)){o.rang=n;etatModifie()}else ranger(o,n)}e.target.blur();afficher()});
+  /* déplacer une ligne : par sa poignée (souris ou doigt) ou avec les flèches. Un tableau se range parmi les tableaux accrochés, une ligne en attente parmi les lignes en attente */
+  const ranger=(o,n)=>{const m=deplacerOeuvre(o,n)||(S.fiches?'Ordre changé. La feuille Excel liée garde l’ancien : enregistrez la liste en Excel pour la remplacer.':'');if(m)notify(m)},
+   groupe=o=>rangees().filter(x=>x.rang!==null&&estLigne(x.o)===estLigne(o)),
+   deplacer=(o,i)=>{const G=groupe(o),de=G.findIndex(x=>x.o===o);i=Math.max(0,Math.min(G.length-1,i));if(i===de)return;
+     if(estLigne(o)){const N=G.map(x=>x.rang),L=G.map(x=>x.o);L.splice(i,0,L.splice(de,1)[0]);L.forEach((l,j)=>l.rang=N[j]);etatModifie()}else ranger(o,i+1);
+     afficher();const tr=R.get(o.id);tr.scrollIntoView({block:'nearest'});tr.querySelector('.lp').focus({preventScroll:true})};
+  corps.addEventListener('keydown',e=>{const s={ArrowUp:-1,ArrowDown:1}[e.key];if(!s||!e.target.closest('.lp'))return;e.preventDefault();const o=de(e.target.closest('tr').dataset.id);deplacer(o,groupe(o).findIndex(x=>x.o===o)+s)});
+  corps.addEventListener('pointerdown',e=>{const g=e.target.closest('.lp');if(!g||e.button)return;e.preventDefault();finir();const tr=g.closest('tr'),o=de(tr.dataset.id),z=m.querySelector('.lsc'),y0=tr.getBoundingClientRect().top;
+    /* lignes repliées pendant le déplacement, celle que l'on tient reste sous le doigt */m.classList.add('tri');tr.classList.add('tenue');z.scrollTop+=tr.getBoundingClientRect().top-y0;
+    const G=groupe(o).map(x=>R.get(x.o.id)),de0=G.indexOf(tr),A=G.filter(x=>x!==tr),lieu=x=>{const q=x.getBoundingClientRect(),t=q.top+z.scrollTop;return {t,h:q.height,m:t+q.height/2}},L=A.map(lieu),moi=lieu(tr),
+     /* elle ne sort pas de son groupe de lignes : sinon la liste s'allongerait et défilerait sans fin */haut=Math.min(moi.t,...L.map(q=>q.t)),bas=Math.max(moi.t+moi.h,...L.map(q=>q.t+q.h))-moi.h,prise=e.clientY-tr.getBoundingClientRect().top;
+    let y=e.clientY,i=de0,anim=0,t0=performance.now();
+    const suivre=()=>{const r=z.getBoundingClientRect(),v=y<r.top+70?-1:y>r.bottom-60?1:0,t=performance.now();if(v)z.scrollTop+=v*Math.min(120,(t-t0)*.6);t0=t;/* 600 pixels par seconde, quel que soit l'appareil */
+      tr.style.transform='translateY('+(Math.max(haut,Math.min(bas,y-prise+z.scrollTop))-moi.t)+'px)';
+      /* les autres lignes s'écartent : la place libre est celle où elle se posera */
+      i=L.filter(q=>q.m<y+z.scrollTop).length;A.forEach((x,j)=>{const d=j<de0&&j>=i?moi.h:j>=de0&&j<i?-moi.h:0;x.style.transform=d?'translateY('+d+'px)':''});anim=requestAnimationFrame(suivre)},
+     bouge=e=>{y=e.clientY},fin=e=>{cancelAnimationFrame(anim);if(e.type==='pointerup'){y=e.clientY;suivre();cancelAnimationFrame(anim)}['pointermove','pointerup','pointercancel'].forEach((t,j)=>g.removeEventListener(t,j?fin:bouge));removeEventListener('keydown',echap,true);
+       tr.style.transform='';tr.classList.remove('tenue');A.forEach(x=>x.style.transform='');m.classList.remove('tri');if(e.type==='pointerup')deplacer(o,i);tr.scrollIntoView({block:'nearest'})},
+     echap=e=>{if(e.key==='Escape'){e.stopPropagation();fin(e)}};
+    g.setPointerCapture(e.pointerId);g.addEventListener('pointermove',bouge);g.addEventListener('pointerup',fin);g.addEventListener('pointercancel',fin);addEventListener('keydown',echap,true);suivre()});
+  corps.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.classList.contains('lp'))return;const o=de(b.closest('tr').dataset.id);if(!o)return;
     if(b.classList.contains('cpart')){if(estParticuliere(o.price))delete o.price;else o.price=PARTICULIERE;etatModifie();syncPanel();afficher()}
     else if(b.closest('.lv')){cible=o;$('lsf').value='';$('lsf').click()}
     else if(b.closest('.lx')){const vide=estLigne(o)&&!['title','medium','lieu','desc','price','url'].some(k=>o[k]);

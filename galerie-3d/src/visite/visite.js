@@ -76,7 +76,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 /* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
-function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').innerHTML='<b>'+esc(w.title||'')+(w.title&&w.year?',':'')+'</b> '+esc(w.year||'');
+function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').innerHTML='<b>'+esc(w.title||'')+(w.title&&w.year?',':'')+'</b>'+(w.year?' '+esc(w.year):'');
   /* technique, puis dimensions et lieu ; dimensions du tableau accroché si la technique n'en donne pas */
   const T=lignesTechnique(w.medium).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(w.medium||''))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
   const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(w.price);

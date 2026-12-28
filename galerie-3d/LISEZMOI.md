@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`75b40c594f5e8f934065c5555d3bf3a2defdba0a3ae72084e7cc58ce3e48e010`.
+`75cf39d56f81b5ef8f8b75c4e317b9e895345600d019caab7652a46df49cc03c`.
 
 ## Contenu
 
@@ -30,6 +30,7 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
   « Publier sur un site » et suivez les étapes.
 - **Remplir les fiches des tableaux** : « Ajouter », puis « Liste des tableaux… ».
   La liste s'enregistre en feuille Excel et se relit.
+  Pour changer l’ordre de l’exposition, glissez une ligne par sa poignée.
 - **Recevoir les demandes d'information** : écrivez votre adresse dans l'onglet
   « Expo ». Pour l'avoir d'office dans chaque nouvelle exposition, mettez-la dans la
   ligne `<meta name="g3d-contact" content="">` de votre copie d'`index.html`

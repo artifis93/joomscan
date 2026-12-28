@@ -240,9 +240,11 @@ button.dg:hover,.act button.dg:hover,#et .ppn button.dg:hover,#eb .ppn button.dg
 #lst .lsm{position:relative}#lsd{position:absolute;top:44px;left:0;z-index:3;background:#fff;border:1px solid #cdd1da;border-radius:12px;box-shadow:0 10px 30px #0003;padding:6px;width:max-content}#lsd[hidden]{display:none}#lst #lsd button{display:block;width:100%;border:0;text-align:left}
 #lst .lsc{flex:1;overflow:auto;padding:0 16px 40px;overscroll-behavior:contain}#lst table{border-collapse:separate;border-spacing:0;width:100%;min-width:1200px;table-layout:fixed}
 #lst th{position:sticky;top:0;z-index:2;background:#e8eef9;padding:9px 8px;text-align:center;border:solid #c9ced8;border-width:0 1px 1px 0}#lst td{border:solid #d9dde5;border-width:0 1px 1px 0;padding:0;text-align:center;vertical-align:middle;height:78px;position:relative}#lst tr>:first-child{border-left-width:1px}
-#lst th:nth-child(1){width:92px}#lst th:nth-child(2){width:66px}#lst th:nth-child(3){width:16%}#lst th:nth-child(4),#lst th:nth-child(5){width:13%}#lst th:nth-child(7){width:170px}#lst th:nth-child(8){width:14%}#lst th:nth-child(9){width:44px}#lst .ce:empty::before{content:attr(data-vide);color:#6b7280}
+#lst th:nth-child(1){width:92px}#lst th:nth-child(2){width:88px}#lst th:nth-child(3){width:14%}#lst th:nth-child(4),#lst th:nth-child(5){width:11%}#lst th:nth-child(7){width:166px}#lst th:nth-child(8){width:11%}#lst th:nth-child(9){width:44px}#lst .ce:empty::before{content:attr(data-vide);color:#6b7280}
 #lst .ce{padding:10px;min-height:42px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;cursor:text}#lst .l-desc{text-align:justify}#lst .ce:focus{box-shadow:inset 0 0 0 2px #1a5fd6;background:#f7faff}#lst td:has(>.ce:only-child:focus){background:#f7faff}
-#lst .lo input{width:100%;height:42px;border:0;background:none;text-align:center;font:inherit}#lst .lo input:focus{outline:2px solid #1a5fd6;outline-offset:-2px}
+#lst .lo{white-space:nowrap}#lst .lp{width:34px;height:44px;padding:0;border:0;background:none;color:#6b7280;cursor:grab;touch-action:none;vertical-align:middle}#lst .lp[hidden]{display:none}#lst .lp svg{width:22px;height:22px;stroke-width:3;pointer-events:none}#lst .lp:hover{color:#1a5fd6}
+#lst.tri{user-select:none;-webkit-user-select:none;cursor:grabbing}#lst.tri .ce{max-height:62px;overflow:hidden}#lst.tri .cpart,#lst.tri .lvoir{display:none}#lst tr.tenue{position:relative;z-index:1;background:#fff;box-shadow:0 6px 20px #0004}#lst.tri tr:not(.tenue){transition:transform .15s}
+#lst .lo input{width:42px;vertical-align:middle;height:42px;border:0;background:none;text-align:center;font:inherit}#lst .lo input:focus{outline:2px solid #1a5fd6;outline-offset:-2px}
 #lst .lv button{width:76px;height:64px;padding:0;border:0;background:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:#1a5fd6}#lst .lv img{max-width:76px;max-height:64px;object-fit:contain}#lst .att .lv button{border:1.5px dashed #9bbcf5;border-radius:8px}#lst .lv button:disabled{cursor:default}
 #lst .cpart{font-size:12px;padding:4px 8px;margin:0 4px 8px;border:1px solid #cdd1da;border-radius:9px;color:#5d6472;background:#fff}#lst .cpart[aria-pressed=true]{background:#e8eef9;border-color:#1a5fd6;color:#1a5fd6}
 #lst .lvoir{display:inline-block;margin-bottom:8px;font-size:13px;color:#1a5fd6}#lst .lvoir[hidden]{display:none}#lst .lx button{border:0;background:none;color:#8a909c;padding:8px 12px}#lst .lx button:hover{color:#b3322b}
@@ -251,7 +253,7 @@ button.dg:hover,.act button.dg:hover,#et .ppn button.dg:hover,#eb .ppn button.dg
 @media(pointer:coarse){#lst .ce:focus,#lst .lo input:focus{font-size:16px}#lst .cpart{padding:8px 10px}}
 /* téléphone : une fiche par tableau au lieu d'une ligne */
 @media(max-width:760px){#lst table{min-width:0;display:block}#lst thead{display:none}#lst tbody{display:block}#lst tr{display:grid;grid-template-columns:92px 1fr 44px;border:1px solid #c9ced8;border-radius:12px;margin-top:12px;overflow:hidden}
- #lst td,#lst tr>:first-child{border-width:0;height:auto;grid-column:1/-1;border-top:1px solid #e6e9ef}#lst .lv,#lst .lo,#lst .lx,#lst tr>.lv{grid-column:auto;grid-row:1;border-top:0;align-self:center;padding:6px 0}#lst td[data-l]::before{content:attr(data-l);display:block;padding-top:7px;font-size:12px;color:#5d6472;text-align:center}#lst .lo input{font-weight:700}#lst .lsb{padding:0 12px 10px;gap:6px}#lst .lsc{padding:0 12px 90px}#lst .lsb button{padding:6px 10px}}
+ #lst td,#lst tr>:first-child{border-width:0;height:auto;grid-column:1/-1;border-top:1px solid #e6e9ef}#lst .lv,#lst .lo,#lst .lx,#lst tr>.lv{grid-column:auto;grid-row:1;border-top:0;align-self:center;padding:6px 0}#lst td[data-l]::before{content:attr(data-l);display:block;padding-top:7px;font-size:12px;color:#5d6472;text-align:center}#lst .lo input{font-weight:700;width:64px}#lst .lp{width:46px}#lst.tri td:not(.lv,.lo,.lx,.l-nom){display:none}#lst .lsb{padding:0 12px 10px;gap:6px}#lst .lsc{padding:0 12px 90px}#lst .lsb button{padding:6px 10px}}
 body.pub #add,body.pub #addv,body.pub #spb,body.pub #plb,body.pub #mode,body.pub #sv,body.pub #op,body.pub #pub,body.pub #fs,body.pub #mh,body.pub #mhb{display:none!important}body.pub #ttl{max-width:none}
 .pbd{position:fixed;inset:0;background:#0007;z-index:calc(var(--z-modal) + 2);display:flex;align-items:center;justify-content:center;padding:12px}
 .pbd .bx{background:#fff;border-radius:18px;padding:22px;width:min(760px,100%);max-height:94vh;overflow:auto;display:grid;gap:14px;box-shadow:0 10px 40px #0005;color:#1b1f27;font-size:14px;line-height:1.5}
@@ -2337,7 +2339,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 /* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
-function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').innerHTML='<b>'+esc(w.title||'')+(w.title&&w.year?',':'')+'</b> '+esc(w.year||'');
+function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').innerHTML='<b>'+esc(w.title||'')+(w.title&&w.year?',':'')+'</b>'+(w.year?' '+esc(w.year):'');
   /* technique, puis dimensions et lieu ; dimensions du tableau accroché si la technique n'en donne pas */
   const T=lignesTechnique(w.medium).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(w.medium||''))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
   const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(w.price);
@@ -2528,6 +2530,24 @@ $('e_g').oninput=e=>{const w=cur();if(w)w.genre=e.target.value};
 $('e_np').onchange=e=>{const k=cur();if(!k)return;k.np=e.target.checked;buildWorks()};
 /* v71 : choisir le numéro d'ordre d'un tableau (passe en ordre manuel) ; la case remet l'ordre automatique gauche → droite */
 function changerOrdre(k,n){const H=works.filter(x=>x.wall>=0);n=Math.max(1,Math.min(H.length,Math.round(+n||1)));H.splice(H.indexOf(k),1);H.splice(n-1,0,k);works=H.concat(works.filter(x=>x.wall<0));S.ordAuto=false;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}}
+/* Ordre changé dans la liste : les tableaux changent aussi de place, le n° 3 occupe la 3e place de la visite. Les places ne bougent pas ; si un tableau plus large n'y tient pas,
+   ceux de son mur sont espacés également entre les mêmes bords, puis sur tout le mur, puis juste écartés. Rend un message si les tableaux n'ont pas pu bouger (seul le numéro change alors) */
+function deplacerOeuvre(k,n){const auto=S.ordAuto!==false,U=()=>[...new Set(works.filter(x=>x.wall>=0).map(bloc))],avant=U(),P=avant.map(u=>({u,wall:u.wall,a:u.a,y:u.y||1.5}));changerOrdre(k,n);
+  if(k.pile)return 'Ce tableau fait partie d’une pile : son numéro change, il reste dans la pile.';
+  const voulu=works.map(x=>x.id).join('|'),bouges=U().map((u,i)=>[u,P[i]]).filter(([u,p])=>u!==p.u);if(!bouges.length)return '';
+  const lim=u=>GE.E[u.wall].circ?GE.E[u.wall].len/2:bordMur(u.wall,hx(u).w,0),tient=u=>Math.abs(u.a)<=lim(u)+1e-6&&!hits(u,u.wall,u.a,u.y||1.5),croix=JSON.stringify(S.crosses||null);
+  bouges.forEach(([u,p])=>{u.wall=p.wall;u.a=p.a;u.y=bornerY(p.y,hx(u).h)});
+  for(const [u] of bouges){if(tient(u))continue;const w=u.wall,L=surMemeMur(null,w).sort((p,q)=>p[1]-q[1]),B=bordMur(w,0),som=L.reduce((t,[o])=>t+2*hx(o).w,0),
+     /* bords de la rangée d'avant, puis le mur entier */bords=P.flatMap(p=>{const x=surSuite(w,p.wall,p.a),l=hx(p.u).w;return x===null?[]:[x-l,x+l]}),essais=[[Math.min(...bords),Math.max(...bords),0],[-B,B,1]],
+     uneRangee=L.every(([o])=>Math.abs((o.y||1.5)-(u.y||1.5))<hx(o).h+hx(u).h);
+    if(!uneRangee||!essais.some(([g,d,bout])=>{const v=(d-g-som)/(L.length-1+2*bout);if(!(v>=2*GAP)||!isFinite(v))return false;let x=g+(bout?v:0);const av=L.map(([o])=>[o,o.wall,o.a]);
+        if(L.every(([o])=>{const l=hx(o).w,c=calerSuite(w,x+l);x+=2*l+v;if(!c)return false;o.wall=c.wall;o.a=Math.round(c.a*1000)/1000;return true})&&L.every(([o])=>tient(o))){
+          /* le repère de chaque emplacement suit son tableau */L.forEach(([o],i)=>{const f=[o.wall,o.a];[,o.wall,o.a]=av[i];dxBind(o);[o.wall,o.a]=f;dxDrop()});return true}
+        av.forEach(([o,wl,a])=>{o.wall=wl;o.a=a});return false})){
+      const b=lim(u);if(b>=0)u.a=Math.max(-b,Math.min(b,u.a));const R=b<0?null:voisinsEcartes(u,u);if(R)R.forEach(([o,a,wl])=>{dxBind(o);o.wall=wl;o.a=a;dxDrop()})}}
+  let msg='';if(!U().every(u=>tient(u)||!bouges.some(([b])=>b.wall===u.wall))){P.forEach(p=>{p.u.wall=p.wall;p.u.a=p.a;p.u.y=p.y});S.crosses=JSON.parse(croix);msg='Pas assez de place sur les murs pour échanger ces tableaux : seul le numéro change.'}
+  if(auto&&!msg){S.ordAuto=true;autoOrder();if(works.map(x=>x.id).join('|')!==voulu){const V=voulu.split('|');works.sort((p,q)=>V.indexOf(p.id)-V.indexOf(q.id));S.ordAuto=false}}
+  buildWorks();syncPanel();if(!$('plx').hidden){try{slotAdopt()}catch(e){signale('emplacements',e)}pxFill();pxDraw()}ordAfter();return msg}
 $('e_ord').onchange=e=>{const k=cur();if(k&&k.wall>=0)changerOrdre(k,e.target.value)};
 $('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}};
 /* ===== Fiche d'un tableau, onglet « Superposer » : construire et régler une pile (piles.js) ===== */
@@ -6322,13 +6342,13 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
   const C={nom:[lireNom,ecrireNom],tech:[o=>tiret(lireTech(o)),ecrireTech],taille:[o=>tiret(lireTaille(o)),ecrireTaille],desc:[o=>o.desc||'',(o,t)=>{o.desc=t}],prix:[o=>prixTexte(ecrirePrix(o.price??'')),(o,t)=>{const p=ecrirePrix(t);if(p==='')delete o.price;else o.price=p}],lien:[o=>o.url||'',(o,t)=>{o.url=adresseSite(t)}]};
   const montrer=(cel,k,o)=>{const t=C[k][0](o);if(cel._t===t)return;cel._t=t;if(k==='desc')cel.innerHTML=rich(t);else cel.textContent=t};
   function ligne(id){const tr=document.createElement('tr');tr.dataset.id=id;
-    tr.innerHTML='<td class="lv"><button type="button"></button></td><td class="lo" data-l="Ordre"><input inputmode="numeric" aria-label="Ordre"></td>'
+    tr.innerHTML='<td class="lv"><button type="button"></button></td><td class="lo" data-l="Ordre"><button type="button" class="lp" aria-label="Déplacer la ligne (flèches haut et bas)" title="Glissez pour déplacer la ligne : l’ordre de l’exposition suit">'+I('M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01')+'</button><input inputmode="numeric" aria-label="Ordre"></td>'
      +['nom','tech','taille','desc','prix','lien'].map((k,i)=>'<td class="l-'+k+'" data-l="'+COLS[i+2]+'"><div class="ce" data-k="'+k+'" contenteditable="true" role="textbox" aria-multiline="'+['tech','taille','desc'].includes(k)+'" aria-label="'+COLS[i+2]+'" spellcheck="'+(k==='desc')+'"></div>'+(k==='prix'?'<button type="button" class="cpart" aria-pressed="false">Collection particulière</button>':k==='lien'?'<a class="lvoir" target="_blank" rel="noopener noreferrer" hidden>Ouvrir ↗</a>':'')+'</td>').join('')
      +'<td class="lx"><button type="button" aria-label="Supprimer la ligne" title="Supprimer la ligne">✕</button></td>';return tr}
   function maj(tr,{o,rang}){const l=estLigne(o),v=tr.querySelector('.lv button'),im=l?'':o.img,q=tr.querySelector('.lo input'),act=document.activeElement;
     if(v._i!==im||!v.firstChild){v._i=im;v.innerHTML=im?'<img alt="" loading="lazy" decoding="async">':I(PLUS)+'<span>Image</span>';if(im)v.firstChild.src=im}
     v.title=l?'Choisir l’image : le tableau s’accroche tout de suite':o.video?'Vidéo':'Changer l’image';v.setAttribute('aria-label',v.title);v.disabled=!!o.video;tr.classList.toggle('att',l);
-    if(q!==act)q.value=rang??'';q.disabled=rang===null;q.placeholder=rang===null?'–':'';q.title=rang===null?'Rangé dans le catalogue : accrochez-le pour lui donner un numéro':'Numéro dans la visite';
+    if(q!==act)q.value=rang??'';q.disabled=rang===null;tr.querySelector('.lp').hidden=rang===null;q.placeholder=rang===null?'–':'';q.title=rang===null?'Rangé dans le catalogue : accrochez-le pour lui donner un numéro':'Numéro dans la visite';
     tr.querySelectorAll('.ce').forEach(c=>{if(c!==act)montrer(c,c.dataset.k,o)});/* aucune taille écrite : celle du tableau dans la galerie, en gris */tr.querySelector('.l-taille .ce').dataset.vide=o.h?tailleCm(o):'';const cp=estParticuliere(o.price);tr.querySelector('.cpart').setAttribute('aria-pressed',cp);
     const a=tr.querySelector('.lvoir'),ok=/^https?:\/\//i.test(o.url||'');a.hidden=!ok;if(ok)a.href=o.url}
   function afficher(){if(m.hidden)return;const L=rangees(),vus=new Set(L.map(x=>x.o.id));for(const [id,tr] of R)if(!vus.has(id)){tr.remove();R.delete(id)}
@@ -6348,8 +6368,28 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
   corps.addEventListener('keydown',e=>{const c=e.target.closest('.ce');if(e.target.closest('.lo')&&e.key==='Enter'){e.target.blur();return}if(!c||e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(c.getAttribute('aria-multiline')==='true')document.execCommand('insertLineBreak');else c.blur()});
   corps.addEventListener('paste',e=>{const c=e.target.closest('.ce');if(!c)return;e.preventDefault();const d=e.clipboardData,h=d.getData('text/html');let t=d.getData('text/plain').replace(/\r/g,'');
     if(c.dataset.k==='desc'){if(h)t=marques(new DOMParser().parseFromString(h,'text/html').body,true)||t;document.execCommand('insertHTML',false,rich(t.trim()))}else document.execCommand('insertText',false,/^(tech|taille)$/.test(c.dataset.k)?t.trim():t.replace(/\s+/g,' ').trim())});
-  corps.addEventListener('change',e=>{if(!e.target.closest('.lo'))return;const o=de(e.target.closest('tr').dataset.id),n=Math.round(+e.target.value);if(o&&n>=1){if(estLigne(o)){o.rang=n;etatModifie()}else changerOrdre(o,n)}e.target.blur();afficher()});
-  corps.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const o=de(b.closest('tr').dataset.id);if(!o)return;
+  corps.addEventListener('change',e=>{if(!e.target.closest('.lo'))return;const o=de(e.target.closest('tr').dataset.id),n=Math.round(+e.target.value);if(o&&n>=1){if(estLigne(o)){o.rang=n;etatModifie()}else ranger(o,n)}e.target.blur();afficher()});
+  /* déplacer une ligne : par sa poignée (souris ou doigt) ou avec les flèches. Un tableau se range parmi les tableaux accrochés, une ligne en attente parmi les lignes en attente */
+  const ranger=(o,n)=>{const m=deplacerOeuvre(o,n)||(S.fiches?'Ordre changé. La feuille Excel liée garde l’ancien : enregistrez la liste en Excel pour la remplacer.':'');if(m)notify(m)},
+   groupe=o=>rangees().filter(x=>x.rang!==null&&estLigne(x.o)===estLigne(o)),
+   deplacer=(o,i)=>{const G=groupe(o),de=G.findIndex(x=>x.o===o);i=Math.max(0,Math.min(G.length-1,i));if(i===de)return;
+     if(estLigne(o)){const N=G.map(x=>x.rang),L=G.map(x=>x.o);L.splice(i,0,L.splice(de,1)[0]);L.forEach((l,j)=>l.rang=N[j]);etatModifie()}else ranger(o,i+1);
+     afficher();const tr=R.get(o.id);tr.scrollIntoView({block:'nearest'});tr.querySelector('.lp').focus({preventScroll:true})};
+  corps.addEventListener('keydown',e=>{const s={ArrowUp:-1,ArrowDown:1}[e.key];if(!s||!e.target.closest('.lp'))return;e.preventDefault();const o=de(e.target.closest('tr').dataset.id);deplacer(o,groupe(o).findIndex(x=>x.o===o)+s)});
+  corps.addEventListener('pointerdown',e=>{const g=e.target.closest('.lp');if(!g||e.button)return;e.preventDefault();finir();const tr=g.closest('tr'),o=de(tr.dataset.id),z=m.querySelector('.lsc'),y0=tr.getBoundingClientRect().top;
+    /* lignes repliées pendant le déplacement, celle que l'on tient reste sous le doigt */m.classList.add('tri');tr.classList.add('tenue');z.scrollTop+=tr.getBoundingClientRect().top-y0;
+    const G=groupe(o).map(x=>R.get(x.o.id)),de0=G.indexOf(tr),A=G.filter(x=>x!==tr),lieu=x=>{const q=x.getBoundingClientRect(),t=q.top+z.scrollTop;return {t,h:q.height,m:t+q.height/2}},L=A.map(lieu),moi=lieu(tr),
+     /* elle ne sort pas de son groupe de lignes : sinon la liste s'allongerait et défilerait sans fin */haut=Math.min(moi.t,...L.map(q=>q.t)),bas=Math.max(moi.t+moi.h,...L.map(q=>q.t+q.h))-moi.h,prise=e.clientY-tr.getBoundingClientRect().top;
+    let y=e.clientY,i=de0,anim=0,t0=performance.now();
+    const suivre=()=>{const r=z.getBoundingClientRect(),v=y<r.top+70?-1:y>r.bottom-60?1:0,t=performance.now();if(v)z.scrollTop+=v*Math.min(120,(t-t0)*.6);t0=t;/* 600 pixels par seconde, quel que soit l'appareil */
+      tr.style.transform='translateY('+(Math.max(haut,Math.min(bas,y-prise+z.scrollTop))-moi.t)+'px)';
+      /* les autres lignes s'écartent : la place libre est celle où elle se posera */
+      i=L.filter(q=>q.m<y+z.scrollTop).length;A.forEach((x,j)=>{const d=j<de0&&j>=i?moi.h:j>=de0&&j<i?-moi.h:0;x.style.transform=d?'translateY('+d+'px)':''});anim=requestAnimationFrame(suivre)},
+     bouge=e=>{y=e.clientY},fin=e=>{cancelAnimationFrame(anim);if(e.type==='pointerup'){y=e.clientY;suivre();cancelAnimationFrame(anim)}['pointermove','pointerup','pointercancel'].forEach((t,j)=>g.removeEventListener(t,j?fin:bouge));removeEventListener('keydown',echap,true);
+       tr.style.transform='';tr.classList.remove('tenue');A.forEach(x=>x.style.transform='');m.classList.remove('tri');if(e.type==='pointerup')deplacer(o,i);tr.scrollIntoView({block:'nearest'})},
+     echap=e=>{if(e.key==='Escape'){e.stopPropagation();fin(e)}};
+    g.setPointerCapture(e.pointerId);g.addEventListener('pointermove',bouge);g.addEventListener('pointerup',fin);g.addEventListener('pointercancel',fin);addEventListener('keydown',echap,true);suivre()});
+  corps.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.classList.contains('lp'))return;const o=de(b.closest('tr').dataset.id);if(!o)return;
     if(b.classList.contains('cpart')){if(estParticuliere(o.price))delete o.price;else o.price=PARTICULIERE;etatModifie();syncPanel();afficher()}
     else if(b.closest('.lv')){cible=o;$('lsf').value='';$('lsf').click()}
     else if(b.closest('.lx')){const vide=estLigne(o)&&!['title','medium','lieu','desc','price','url'].some(k=>o[k]);

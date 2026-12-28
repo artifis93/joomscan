@@ -132,7 +132,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/fiches-excel.js | 18 | Feuille Excel importée, rechargée ou relue toute seule ; prix et langues ; feuille illisible |
 | ecran/liste-oeuvres.js | 32 | Liste des tableaux : saisie immédiate, mise en page, lignes en attente, Excel aller et retour, fiche du visiteur, téléphone |
 | plan2d/espacement-voisins.js | 18 | Plan 2D : même espace à gauche et à droite, aimant, petits tableaux voisins, téléphone |
-| **Total (87 fichiers)** | **1147** | |
+| ecran/liste-deplacer.js | 21 | Liste des tableaux : déplacer une ligne change l'ordre et la place sur les murs ; tailles différentes, piles, place insuffisante, téléphone |
+| **Total (88 fichiers)** | **1168** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

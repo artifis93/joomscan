@@ -1893,6 +1893,15 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `ecran/liste-oeuvres` (32 contrôles au lieu de 24), `ecran/fiches-excel` (18 au lieu de 16).
 - **Annulation :** `git revert` de ce commit.
 
+### 28/12/2026 — Liste des tableaux : déplacer les lignes, l'exposition suit
+- **Ajouté (demandé) :** chaque ligne a une poignée ; on la glisse à la souris ou au doigt (la liste défile toute seule près des bords), ou on la déplace avec les flèches du clavier. Échap annule. Changer le numéro dans la colonne Ordre fait la même chose.
+- **Dans l'exposition :** les tableaux changent de place sur les murs, pas seulement de numéro. Les places restent où elles sont ; le tableau n° 3 occupe la 3e place de la visite. Si un tableau plus large n'y tient pas, ceux de son mur sont espacés à nouveau ; si la place manque vraiment, rien ne bouge, seul le numéro change, et un message le dit.
+- **Limites :** un tableau d'une pile change de numéro mais reste dans sa pile ; un tableau rangé dans le catalogue n'a pas de poignée ; une ligne sans image se range parmi les lignes sans image. Le champ « N° d'ordre » de la fiche de l'œuvre garde son comportement d'avant (le numéro seul change). Feuille Excel liée : un message rappelle qu'elle garde l'ancien ordre.
+- **Défaut corrigé au passage :** une espace restait après le titre d'un tableau sans année dans la fiche du visiteur (2 échecs de `fiche-suit-tableau` depuis le 28/12, trouvés par le passage complet).
+- **Fichiers :** `src/oeuvres/fiche.js` (`deplacerOeuvre`), `src/oeuvres/liste-oeuvres.js`, `src/visite/visite.js`, `edition.css`.
+- **Tests :** `ecran/liste-deplacer` (nouveau, 21 contrôles, souris, clavier et toucher simulé).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
