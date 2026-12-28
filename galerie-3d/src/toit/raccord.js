@@ -4,15 +4,16 @@ TOIT.matieres=before=>{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.fo
     scene.meshes.forEach(m=>{const t=m.material;if(t){keep.add(t);(t.subMaterials||[]).forEach(x=>keep.add(x))}const md=m.metadata;if(md&&typeof md==='object')Object.values(md).forEach(v=>{if(v instanceof BABYLON.Material)keep.add(v)})});
     scene.materials.filter(m=>!before.has(m)&&!keep.has(m)).forEach(m=>{try{m.dispose(false,true)}catch(e){signale('libération de mémoire',e)}})};
 /* Toits adaptés au plan : un toit en pente, une voûte ou des caissons demandent un plan simple (sans mur rentrant, 8 côtés au plus, assez proche d'un rectangle).
+   Un petit décrochement (renfoncement, niche : moins de 7 % de la surface) ne compte pas.
    Plafonds plats, verrière et puits de lumière suivent toutes les formes. Renvoie '' si le toit convient, sinon la raison, en clair. */
 function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(aireP(Q)),
     xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),A=aire(P);
   if(t==='lantern'){const cx=(x0+x1)/2,cz=(z0+z1)/2;return P.every(p=>ptIn(cx+(p[0]-cx)*.52,cz+(p[1]-cz)*.52,P))?'':'le lanterneau central sortirait des murs'}
   const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),Q=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),demi=L=>{const h=[];L.forEach(p=>{while(h.length>1&&cr(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)});h.pop();return h},env=[...demi(Q),...demi(Q.reverse())];
-  if(A<aire(env)*.98)return 'le plan a des murs rentrants';
+  if(A<aire(env)*.93)return 'le plan a des murs rentrants';
   const coins=P.filter((b,i)=>{const a=P[(i+n-1)%n],c=P[(i+1)%n],u=[b[0]-a[0],b[1]-a[1]],v=[c[0]-b[0],c[1]-b[1]];return Math.abs(Math.atan2(u[0]*v[1]-u[1]*v[0],u[0]*v[0]+u[1]*v[1]))>.05}).length;
   if(coins>8)return 'le plan a trop de côtés ou des murs arrondis';
-  return A<(x1-x0)*(z1-z0)*(t==='coffer'?.97:.7)?'le plan est trop éloigné d’un rectangle':''}
+  return A<(x1-x0)*(z1-z0)*(t==='coffer'?.9:.7)?'le plan est trop éloigné d’un rectangle':''}
 /* Menu « Forme du toit » : les toits inadaptés n'y sont plus, sans message (le menu s'adapte seul au plan). Un toit déjà choisi (ancien fichier, plan modifié ensuite) est gardé, avec un avertissement. */
 function limiterToits(){const e=document.getElementById('rft'),d=document.getElementById('rfdesc');if(!e||!GE)return;const t=(S.roof&&S.roof.t)||'none';
   [...e.options].forEach(o=>{const r=toitRefuse(o.value),cache=!!r&&o.value!==t;if(o.disabled!==cache)o.disabled=o.hidden=cache});

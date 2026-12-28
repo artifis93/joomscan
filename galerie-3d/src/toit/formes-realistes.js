@@ -77,7 +77,5 @@
         lip=mat('dlip',()=>{const q=pbr('#bfc2bd',.85,0);q.maxSimultaneousLights=12;return q});
       for(let i=0;i<nU;i++)for(let j=0;j<nV;j++){const cu=uA+(i+.5)*cs,cv=vA+(j+.5)*cs,w=W(cu,cv);if(!inP(w[0],w[1]))continue;const ht=(cs/2-rb/2)*.55;
         [[0,-ht],[0,ht]].forEach(([du,dv])=>box(P3(cu+du,cv+dv,yt-.03),along?ht*2+.08:.05,.06,along?.05:ht*2+.08,lip));[[-ht,0],[ht,0]].forEach(([du,dv])=>box(P3(cu+du,cv+dv,yt-.03),along?.05:ht*2+.08,.06,along?ht*2+.08:.05,lip))}}
-    /* 7. verrière plate : contreventement en croix (tirants fins) dans les travées d'angle */
-    if(R.t==='glass'){const st=1.2,y=y0-.12,cu=[umin+st/2,umax-st*1.5],cv=[vmin+st/2,vmax-st*1.5];cu.forEach(u=>cv.forEach(v=>{const A=P3(u,v,y),B=P3(u+st,v+st,y),C=P3(u+st,v,y),D=P3(u,v+st,y);const wa=W(u+st/2,v+st/2);if(!inP(wa[0],wa[1]))return;rod(A,B,.006);rod(C,D,.006)}))}
     try{sunList()}catch(e){signale('ombres',e)}}
   setTimeout(()=>{try{buildRoof()}catch(e){signale('toit',e)}},0)}
