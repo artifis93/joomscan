@@ -13,4 +13,7 @@ for(const t of ['flat','cat','catpuits']){
   await regler(t,'gorge');const a=await regler(t,'lignes');for(let i=0;i<5;i++){await regler(t,'gorge');await regler(t,'lignes')}const z=await regler(t,'lignes');
   ok(t+' : la mémoire ne grossit pas',z.mat<=a.mat+2&&z.tex<=a.tex+2,[a.mat,z.mat,a.tex,z.tex])}
 let r=await regler('gable','none');ok('toit en pente : les lignes ne sont pas proposées',!r.lignes,r);
+/* les plafonds détaillés, passés en revue quatre fois : ni matière ni texture qui s'accumulent */
+const tour=()=>p.evaluate(async()=>{for(const t of ['catbeton','cattreillis','catpuits','cathall','flat']){const e=$('rft');e.value=t;e.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,500))}return [scene.materials.length,scene.textures.length,scene.meshes.length]});
+await tour();const u=await tour();await tour();await tour();const v=await tour();ok('plafonds détaillés : la mémoire ne grossit pas',v[0]<=u[0]+2&&v[1]<=u[1]+2&&v[2]<=u[2]+2,[u,v]);
 ok('aucune erreur',!errs.length,errs);await b.close()})();
