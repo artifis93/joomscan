@@ -63,8 +63,12 @@ r=await p.evaluate(async a=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(
   await new Promise(z=>setTimeout(z,7500));const lectures=__nl;window.__f=new File([u(a)],'fiches_tableaux.xlsx',{lastModified:4000});
   for(let i=0;i<80&&!/mise à jour/.test($('cfn').textContent);i++)await new Promise(z=>setTimeout(z,100));return {t1,lectures,t3:$('cfn').textContent,titre:works[0].title,journal:signale.journal.length-e0}},V2.toString('base64'));
 ok('feuille enregistrée illisible : signalée, lue une seule fois, relue au changement suivant',/illisible/.test(r.t1)&&r.lectures===1&&/mise à jour/.test(r.t3)&&r.titre==='EFFLORESCENCE II'&&!r.journal,r);
+/* colonnes séparées « Technique » et « Taille et lieu » (nouvelle feuille) ; les anciennes, en une colonne, sont lues par V1 et V2 */
+{const V3=classeur([['Ordre','Nom et date','Technique','Taille et lieu','Description','Prix','Lien'],[1,'A, 2020','– Huile','– 50 x 65 cm, Paris',null,null,null],[2,'B','Encre','Lyon',null,null,null],[9,'C','Bois','Nice',null,null,null]]),V4=classeur([['Ordre','Technique'],[1,'Acrylique']]);
+r=await p.evaluate(async L=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),R=[];for(const s of L){fichesAppliquer(xlsxTableau(await xlsxFichiers(u(s).buffer)));const l=S.lignes.find(l=>l.rang===9);R.push([works[0].medium,works[1].medium,l.medium,l.lieu])}return R},[V3,V4].map(v=>v.toString('base64')));
+ok('« Technique » et « Taille et lieu » séparées : réunies dans l’œuvre ; lieu seul complété, gardé à part sans image',r[0].join('|')==='Huile, 50 x 65 cm, Paris|Encre, 50 x 65 cm, Lyon|Bois|Nice',r[0]);ok('feuille sans colonne « Taille » : la taille de l’œuvre n’est pas touchée',r[1][0]==='Acrylique, 50 x 65 cm, Paris',r[1])}
 r=await p.evaluate(async()=>{window.showOpenFilePicker=undefined;$('cfd').click();await new Promise(z=>setTimeout(z,300));return {f:S.fiches,lie:!$('cfl').hidden,t:works[0].title}});
-ok('« × » délie la feuille, les informations restent',!r.f&&!r.lie&&r.t==='EFFLORESCENCE II',r);
+ok('« × » délie la feuille, les informations restent',!r.f&&!r.lie&&r.t==='A',r);
 await choisir(Buffer.from('ceci n’est pas un classeur'),'faux.xlsx','#cfiche');await p.waitForFunction(()=>__al.length>0,null,{timeout:30000});r=await p.evaluate(()=>({al:__al,t:works[0].title,f:S.fiches}));
-ok('fichier illisible : message clair, rien n’est changé',/illisible/.test(r.al[0])&&r.t==='EFFLORESCENCE II'&&!r.f,r);
+ok('fichier illisible : message clair, rien n’est changé',/illisible/.test(r.al[0])&&r.t==='A'&&!r.f,r);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();

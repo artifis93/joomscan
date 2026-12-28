@@ -1884,6 +1884,15 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `plan2d/espacement-voisins` (nouveau, 18 contrôles, ordinateur et téléphone simulé).
 - **Annulation :** `git revert` de ce commit.
 
+### 28/12/2026 — Liste des tableaux : colonnes « Technique » et « Taille et lieu »
+- **Changé (demandé) :** « Technique et lieu » devient « Technique », suivie d'une nouvelle colonne « Taille et lieu », dans la liste et dans la feuille Excel enregistrée.
+- **Pas de nouveau champ :** les deux colonnes sont les deux parties du même texte (`medium`), séparées à la première taille « H x L cm ». La fiche de l'œuvre, celle du visiteur et les expositions déjà enregistrées ne changent pas. Seule une ligne sans image garde son lieu à part (`lieu`) en attendant.
+- **Aides :** « 65x50 » devient « 65 x 50 cm » ; un lieu seul prend la taille du tableau ; rien d'écrit : la taille du tableau est montrée en gris, sans être inscrite ; une taille qui déformerait l'image n'est pas appliquée et un message le dit.
+- **Excel :** les anciennes feuilles à une seule colonne « Technique et Lieu » sont toujours lues.
+- **Fichiers :** `src/oeuvres/liste-oeuvres.js`, `src/oeuvres/fiches-excel.js`, `edition.css`.
+- **Tests :** `ecran/liste-oeuvres` (32 contrôles au lieu de 24), `ecran/fiches-excel` (18 au lieu de 16).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

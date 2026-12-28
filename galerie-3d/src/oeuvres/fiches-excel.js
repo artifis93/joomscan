@@ -1,5 +1,6 @@
 /* ===== Fiches des œuvres depuis une feuille Excel (.xlsx), liée à la galerie =====
-   Colonnes reconnues par leur titre, sur la ligne qui contient « Ordre » : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien.
+   Colonnes reconnues par leur titre, sur la ligne qui contient « Ordre » : Ordre, Nom et date, Technique, Taille et lieu, Description, Prix, Lien.
+   Les anciennes feuilles, avec « Technique et Lieu » en une seule colonne, sont toujours lues.
    Chaque ligne remplit l'œuvre accrochée qui porte ce N° d'ordre (celui de la fiche de l'œuvre) ; s'il n'y en a pas, elle attend son image dans la liste des
    tableaux (liste-oeuvres.js). Une ligne sans rien d'autre que son numéro
    ne change rien. Une colonne absente ne touche pas au champ correspondant.
@@ -43,7 +44,7 @@ function xlsxTableau(F){const X=s=>new DOMParser().parseFromString(s,'applicatio
     const tete=L.findIndex(l=>l&&l.some(v=>normeTxt(v)==='ordre'||/^n.? ?d.?ordre$/.test(normeTxt(v))));if(tete>=0)return {tete:L[tete],lignes:L.slice(tete+1).filter(Boolean)}}
   throw ficheErr('aucune feuille n’a de colonne « Ordre »')}
 /* 3. lignes → œuvres accrochées, par N° d'ordre */
-const FCOL={ordre:/^(n.? ?d.?)?ordre$|^n°$|^numero$/,nom:/^nom|^titre/,tech:/^techni/,desc:/^descr/,prix:/^prix/,lien:/^lien|^url|^site/};
+const FCOL={ordre:/^(n.? ?d.?)?ordre$|^n°$|^numero$/,nom:/^nom|^titre/,tech:/^techni/,taille:/^taille|^dimension|^format|^lieu/,desc:/^descr/,prix:/^prix/,lien:/^lien|^url|^site/};
 /* cellules → champs d'une œuvre, et retour : mêmes règles pour la feuille Excel et pour la liste de la galerie (liste-oeuvres.js) */
 const lireNom=o=>[o.title,o.year].filter(Boolean).join(', ');
 /* « EFFLORESCENCE, 2026 » → titre et année (« 2019-2020 » compris) ; une année seule (« 1984 ») est un titre */
@@ -52,7 +53,16 @@ const ecrireTechnique=t=>t.split(/\n+/).map(x=>x.replace(/^[\s–—•·*-]+/,'
 /* dimensions écrites dans la technique : « 65 x 50 cm » (hauteur x largeur, comme partout dans la galerie) */
 const DIMENSIONS=/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*\d+(?:[.,]\d+)?)?\s*cm\b/i;
 /* « Technique mixte sur papier, 65 x 50 cm, Paris » → une ligne pour la technique, une pour les dimensions et le lieu */
-function lignesTechnique(t){t=String(t||'');const m=DIMENSIONS.exec(t);return (m?[t.slice(0,m.index),t.slice(m.index)]:[t]).map(x=>x.replace(/^[\s,–—-]+|[\s,–—-]+$/g,'')).filter(Boolean)}
+const partsTechnique=t=>{t=String(t||'');const m=DIMENSIONS.exec(t),i=m?m.index:t.length;return [t.slice(0,i),t.slice(i)].map(x=>x.replace(/^[\s,–—-]+|[\s,–—-]+$/g,''))},
+  lignesTechnique=t=>partsTechnique(t).filter(Boolean);
+/* Les deux colonnes « Technique » et « Taille et lieu » sont les deux parties du même champ (medium) : la fiche de l'œuvre, celle du visiteur et les anciennes expositions ne changent pas.
+   Un lieu écrit sans taille prend celle du tableau accroché, sinon rien ne le distinguerait de la technique ; une ligne sans image le garde à part (lieu) en attendant */
+const lireTech=o=>partsTechnique(o.medium)[0],lireTaille=o=>partsTechnique(o.medium)[1]||o.lieu||'';
+function ecrireTech(o,t){t=ecrireTechnique(t);o.medium=DIMENSIONS.test(t)?t:[t,partsTechnique(o.medium)[1]].filter(Boolean).join(', ')}
+function ecrireTaille(o,t){/* « 65x50 » → « 65 x 50 cm » */t=ecrireTechnique(t).replace(/(\d+(?:[.,]\d+)?)\s*[x×*]\s*(\d+(?:[.,]\d+)?)(\s*[x×*]\s*\d+(?:[.,]\d+)?)?(?!\s*(?:[cm]?m\b|[x×*]|[.,]?\d))/i,(_,H,L,e)=>H+' x '+L+(e||'')+' cm');
+  const m=DIMENSIONS.exec(t);if(m&&m.index)t=[m[0],(t.slice(0,m.index)+t.slice(m.index+m[0].length)).replace(/^[\s,–—-]+|[\s,–—-]+$/g,'')].filter(Boolean).join(', ');
+  delete o.lieu;if(t&&!m){if(o.h)t=tailleCm(o)+', '+t;else{o.lieu=t;t=''}}o.medium=[lireTech(o),t].filter(Boolean).join(', ')}
+const tailleCm=o=>(o.h+' x '+o.w).replace(/\./g,',')+' cm';
 /* le tableau prend les dimensions écrites, si elles vont avec son image (proportions à 8 % près) : sinon l'image serait déformée. Rend vrai s'il a changé */
 function tailleSelonTechnique(k){const m=DIMENSIONS.exec(k.medium||'');if(!m||k.video)return false;const [H,L]=[m[1],m[2]].map(v=>+v.replace(',','.'));
   if(!(H>=1&&L>=1)||(H===k.h&&L===k.w)||Math.abs(H/L/(k.h/k.w)-1)>.08)return false;retailler(k,k=>{k.h=H;k.w=L});return true}
@@ -62,11 +72,14 @@ function ecrirePrix(t){if(typeof t==='number')return t;t=String(t).trim();const 
 const adresseSite=t=>{t=t.trim();return !t||/^[a-z]+:/i.test(t)||!/^[^\s@]+\.[^\s@]{2,}/.test(t)?t:'https://'+t};
 function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(h);for(const k in FCOL)if(ix[k]==null&&FCOL[k].test(n))ix[k]=i});
   const H=works.filter(k=>k.wall>=0),faits=[],attente=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
-  T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','desc','prix','lien'].some(k=>a(l,k))&&!(l.liens&&l.liens[ix.lien]))return;/* ligne vide : l'œuvre garde ses informations */
+  T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','taille','desc','prix','lien'].some(k=>a(l,k))&&!(l.liens&&l.liens[ix.lien]))return;/* ligne vide : l'œuvre garde ses informations */
     /* pas de tableau à ce numéro : la ligne attend son image dans la liste */
     const w=H[o-1]||lignesEnAttente().find(x=>x.rang===o)||nouvelleLigne(o),avant=w.medium;
     const nom=a(l,'nom');if(nom){const an=w.year;ecrireNom(w,nom);if(!w.year)w.year=an}
-    const tech=a(l,'tech');if(tech!==null)w.medium=ecrireTechnique(tech);
+    const tech=a(l,'tech'),taille=a(l,'taille');
+    /* ancienne feuille, une seule colonne « Technique et Lieu » : elle remplace tout */
+    if(tech!==null){if(taille===null&&/lieu|taille|dim/.test(normeTxt(T.tete[ix.tech]))){w.medium=ecrireTechnique(tech);delete w.lieu}else ecrireTech(w,tech)}
+    if(taille||taille===''&&!DIMENSIONS.test(tech||''))ecrireTaille(w,taille);
     if(ix.desc!=null)w.desc=String((l.gras&&l.gras[ix.desc])??l[ix.desc]??'').trim();if(ix.lien!=null)w.url=(l.liens&&l.liens[ix.lien])||a(l,'lien');
     if(ix.prix!=null){const p=ecrirePrix(l[ix.prix]??'');if(p==='')delete w.price;else w.price=p}
     if(H[o-1]){if(w.medium!==avant)tailleSelonTechnique(w);faits.push(o)}else attente.push(o)});
@@ -78,7 +91,7 @@ function prixTexte(p){if(p==null||p==='')return '';if(estParticuliere(p))return 
   return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}
 /* 4. bouton, liaison, rechargement */
 {const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='',tente=0;/* tente : date du dernier fichier essayé par la veille (un fichier illisible n'est pas relu en boucle) */
-  const bt=document.createElement('button');bt.id='cfiche';bt.type='button';bt.className='wide';bt.textContent='Importer les fiches (Excel)…';bt.title='Feuille Excel : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien';
+  const bt=document.createElement('button');bt.id='cfiche';bt.type='button';bt.className='wide';bt.textContent='Importer les fiches (Excel)…';bt.title='Feuille Excel : Ordre, Nom et date, Technique, Taille et lieu, Description, Prix, Lien';
   const lien=document.createElement('div');lien.id='cfl';lien.hidden=true;
   lien.innerHTML='<span id="cfn"></span><button type="button" id="cfr" title="Relire la feuille Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>Recharger</button><button type="button" id="cfd" title="Ne plus lier cette feuille à la galerie (les informations restent)" aria-label="Délier la feuille">×</button>';
   const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,'+XLSX_MIME;inp.hidden=true;
