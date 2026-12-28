@@ -1917,6 +1917,16 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `ecran/fiches-excel` (18 contrôles) : l'import passe par la liste ; le premier contrôle vérifie maintenant l'absence du bouton.
 - **Annulation :** `git revert` de ce commit.
 
+### 28/12/2026 — Nom des fichiers : titre, année, taille et lieu rangés à l'ajout des images
+- **Ajouté (demandé) :** « 01 NOM, 2026 65x55cm.jpg » donne le n° 1, le titre NOM, l'année 2026 et la taille 65 x 55 cm ; le tableau prend cette taille. Un lieu peut suivre après une virgule. Consignes « Comment nommer mes images ? » dans l'onglet Œuvres et dans la liste des tableaux.
+- **Aussi compris :** « 03-ÉTÉ-100x70cm-2026 », « _ » à la place des espaces, année ou taille seule, « (1) » des copies. Hauteur x largeur ; écrit dans l'autre sens, l'image permet de remettre la taille à l'endroit.
+- **Numéros :** « 10 NOM » (sans tiret) est lu comme un numéro si le lot contient « 01 NOM », ou si le nom donne l'année et la taille. « 12 roses » reste un titre.
+- **Garde-fous :** taille qui ne va pas avec l'image (écart de plus de 8 %) ou trop haute pour la salle : inscrite, mais le tableau garde sa taille de départ, et un message le nomme. « IMG_2019 » n'est pas une année. Une ligne préparée dans la liste garde la priorité. Sans année ni taille, rien ne change.
+- **Limite :** image presque carrée écrite largeur x hauteur : le sens ne peut pas être deviné, la première valeur est la hauteur.
+- **Fichiers :** `src/oeuvres/emplacements.js` (`nomNumerote`, `infosNom`, `appliquerNom`), `liste-oeuvres.js`, `videos.js`, `src/projet/projet.js`, `src/page/page.html`, `src/styles/edition.css`.
+- **Tests :** nouveau `enregistrement/noms-fichiers` (27 contrôles).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

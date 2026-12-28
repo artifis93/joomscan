@@ -134,7 +134,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/espacement-voisins.js | 18 | Plan 2D : même espace à gauche et à droite, aimant, petits tableaux voisins, téléphone |
 | ecran/liste-deplacer.js | 21 | Liste des tableaux : déplacer une ligne change l'ordre et la place sur les murs ; tailles différentes, piles, place insuffisante, téléphone |
 | ecran/vitrine.js | 20 | Vitrine : réglages, vitre, éclairage et objets posés dedans |
-| **Total (89 fichiers)** | **1193** | |
+| enregistrement/noms-fichiers.js | 27 | Noms de fichiers : numéro, titre, année, taille et lieu rangés ; consignes affichées |
+| **Total (90 fichiers)** | **1220** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

@@ -9,7 +9,7 @@ const lignesEnAttente=()=>S.lignes||(S.lignes=[]);
 function rangsLignes(){let der=works.filter(k=>k.wall>=0).length;return [...(S.lignes||[])].sort((p,q)=>p.rang-q.rang).map(l=>[l,der=Math.max(der+1,l.rang||0)])}
 const nouvelleLigne=(rang,champs)=>{const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),rang,title:'',...champs};lignesEnAttente().push(l);return l};
 /* une ligne en attente donne ses informations au tableau k et disparaît */
-function donnerLigne(l,k){['title','year','medium','desc','price','url'].forEach(c=>{if(l[c]!=null&&l[c]!=='')k[c]=l[c]});if(l.lieu)ecrireTaille(k,l.lieu);S.lignes=S.lignes.filter(x=>x!==l);tailleSelonTechnique(k)}
+function donnerLigne(l,k){if(l.medium)ecrireTech(k,l.medium);/* la taille lue dans le nom du fichier reste, si la ligne n'en donne pas */['title','year','desc','price','url'].forEach(c=>{if(l[c]!=null&&l[c]!=='')k[c]=l[c]});if(l.lieu)ecrireTaille(k,l.lieu);S.lignes=S.lignes.filter(x=>x!==l);tailleSelonTechnique(k)}
 /* tableaux qui viennent d'être ajoutés : [[k, numéro du nom de fichier ou Infinity]…]. Chacun reçoit la ligne visée (image choisie dans la ligne), sinon celle
    du numéro de son fichier, sinon celle de son N° d'ordre. Rend vrai si une ligne a été remplie */
 let ligneVisee=null;
@@ -54,7 +54,7 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
    +'<div class="lsb"><button type="button" class="pri" id="lsp">'+I(PLUS)+'Ligne</button><button type="button" id="lsa">'+I('M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01')+'Images…</button><button type="button" id="lsi">'+I('M12 4v11M8 11l4 4 4-4M5 14v5h14v-5')+'Importer (Excel)…</button>'
    +'<div class="lsm"><button type="button" id="lse" aria-haspopup="menu" aria-expanded="false">'+I('M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6')+'Enregistrer'+I('M7 10l5 5 5-5')+'</button><div role="menu" id="lsd" hidden><button type="button" role="menuitem" id="lsl">La liste, en Excel (.xlsx)…</button><button type="button" role="menuitem" id="lst0">Toute l’exposition…</button></div></div>'
    +'<button type="button" id="lsg" title="Mettre en gras le texte choisi dans la description (Ctrl+B)"><b>G</b></button></div>'
-   +'<div class="lsc"><table><thead><tr>'+COLS.map(c=>'<th scope="col">'+c+'</th>').join('')+'<th></th></tr></thead><tbody></tbody></table><button type="button" id="lsp2" aria-label="Ajouter une ligne" title="Ajouter une ligne">'+I(PLUS)+'</button></div><input type="file" id="lsf" accept="image/*" hidden>';
+   +'<div class="lsc"><table><thead><tr>'+COLS.map(c=>'<th scope="col">'+c+'</th>').join('')+'<th></th></tr></thead><tbody></tbody></table><button type="button" id="lsp2" aria-label="Ajouter une ligne" title="Ajouter une ligne">'+I(PLUS)+'</button>'+document.querySelector('.aidn').outerHTML+'</div><input type="file" id="lsf" accept="image/*" hidden>';
   document.body.append(m);const corps=m.querySelector('tbody'),R=new Map();let cible=null;
   const de=id=>works.find(k=>k.id===id)||(S.lignes||[]).find(l=>l.id===id),estLigne=o=>!!S.lignes&&S.lignes.includes(o);
   /* accrochés dans l'ordre de la visite, puis lignes en attente d'image, puis tableaux rangés dans le catalogue */

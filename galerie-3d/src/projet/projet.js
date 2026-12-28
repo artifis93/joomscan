@@ -35,14 +35,15 @@ $('add').onclick=()=>{pend=null;$('f').click()};
 const tailleDepart=(w,H)=>{const max=200*Math.min(1.5,h-1.5)-20,k=Math.min(60,max*w/H);return {w:Math.max(1,k===60?60:Math.round(k*10)/10),h:Math.max(1,k===60?Math.round(60*H/w):max)}};
 /* image lue → champs de l'œuvre : JPEG, ou PNG avec son contour si elle est détourée */
 const imageOeuvre=im=>{const c=fitCv(im,3200),ct=contour(c);return ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)}};
-$('f').onchange=async e=>{let files=[...e.target.files];const rates=[],liste=listeNumerotee(files),depart=pend,suite=[],neufs=[];e.target.value='';if(liste){files=liste.map(o=>o.f);pend=null}
+$('f').onchange=async e=>{let files=[...e.target.files];const rates=[],liste=listeNumerotee(files),depart=pend,suite=[],neufs=[],ecarts=[];e.target.value='';if(liste){files=liste.map(o=>o.f);pend=null}
   for(const [i,f] of files.entries()){const l=await lireImg(f,files.length>1?'Lecture de l’image '+(i+1)+' sur '+files.length+'…':undefined);if(patienter.annule)break;if(!l){rates.push(f.name);continue}const im=l.im;
     
-    const n=works.length,pl=liste?null:pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;works.push({id:'u'+Date.now()+n,title:nomNumerote(f.name).titre,year:'',medium:'',...tailleDepart(im.width,im.height),
-      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...imageOeuvre(im)});{const k=works.at(-1);neufs.push([k,nomNumerote(f.name).n]);if(liste){suite.push(k);continue}if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
+    const n=works.length,pl=liste?null:pend||SL().find(z=>!works.some(w=>slotMatch(z,w)));pend=null;const info=liste?liste.find(o=>o.f===f):nomNumerote(f.name);works.push({id:'u'+Date.now()+n,title:info.titre,year:'',medium:'',...tailleDepart(im.width,im.height),
+      wall:pl?pl.wall:-1,a:pl?pl.a:0,y:pl?pl.y:1.5,f:2.5,m:0,fc:'#141414',...imageOeuvre(im)});{const k=works.at(-1);if(!appliquerNom(k,info))ecarts.push(k.title||f.name);neufs.push([k,info.n]);if(liste){suite.push(k);continue}if(pl&&hits(k,k.wall,k.a,k.y)){const fa=freeA(k,k.wall,k.a,k.y,bordMur(k.wall,hx(k).w));if(fa!==null)k.a=fa}if(!pl||hits(k,k.wall,k.a,k.y))placeFree(k)}}
   /* liste numérotée : accrochée d'un coup, une fois toutes les tailles connues */
   const L=suite.filter(k=>works.includes(k)),reste=L.length?accrocherSuite(L,depart):0;
-  if(L.length&&!rates.length&&!L.some(k=>k.wall<0))notify(L.length+' tableaux accrochés dans l’ordre de leurs numéros.'+(reste?' Place insuffisante sur une seule rangée : les '+reste+' derniers sont posés où il en restait.':''));
+  const ecart=ecarts.length?' La taille écrite ne va pas avec l’image ou la hauteur de la salle, à vérifier : '+ecarts.join(', ')+'.':'';if(ecart&&!L.length&&!rates.length)notify(ecart.trim());
+  if(L.length&&!rates.length&&!L.some(k=>k.wall<0))notify(L.length+' tableaux accrochés dans l’ordre de leurs numéros.'+(reste?' Place insuffisante sur une seule rangée : les '+reste+' derniers sont posés où il en restait.':'')+ecart);
   if(!$('plx').hidden){try{slotAdopt()}catch(_){signale('projet',_)}}buildWorks();if(remplirLignes(neufs.filter(([k])=>works.includes(k)))){buildWorks();syncPanel()}if(!$('plx').hidden){try{pxFill();pxDraw()}catch(_){signale('projet',_)}}
   /* un message remplace le précédent : s'il y a plusieurs fichiers en cause, un seul message les nomme tous */
-  if(rates.length>1)notify(rates.length+' fichiers sur '+files.length+' n’ont pas pu être ajoutés : '+rates.join(', '))};
+  if(rates.length>1)notify(rates.length+' fichiers sur '+files.length+' n’ont pas pu être ajoutés : '+rates.join(', ')+(ecart&&'.'+ecart))};
