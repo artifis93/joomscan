@@ -10,7 +10,9 @@ Object.assign(PRE,{
    for(let k=0;k<5200;k++){const px=R()*S,py=R()*S,r=.4+R()*1.3;x.fillStyle=`rgba(90,90,92,${.08+R()*.14})`;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
    x.lineCap='round';for(let k=0;k<26;k++){let px=R()*S,py=R()*S,a=R()*7;x.strokeStyle=`rgba(90,90,92,${.05+R()*.08})`;x.lineWidth=.6+R()*.6;x.beginPath();x.moveTo(px,py);for(let s=0;s<40+R()*90;s++){a+=(R()-.5)*.7;px+=Math.cos(a)*3;py+=Math.sin(a)*3;x.lineTo(px,py)}x.stroke()}
    for(let k=0;k<70;k++){const px=R()*S,py=R()*S,rr=60+R()*160,a0=R()*7;x.strokeStyle=`rgba(255,255,255,${.025+R()*.03})`;x.lineWidth=8+R()*18;x.beginPath();x.arc(px,py,rr,a0,a0+.6+R()*.9);x.stroke()}
-   return [c,gry(S,B,90,170)]},
+   /* joints de dalles (deux par motif) : un trait fin et sombre, en creux */
+   const h=gry(S,B,90,170),hx=h.getContext('2d');x.fillStyle='rgba(70,70,74,.5)';hx.fillStyle='#202020';[x,hx].forEach(g=>[0,S/2].forEach(p=>{g.fillRect(p,0,2,S);g.fillRect(0,p,S,2)}));
+   return [c,h]},
  /* terrazzo : liant clair et éclats de marbre */
  terrazzo:()=>{const S=1024,A=rzN(S,4,4),R=rzRand(11),c=toC(S,i=>{const v=232+(A[i]-.5)*10;return [v,v-2,v-6]}),x=c.getContext('2d'),h=cnv(S,S),hx=h.getContext('2d');hx.fillStyle='#808080';hx.fillRect(0,0,S,S);
    const pal=[[70,70,72],[40,40,42],[150,150,148],[200,196,188],[176,160,140],[120,108,98],[245,243,238],[188,120,96]],wt=[2,1,4,5,3,1,6,1],tot=wt.reduce((a,b)=>a+b);
@@ -52,13 +54,13 @@ const RZZ={polished:5,terrazzo:1.6,chevron:1.8,tiles:1.2,marblep:2.4,travertin:2
 /* -- 2. Reflets du sol (miroir flouté selon la brillance de la matière) -- */
 function rzFloorGloss(){const s=sf('f');return s.img?.15:(RZG[s.t]??.15)}
 function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1),on=RZ.on&&g>.04&&DEVQ()!=='low';
-  if(!on){if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}fm.environmentIntensity=0;fm.roughness=.4;return}
+  if(!on){if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}fm.environmentIntensity=0;fm.roughness=.4;fm.indexOfRefraction=1.5;return}
   if(!RZ.mir){const mr=new BABYLON.MirrorTexture('rzm',{ratio:DEVQ()==='high'?.6:.4},scene,true);mr.mirrorPlane=new BABYLON.Plane(0,-1,0,0);
     mr.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&m!==floor&&m.name!=='gnd'&&m.name!=='dome'&&m.name!=='floor'&&!(m.material&&m.material.alpha<.05)&&!/^(cs|ds|sel|gd|gl[0-9])/.test(m.name);
     /* seulement ce qui est dans le champ du miroir (le reste serait dessiné hors de l'image) : à ce moment, scene.frustumPlanes est celui de la vue réfléchie */
     const vus=[];mr.getCustomRenderList=(_,L,n)=>{const F=scene.frustumPlanes;vus.length=0;for(let i=0;i<n;i++){const m=L[i];if(m.alwaysSelectAsActiveMesh||m.isInFrustum(F))vus.push(m)}return vus};
     mr.clearColor=new BABYLON.Color4(1,1,1,1);RZ.mir=mr;fm.reflectionTexture=mr}
-  RZ.mir.adaptiveBlurKernel=Math.round(6+(1-Math.min(1,g))*30);RZ.mir.level=1;fm.environmentIntensity=1;fm.roughness=.18;
+  RZ.mir.adaptiveBlurKernel=Math.round(6+(1-Math.min(1,g))*(g>.4?14:30));RZ.mir.level=1;fm.environmentIntensity=1;fm.roughness=g>.4?.08:.18;fm.indexOfRefraction=g>.4?2.1:1.5;/* sols polis : reflet plus marqué et plus net */
   const k=.7+g*2.4;fm.reflectionColor=new BABYLON.Color3(k,k,k);fm.useRadianceOverAlpha=false}catch(e){signale('reflets',e)}}
 function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
 
@@ -71,7 +73,7 @@ function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.nam
   if(RZ.on){ip.toneMappingEnabled=true;ip.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=S.ex??1.35;ip.contrast=1.18;
     p.bloomEnabled=q!=='low';p.bloomThreshold=1.6;p.bloomWeight=.35;p.bloomKernel=72;p.bloomScale=.5;
     ip.vignetteEnabled=true;ip.vignetteWeight=1.6;ip.vignetteStretch=.6;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);ip.vignetteBlendMode=BABYLON.ImageProcessingConfiguration.VIGNETTEMODE_MULTIPLY;
-    p.grainEnabled=q!=='low';p.grain.intensity=5;p.grain.animated=true}
+    p.grainEnabled=q!=='low';p.grain.intensity=2;p.grain.animated=true}
   else{ip.toneMappingEnabled=false;ip.exposure=1;ip.contrast=1.05;p.bloomEnabled=false}
  }catch(e){signale('effets',e)}}
 
