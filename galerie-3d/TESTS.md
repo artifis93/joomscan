@@ -919,3 +919,20 @@ Dernière version (4dd356b : aperçu sans vitres, bouton d'import retiré) : 13 
 242 contrôles OK ; test express tout est OK en 17 minutes.
 Noms de fichiers lus à l'ajout (9b228f6) : 18 tests ciblés (noms, liste, Excel, menus, accrochage, vidéo), 310 contrôles OK, 2 non
 vérifiables ici (vidéo) ; test express avec test complet sur ordinateur : tout est OK en 15 minutes.
+
+## Plafonds, réglages de toit et retouches — 28 décembre 2026 (Linux, Chromium)
+
+**Batterie complète** sur une copie figée du commit `576ed90` (plafonds et réglages) :
+1258 contrôles OK, **1 en échec**, 2 non vérifiables ici (vidéo, sans lecteur).
+
+- Échec : `espacement-voisins`, « bouton de la barre du haut » — l'historique nomme l'action
+  « Modifié hors du plan ». Le même échec a lieu sur la version d'avant les plafonds
+  (`9a16a46`). Non corrigé.
+
+**Après cette batterie** (lanterneau, fiches, plinthes à 0, raccord, ouverture d'entrée,
+texte d'introduction, boutons), seuls des tests ciblés ont été lancés, pas la batterie entière.
+
+- Contrôles modifiés parce que le comportement demandé a changé : `plinthes` (0 accepté),
+  `raccord-mur-toit` (trait fin #8f8c86 par défaut), `liste-oeuvres` (adresse non affichée).
+- Non testé : Firefox, WebKit, appareils réels ; boutons sur téléphone et dans le plan 2D
+  (à l'œil).
