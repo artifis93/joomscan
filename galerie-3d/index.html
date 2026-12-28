@@ -713,6 +713,9 @@ button:is(#_z#_z,*):disabled{box-shadow:none}
 .rw3:is(#_z#_z,*){display:flex;gap:8px;flex-wrap:wrap}.rw3:is(#_z#_z,*)>button{flex:1}
 /* champs de saisie toujours clairs : certains navigateurs ou hôtes les noircissent en mode sombre */
 input:not([type=color],[type=range],[type=checkbox],[type=radio],[type=file]),select,textarea{background-color:#fff;color:#1d2123;color-scheme:light}
+/* jamais de mode sombre : même si le système ou la page hôte le demandent, champs, listes, curseurs et ascenseurs restent clairs */
+:root,*,::before,::after{color-scheme:only light!important}
+input[type=range]{accent-color:#1a5fd6}
 </style><meta name="color-scheme" content="light only">
 </head><body><div id="ldr" role="status" aria-live="polite"><style>
 #ldr{position:fixed;inset:0;z-index:var(--z-loader);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 40%,#fbfaf7 0%,#efede8 60%,#e2dfd8 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2a2622;transition:opacity .9s ease,visibility .9s}

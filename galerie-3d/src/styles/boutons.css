@@ -27,3 +27,6 @@ button:is(#_z#_z,*):disabled{box-shadow:none}
 .rw3:is(#_z#_z,*){display:flex;gap:8px;flex-wrap:wrap}.rw3:is(#_z#_z,*)>button{flex:1}
 /* champs de saisie toujours clairs : certains navigateurs ou hôtes les noircissent en mode sombre */
 input:not([type=color],[type=range],[type=checkbox],[type=radio],[type=file]),select,textarea{background-color:#fff;color:#1d2123;color-scheme:light}
+/* jamais de mode sombre : même si le système ou la page hôte le demandent, champs, listes, curseurs et ascenseurs restent clairs */
+:root,*,::before,::after{color-scheme:only light!important}
+input[type=range]{accent-color:#1a5fd6}
