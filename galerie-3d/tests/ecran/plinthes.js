@@ -12,10 +12,12 @@ let m=await mesure();
 ok('par défaut : 10 cm (champ, plinthes, bas des murs)',m.champ==='10'&&m.hautPlinthe===.1&&m.basMurs===.1&&m.plinthes>0,m);
 await regler('20');await p.waitForTimeout(1500);m=await mesure();
 ok('réglée à 20 cm : plinthes de 20 cm, murs au-dessus',m.pbh===.2&&m.hautPlinthe===.2&&m.basMurs===.2,m);
-for(const v of ['50','3','abc']){await regler(v);await p.waitForTimeout(600);m=await mesure();
+for(const v of ['50','-3','abc']){await regler(v);await p.waitForTimeout(600);m=await mesure();
   ok('valeur hors limites « '+v+' » refusée, 20 cm gardés',m.pbh===.2&&m.champ==='20'&&m.hautPlinthe===.2,m)}
 await regler('30');await p.waitForTimeout(1200);m=await mesure();ok('limite haute 30 cm acceptée',m.hautPlinthe===.3&&m.basMurs===.3,m);
 await regler('5');await p.waitForTimeout(1200);m=await mesure();ok('limite basse 5 cm acceptée',m.hautPlinthe===.05&&m.basMurs===.05,m);
+await regler('0');await p.waitForTimeout(1500);const z=await p.evaluate(()=>({pbh:S.pbh,champ:$('pbh').value,plinthes:room.flatMap(n=>[n,...(n.getDescendants?n.getDescendants(false):[])]).filter(m=>m.material===skirt&&!m.isDisposed()).length}));
+ok('réglée à 0 : plus aucune plinthe',z.pbh===0&&z.champ==='0'&&z.plinthes===0,z);
 // enregistrement et réouverture
 await regler('15');await p.waitForTimeout(1200);
 const j=await p.evaluate(()=>JSON.parse(projectText()));ok('enregistrée dans l’exposition',j.S&&j.S.pbh===.15,j.S&&j.S.pbh);

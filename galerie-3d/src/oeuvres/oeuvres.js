@@ -4,8 +4,8 @@ let works=[]; /* aucun tableau au départ */
 let mode='visit',sel=null,drag=null,dragC=null,moved=0,pend=null;
 /* Plinthes : indépendantes des murs (gris #d2d2d2 par défaut) ; sinon couleur / texture choisies (la texture est teintée par la couleur, motif de 1 m) */
 const PIM={};
-/* Hauteur des plinthes réglable : S.pbh en mètres, de 5 à 30 cm (10 cm par défaut, valeur d'origine) */
-function SKH(){const v=+S.pbh;return v>=.05&&v<=.3?v:.1}
+/* Hauteur des plinthes réglable : S.pbh en mètres, de 0 (sans plinthe) à 30 cm (10 cm par défaut, valeur d'origine) */
+function SKH(){const v=S.pbh==null||S.pbh===''?NaN:+S.pbh;return v>=0&&v<=.3?v:.1}
 function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveTexture.dispose();m.emissiveTexture=null}
   if(!p){m.emissiveColor=BABYLON.Color3.FromHexString('#d2d2d2');return}
   let src=null;

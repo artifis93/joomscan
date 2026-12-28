@@ -43,7 +43,10 @@ function morceauMur({E,L0,L1,P,R,e,ea,eb,gapI,i,kh,ne,pe,q}){/* v129 : rond = pl
       if(!e.circ){if(S.solid){/* v126 : plinthe des formes pleines construite d'un seul tenant plus bas */}else{prism(skirt,q[0],q[1],0,kh,.05,.2,true);prism(skD,q[0],q[1],0,.005,.045,.195,true)}}/* v125 : forme pleine = plinthe peu profonde (les petites formes pointues ne se croisent plus) */
       {lisserAngles({e,ne,pe,w})}const EC=edgeCol(i);if(EC&&!e.circ&&!e.ol&&e.len<=.45){const b=P(edgeM(EC),e.len,h-kh,.004,0,kh+(h-kh)/2,-.002);b.isPickable=false}
       if(EC&&!e.circ&&!S.solid){const cap=(...a)=>{const b=P(edgeM(EC),...a);b.isPickable=false;return b};cap(q[1]-q[0],.006,.2,(q[0]+q[1])/2,h+.003,.1);
-        if(gapI>=0&&i===gapI-1&&Math.abs(q[0]-L0)<1e-6)cap(.006,h-kh,.2,q[0]-.003,kh+(h-kh)/2,.1);if(gapI>=0&&i===gapI&&Math.abs(q[1]-L1)<1e-6)cap(.006,h-kh,.2,q[1]+.003,kh+(h-kh)/2,.1)}
+        /* côtés peints de l'ouverture : marqués, car un linteau (avec un toit) les masque — voir raccord.js */
+        if(gapI>=0&&i===gapI-1&&Math.abs(q[0]-L0)<1e-6)cap(.006,h-kh,.2,q[0]-.003,kh+(h-kh)/2,.1).metadata={chantOuv:1};if(gapI>=0&&i===gapI&&Math.abs(q[1]-L1)<1e-6)cap(.006,h-kh,.2,q[1]+.003,kh+(h-kh)/2,.1).metadata={chantOuv:1}}
+      /* côtés de l'ouverture : ombre du tableau et arête, sinon le rebord paraît plat */
+      if(!S.solid&&gapI>=0){const haut=h-.1;if(i===gapI-1&&Math.abs(q[0]-L0)<1e-6)ombreOuverture(R,q[0],-1,kh,haut);if(i===gapI&&Math.abs(q[1]-L1)<1e-6)ombreOuverture(R,q[1],1,kh,haut)}
       w.metadata={wall:i};w.checkCollisions=true;w.receiveShadows=true;let vis=w;if(e.circ)w.isVisible=false;else if(S.solid){w.isVisible=false;const xa=Math.abs(q[0]-L0)<1e-6?-e.len/2:q[0],xb=Math.abs(q[1]-L1)<1e-6?e.len/2:q[1];/* v125 : face visible d'une forme pleine : exactement d'un sommet à l'autre (plus de dépassement de 20 cm dans les angles) */
         vis=BABYLON.MeshBuilder.CreatePlane('wq',{width:Math.max(.01,xb-xa),height:h,frontUVs:new BABYLON.Vector4((cum+e.len/2-xb)/e.wl,0,(cum+e.len/2-xa)/e.wl,1),sideOrientation:BABYLON.Mesh.DEFAULTSIDE},scene);vis.parent=R;vis.position.set((xa+xb)/2,h/2,0);vis.material=wmat(i);vis.metadata={wall:i};vis.receiveShadows=true}if(ea>0&&Math.abs(q[1]-L1)<1e-6&&Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[1])>.45)aoStrip(R,e.len/2,-1);if(eb>0&&Math.abs(q[0]-L0)<1e-6&&Math.abs(ne.d[0]*e.n[0]+ne.d[1]*e.n[1])>.45)aoStrip(R,-e.len/2,1);return vis}
 /* un mur de la salle (une arête du plan) : dalle de 20 cm d'épaisseur, fenêtres, plinthe */
@@ -119,6 +122,8 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   if(gap){const R=A(new BABYLON.TransformNode('gap',scene));R.position.set(gap.e.m[0]+gap.e.d[0]*gap.a,0,gap.e.m[1]+gap.e.d[1]*gap.a);R.rotation.y=Math.atan2(-gap.e.n[0],-gap.e.n[1]);doorGlow(R,{a:0,w:gap.W})}
   /* Ronds : cylindre parfait (96 facettes) inscrit dans le polygone, plinthe en retrait de 5 cm et liseré sombre */
   LP.forEach((p,li)=>{murRond({A,E,circ,kh,li,loopStart,p})});
+  /* plinthes réglées à 0 : aucune, ni son liseré sombre */
+  if(!kh)room.forEach(n=>[n,...(n.getDescendants?n.getDescendants(false):[])].forEach(m=>{if(m.material&&(m.material===skirt||m.material===skD))m.dispose()}));
   bakeFloor(pts,LP,A);fillSurf();applyAll()}
 /* Ombre de contact précuite : empreinte des murs vue de dessus, floutée en deux passes (large + serrée), plaquée sur le sol */
 function bakeFloor(pts,LP,A){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),mg=2,X0=Math.min(...xs)-mg,X1=Math.max(...xs)+mg,Z0=Math.min(...zs)-mg,Z1=Math.max(...zs)+mg,W=X1-X0,Dp=Z1-Z0,

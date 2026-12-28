@@ -79,9 +79,14 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
  /* Avec un toit, chaque ouverture garde 10 cm de mur au-dessus : linteau sur l'ouverture de la pièce ; les fenêtres s'arrêtent 10 cm sous le haut du mur (buildRoom).
     Le linteau a la matière du mur voisin, texture à la même échelle ; rangé dans room, il est reconstruit avec la salle. */
  let lint=[];
- const linteau=on=>{lint.forEach(m=>{if(!m.isDisposed())m.dispose()});room=room.filter(m=>!lint.includes(m));lint=on?raccord():[];room.push(...lint);const g=GE.gap;if(!on||!g||S.solid)return;
+ const linteau=on=>{lint.forEach(m=>{if(!m.isDisposed())m.dispose()});room=room.filter(m=>!lint.includes(m));lint=on?raccord():[];room.push(...lint);
+  /* sous un linteau resté couleur du mur, les côtés de l'ouverture ne sont pas peints non plus */
+  room.forEach(n=>(n.getChildMeshes?n.getChildMeshes(false):[]).forEach(m=>{if(m.metadata&&m.metadata.chantOuv)m.setEnabled(!(on&&GE.gap&&!S.solid))}));const g=GE.gap;if(!on||!g||S.solid)return;
   const wi=Math.max(0,GE.gapI-1),L=(GE.E[wi]||{}).wl||g.W,Hh=Math.max(.5,h-SKH()),v0=1-.1/Hh,face=new BABYLON.Vector4(0,v0,g.W/L,1),bout=new BABYLON.Vector4(0,v0,.2/L,1),plat=new BABYLON.Vector4(0,0,g.W/L,.2/Hh);
   const b=Box({width:g.W,height:.1,depth:.2,faceUV:[face,face,bout,bout,plat,plat]},'linteau'),n=g.e.n;b.position.set(g.e.m[0]+g.e.d[0]*g.a-n[0]*.1,h-.05,g.e.m[1]+g.e.d[1]*g.a-n[1]*.1);b.rotation.y=Math.atan2(-n[0],-n[1]);
+  /* dessous du linteau : même ombre et même arête que sur les côtés de l'ouverture */
+  {const w=g.W/2,q=(P,A)=>{const m=vaMesh(b,P,A.flatMap(v=>[0,0,0,v]),[0,1,2,0,2,3],aoMat);if(m)m.isPickable=false};
+    q([-w,-.058,-.1,w,-.058,-.1,w,-.058,.1,-w,-.058,.1],[.1,.1,.36,.36]);q([-w,-.05,-.108,w,-.05,-.108,w,-.038,-.108,-w,-.038,-.108],[.34,.34,.34,.34])}
   b.material=wmat(wi);b.isPickable=false;b.receiveShadows=true;room.push(b);lint.push(b)};
  TOIT.finitions=()=>{if(!GE)return;try{limiterToits()}catch(e){signale('toits proposés',e)}
   const on=!!(S.roof&&S.roof.t&&S.roof.t!=='none');
