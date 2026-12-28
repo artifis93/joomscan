@@ -1,6 +1,7 @@
 /* ===== Fiches des œuvres depuis une feuille Excel (.xlsx), liée à la galerie =====
    Colonnes reconnues par leur titre, sur la ligne qui contient « Ordre » : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien.
-   Chaque ligne remplit l'œuvre accrochée qui porte ce N° d'ordre (celui de la fiche de l'œuvre). Une ligne sans rien d'autre que son numéro
+   Chaque ligne remplit l'œuvre accrochée qui porte ce N° d'ordre (celui de la fiche de l'œuvre) ; s'il n'y en a pas, elle attend son image dans la liste des
+   tableaux (liste-oeuvres.js). Une ligne sans rien d'autre que son numéro
    ne change rien. Une colonne absente ne touche pas au champ correspondant.
    Liaison : S.fiches = {nom, lu, mod} est enregistré avec l'exposition ; « Recharger » relit la feuille. Dans Chrome et Edge, quand le
    navigateur permet de garder l'accès au fichier (showOpenFilePicker), la feuille est relue toute seule dès qu'elle est enregistrée.
@@ -9,6 +10,7 @@
    Lecture sans bibliothèque ni autre site : un .xlsx est un zip de fichiers XML, décompressés par le navigateur (DecompressionStream). */
 /* erreur attendue (fichier qui n'est pas un classeur, sans colonne « Ordre »…) : expliquée à l'utilisateur, pas inscrite au journal comme une panne */
 const ficheErr=m=>Object.assign(new Error(m),{attendue:true});
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const normeTxt=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 /* 1. zip → textes des fichiers utiles du classeur */
 async function xlsxFichiers(buf){const v=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=-1;
@@ -24,8 +26,10 @@ async function xlsxFichiers(buf){const v=new DataView(buf),u8=new Uint8Array(buf
       out[nom]=await new Response(new Blob([brut]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}}
   return out}
 /* 2. classeur → la première feuille qui a une colonne « Ordre » : sa ligne de titres et les lignes suivantes (valeurs calculées des formules) */
-function xlsxTableau(F){const X=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)],txt=n=>tags(n,'t').map(t=>t.textContent).join('');
-  const SS=F['xl/sharedStrings.xml']?tags(X(F['xl/sharedStrings.xml']),'si').map(txt):[];
+function xlsxTableau(F){const X=s=>new DOMParser().parseFromString(s,'application/xml'),tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)],txt=n=>tags(n,'t').map(t=>t.textContent).join(''),
+    /* même texte, passages en gras entre ** (comme les descriptions de la galerie) */
+    gras=n=>{const R=tags(n,'r');return R.length?R.map(r=>{const b=tags(r,'b')[0],s=txt(r);return b&&!/^(0|false)$/.test(b.getAttribute('val')||'')?s.split('\n').map(l=>l.trim()?'**'+l+'**':l).join('\n'):s}).join('').replace(/\*\*\*\*/g,''):txt(n)};
+  const SS=F['xl/sharedStrings.xml']?tags(X(F['xl/sharedStrings.xml']),'si').map(n=>[txt(n),gras(n)]):[];
   let noms=Object.keys(F).filter(k=>/worksheets\//.test(k)).sort();
   try{const cible={};tags(X(F['xl/_rels/workbook.xml.rels']),'Relationship').forEach(r=>{cible[r.getAttribute('Id')]='xl/'+r.getAttribute('Target').replace(/^\/?xl\//,'')});
     const o=tags(X(F['xl/workbook.xml']),'sheet').map(s=>cible[s.getAttribute('r:id')]).filter(k=>F[k]);if(o.length)noms=o}catch(e){/* ordre des feuilles illisible : ordre des noms de fichier */}
@@ -34,46 +38,63 @@ function xlsxTableau(F){const X=s=>new DOMParser().parseFromString(s,'applicatio
   const liensDe=(doc,nm)=>{const R={},rel=F[nm.replace(/([^/]+)$/,'_rels/$1.rels')];if(rel)tags(X(rel),'Relationship').forEach(r=>{R[r.getAttribute('Id')]=r.getAttribute('Target')});
     const o={};tags(doc,'hyperlink').forEach(h=>{const u=R[h.getAttribute('r:id')];if(u&&/^https?:\/\//i.test(u))o[h.getAttribute('ref')]=u});return o};
   for(const nm of noms){const L=[],doc=X(F[nm]),HL=liensDe(doc,nm);tags(doc,'row').forEach((row,ir)=>{const ligne=[];tags(row,'c').forEach((c,ic)=>{const t=c.getAttribute('t'),vv=tags(c,'v')[0],brut=vv?vv.textContent:'';
-      const val=t==='s'?(SS[+brut]??''):t==='inlineStr'?txt(c):t==='str'||t==='e'||t==='b'?brut:brut===''?'':isFinite(+brut)?+brut:brut;const ci=c.getAttribute('r')?col(c.getAttribute('r')):ic;ligne[ci]=val;if(HL[c.getAttribute('r')])(ligne.liens||(ligne.liens={}))[ci]=HL[c.getAttribute('r')]});
+      const val=t==='s'?(SS[+brut]?.[0]??''):t==='inlineStr'?txt(c):t==='str'||t==='e'||t==='b'?brut:brut===''?'':isFinite(+brut)?+brut:brut;const ci=c.getAttribute('r')?col(c.getAttribute('r')):ic;ligne[ci]=val;(ligne.gras||(ligne.gras={}))[ci]=t==='s'?SS[+brut]?.[1]:t==='inlineStr'?gras(c):null;if(HL[c.getAttribute('r')])(ligne.liens||(ligne.liens={}))[ci]=HL[c.getAttribute('r')]});
     L[(+row.getAttribute('r')||ir+1)-1]=ligne});
     const tete=L.findIndex(l=>l&&l.some(v=>normeTxt(v)==='ordre'||/^n.? ?d.?ordre$/.test(normeTxt(v))));if(tete>=0)return {tete:L[tete],lignes:L.slice(tete+1).filter(Boolean)}}
   throw ficheErr('aucune feuille n’a de colonne « Ordre »')}
 /* 3. lignes → œuvres accrochées, par N° d'ordre */
 const FCOL={ordre:/^(n.? ?d.?)?ordre$|^n°$|^numero$/,nom:/^nom|^titre/,tech:/^techni/,desc:/^descr/,prix:/^prix/,lien:/^lien|^url|^site/};
+/* cellules → champs d'une œuvre, et retour : mêmes règles pour la feuille Excel et pour la liste de la galerie (liste-oeuvres.js) */
+const lireNom=o=>[o.title,o.year].filter(Boolean).join(', ');
+/* « EFFLORESCENCE, 2026 » → titre et année (« 2019-2020 » compris) ; une année seule (« 1984 ») est un titre */
+function ecrireNom(o,t){t=t.replace(/\s+/g,' ').trim();const m=t.match(/^(.*?)[\s,;–—-]*\b(\d{4}(?:\s?[-–/]\s?\d{4})?)$/);if(m&&m[1].trim()){o.title=m[1].trim();o.year=m[2]}else{o.title=t;o.year=''}}
+const ecrireTechnique=t=>t.split(/\n+/).map(x=>x.replace(/^[\s–—•·*-]+/,'').replace(/[\s,]+$/,'')).filter(Boolean).join(', ');
+/* dimensions écrites dans la technique : « 65 x 50 cm » (hauteur x largeur, comme partout dans la galerie) */
+const DIMENSIONS=/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*\d+(?:[.,]\d+)?)?\s*cm\b/i;
+/* « Technique mixte sur papier, 65 x 50 cm, Paris » → une ligne pour la technique, une pour les dimensions et le lieu */
+function lignesTechnique(t){t=String(t||'');const m=DIMENSIONS.exec(t);return (m?[t.slice(0,m.index),t.slice(m.index)]:[t]).map(x=>x.replace(/^[\s,–—-]+|[\s,–—-]+$/g,'')).filter(Boolean)}
+/* le tableau prend les dimensions écrites, si elles vont avec son image (proportions à 8 % près) : sinon l'image serait déformée. Rend vrai s'il a changé */
+function tailleSelonTechnique(k){const m=DIMENSIONS.exec(k.medium||'');if(!m||k.video)return false;const [H,L]=[m[1],m[2]].map(v=>+v.replace(',','.'));
+  if(!(H>=1&&L>=1)||(H===k.h&&L===k.w)||Math.abs(H/L/(k.h/k.w)-1)>.08)return false;retailler(k,k=>{k.h=H;k.w=L});return true}
+const PARTICULIERE='Collection particulière',estParticuliere=p=>normeTxt(p)==='collection particuliere';
+/* « 1 250 », « 550,00 € » → nombre ; « Vendu », « Sur demande » → texte */
+function ecrirePrix(t){if(typeof t==='number')return t;t=String(t).trim();const n=t.replace(/[\s\u00a0\u202f]|€|euros?$/gi,'').replace(',','.');return /^\d+(\.\d+)?$/.test(n)?+n:t}
+const adresseSite=t=>{t=t.trim();return !t||/^[a-z]+:/i.test(t)||!/^[^\s@]+\.[^\s@]{2,}/.test(t)?t:'https://'+t};
 function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(h);for(const k in FCOL)if(ix[k]==null&&FCOL[k].test(n))ix[k]=i});
-  const H=works.filter(k=>k.wall>=0),faits=[],manquent=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
+  const H=works.filter(k=>k.wall>=0),faits=[],attente=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
   T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','desc','prix','lien'].some(k=>a(l,k))&&!(l.liens&&l.liens[ix.lien]))return;/* ligne vide : l'œuvre garde ses informations */
-    const w=H[o-1];if(!w){manquent.push(o);return}
-    const nom=a(l,'nom');if(nom){const m=nom.match(/^(.*?)[\s,;–—-]*\b(\d{4})$/);w.title=m&&m[1].trim()?m[1].trim():nom;if(m&&m[1].trim())w.year=m[2]}
-    const tech=a(l,'tech');if(tech!==null)w.medium=tech.split(/\n+/).map(x=>x.replace(/^[\s–—•·*-]+/,'').trim()).filter(Boolean).join(', ');
-    if(ix.desc!=null)w.desc=a(l,'desc');if(ix.lien!=null)w.url=(l.liens&&l.liens[ix.lien])||a(l,'lien');
-    if(ix.prix!=null){const p=l[ix.prix];if(typeof p==='number')w.price=p;else if(a(l,'prix'))w.price=a(l,'prix');else delete w.price}
-    faits.push(o)});
-  return {faits,manquent}}
-/* prix affiché : un nombre devient « 1 250 € », un texte (« Vendu », « Sur demande ») reste tel quel */
-function prixTexte(p){if(p==null||p==='')return '';const n=typeof p==='number'?p:/^\d+([.,]\d+)?$/.test(String(p).trim())?+String(p).replace(',','.'):NaN;
-  /* écrit à la façon de la langue du visiteur : « 1 250 € », « €1,250 », « 1.250 € », « 1250 € » */
+    /* pas de tableau à ce numéro : la ligne attend son image dans la liste */
+    const w=H[o-1]||lignesEnAttente().find(x=>x.rang===o)||nouvelleLigne(o),avant=w.medium;
+    const nom=a(l,'nom');if(nom){const an=w.year;ecrireNom(w,nom);if(!w.year)w.year=an}
+    const tech=a(l,'tech');if(tech!==null)w.medium=ecrireTechnique(tech);
+    if(ix.desc!=null)w.desc=String((l.gras&&l.gras[ix.desc])??l[ix.desc]??'').trim();if(ix.lien!=null)w.url=(l.liens&&l.liens[ix.lien])||a(l,'lien');
+    if(ix.prix!=null){const p=ecrirePrix(l[ix.prix]??'');if(p==='')delete w.price;else w.price=p}
+    if(H[o-1]){if(w.medium!==avant)tailleSelonTechnique(w);faits.push(o)}else attente.push(o)});
+  return {faits,attente}}
+/* prix affiché : un nombre devient « 1 250,00 € », un texte (« Vendu », « Sur demande ») reste tel quel */
+function prixTexte(p){if(p==null||p==='')return '';if(estParticuliere(p))return tr('part');const n=ecrirePrix(p);
+  /* écrit à la façon de la langue du visiteur : « 1 250,00 € », « €1,250.00 », « 1.250,00 € » */
   const L={en:'en-GB',de:'de-DE',es:'es-ES'}[typeof LANG==='string'?LANG:'']||'fr-FR';
-  return isFinite(n)?n.toLocaleString(L,{style:'currency',currency:'EUR',maximumFractionDigits:n%1?2:0}):String(p)}
+  return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}
 /* 4. bouton, liaison, rechargement */
 {const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='',tente=0;/* tente : date du dernier fichier essayé par la veille (un fichier illisible n'est pas relu en boucle) */
   const bt=document.createElement('button');bt.id='cfiche';bt.type='button';bt.className='wide';bt.textContent='Importer les fiches (Excel)…';bt.title='Feuille Excel : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien';
   const lien=document.createElement('div');lien.id='cfl';lien.hidden=true;
   lien.innerHTML='<span id="cfn"></span><button type="button" id="cfr" title="Relire la feuille Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>Recharger</button><button type="button" id="cfd" title="Ne plus lier cette feuille à la galerie (les informations restent)" aria-label="Délier la feuille">×</button>';
-  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';inp.hidden=true;
+  const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,'+XLSX_MIME;inp.hidden=true;
   cadd.after(bt,lien,inp);/* juste sous « Ajouter des images » */
   const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const etat=()=>{const f=S.fiches;lien.hidden=!f;if(!f)return;$('cfn').textContent='Feuille liée : '+f.nom+(dernier?' — '+dernier:'')+(FH?' (relue toute seule)':'')};
   async function lire(file,seul){if(lecture)return;lecture=true;try{const T=xlsxTableau(await xlsxFichiers(await file.arrayBuffer())),r=fichesAppliquer(T);
       S.fiches={nom:file.name,lu:Date.now(),mod:file.lastModified||0};
-      dernier=(seul?'mise à jour ':'lue ')+'à '+heure(Date.now())+' : '+r.faits.length+' œuvre'+(r.faits.length>1?'s':'')+(r.manquent.length?' ; sans œuvre accrochée : n° '+r.manquent.join(', '):'');
+      dernier=(seul?'mise à jour ':'lue ')+'à '+heure(Date.now())+' : '+r.faits.length+' œuvre'+(r.faits.length>1?'s':'')+(r.attente.length?' ; en attente d’image : n° '+r.attente.join(', '):'');
       buildWorks();syncPanel();etapes('oeuvres');if(typeof curW!=='undefined'&&curW&&!$('card').hidden)showCard(curW)}
     catch(e){if(!(e&&e.attendue))signale('fiches Excel',e);dernier='illisible : '+(e&&e.message||e);if(!seul)alert('Feuille Excel illisible : '+(e&&e.message||e))}
     finally{lecture=false;etat()}}
   /* Chrome, Edge : accès gardé au fichier ; il est relu dès qu'il change (toutes les 3 s, onglet visible, en édition) */
   const surveiller=()=>{clearInterval(veille);veille=0;if(!FH)return;veille=setInterval(async()=>{if(!FH||document.hidden||lecture||!S.fiches)return;
       try{const f=await FH.getFile();if(f.lastModified!==S.fiches.mod&&f.lastModified!==tente){tente=f.lastModified;lire(f,true)}}catch(e){FH=null;surveiller();etat()}},3000)};
-  async function choisir(){if(window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'Feuille Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});
+  async function choisir(){if(window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'Feuille Excel',accept:{[XLSX_MIME]:['.xlsx']}}]});
         FH=h;await lire(await h.getFile());surveiller();return}catch(e){if(e&&e.name==='AbortError')return;/* sélecteur refusé (page dans un cadre) : champ de fichier classique */}}
     inp.value='';inp.click()}
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f){FH=null;surveiller();lire(f)}};

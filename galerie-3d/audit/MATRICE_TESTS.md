@@ -91,7 +91,7 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/enregistrer-fichier.js | 5 | Ctrl+S sur le même fichier, fichier devenu inaccessible, Ctrl+S depuis la 3D |
 | enregistrement/fichier-incomplet.js | 8 | Ouverture de projets incomplets (8 cas) |
 | enregistrement/mobilier-abime.js | 4 | 318 fichiers aux valeurs illisibles : le projet s'ouvre, l'objet est là, les valeurs correctes sont gardées |
-| enregistrement/publication.js | 11 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés absents |
+| enregistrement/publication.js | 12 | Dossier publié ouvert comme un visiteur : même exposition, images présentes, tableaux non accrochés et lignes en attente absents |
 | enregistrement/changer-salle.js | 12 | Changer d'espace, de forme, de largeur ou importer un plan SVG : meubles, cubes, textes et tableaux gardés, dans la salle, sans superposition |
 | enregistrement/visiteur-pannes.js | 8 | Galerie publiée : exposition absente ou abîmée, réseau lent, moteur 3D bloqué : expliqué, avec « Réessayer » |
 | enregistrement/diagnostic.js | 7 | Journal des erreurs, diagnostic copié sans contenu personnel, visiteurs épargnés |
@@ -128,7 +128,10 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/visite-guidee.js | 9 | Visite guidée : s'arrête quand on ouvre un projet, édite ou entre dans le plan ; suit les tableaux accrochés |
 | plan2d/apercu-3d.js | 20 | Aperçu 3D du plan : image visible, bouton à l'écran, gestes à un et deux doigts |
 | ecran/couleur-espace.js | 15 | Choisir un espace : couleur des murs libre avec le sélecteur TSL |
-| **Total (83 fichiers)** | **1068** | |
+| ecran/raccord-mur-toit.js | 10 | Raccord entre murs et toit : formes, couleur, menu des toits |
+| ecran/fiches-excel.js | 16 | Feuille Excel importée, rechargée ou relue toute seule ; prix et langues ; feuille illisible |
+| ecran/liste-oeuvres.js | 24 | Liste des tableaux : saisie immédiate, mise en page, lignes en attente, Excel aller et retour, fiche du visiteur, téléphone |
+| **Total (86 fichiers)** | **1119** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

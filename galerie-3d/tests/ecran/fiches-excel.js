@@ -25,6 +25,7 @@ const V1=classeur([TETE,[1,'EFFLORESCENCE, 2026','– Technique mixte sur papier
   [2,{inline:'Loup'},{f:'B3',v:'Encre sur papier'},null,{inline:'Vendu'},'https://exemple.org/loup'],[3,null,null,null,null,null],[9,'Sans tableau, 2020',null,null,null,null]]);
 const V2=classeur([TETE,[1,'EFFLORESCENCE II, 2027','– Technique mixte sur toile','Texte changé.',1250,null]]);
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1300,height:850},pause:300,console:'avert'});
+await p.evaluate(()=>eng.stopRenderLoop());/* aucun contrôle ne regarde l'image 3D : sans elle, le test finit bien plus vite */
 await p.evaluate(()=>{if(mode!=='edit')$('mode').click();window.showOpenFilePicker=undefined;/* sélecteur classique (galerie dans un cadre, Safari, Firefox) */
   window.__al=[];window.alert=m=>__al.push(String(m));
   const c=document.createElement('canvas');c.width=c.height=8;c.getContext('2d').fillRect(0,0,8,8);const img=c.toDataURL();
@@ -41,10 +42,10 @@ ok('ligne 1 : titre et année séparés, technique sur une ligne, description, p
 ok('lien inséré dans Excel (texte « Voir le site ») : l’adresse du lien est gardée',r.w[0].u==='https://exemple.org/efflorescence',r.w[0].u);
 ok('ligne 2 : texte en ligne, résultat de formule, prix en texte, lien',r.w[1].t==='Loup'&&r.w[1].m==='Encre sur papier'&&r.w[1].p==='Vendu'&&r.w[1].u==='https://exemple.org/loup'&&r.w[1].d==='',r.w[1]);
 ok('ligne 3 vide : l’œuvre garde ses informations',r.w[2].t==='image-2'&&r.w[2].d==='ancienne description 2',r.w[2]);
-ok('feuille liée, nom et bilan affichés (n° 9 sans œuvre signalé)',r.lie&&r.f&&r.f.nom==='fiches_tableaux.xlsx'&&/2 œuvres/.test(r.txt)&&/n° 9/.test(r.txt),r.txt);
+ok('feuille liée, nom et bilan affichés (n° 9 en attente d’image)',r.lie&&r.f&&r.f.nom==='fiches_tableaux.xlsx'&&/2 œuvres/.test(r.txt)&&/n° 9/.test(r.txt),r.txt);
 const carte=await p.evaluate(()=>{showCard(works[0]);const a=$('cm').innerText;showCard(works[1]);const b=$('cm').innerText;$('card').hidden=true;return [a,b]});
-ok('fiche du visiteur : prix affiché (« 550 € », « Vendu »)',/Prix : 550\s€/.test(carte[0])&&/Prix : Vendu/.test(carte[1]),carte);
-{const en=await p.evaluate(()=>{LANG='en';showCard(works[0]);const t=$('cm').innerText;LANG='fr';$('card').hidden=true;return t});ok('fiche du visiteur en anglais : « Price: €550 »',/Price: €550\b/.test(en),en.split('\n').pop())}
+ok('fiche du visiteur : prix affiché (« 550,00 € », « Vendu »)',/Prix : 550,00\s€/.test(carte[0])&&/Prix : Vendu/.test(carte[1]),carte);
+{const en=await p.evaluate(()=>{LANG='en';showCard(works[0]);const t=$('cm').innerText;LANG='fr';$('card').hidden=true;return t});ok('fiche du visiteur en anglais : « Price: €550.00 »',/Price: €550\.00/.test(en),en.split('\n').pop())}
 r=await p.evaluate(()=>{select(works[0]);return {px:$('e_px').value,t:$('e_t').value}});ok('éditeur : champ Prix rempli',r.px==='550'&&r.t==='EFFLORESCENCE',r);
 {const av=await etat();await p.evaluate(()=>new Promise(z=>setTimeout(z,1100)));await choisir(V2,'fiches_tableaux.xlsx','#cfr');await attendre('lue',av)}r=await lire();
 ok('« Recharger » (sans accès gardé au fichier : le fichier est redemandé) : les changements de la feuille passent dans la galerie',r.w[0].t==='EFFLORESCENCE II'&&r.w[0].y==='2027'&&r.w[0].p===1250&&r.w[0].m==='Technique mixte sur toile'&&r.w[1].t==='Loup',r.w.slice(0,2));

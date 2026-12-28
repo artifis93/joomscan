@@ -24,4 +24,7 @@ async function ecrire(text,def,desc){def=cleanName(lastSaveName&&desc==='Galerie
   if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:def+'.json',types:[{description:desc,accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(text);await w.close();if(desc==='Galerie 3D')lastSaveName=h.name.replace(/\.json$/i,'');return true}catch(e){if(e&&e.name==='AbortError')return}}
   /* v128 : une seule étape : plus de fenêtre « Nom du fichier », le téléchargement part directement */const nm=cleanName(def);if(desc==='Galerie 3D')lastSaveName=nm;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=nm+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},60000);return true}
-
+/* fichier autre qu'un projet (dossier à publier, liste Excel) : même chemin que ci-dessus, le contenu est un Blob. Rend vrai si le fichier est écrit */
+async function enregistrerFichier(nom,ext,blob,description,mime){const fn=cleanName(nom)+ext;if(inViewer())return dlSave(fn,blob);
+  if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:fn,types:[{description,accept:{[mime]:[ext]}}]});const w=await h.createWritable();await w.write(blob);await w.close();return true}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},60000/* un appareil lent n'a pas fini d'écrire un gros dossier après 3 s */);return true}

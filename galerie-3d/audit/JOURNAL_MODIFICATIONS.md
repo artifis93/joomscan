@@ -1863,6 +1863,17 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `ecran/couleur-espace` (nouveau, 15 contrôles). Chromium seulement, pas d'appareil réel.
 - **Annulation :** `git revert` de ce commit.
 
+### 28/12/2026 — Liste des tableaux (petit tableur) et nouvelle fiche du visiteur
+- **Ajouté (demandé) :** « Ajouter › Liste des tableaux… » (aussi dans l'onglet Œuvres). Une ligne par tableau : image, ordre, nom et date, technique et lieu, description, prix, lien. Arial 14, colonnes centrées, description justifiée dont la ligne grandit avec le texte. « + » ajoute une ligne : elle attend son image, puis le tableau s'accroche. « Enregistrer » écrit une feuille Excel que « Importer (Excel) » relit à l'identique.
+- **Pas de données en double :** les cellules lisent et écrivent les œuvres elles-mêmes ; la galerie suit à chaque lettre. Seules les lignes sans image sont à part (`S.lignes`) : gardées dans le projet, jamais publiées.
+- **Fiche du visiteur changée (demandé, selon l'image d'exemple) :** titre en gras et année, technique, dimensions et lieu, description justifiée, prix. Boutons « Voir sur le site » et « Demander des informations », en quatre langues.
+- **Changements à connaître :** un prix s'écrit toujours avec deux décimales (« 550,00 € » ; avant « 550 € » : test `fiches-excel` adapté) ; « 65 x 50 cm » écrit dans la technique (hauteur x largeur) donne sa taille au tableau, si l'image a ces proportions à 8 % près ; une ligne Excel sans tableau à son numéro n'est plus ignorée, elle attend son image.
+- **Demande d'information, limites :** le bouton ouvre la messagerie du visiteur, message déjà rempli ; rien n'est envoyé sans lui, et rien ne s'ouvre sur un appareil sans messagerie. L'adresse est donc aussi écrite sous le bouton. Elle se règle dans l'onglet Expo ; valeur de départ : `<meta name="g3d-contact">` de la page, vide dans le dépôt.
+- **Au passage :** l'enregistrement d'un fichier (dossier publié, liste) n'a plus qu'une fonction, `enregistrerFichier` ; sur téléphone, la fiche du visiteur n'est plus décalée de 8 px vers la droite.
+- **Fichiers :** `src/oeuvres/liste-oeuvres.js` (nouveau), `src/oeuvres/fiches-excel.js`, `src/oeuvres/fiche.js`, `src/visite/visite.js`, `src/projet/` (projet, format, publier, enregistrer-sous), `src/mobilier/chaises-tables.js` (remplissage du champ E-mail), page, styles, `build.sh` (un nom de plus).
+- **Tests :** `ecran/liste-oeuvres` (nouveau, 24 contrôles, ordinateur et téléphone simulé) ; `publication` (12 contrôles au lieu de 11) ; feuille ouverte aussi avec LibreOffice et openpyxl. Pas essayé dans Excel ni sur un appareil réel.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

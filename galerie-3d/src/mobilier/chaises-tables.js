@@ -121,7 +121,7 @@ function poserCube(b){blocks.push(b);ramenerDansLaSalle([b]);selBlock(b)}
 function dupliquerMeuble(c,d){const {_n,...o}=c,n=structuredClone(o);n.id='c'+Date.now();n.x=+c.x+d;n.z=+c.z+d;poserMeuble(n)}
 function defChairs(){if(S.solid){chairs=[];return}const E=GE.E,e=E.reduce((a,b)=>b.len>=a.len?b:a),f=(e,a)=>({id:'c'+Math.random(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});
   chairs=[f(e,-2.2),f(e,2.2)];const e2=E.filter(x=>x!==e&&x.len>3).sort((a,b)=>b.len-a.len)[0];if(e2)chairs.push(f(e2,0))}
-const fillUI=()=>{$('dw').value=S.door.w||3.5;$('dwe').value=S.door.e+1;$('dwa').value=S.door.a;$('fcg').value=S.fc;$('ccw').value=S.chW;$('ccm').value=S.chM;$('pw').value=S.planW;$('pt').value=S.title||'';$('pa').value=S.about||'';$('pbc').value=(S.pb&&S.pb.c)||'#d2d2d2';$('pbh').value=Math.round(SKH()*100);$('pbt').value=S.pb?(S.pb.img?'':S.pb.t||'none'):'none';$('pn').value=S.artist||'';$('py').value=S.year||'';updTitle();
+const fillUI=()=>{$('dw').value=S.door.w||3.5;$('dwe').value=S.door.e+1;$('dwa').value=S.door.a;$('fcg').value=S.fc;$('ccw').value=S.chW;$('ccm').value=S.chM;$('pw').value=S.planW;$('pt').value=S.title||'';$('pa').value=S.about||'';$('pbc').value=(S.pb&&S.pb.c)||'#d2d2d2';$('pbh').value=Math.round(SKH()*100);$('pbt').value=S.pb?(S.pb.img?'':S.pb.t||'none'):'none';$('pn').value=S.artist||'';$('py').value=S.year||'';$('pe').value=contact();updTitle();
   doorM.albedoColor=col(sf('d').c);chW.albedoColor=col(S.chW);faTint();chM.albedoColor=col(S.chM)};
 buildRoom();defChairs();POSES=new Map;noterPoses(chairs);buildChairs();spawn();fillUI();
 

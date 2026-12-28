@@ -56,7 +56,7 @@ Tests ciblés selon le dossier de `src/` touché :
 |---|---|
 | `salle/` | `"murs-courbes murs-suivis marche-murs linteaux plinthes unitaires-geometrie"` |
 | `toit/` | `"etat-toit raccord-toit lumiere-verrieres toits-plan"` |
-| `oeuvres/` | `"piles superposer-passe-partout tableaux-ecartes textes-taille video emplacements-plan depot-et-reprise"` |
+| `oeuvres/` | `"piles superposer-passe-partout tableaux-ecartes textes-taille video emplacements-plan depot-et-reprise fiches-excel liste-oeuvres"` |
 | `mobilier/` | `"nouveaux-meubles fiche-meubles matieres-objets mobilier-outils formes-3d mobilier-2d mobilier-abime"` |
 | `plan2d/` | `"plan2d"` (tout le dossier de tests) |
 | `rendu/` | `"performances"` (tout le dossier de tests) |

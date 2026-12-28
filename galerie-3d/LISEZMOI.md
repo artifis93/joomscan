@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`f80258bcfc667fca9a7ce3de9fd9fef21d14186d3c1ad86db8fcad5af4f40207`.
+`321d01d9971fa2db6af23525b90bfcf1d18f88b8057e938b2f41745b9874b914`.
 
 ## Contenu
 
@@ -28,6 +28,12 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
   demande encore un outil de lecture au site de Babylon.js.
 - **Mettre une exposition sur un site** : ouvrez la galerie, puis cliquez sur
   « Publier sur un site » et suivez les étapes.
+- **Remplir les fiches des tableaux** : « Ajouter », puis « Liste des tableaux… ».
+  La liste s'enregistre en feuille Excel et se relit.
+- **Recevoir les demandes d'information** : écrivez votre adresse dans l'onglet
+  « Expo ». Pour l'avoir d'office dans chaque nouvelle exposition, mettez-la dans la
+  ligne `<meta name="g3d-contact" content="">` de votre copie d'`index.html`
+  (l'empreinte ci-dessus change alors).
 - **Vos expositions** sont dans les fichiers `.json` créés par le bouton
   « Enregistrer ». Ils ne font pas partie de cette copie : gardez-les à part,
   par exemple sur une clé USB ou dans un espace de stockage en ligne.

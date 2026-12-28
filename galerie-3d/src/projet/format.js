@@ -29,7 +29,8 @@ const nb=v=>Number.isFinite(v),pointsDe=(P,n)=>Array.isArray(P)&&P.length>=n&&P.
   FENETRE_NEUVE={a:0,w:1.2,hh:1.4,y:.9,f:5,li:60},fenetresSaines=L=>L.filter(w=>objet(w)&&numeroMur(w.e)).map(w=>reparer(w,{...FENETRE_NEUVE,c:'#2a2c30'},{a:[-1e3,1e3],w:[.05,500],hh:[.05,100],y:[0,100],f:[0,100],li:[0,100]})),
   calqueSain=l=>reparer(l,{op:.45,w:20,x:0,z:0,rot:0},{op:[0,1],w:[.01,1e4],x:[-1e4,1e4],z:[-1e4,1e4],rot:[-1e4,1e4]}),
   porteValable=d=>objet(d)&&numeroMur(d.e)&&nb(d.a)&&d.w>0&&d.w<=1e4,
-  LISTE_SAINE={win:fenetresSaines,rects:formesSaines,guides:reperesSains,crosses:emplacementsSains,holes:L=>L.filter(P=>pointsDe(P,3))},
+  LISTE_SAINE={win:fenetresSaines,rects:formesSaines,guides:reperesSains,crosses:emplacementsSains,holes:L=>L.filter(P=>pointsDe(P,3)),
+    /* lignes de la liste en attente d'image */lignes:L=>L.filter(l=>objet(l)&&typeof l.id==='string'&&l.id).map(l=>sans({...l,rang:nb(l.rang)?l.rang:1,title:String(l.title??'')},(k,v)=>objet(v)||Array.isArray(v)))},
   /* nombres de la salle : illisible ou hors de ces bornes, le réglage de départ */NOMBRES={planW:[.1,1e4],wh:[.5,100],slotGap:[0,1e3],off:[0,1e6]},
   nombreValable=(k,v)=>nb(v)&&v>=NOMBRES[k][0]&&v<=NOMBRES[k][1];
 /* fichier de plan 2D (« Enregistrer le plan ») : entièrement lu et vérifié avant de toucher au plan ouvert. Ce qui est absent du fichier, ou illisible, n'est pas rendu : le réglage en place reste */
@@ -37,7 +38,7 @@ function lirePlan(j){const liste=Array.isArray(j),R=liste?j:objet(j)&&j.rects;if
   const o={rects:formesSaines(R)};if(liste)return o;
   if(objet(j.layer)&&typeof j.layer.src==='string'&&j.layer.src)o.layer={op:.45,w:20,x:0,z:0,rot:0,vis:true,...calqueSain(j.layer)};if(Array.isArray(j.guides))o.guides=reperesSains(j.guides);if(porteValable(j.door))o.door=j.door;
   return {...o,slotGap:nombreValable('slotGap',j.slotGap)?j.slotGap:0,off:nombreValable('off',j.off)?j.off:0,crosses:Array.isArray(j.crosses)?emplacementsSains(j.crosses):null}}
-const LISTES=['win','rects','guides','crosses','holes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH'],
+const LISTES=['win','rects','guides','crosses','holes','lignes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH','contact'],
   salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
     for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},
   surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));

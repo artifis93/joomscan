@@ -41,5 +41,6 @@ $('e_g').oninput=e=>{const w=cur();if(w)w.genre=e.target.value};
 [['e_tr','tr'],['e_sc','sc']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;k[key]=+e.target.value||0;buildWorks()});
 $('e_np').onchange=e=>{const k=cur();if(!k)return;k.np=e.target.checked;buildWorks()};
 /* v71 : choisir le numéro d'ordre d'un tableau (passe en ordre manuel) ; la case remet l'ordre automatique gauche → droite */
-$('e_ord').onchange=e=>{const k=cur();if(!k||k.wall<0)return;const H=works.filter(x=>x.wall>=0),n=Math.max(1,Math.min(H.length,Math.round(+e.target.value||1)));H.splice(H.indexOf(k),1);H.splice(n-1,0,k);works=H.concat(works.filter(x=>x.wall<0));S.ordAuto=false;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}};
+function changerOrdre(k,n){const H=works.filter(x=>x.wall>=0);n=Math.max(1,Math.min(H.length,Math.round(+n||1)));H.splice(H.indexOf(k),1);H.splice(n-1,0,k);works=H.concat(works.filter(x=>x.wall<0));S.ordAuto=false;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}}
+$('e_ord').onchange=e=>{const k=cur();if(k&&k.wall>=0)changerOrdre(k,e.target.value)};
 $('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}};
