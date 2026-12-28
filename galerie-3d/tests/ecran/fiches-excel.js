@@ -9,18 +9,19 @@ function zip(fichiers){const loc=[],cen=[];let off=0;for(const [nom,txt] of Obje
     const c=Buffer.alloc(46);c.writeUInt32LE(0x02014b50,0);c.writeUInt16LE(20,4);c.writeUInt16LE(20,6);c.writeUInt16LE(8,10);c.writeUInt32LE(crc(d),16);c.writeUInt32LE(z.length,20);c.writeUInt32LE(d.length,24);c.writeUInt16LE(n.length,28);c.writeUInt32LE(off,42);cen.push(c,n);off+=30+n.length+z.length}
   const C=Buffer.concat(cen),e=Buffer.alloc(22);e.writeUInt32LE(0x06054b50,0);e.writeUInt16LE(cen.length/2,8);e.writeUInt16LE(cen.length/2,10);e.writeUInt32LE(C.length,12);e.writeUInt32LE(off,16);return Buffer.concat([...loc,C,e])}
 const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-function classeur(lignes){const SS=[];const cel=(v,r,c)=>{const ref=String.fromCharCode(65+c)+r;if(v==null)return '';if(typeof v==='number')return `<c r="${ref}"><v>${v}</v></c>`;
+function classeur(lignes){const SS=[],HL=[];const cel=(v,r,c)=>{const ref=String.fromCharCode(65+c)+r;if(v==null)return '';if(v.lien){HL.push([ref,v.lien]);v=v.texte}if(typeof v==='number')return `<c r="${ref}"><v>${v}</v></c>`;
     if(v.f)return `<c r="${ref}" t="str"><f>${x(v.f)}</f><v>${x(v.v)}</v></c>`;if(v.inline)return `<c r="${ref}" t="inlineStr"><is><t>${x(v.inline)}</t></is></c>`;SS.push(v);return `<c r="${ref}" t="s"><v>${SS.length-1}</v></c>`};
   const rows=lignes.map((l,i)=>`<row r="${i+1}">${l.map((v,c)=>cel(v,i+1,c)).join('')}</row>`).join('');
   const ns='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
   return zip({'[Content_Types].xml':'<?xml version="1.0"?><Types/>',
     'xl/workbook.xml':`<?xml version="1.0"?><workbook ${ns}><sheets><sheet name="Fiches" sheetId="1" r:id="rId1"/><sheet name="Aperçu" sheetId="2" r:id="rId2"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels':'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Target="worksheets/sheet2.xml"/></Relationships>',
-    'xl/worksheets/sheet1.xml':`<?xml version="1.0"?><worksheet ${ns}><sheetData>${rows}</sheetData></worksheet>`,
+    'xl/worksheets/sheet1.xml':`<?xml version="1.0"?><worksheet ${ns}><sheetData>${rows}</sheetData>${HL.length?'<hyperlinks>'+HL.map(([r],i)=>`<hyperlink ref="${r}" r:id="rIdL${i}"/>`).join('')+'</hyperlinks>':''}</worksheet>`,
+    'xl/worksheets/_rels/sheet1.xml.rels':`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${HL.map(([,u],i)=>`<Relationship Id="rIdL${i}" Type="hyperlink" Target="${x(u)}" TargetMode="External"/>`).join('')}</Relationships>`,
     'xl/worksheets/sheet2.xml':`<?xml version="1.0"?><worksheet ${ns}><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Aperçu</t></is></c></row></sheetData></worksheet>`,
     'xl/sharedStrings.xml':`<?xml version="1.0"?><sst ${ns}>${SS.map(s=>`<si><t xml:space="preserve">${x(s)}</t></si>`).join('')}</sst>`})}
 const TETE=['Ordre','Nom et date','Technique et Lieu','Description','Prix','Lien'];
-const V1=classeur([TETE,[1,'EFFLORESCENCE, 2026','– Technique mixte sur papier\n– 65 x 50 cm, Paris','Une forme verticale…\n\nDeuxième paragraphe.',550,null],
+const V1=classeur([TETE,[1,'EFFLORESCENCE, 2026','– Technique mixte sur papier\n– 65 x 50 cm, Paris','Une forme verticale…\n\nDeuxième paragraphe.',550,{texte:'Voir le site',lien:'https://exemple.org/efflorescence'}],
   [2,{inline:'Loup'},{f:'B3',v:'Encre sur papier'},null,{inline:'Vendu'},'https://exemple.org/loup'],[3,null,null,null,null,null],[9,'Sans tableau, 2020',null,null,null,null]]);
 const V2=classeur([TETE,[1,'EFFLORESCENCE II, 2027','– Technique mixte sur toile','Texte changé.',1250,null]]);
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:1300,height:850},pause:300,console:'avert'});
@@ -37,6 +38,7 @@ let r=await p.evaluate(()=>{const a=$('cadd'),f=$('cfiche'),suit=a.nextElementSi
 ok('bouton « Importer les fiches (Excel)… » juste sous « Ajouter des images », pas encore de feuille liée',r.suit&&r.sous&&r.meme&&/Excel/.test(r.texte)&&!r.lie,r);
 await choisir(V1,'fiches_tableaux.xlsx','#cfiche');await attendre('lue');r=await lire();
 ok('ligne 1 : titre et année séparés, technique sur une ligne, description, prix en nombre',r.w[0].t==='EFFLORESCENCE'&&r.w[0].y==='2026'&&r.w[0].m==='Technique mixte sur papier, 65 x 50 cm, Paris'&&/Deuxième paragraphe/.test(r.w[0].d)&&r.w[0].p===550,r.w[0]);
+ok('lien inséré dans Excel (texte « Voir le site ») : l’adresse du lien est gardée',r.w[0].u==='https://exemple.org/efflorescence',r.w[0].u);
 ok('ligne 2 : texte en ligne, résultat de formule, prix en texte, lien',r.w[1].t==='Loup'&&r.w[1].m==='Encre sur papier'&&r.w[1].p==='Vendu'&&r.w[1].u==='https://exemple.org/loup'&&r.w[1].d==='',r.w[1]);
 ok('ligne 3 vide : l’œuvre garde ses informations',r.w[2].t==='image-2'&&r.w[2].d==='ancienne description 2',r.w[2]);
 ok('feuille liée, nom et bilan affichés (n° 9 sans œuvre signalé)',r.lie&&r.f&&r.f.nom==='fiches_tableaux.xlsx'&&/2 œuvres/.test(r.txt)&&/n° 9/.test(r.txt),r.txt);

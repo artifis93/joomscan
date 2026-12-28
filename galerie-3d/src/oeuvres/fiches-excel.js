@@ -17,7 +17,7 @@ async function xlsxFichiers(buf){const v=new DataView(buf),u8=new Uint8Array(buf
   const n=v.getUint16(e+10,true),out={};let p=v.getUint32(e+16,true);
   for(let k=0;k<n&&p+46<=buf.byteLength;k++){if(v.getUint32(p,true)!==0x02014b50)break;
     const meth=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true),nom=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
-    if(!/^xl\/(workbook\.xml|sharedStrings\.xml|worksheets\/[^/]+\.xml|_rels\/workbook\.xml\.rels)$/.test(nom))continue;
+    if(!/^xl\/(workbook\.xml|sharedStrings\.xml|worksheets\/[^/]+\.xml|worksheets\/_rels\/[^/]+\.xml\.rels|_rels\/workbook\.xml\.rels)$/.test(nom))continue;
     const d=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),brut=u8.subarray(d,d+cs);
     if(meth===0)out[nom]=td.decode(brut);
     else if(meth===8){if(typeof DecompressionStream==='undefined')throw ficheErr('ce navigateur ne sait pas lire les fichiers Excel (mettez-le à jour)');
@@ -30,8 +30,11 @@ function xlsxTableau(F){const X=s=>new DOMParser().parseFromString(s,'applicatio
   try{const cible={};tags(X(F['xl/_rels/workbook.xml.rels']),'Relationship').forEach(r=>{cible[r.getAttribute('Id')]='xl/'+r.getAttribute('Target').replace(/^\/?xl\//,'')});
     const o=tags(X(F['xl/workbook.xml']),'sheet').map(s=>cible[s.getAttribute('r:id')]).filter(k=>F[k]);if(o.length)noms=o}catch(e){/* ordre des feuilles illisible : ordre des noms de fichier */}
   const col=r=>{let c=0;for(const ch of String(r).replace(/\d+$/,''))c=c*26+ch.charCodeAt(0)-64;return c-1};
-  for(const nm of noms){const L=[];tags(X(F[nm]),'row').forEach((row,ir)=>{const ligne=[];tags(row,'c').forEach((c,ic)=>{const t=c.getAttribute('t'),vv=tags(c,'v')[0],brut=vv?vv.textContent:'';
-      const val=t==='s'?(SS[+brut]??''):t==='inlineStr'?txt(c):t==='str'||t==='e'||t==='b'?brut:brut===''?'':isFinite(+brut)?+brut:brut;ligne[c.getAttribute('r')?col(c.getAttribute('r')):ic]=val});
+  /* liens insérés dans Excel (« Insérer un lien ») : le texte affiché peut être « Voir le site », l'adresse est dans les relations de la feuille */
+  const liensDe=(doc,nm)=>{const R={},rel=F[nm.replace(/([^/]+)$/,'_rels/$1.rels')];if(rel)tags(X(rel),'Relationship').forEach(r=>{R[r.getAttribute('Id')]=r.getAttribute('Target')});
+    const o={};tags(doc,'hyperlink').forEach(h=>{const u=R[h.getAttribute('r:id')];if(u&&/^https?:\/\//i.test(u))o[h.getAttribute('ref')]=u});return o};
+  for(const nm of noms){const L=[],doc=X(F[nm]),HL=liensDe(doc,nm);tags(doc,'row').forEach((row,ir)=>{const ligne=[];tags(row,'c').forEach((c,ic)=>{const t=c.getAttribute('t'),vv=tags(c,'v')[0],brut=vv?vv.textContent:'';
+      const val=t==='s'?(SS[+brut]??''):t==='inlineStr'?txt(c):t==='str'||t==='e'||t==='b'?brut:brut===''?'':isFinite(+brut)?+brut:brut;const ci=c.getAttribute('r')?col(c.getAttribute('r')):ic;ligne[ci]=val;if(HL[c.getAttribute('r')])(ligne.liens||(ligne.liens={}))[ci]=HL[c.getAttribute('r')]});
     L[(+row.getAttribute('r')||ir+1)-1]=ligne});
     const tete=L.findIndex(l=>l&&l.some(v=>normeTxt(v)==='ordre'||/^n.? ?d.?ordre$/.test(normeTxt(v))));if(tete>=0)return {tete:L[tete],lignes:L.slice(tete+1).filter(Boolean)}}
   throw ficheErr('aucune feuille n’a de colonne « Ordre »')}
@@ -39,11 +42,11 @@ function xlsxTableau(F){const X=s=>new DOMParser().parseFromString(s,'applicatio
 const FCOL={ordre:/^(n.? ?d.?)?ordre$|^n°$|^numero$/,nom:/^nom|^titre/,tech:/^techni/,desc:/^descr/,prix:/^prix/,lien:/^lien|^url|^site/};
 function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(h);for(const k in FCOL)if(ix[k]==null&&FCOL[k].test(n))ix[k]=i});
   const H=works.filter(k=>k.wall>=0),faits=[],manquent=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
-  T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','desc','prix','lien'].some(k=>a(l,k)))return;/* ligne vide : l'œuvre garde ses informations */
+  T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','desc','prix','lien'].some(k=>a(l,k))&&!(l.liens&&l.liens[ix.lien]))return;/* ligne vide : l'œuvre garde ses informations */
     const w=H[o-1];if(!w){manquent.push(o);return}
     const nom=a(l,'nom');if(nom){const m=nom.match(/^(.*?)[\s,;–—-]*\b(\d{4})$/);w.title=m&&m[1].trim()?m[1].trim():nom;if(m&&m[1].trim())w.year=m[2]}
     const tech=a(l,'tech');if(tech!==null)w.medium=tech.split(/\n+/).map(x=>x.replace(/^[\s–—•·*-]+/,'').trim()).filter(Boolean).join(', ');
-    if(ix.desc!=null)w.desc=a(l,'desc');if(ix.lien!=null)w.url=a(l,'lien');
+    if(ix.desc!=null)w.desc=a(l,'desc');if(ix.lien!=null)w.url=(l.liens&&l.liens[ix.lien])||a(l,'lien');
     if(ix.prix!=null){const p=l[ix.prix];if(typeof p==='number')w.price=p;else if(a(l,'prix'))w.price=a(l,'prix');else delete w.price}
     faits.push(o)});
   return {faits,manquent}}
