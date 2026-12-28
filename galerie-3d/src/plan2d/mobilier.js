@@ -131,11 +131,11 @@
   let FK='';const ORP=[0,15,30,45,60,90,120,135,150,180,210,225,270,315];
   const render=(I1,key,parts)=>{const sig=key+'|'+parts.map(p=>typeof p==='string'?p:p.l+'='+p.v+(p.dis?'d':'')).join('|');
     if(I1.contains(document.activeElement)&&FK.split('|')[0]===key)return;if(sig===FK&&I1.firstElementChild)return;FK=sig;
-    I1.innerHTML=parts.map((p,i)=>typeof p==='string'?'<span class="ti">'+esc(p)+'</span>':(p.pre?'<span class="tfw">':'')+'<label class="tf" title="'+esc(p.t||p.l)+'">'+esc(p.l)+
+    I1.innerHTML=parts.map((p,i)=>typeof p==='string'?'<span class="ti">'+esc(p)+'</span>':p.f?'<button type="button" data-i="'+i+'" title="'+esc(p.t)+'">'+esc(p.l)+'</button>':(p.pre?'<span class="tfw">':'')+'<label class="tf" title="'+esc(p.t||p.l)+'">'+esc(p.l)+
       (p.opts?'<select data-i="'+i+'"'+(p.dis?' disabled':'')+'>'+p.opts.map(o=>'<option'+(String(o)===String(p.v)?' selected':'')+'>'+o+'</option>').join('')+'</select>'
         :'<input data-i="'+i+'" type="text" inputmode="decimal" value="'+esc(p.v)+'"'+(p.dis?' disabled':'')+'>')+(p.u?'<i>'+p.u+'</i>':'')+'</label>'+
       (p.pre?'<select class="pre" data-i="'+i+'" title="Réglages prédéfinis"'+(p.dis?' disabled':'')+'><option value="">▾</option>'+p.pre.map(o=>'<option value="'+o+'">'+o+(p.u||'')+'</option>').join('')+'</select></span>':'')).join('');
-    I1._parts=parts;I1.title=parts.map(p=>typeof p==='string'?p:p.l+' '+p.v+(p.u||'')).join(' · ')};
+    I1._parts=parts;I1.title=parts.map(p=>typeof p==='string'?p:p.f?p.l:p.l+' '+p.v+(p.u||'')).join(' · ')};
   const poser=(c,x,z)=>{if(!deplacerAuSol([[c,x,z]]))notify('Cette position est hors de la salle : le meuble reste où il était.');move(c)};
   const furnParts=c=>{const d=lk(),[W,D]=fp(c),P=[];
     if(c.k==='t'){if(c.sh==='round')P.push({l:'Ø',v:v2(c.tw),u:'m',dis:d,t:'Diamètre de la table',set:v=>{c.tw=Math.max(.4,Math.min(4,v));buildChairs()}});
@@ -145,6 +145,8 @@
     P.push({l:'Orientation',v:deg(+c.ry||0),u:'°',dis:d,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>{c.ry=Math.round(((((v%360)+360)%360)*Math.PI/180)*1e4)/1e4;move(c)}});
     P.push({l:'X',v:v2(c.x),u:'m',dis:d,set:v=>poser(c,rnd(v),c.z)},{l:'Z',v:v2(c.z),u:'m',dis:d,set:v=>poser(c,c.x,rnd(v))});
     if(d)P.push('verrouillé');return P};
+  /* même bouton que dans l'onglet Emplacements : sur téléphone, les onglets ne sont pas affichés */
+  const egal=()=>({l:'⇤ Même espace ⇥',t:$('pxsev').title,f:slotEntre});
   const topInfo=()=>{const S1=document.getElementById('pxsel'),I1=document.getElementById('pxinfo');if(!S1||!I1)return;F.ms=F.ms.filter(live);
     const nF=F.ms.length,nS=PX.ms.length,nT=PX.ss.length,A=window._winAPI,w=A&&A.WS>=0?A.wins()[A.WS]:null;let s=null,key='',parts=null;
     if(nF===1&&!nS&&!nT){const c=F.ms[0];s=nameOf(c);key='f'+c.id;parts=furnParts(c)}
@@ -154,7 +156,7 @@
         {l:'Orientation',v:String(Math.round(pxOri(q)*10)/10).replace('.',','),u:'°',dis:d||q.t==='circle'&&Math.abs(q.w-q.d)<1e-6,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>window.pxSetOri(q,v)},
         {l:'X',v:v2(q.x),u:'m',dis:d,t:'X du coin bas-gauche',set:v=>fire('pxx',v)},{l:'Z',v:v2(q.z),u:'m',dis:d,t:'Z du coin bas-gauche',set:v=>fire('pxz',v)},
         fmN(polyArea(P))+' m² · '+P.length+' points'+(d?' · verrouillée':'')]}
-    else if(nT&&!nS){if(nT===1){const t=PX.ss[0];s='Emplacement de tableau';key='t';parts=['mur '+((t.wall|0)+1)+' · à '+fmN(+t.a||0)+' m du milieu du mur'+(t.y!=null?' · hauteur '+fmN(+t.y)+' m':'')]}else{s=nT+' emplacements de tableaux';key='t';parts=[]}}
+    else if(nT&&!nS){if(nT===1){const t=PX.ss[0];s='Emplacement de tableau';key='t';parts=[egal(),'mur '+((t.wall|0)+1)+' · à '+fmN(+t.a||0)+' m du milieu du mur'+(t.y!=null?' · hauteur '+fmN(+t.y)+' m':'')]}else{s=nT+' emplacements de tableaux';key='t';parts=[egal()]}}
     else if(w&&!nS){const g=A.seg(w),P=A.poly(),d=!!PX.lk.sh;let o=0;if(g&&P){const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];o=deg(Math.atan2(n[0],n[1]))}
       s='Fenêtre '+(A.WS+1);key='w'+A.WS;parts=[{l:'Largeur',v:v2(g?g.ww:+w.w||1.2),u:'m',dis:d,set:v=>fire('pxww',v)},{l:'Position',v:v2(g?g.ac:+w.a||0),u:'m',dis:d,t:'Décalage depuis le milieu du mur',set:v=>fire('pxwa',v)},
         {l:'Hauteur',v:v2(+w.hh||1.4),u:'m',dis:d,set:v=>fire('pxwh',v)},{l:'Allège',v:v2(+w.y||.9),u:'m',dis:d,set:v=>fire('pxwy',v)},'mur '+((w.e|0)+1)+' · orientation '+o+'°'+(d?' · verrouillée':'')]}
@@ -163,7 +165,8 @@
   {const I1=document.getElementById('pxinfo');if(I1){
     I1.addEventListener('change',e=>{const el=e.target.closest('[data-i]');if(!el)return;const p=(I1._parts||[])[+el.dataset.i];if(el.classList.contains('pre')&&el.value==='')return;const v=parseFloat(String(el.value).replace(',','.'));
       FK='';if(p&&p.set&&isFinite(v)&&!p.dis){if(el.classList.contains('pre'))act(p.l+' : '+el.value+(p.u||''));try{p.set(v)}catch(err){signale('barre du haut',err)}}try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();try{el.blur()}catch(e){signale('champ de saisie',e)}});
-    I1.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){FK='';e.target.blur();topInfo()}});
+    I1.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;b.blur();const p=I1._parts[+b.dataset.i];if(p&&p.f)p.f()});
+    I1.addEventListener('keydown',e=>{if(e.target.dataset.i===undefined||e.target.tagName==='BUTTON')return;if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){FK='';e.target.blur();topInfo()}});
     }}
   PXC.fiche.push(()=>{try{topInfo()}catch(e){signale('barre du haut',e)}});
   PXC.dessin.push(()=>{try{topInfo()}catch(e){signale('barre du haut',e)}});

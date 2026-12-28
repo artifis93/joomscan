@@ -48,7 +48,7 @@ function slFill(){const all=slotsNow(),occ=all.filter(s=>slotMatches(s).w.length
   $('pxsg').value=rd2(slotG());const one=PX.ss.length===1?all.find(z=>skm(PX.ss[0],z)):null;
   ['pxsa','pxsy'].forEach(i=>{$(i).disabled=!one;$(i).value=''});if(one){$('pxsa').value=rd2(one.a);$('pxsy').value=rd2(one.y)}
   $('pxsn').textContent=PX.ss.length===0?'Aucun emplacement sélectionné':PX.ss.length===1&&one?'Emplacement n° '+one.n+' · mur '+(one.wall+1):PX.ss.length+' emplacements sélectionnés';
-  ['pxsst','pxsdel','pxssp'].forEach(i=>$(i).disabled=!PX.ss.length);$('pxsap').disabled=false}
+  ['pxsst','pxsdel','pxssp','pxsev'].forEach(i=>$(i).disabled=!PX.ss.length);$('pxsap').disabled=false}
 const HINT={door:'Ouverture : cliquez ou glissez sur un mur de la pièce de base pour placer l’ouverture ; glissez ses poignées vertes pour la largeur',slot:'Emplacements : cliquez sur un mur pour ajouter un emplacement, glissez un emplacement pour le déplacer (Maj : sélection multiple, Suppr : supprimer)',start:'Carré de début : cliquez l’emplacement qui doit porter le n° 1',zoomout:'Zoom arrière : cliquez pour dézoomer',sel:'Flèche noire : cliquez une forme, un emplacement de tableau ou un meuble, glissez pour le déplacer ou pour en sélectionner plusieurs, poignées pour étirer · meuble : rond bleu pour le tourner (Maj : par 15°) · Maj : ajouter · flèches : déplacer',
   dsel:'Flèche blanche : déplacez un point ou un côté d’une forme (elle devient une forme libre)',pen:'Plume : cliquez sur un côté pour ajouter un point, sur un point pour le supprimer',
   hand:'Main : glissez pour déplacer la vue (ou barre d’espace)',zoom:'Zoom : cliquez (Alt = dézoom) ou glissez un cadre',

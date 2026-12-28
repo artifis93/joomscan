@@ -1874,6 +1874,16 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `ecran/liste-oeuvres` (nouveau, 24 contrôles, ordinateur et téléphone simulé) ; `publication` (12 contrôles au lieu de 11) ; feuille ouverte aussi avec LibreOffice et openpyxl. Pas essayé dans Excel ni sur un appareil réel.
 - **Annulation :** `git revert` de ce commit.
 
+### 28/12/2026 — Plan 2D : même espace à gauche et à droite
+- **Ajouté (demandé) :** un tableau choisi dans le plan se place à égale distance de ses voisins de gauche et de droite. Bouton « Même espace » dans la barre du haut (seul endroit visible sur téléphone), dans l'onglet Emplacements et dans le menu Galerie › Emplacements des tableaux. Plusieurs tableaux choisis : le même espace entre tous.
+- **Règle :** le vide est mesuré de cadre à cadre, pas de centre à centre ; une pile ou une fenêtre compte comme un voisin ; sans voisin d'un côté, c'est le bout du mur ; un tableau accroché au-dessus ou au-dessous ne compte pas. Les voisins ne bougent pas.
+- **Aimant :** en glissant un tableau (« Magnétisme » actif), il s'arrête à la position où les deux espaces sont égaux ; les cotes passent alors au vert. Les cotes vont maintenant de cadre à cadre (avant : de centre à centre).
+- **Défaut corrigé au passage :** de petits tableaux à moins de 90 cm l'un de l'autre étaient confondus ; glisser l'un emportait ses voisins. Une œuvre appartient désormais au repère le plus proche.
+- **Existant vérifié :** « Espacer la sélection » (distance fixe, au moins deux emplacements) est gardé tel quel.
+- **Fichiers :** `src/plan2d/` (plan, cotes, souris, mobilier, champs, panneaux, barre-menus), page, `plan-panneaux.css`.
+- **Tests :** `plan2d/espacement-voisins` (nouveau, 18 contrôles, ordinateur et téléphone simulé).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

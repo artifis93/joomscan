@@ -73,7 +73,9 @@ function pxRulers(c,W,H){const {major,minor}=rulerSteps();c.save();c.fillStyle='
   if(PX.mi){c.strokeStyle='#e03131';c.beginPath();c.moveTo(sx(PX.mx)+.5,0);c.lineTo(sx(PX.mx)+.5,RUL);c.moveTo(0,sz(PX.mz)+.5);c.lineTo(RUL,sz(PX.mz)+.5);c.stroke()}c.restore()}
 /* ---- Emplacements des tableaux (croix de la 3D) : toujours numérotés ---- */
 const slotsNow=()=>{try{return SL()}catch(_){return []}},skm=(s,z)=>z.wall===s.wall&&Math.abs(z.a-s.a)<1e-6&&Math.abs(z.y-s.y)<1e-6,
-  slotMatches=s=>({w:blocs().filter(w=>w.wall>=0&&slotMatch(s,w)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
+  /* l'œuvre d'un repère est celle dont il est le repère le plus proche (avant : à moins de 90 cm, un petit tableau comptait aussi pour le repère voisin, et glisser l'un emportait l'autre) */
+  loinDe=(z,w)=>Math.abs(z.a-w.a)+Math.abs((z.y||1.5)-(w.y||1.5)),
+  slotMatches=s=>({w:blocs().filter(w=>w.wall>=0&&slotMatch(s,w)&&!(S.crosses||slotsNow()).some(z=>z.wall===w.wall&&loinDe(z,w)<loinDe(s,w)-1e-6)).sort((p,q)=>loinDe(s,p)-loinDe(s,q)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
 function slotPts(s,wd){const e=GE.E[s.wall];if(!e)return null;const h=(wd||100)/200,o=4/PX.v.ps,f=t=>{t=Math.max(-e.len/2,Math.min(e.len/2,t));return [e.m[0]+e.d[0]*t+e.n[0]*o,e.m[1]+e.d[1]*t+e.n[1]*o]};return {e,p0:f(s.a-h),p1:f(s.a+h),c:f(s.a)}}
 /* numéro écrit sur le plan : « 3 », ou « 3–5 » pour une pile */
 const numeros=w=>{if(!(w instanceof Bloc))return ON(w);const n=w.m.map(ON),t=Math.min(...n)+'–'+Math.max(...n);return t.length<4?t:Math.min(...n)+'+'};
@@ -154,6 +156,27 @@ function slotSpaceSel(){const L=PX.ss.slice();if(L.length<2){pxMsg('Sélectionne
   cs.forEach((o,i)=>{const a=Math.max(-lim,Math.min(lim,rd2(mean+(i-(cs.length-1)/2)*G)));o.m.w.forEach(w=>w.a=a);o.m.t.forEach(t=>t.a=a);o.c.a=a});
   PX.ss=cs.map(o=>({wall:o.c.wall,a:o.c.a,y:o.c.y}));slotCommit();pxMsg('Emplacements espacés de '+fmN(G)+' m.')}
 const WALLT=.2,lumOf=h=>{if(!h)return 1;const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return 1;const v=parseInt(m[1],16);return (.299*(v>>16&255)+.587*(v>>8&255)+.114*(v&255))/255};
+/* Espacement automatique : le même vide à gauche et à droite, de cadre à cadre, jusqu'au voisin (tableau, pile ou fenêtre) ou, s'il n'y en a pas, jusqu'au bout du mur.
+   L : [{o, x, y, A}] = œuvre ou null pour un repère vide, position le long du mur wl déroulé, hauteur, demi-dimensions ; rangé de gauche à droite.
+   Rend {e : vide en mètres, X : nouvelles positions, bout : un côté va jusqu'au bout du mur}, ou un texte qui dit pourquoi c'est impossible */
+const demi=o=>o?hx(o):{w:.3,h:0},
+ finMur=(i,s)=>{const L=suiteMur(i);return L.vif[s>0?0:1]?s*Math.max(...L.map(p=>p.o*s+GE.E[p.j].len/2)):null}/* null : mur rond, sans bout */;
+function entreVoisins(wl,L){const lo=Math.min(...L.map(q=>q.x-q.A.w)),hi=Math.max(...L.map(q=>q.x+q.A.w)),x0=L[0].x,x1=L[L.length-1].x;
+  const V=[...surMemeMur(null,wl).filter(([o])=>!L.some(q=>q.o===o)).map(([o,x])=>({x,y:o.y||1.5,A:hx(o)})),...winR(wl).map(o=>({x:o.a,y:o.y,A:{w:o.hw,h:o.hh},f:1}))]
+    /* accroché au-dessus ou au-dessous : ce n'est pas un voisin de gauche ou de droite */.filter(v=>v.x+v.A.w<=lo+1e-3||v.x-v.A.w>=hi-1e-3||L.some(q=>Math.abs(q.y-v.y)<q.A.h+v.A.h));
+  if(V.some(v=>v.x>x0&&v.x<x1))return V.some(v=>v.f&&v.x>x0&&v.x<x1)?'Une fenêtre sépare ces tableaux : espacez-les un par un.':'Sélectionnez aussi les tableaux placés entre eux.';
+  const G=V.filter(v=>v.x<=x0),D=V.filter(v=>v.x>=x1&&!G.includes(v)),g=G.length?Math.max(...G.map(v=>v.x+v.A.w)):finMur(wl,-1),d=D.length?Math.min(...D.map(v=>v.x-v.A.w)):finMur(wl,1);
+  if(g===null||d===null)return 'Il faut un tableau voisin de chaque côté.';
+  const e=(d-g-L.reduce((t,q)=>t+2*q.A.w,0))/(L.length+1);if(e<GAP-1e-6)return 'Pas assez de place entre les voisins.';
+  let x=g;return {e,bout:!G.length||!D.length,X:L.map(q=>{x+=e+q.A.w;const c=x;x+=q.A.w;return c})}}
+function slotEntre(){const wl=PX.ss[0]&&PX.ss[0].wall;if(wl===undefined){pxMsg('Cliquez d’abord un tableau.',true);return}
+  const L=PX.ss.map(s=>{const m=slotMatches(s),o=m.w[0]||null;return {s,o,t:m.t,x:surSuite(wl,s.wall,s.a),y:o?o.y||1.5:s.y,A:demi(o)}}).sort((p,q)=>p.x-q.x);
+  if(L.some(q=>q.x===null)){pxMsg('Les tableaux doivent être sur le même mur.',true);return}
+  const r=entreVoisins(wl,L);if(typeof r==='string'){pxMsg(r,true);return}
+  const P=r.X.map(x=>calerSuite(wl,x));if(P.some(p=>!p)){pxMsg('Pas assez de place entre les voisins.',true);return}
+  if(P.every((p,i)=>p.wall===L[i].s.wall&&Math.abs(p.a-L[i].s.a)<1e-4)){pxMsg('Déjà fait : '+fmN(r.e)+' m '+(L.length>1?'entre chaque':'de chaque côté')+'.');return}
+  pxSnap();xmat();const C=L.map(q=>S.crosses.find(c=>skm(q.s,c)));L.forEach((q,i)=>[C[i],q.o,...q.t].forEach(o=>{if(o){o.wall=P[i].wall;o.a=P[i].a}}));
+  PX.ss=C.filter(Boolean).map(c=>({wall:c.wall,a:c.a,y:c.y}));slotCommit();if(!SPR.moved&&!SPR.over)pxMsg((L.length>1?'Tableaux espacés':'Tableau espacé')+' : '+fmN(r.e)+' m '+(L.length>1?'entre chaque':'de chaque côté')+(r.bout?', bout du mur compris':'')+'.'+(SPR.ote?' Emplacements vides retirés : '+SPR.ote+'.':''))}
 function doorSeg(q){const P=shapePoly(q),n=P.length,d=S.door;if(!d||n<3)return null;const di=Math.min(d.e|0,n-1),a=P[di],b=P[(di+1)%n],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-6,u=[(b[0]-a[0])/len,(b[1]-a[1])/len],W0=Math.min(d.w||3.5,len-.6);
   if(W0<=.5)return {closed:true,di,len,u,a,b};const lim=len/2-W0/2-.2,ag=Math.max(-lim,Math.min(lim,d.a||0)),m=[(a[0]+b[0])/2+u[0]*ag,(a[1]+b[1])/2+u[1]*ag];
   return {di,len,u,W:W0,ag,lim,m,p0:[m[0]-u[0]*W0/2,m[1]-u[1]*W0/2],p1:[m[0]+u[0]*W0/2,m[1]+u[1]*W0/2],a,b}}

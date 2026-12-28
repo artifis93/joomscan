@@ -35,7 +35,7 @@ $('pxsap').onclick=()=>slotApply($('pxsscope').value==='all');
 $('pxsre').onclick=()=>{slotApply(true)};
 $('pxsst').onclick=()=>{if(PX.ss.length)slotStart(PX.ss[0])};
 $('pxsdel').onclick=()=>slotDel(PX.ss);
-$('pxssp').onclick=slotSpaceSel;
+$('pxssp').onclick=slotSpaceSel;$('pxsev').onclick=slotEntre;
 $('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=GE.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
 $('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(h-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
 $('pxcg').onclick=()=>{if(!(S.guides||[]).length)return;pxSnap();S.guides=[];pxDraw()};

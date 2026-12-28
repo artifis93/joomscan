@@ -61,6 +61,7 @@ pxc.onpointermove=e=>{const X=e.offsetX,Y=e.offsetY;PX.mx=wx(X);PX.mz=wz(Y);PX.m
   else if(PX.mode==='dw'){const g=PX.st.g,p=[wx(X),wz(Y)],hw=Math.abs((p[0]-g.m[0])*g.u[0]+(p[1]-g.m[1])*g.u[1]);S.door.w=rd2(Math.max(.8,Math.min(g.len-.6,2*hw)));doorClamp()}
   else if(PX.mode==='sdrag'){const wa=st.solo?wallAt(X,Y,40):null,dx=wx(X)-st.gx,dz=wz(Y)-st.gz;
     st.cs.forEach(o=>{let wl=o.wall,a;if(st.solo&&wa){wl=wa.wall;a=wa.a}else{const e=GE.E[wl];a=o.a+dx*e.d[0]+dz*e.d[1]}const e=GE.E[wl],lim=Math.max(0,e.len/2-.4);a=rd2(Math.max(-lim,Math.min(lim,a)));
+      /* aimant : même vide à gauche et à droite */if(PX.mag&&st.solo&&o.m.w[0]){const w=o.m.w[0],r=entreVoisins(wl,[{o:w,x:a,y:w.y||1.5,A:hx(w)}]);if(r.X&&Math.abs(r.X[0]-a)<7/PX.v.ps&&Math.abs(r.X[0])<=e.len/2)a=r.X[0]}
       o.c.wall=wl;o.c.a=a;o.m.w.forEach(w=>{w.wall=wl;w.a=a});o.m.t.forEach(t=>{t.wall=wl;t.a=a})});
     PX.ss=st.cs.map(o=>({wall:o.c.wall,a:o.c.a,y:o.c.y}));PX.sw=st.cs[0].c.wall;PX.dirty=0}
   else if(PX.mode==='ly'){S.layer.x=PX.st.x+wx(X)-PX.st.gx;S.layer.z=PX.st.z+wz(Y)-PX.st.gz;lyFill()}

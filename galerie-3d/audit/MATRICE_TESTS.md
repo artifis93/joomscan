@@ -131,7 +131,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/raccord-mur-toit.js | 10 | Raccord entre murs et toit : formes, couleur, menu des toits |
 | ecran/fiches-excel.js | 16 | Feuille Excel importée, rechargée ou relue toute seule ; prix et langues ; feuille illisible |
 | ecran/liste-oeuvres.js | 24 | Liste des tableaux : saisie immédiate, mise en page, lignes en attente, Excel aller et retour, fiche du visiteur, téléphone |
-| **Total (86 fichiers)** | **1119** | |
+| plan2d/espacement-voisins.js | 18 | Plan 2D : même espace à gauche et à droite, aimant, petits tableaux voisins, téléphone |
+| **Total (87 fichiers)** | **1137** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

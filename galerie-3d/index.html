@@ -525,6 +525,7 @@ body.pub.embed #hp{top:12px!important}
 #pxinfo select.pre{width:30px;height:24px;padding:0 2px;border:1px solid #bbb;border-radius:4px;background:#fff}
 #pxinfo .tf input:disabled,#pxinfo .tf select:disabled{background:#eee;color:#888}
 #pxinfo .tf i{font-style:normal;color:#777}
+#pxinfo button{border:1px solid #1a5fd6;border-radius:6px;background:#fff;color:#1a5fd6;font:inherit;font-weight:600;padding:4px 10px;white-space:nowrap}@media(pointer:coarse){#pxinfo button{padding:8px 12px}}
 #pxinfo .ti{color:#555;white-space:nowrap}
 /* couleur des formes */
 #pxfc{display:flex;align-items:center;justify-content:center;padding:0}
@@ -818,7 +819,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <button id="pxsap" title="Réorganise les emplacements du plan selon cet espacement : plus petit = plus d’emplacements, plus grand = moins">Appliquer l’espacement</button>
 <button id="pxsre" title="Revient à la répartition automatique de la salle (efface les emplacements manuels)">Réorganiser automatiquement</button></div>
 <div class="lbl" id="pxsn">Aucun emplacement sélectionné</div>
-<div class="gr"><label>Position<input id="pxsa" type="number" step=".05"></label><label>Hauteur<input id="pxsy" type="number" step=".05"></label>
+<div class="gr"><button id="pxsev" title="Même espace des deux côtés — Place le tableau choisi à égale distance de ses voisins de gauche et de droite (ou du bout du mur) ; avec plusieurs tableaux (Maj + clic), le même espace entre tous">⇤ Même espace à gauche et à droite ⇥</button><label>Position<input id="pxsa" type="number" step=".05"></label><label>Hauteur<input id="pxsy" type="number" step=".05"></label>
 <button id="pxsst" title="L’emplacement sélectionné devient le n° 1, les autres suivent">Définir comme carré n° 1</button>
 <button id="pxssp" title="Régularise l’écart entre les emplacements sélectionnés (même mur) avec la valeur d’espacement">Espacer la sélection</button>
 <button id="pxsdel">Supprimer l’emplacement</button></div>
@@ -2846,7 +2847,9 @@ function pxRulers(c,W,H){const {major,minor}=rulerSteps();c.save();c.fillStyle='
   if(PX.mi){c.strokeStyle='#e03131';c.beginPath();c.moveTo(sx(PX.mx)+.5,0);c.lineTo(sx(PX.mx)+.5,RUL);c.moveTo(0,sz(PX.mz)+.5);c.lineTo(RUL,sz(PX.mz)+.5);c.stroke()}c.restore()}
 /* ---- Emplacements des tableaux (croix de la 3D) : toujours numérotés ---- */
 const slotsNow=()=>{try{return SL()}catch(_){return []}},skm=(s,z)=>z.wall===s.wall&&Math.abs(z.a-s.a)<1e-6&&Math.abs(z.y-s.y)<1e-6,
-  slotMatches=s=>({w:blocs().filter(w=>w.wall>=0&&slotMatch(s,w)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
+  /* l'œuvre d'un repère est celle dont il est le repère le plus proche (avant : à moins de 90 cm, un petit tableau comptait aussi pour le repère voisin, et glisser l'un emportait l'autre) */
+  loinDe=(z,w)=>Math.abs(z.a-w.a)+Math.abs((z.y||1.5)-(w.y||1.5)),
+  slotMatches=s=>({w:blocs().filter(w=>w.wall>=0&&slotMatch(s,w)&&!(S.crosses||slotsNow()).some(z=>z.wall===w.wall&&loinDe(z,w)<loinDe(s,w)-1e-6)).sort((p,q)=>loinDe(s,p)-loinDe(s,q)),t:texts.filter(t=>t.wall===s.wall&&Math.abs(t.a-s.a)<.9)});
 function slotPts(s,wd){const e=GE.E[s.wall];if(!e)return null;const h=(wd||100)/200,o=4/PX.v.ps,f=t=>{t=Math.max(-e.len/2,Math.min(e.len/2,t));return [e.m[0]+e.d[0]*t+e.n[0]*o,e.m[1]+e.d[1]*t+e.n[1]*o]};return {e,p0:f(s.a-h),p1:f(s.a+h),c:f(s.a)}}
 /* numéro écrit sur le plan : « 3 », ou « 3–5 » pour une pile */
 const numeros=w=>{if(!(w instanceof Bloc))return ON(w);const n=w.m.map(ON),t=Math.min(...n)+'–'+Math.max(...n);return t.length<4?t:Math.min(...n)+'+'};
@@ -2927,6 +2930,27 @@ function slotSpaceSel(){const L=PX.ss.slice();if(L.length<2){pxMsg('Sélectionne
   cs.forEach((o,i)=>{const a=Math.max(-lim,Math.min(lim,rd2(mean+(i-(cs.length-1)/2)*G)));o.m.w.forEach(w=>w.a=a);o.m.t.forEach(t=>t.a=a);o.c.a=a});
   PX.ss=cs.map(o=>({wall:o.c.wall,a:o.c.a,y:o.c.y}));slotCommit();pxMsg('Emplacements espacés de '+fmN(G)+' m.')}
 const WALLT=.2,lumOf=h=>{if(!h)return 1;const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return 1;const v=parseInt(m[1],16);return (.299*(v>>16&255)+.587*(v>>8&255)+.114*(v&255))/255};
+/* Espacement automatique : le même vide à gauche et à droite, de cadre à cadre, jusqu'au voisin (tableau, pile ou fenêtre) ou, s'il n'y en a pas, jusqu'au bout du mur.
+   L : [{o, x, y, A}] = œuvre ou null pour un repère vide, position le long du mur wl déroulé, hauteur, demi-dimensions ; rangé de gauche à droite.
+   Rend {e : vide en mètres, X : nouvelles positions, bout : un côté va jusqu'au bout du mur}, ou un texte qui dit pourquoi c'est impossible */
+const demi=o=>o?hx(o):{w:.3,h:0},
+ finMur=(i,s)=>{const L=suiteMur(i);return L.vif[s>0?0:1]?s*Math.max(...L.map(p=>p.o*s+GE.E[p.j].len/2)):null}/* null : mur rond, sans bout */;
+function entreVoisins(wl,L){const lo=Math.min(...L.map(q=>q.x-q.A.w)),hi=Math.max(...L.map(q=>q.x+q.A.w)),x0=L[0].x,x1=L[L.length-1].x;
+  const V=[...surMemeMur(null,wl).filter(([o])=>!L.some(q=>q.o===o)).map(([o,x])=>({x,y:o.y||1.5,A:hx(o)})),...winR(wl).map(o=>({x:o.a,y:o.y,A:{w:o.hw,h:o.hh},f:1}))]
+    /* accroché au-dessus ou au-dessous : ce n'est pas un voisin de gauche ou de droite */.filter(v=>v.x+v.A.w<=lo+1e-3||v.x-v.A.w>=hi-1e-3||L.some(q=>Math.abs(q.y-v.y)<q.A.h+v.A.h));
+  if(V.some(v=>v.x>x0&&v.x<x1))return V.some(v=>v.f&&v.x>x0&&v.x<x1)?'Une fenêtre sépare ces tableaux : espacez-les un par un.':'Sélectionnez aussi les tableaux placés entre eux.';
+  const G=V.filter(v=>v.x<=x0),D=V.filter(v=>v.x>=x1&&!G.includes(v)),g=G.length?Math.max(...G.map(v=>v.x+v.A.w)):finMur(wl,-1),d=D.length?Math.min(...D.map(v=>v.x-v.A.w)):finMur(wl,1);
+  if(g===null||d===null)return 'Il faut un tableau voisin de chaque côté.';
+  const e=(d-g-L.reduce((t,q)=>t+2*q.A.w,0))/(L.length+1);if(e<GAP-1e-6)return 'Pas assez de place entre les voisins.';
+  let x=g;return {e,bout:!G.length||!D.length,X:L.map(q=>{x+=e+q.A.w;const c=x;x+=q.A.w;return c})}}
+function slotEntre(){const wl=PX.ss[0]&&PX.ss[0].wall;if(wl===undefined){pxMsg('Cliquez d’abord un tableau.',true);return}
+  const L=PX.ss.map(s=>{const m=slotMatches(s),o=m.w[0]||null;return {s,o,t:m.t,x:surSuite(wl,s.wall,s.a),y:o?o.y||1.5:s.y,A:demi(o)}}).sort((p,q)=>p.x-q.x);
+  if(L.some(q=>q.x===null)){pxMsg('Les tableaux doivent être sur le même mur.',true);return}
+  const r=entreVoisins(wl,L);if(typeof r==='string'){pxMsg(r,true);return}
+  const P=r.X.map(x=>calerSuite(wl,x));if(P.some(p=>!p)){pxMsg('Pas assez de place entre les voisins.',true);return}
+  if(P.every((p,i)=>p.wall===L[i].s.wall&&Math.abs(p.a-L[i].s.a)<1e-4)){pxMsg('Déjà fait : '+fmN(r.e)+' m '+(L.length>1?'entre chaque':'de chaque côté')+'.');return}
+  pxSnap();xmat();const C=L.map(q=>S.crosses.find(c=>skm(q.s,c)));L.forEach((q,i)=>[C[i],q.o,...q.t].forEach(o=>{if(o){o.wall=P[i].wall;o.a=P[i].a}}));
+  PX.ss=C.filter(Boolean).map(c=>({wall:c.wall,a:c.a,y:c.y}));slotCommit();if(!SPR.moved&&!SPR.over)pxMsg((L.length>1?'Tableaux espacés':'Tableau espacé')+' : '+fmN(r.e)+' m '+(L.length>1?'entre chaque':'de chaque côté')+(r.bout?', bout du mur compris':'')+'.'+(SPR.ote?' Emplacements vides retirés : '+SPR.ote+'.':''))}
 function doorSeg(q){const P=shapePoly(q),n=P.length,d=S.door;if(!d||n<3)return null;const di=Math.min(d.e|0,n-1),a=P[di],b=P[(di+1)%n],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-6,u=[(b[0]-a[0])/len,(b[1]-a[1])/len],W0=Math.min(d.w||3.5,len-.6);
   if(W0<=.5)return {closed:true,di,len,u,a,b};const lim=len/2-W0/2-.2,ag=Math.max(-lim,Math.min(lim,d.a||0)),m=[(a[0]+b[0])/2+u[0]*ag,(a[1]+b[1])/2+u[1]*ag];
   return {di,len,u,W:W0,ag,lim,m,p0:[m[0]-u[0]*W0/2,m[1]-u[1]*W0/2],p1:[m[0]+u[0]*W0/2,m[1]+u[1]*W0/2],a,b}}
@@ -3023,7 +3047,7 @@ function slFill(){const all=slotsNow(),occ=all.filter(s=>slotMatches(s).w.length
   $('pxsg').value=rd2(slotG());const one=PX.ss.length===1?all.find(z=>skm(PX.ss[0],z)):null;
   ['pxsa','pxsy'].forEach(i=>{$(i).disabled=!one;$(i).value=''});if(one){$('pxsa').value=rd2(one.a);$('pxsy').value=rd2(one.y)}
   $('pxsn').textContent=PX.ss.length===0?'Aucun emplacement sélectionné':PX.ss.length===1&&one?'Emplacement n° '+one.n+' · mur '+(one.wall+1):PX.ss.length+' emplacements sélectionnés';
-  ['pxsst','pxsdel','pxssp'].forEach(i=>$(i).disabled=!PX.ss.length);$('pxsap').disabled=false}
+  ['pxsst','pxsdel','pxssp','pxsev'].forEach(i=>$(i).disabled=!PX.ss.length);$('pxsap').disabled=false}
 const HINT={door:'Ouverture : cliquez ou glissez sur un mur de la pièce de base pour placer l’ouverture ; glissez ses poignées vertes pour la largeur',slot:'Emplacements : cliquez sur un mur pour ajouter un emplacement, glissez un emplacement pour le déplacer (Maj : sélection multiple, Suppr : supprimer)',start:'Carré de début : cliquez l’emplacement qui doit porter le n° 1',zoomout:'Zoom arrière : cliquez pour dézoomer',sel:'Flèche noire : cliquez une forme, un emplacement de tableau ou un meuble, glissez pour le déplacer ou pour en sélectionner plusieurs, poignées pour étirer · meuble : rond bleu pour le tourner (Maj : par 15°) · Maj : ajouter · flèches : déplacer',
   dsel:'Flèche blanche : déplacez un point ou un côté d’une forme (elle devient une forme libre)',pen:'Plume : cliquez sur un côté pour ajouter un point, sur un point pour le supprimer',
   hand:'Main : glissez pour déplacer la vue (ou barre d’espace)',zoom:'Zoom : cliquez (Alt = dézoom) ou glissez un cadre',
@@ -3274,6 +3298,7 @@ pxc.onpointermove=e=>{const X=e.offsetX,Y=e.offsetY;PX.mx=wx(X);PX.mz=wz(Y);PX.m
   else if(PX.mode==='dw'){const g=PX.st.g,p=[wx(X),wz(Y)],hw=Math.abs((p[0]-g.m[0])*g.u[0]+(p[1]-g.m[1])*g.u[1]);S.door.w=rd2(Math.max(.8,Math.min(g.len-.6,2*hw)));doorClamp()}
   else if(PX.mode==='sdrag'){const wa=st.solo?wallAt(X,Y,40):null,dx=wx(X)-st.gx,dz=wz(Y)-st.gz;
     st.cs.forEach(o=>{let wl=o.wall,a;if(st.solo&&wa){wl=wa.wall;a=wa.a}else{const e=GE.E[wl];a=o.a+dx*e.d[0]+dz*e.d[1]}const e=GE.E[wl],lim=Math.max(0,e.len/2-.4);a=rd2(Math.max(-lim,Math.min(lim,a)));
+      /* aimant : même vide à gauche et à droite */if(PX.mag&&st.solo&&o.m.w[0]){const w=o.m.w[0],r=entreVoisins(wl,[{o:w,x:a,y:w.y||1.5,A:hx(w)}]);if(r.X&&Math.abs(r.X[0]-a)<7/PX.v.ps&&Math.abs(r.X[0])<=e.len/2)a=r.X[0]}
       o.c.wall=wl;o.c.a=a;o.m.w.forEach(w=>{w.wall=wl;w.a=a});o.m.t.forEach(t=>{t.wall=wl;t.a=a})});
     PX.ss=st.cs.map(o=>({wall:o.c.wall,a:o.c.a,y:o.c.y}));PX.sw=st.cs[0].c.wall;PX.dirty=0}
   else if(PX.mode==='ly'){S.layer.x=PX.st.x+wx(X)-PX.st.gx;S.layer.z=PX.st.z+wz(Y)-PX.st.gz;lyFill()}
@@ -3347,7 +3372,7 @@ $('pxsap').onclick=()=>slotApply($('pxsscope').value==='all');
 $('pxsre').onclick=()=>{slotApply(true)};
 $('pxsst').onclick=()=>{if(PX.ss.length)slotStart(PX.ss[0])};
 $('pxsdel').onclick=()=>slotDel(PX.ss);
-$('pxssp').onclick=slotSpaceSel;
+$('pxssp').onclick=slotSpaceSel;$('pxsev').onclick=slotEntre;
 $('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=GE.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
 $('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(h-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
 $('pxcg').onclick=()=>{if(!(S.guides||[]).length)return;pxSnap();S.guides=[];pxDraw()};
@@ -5291,7 +5316,7 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
   window._autoSave={tick,get,del,state:()=>({ready,dirty:fileT!=null&&now()!==fileT})}}}
 
 /* ===== 30. v178-v181 : plan 2D — pendant le déplacement d'un repère d'emplacement OU d'une fenêtre, cotes jusqu'aux éléments voisins
-   du même mur (emplacements, fenêtres) ou jusqu'au bout du mur ===== */
+   du même mur (emplacements, fenêtres) ou jusqu'au bout du mur, mesurées de cadre à cadre ; en vert quand elles sont égales ===== */
 {
   const CO='#0b7285',CW='#1a6fe0',GR='#868e96';
   /* une cote : de A à B (coordonnées écran), décalée de off pixels selon la normale écran (nx,ny) */
@@ -5305,20 +5330,22 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
     c.fillStyle=col;c.fillText(t,mx,my+.5);c.restore()};
   /* éléments posés sur la même ligne de mur : [t0,t1,type] (t = abscisse le long du mur, 0 au milieu) */
   const feats=(ln,skipS,skipW)=>{const out=[],on=p=>{const vx=p[0]-ln.m[0],vz=p[1]-ln.m[1],t=vx*ln.d[0]+vz*ln.d[1],o=Math.abs(vx*ln.d[1]-vz*ln.d[0]);return o<.35&&t>=-ln.L/2-.05&&t<=ln.L/2+.05?t:null};
-    if(PX.lv.sl)try{slotsNow().forEach(s=>{if(skipS(s))return;const E=GE.E[s.wall];if(!E)return;const t=on([E.m[0]+E.d[0]*s.a,E.m[1]+E.d[1]*s.a]);if(t!==null)out.push([t,t,'s'])})}catch(e){signale('emplacements',e)}
+    if(PX.lv.sl)try{slotsNow().forEach(s=>{if(skipS(s))return;const E=GE.E[s.wall];if(!E)return;const t=on([E.m[0]+E.d[0]*s.a,E.m[1]+E.d[1]*s.a]);const o=slotMatches(s).w[0],q=o?hx(o).w:0;if(t!==null)out.push([t-q,t+q,'s'])})}catch(e){signale('emplacements',e)}
     const A=window._winAPI;if(A&&PX.lv.sh)A.wins().forEach(w=>{if(skipW(w))return;const g=A.seg(w);if(!g)return;const t0=on(g.p0),t1=on(g.p1);if(t0!==null&&t1!==null)out.push([Math.min(t0,t1),Math.max(t0,t1),'w'])});
     return out};
   /* cotes à gauche et à droite de l'intervalle [lo,hi] */
   const both=(c,ln,lo,hi,F,nx,ny,off)=>{const P=t=>[sx(ln.m[0]+ln.d[0]*t),sz(ln.m[1]+ln.d[1]*t)];
     const L=F.filter(f=>f[1]<=lo+1e-3),Rr=F.filter(f=>f[0]>=hi-1e-3);
     const l=L.length?L.reduce((a,b)=>b[1]>a[1]?b:a):null,rr=Rr.length?Rr.reduce((a,b)=>b[0]<a[0]?b:a):null;
-    [[lo,l?l[1]:-ln.L/2,l],[hi,rr?rr[0]:ln.L/2,rr]].forEach(([a,b,f])=>{const d=Math.abs(b-a);if(d<.01)return;
-      cote(c,P(a),P(b),nx,ny,off,fmN(d)+' m'+(f?(f[2]==='w'?' (fenêtre)':''):' (bout du mur)'),f?(f[2]==='w'?CW:CO):GR)})};
+    const D=[[lo,l?l[1]:-ln.L/2,l],[hi,rr?rr[0]:ln.L/2,rr]],pareil=Math.abs((lo-D[0][1])-(D[1][1]-hi))<.006;
+    D.forEach(([a,b,f])=>{const d=Math.abs(b-a);if(d<.01)return;
+      cote(c,P(a),P(b),nx,ny,off,(pareil?'= ':'')+fmN(d)+' m'+(f?(f[2]==='w'?' (fenêtre)':''):' (bout du mur)'),pareil?'#2b8a3e':f?(f[2]==='w'?CW:CO):GR)})};
   PXC.dessin.push(()=>{try{const c=pxx;if(!GE||!GE.E)return;
     /* emplacements de tableaux */
     if(PX.mode==='sdrag'&&PX.st&&PX.st.cs&&PX.st.cs.length&&PX.lv.sl){const drag=PX.st.cs.map(o=>o.c).filter(Boolean);
       drag.forEach(d=>{const E=GE.E[d.wall];if(!E)return;const ln={m:E.m,d:E.d,L:E.len};
-        both(c,ln,d.a,d.a,feats(ln,s=>drag.some(z=>skm(s,z)),()=>false),E.n[0],-E.n[1],92)})}
+        const o=slotMatches(d).w[0],q=o?hx(o).w:0;
+        both(c,ln,d.a-q,d.a+q,feats(ln,s=>drag.some(z=>skm(s,z)),()=>false),E.n[0],-E.n[1],92)})}
     /* fenêtre en cours de déplacement ou d'élargissement */
     const A=window._winAPI;if(A&&A.DR&&A.DR.w){const w=A.DR.w,g=A.seg(w),P=A.poly();if(g&&P){const ln={m:g.m,d:g.d,L:g.L};
       const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];
@@ -5459,11 +5486,11 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
   let FK='';const ORP=[0,15,30,45,60,90,120,135,150,180,210,225,270,315];
   const render=(I1,key,parts)=>{const sig=key+'|'+parts.map(p=>typeof p==='string'?p:p.l+'='+p.v+(p.dis?'d':'')).join('|');
     if(I1.contains(document.activeElement)&&FK.split('|')[0]===key)return;if(sig===FK&&I1.firstElementChild)return;FK=sig;
-    I1.innerHTML=parts.map((p,i)=>typeof p==='string'?'<span class="ti">'+esc(p)+'</span>':(p.pre?'<span class="tfw">':'')+'<label class="tf" title="'+esc(p.t||p.l)+'">'+esc(p.l)+
+    I1.innerHTML=parts.map((p,i)=>typeof p==='string'?'<span class="ti">'+esc(p)+'</span>':p.f?'<button type="button" data-i="'+i+'" title="'+esc(p.t)+'">'+esc(p.l)+'</button>':(p.pre?'<span class="tfw">':'')+'<label class="tf" title="'+esc(p.t||p.l)+'">'+esc(p.l)+
       (p.opts?'<select data-i="'+i+'"'+(p.dis?' disabled':'')+'>'+p.opts.map(o=>'<option'+(String(o)===String(p.v)?' selected':'')+'>'+o+'</option>').join('')+'</select>'
         :'<input data-i="'+i+'" type="text" inputmode="decimal" value="'+esc(p.v)+'"'+(p.dis?' disabled':'')+'>')+(p.u?'<i>'+p.u+'</i>':'')+'</label>'+
       (p.pre?'<select class="pre" data-i="'+i+'" title="Réglages prédéfinis"'+(p.dis?' disabled':'')+'><option value="">▾</option>'+p.pre.map(o=>'<option value="'+o+'">'+o+(p.u||'')+'</option>').join('')+'</select></span>':'')).join('');
-    I1._parts=parts;I1.title=parts.map(p=>typeof p==='string'?p:p.l+' '+p.v+(p.u||'')).join(' · ')};
+    I1._parts=parts;I1.title=parts.map(p=>typeof p==='string'?p:p.f?p.l:p.l+' '+p.v+(p.u||'')).join(' · ')};
   const poser=(c,x,z)=>{if(!deplacerAuSol([[c,x,z]]))notify('Cette position est hors de la salle : le meuble reste où il était.');move(c)};
   const furnParts=c=>{const d=lk(),[W,D]=fp(c),P=[];
     if(c.k==='t'){if(c.sh==='round')P.push({l:'Ø',v:v2(c.tw),u:'m',dis:d,t:'Diamètre de la table',set:v=>{c.tw=Math.max(.4,Math.min(4,v));buildChairs()}});
@@ -5473,6 +5500,8 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
     P.push({l:'Orientation',v:deg(+c.ry||0),u:'°',dis:d,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>{c.ry=Math.round(((((v%360)+360)%360)*Math.PI/180)*1e4)/1e4;move(c)}});
     P.push({l:'X',v:v2(c.x),u:'m',dis:d,set:v=>poser(c,rnd(v),c.z)},{l:'Z',v:v2(c.z),u:'m',dis:d,set:v=>poser(c,c.x,rnd(v))});
     if(d)P.push('verrouillé');return P};
+  /* même bouton que dans l'onglet Emplacements : sur téléphone, les onglets ne sont pas affichés */
+  const egal=()=>({l:'⇤ Même espace ⇥',t:$('pxsev').title,f:slotEntre});
   const topInfo=()=>{const S1=document.getElementById('pxsel'),I1=document.getElementById('pxinfo');if(!S1||!I1)return;F.ms=F.ms.filter(live);
     const nF=F.ms.length,nS=PX.ms.length,nT=PX.ss.length,A=window._winAPI,w=A&&A.WS>=0?A.wins()[A.WS]:null;let s=null,key='',parts=null;
     if(nF===1&&!nS&&!nT){const c=F.ms[0];s=nameOf(c);key='f'+c.id;parts=furnParts(c)}
@@ -5482,7 +5511,7 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
         {l:'Orientation',v:String(Math.round(pxOri(q)*10)/10).replace('.',','),u:'°',dis:d||q.t==='circle'&&Math.abs(q.w-q.d)<1e-6,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>window.pxSetOri(q,v)},
         {l:'X',v:v2(q.x),u:'m',dis:d,t:'X du coin bas-gauche',set:v=>fire('pxx',v)},{l:'Z',v:v2(q.z),u:'m',dis:d,t:'Z du coin bas-gauche',set:v=>fire('pxz',v)},
         fmN(polyArea(P))+' m² · '+P.length+' points'+(d?' · verrouillée':'')]}
-    else if(nT&&!nS){if(nT===1){const t=PX.ss[0];s='Emplacement de tableau';key='t';parts=['mur '+((t.wall|0)+1)+' · à '+fmN(+t.a||0)+' m du milieu du mur'+(t.y!=null?' · hauteur '+fmN(+t.y)+' m':'')]}else{s=nT+' emplacements de tableaux';key='t';parts=[]}}
+    else if(nT&&!nS){if(nT===1){const t=PX.ss[0];s='Emplacement de tableau';key='t';parts=[egal(),'mur '+((t.wall|0)+1)+' · à '+fmN(+t.a||0)+' m du milieu du mur'+(t.y!=null?' · hauteur '+fmN(+t.y)+' m':'')]}else{s=nT+' emplacements de tableaux';key='t';parts=[egal()]}}
     else if(w&&!nS){const g=A.seg(w),P=A.poly(),d=!!PX.lk.sh;let o=0;if(g&&P){const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];o=deg(Math.atan2(n[0],n[1]))}
       s='Fenêtre '+(A.WS+1);key='w'+A.WS;parts=[{l:'Largeur',v:v2(g?g.ww:+w.w||1.2),u:'m',dis:d,set:v=>fire('pxww',v)},{l:'Position',v:v2(g?g.ac:+w.a||0),u:'m',dis:d,t:'Décalage depuis le milieu du mur',set:v=>fire('pxwa',v)},
         {l:'Hauteur',v:v2(+w.hh||1.4),u:'m',dis:d,set:v=>fire('pxwh',v)},{l:'Allège',v:v2(+w.y||.9),u:'m',dis:d,set:v=>fire('pxwy',v)},'mur '+((w.e|0)+1)+' · orientation '+o+'°'+(d?' · verrouillée':'')]}
@@ -5491,7 +5520,8 @@ APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&windo
   {const I1=document.getElementById('pxinfo');if(I1){
     I1.addEventListener('change',e=>{const el=e.target.closest('[data-i]');if(!el)return;const p=(I1._parts||[])[+el.dataset.i];if(el.classList.contains('pre')&&el.value==='')return;const v=parseFloat(String(el.value).replace(',','.'));
       FK='';if(p&&p.set&&isFinite(v)&&!p.dis){if(el.classList.contains('pre'))act(p.l+' : '+el.value+(p.u||''));try{p.set(v)}catch(err){signale('barre du haut',err)}}try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();try{el.blur()}catch(e){signale('champ de saisie',e)}});
-    I1.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){FK='';e.target.blur();topInfo()}});
+    I1.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;b.blur();const p=I1._parts[+b.dataset.i];if(p&&p.f)p.f()});
+    I1.addEventListener('keydown',e=>{if(e.target.dataset.i===undefined||e.target.tagName==='BUTTON')return;if(e.key==='Enter'){e.preventDefault();e.target.blur()}else if(e.key==='Escape'){FK='';e.target.blur();topInfo()}});
     }}
   PXC.fiche.push(()=>{try{topInfo()}catch(e){signale('barre du haut',e)}});
   PXC.dessin.push(()=>{try{topInfo()}catch(e){signale('barre du haut',e)}});
@@ -6391,7 +6421,7 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
       {l:'Choisir un espace…',f:()=>go3D(()=>clk('spb'))},'-',
       {l:'Ouverture de la pièce',f:()=>{tab('ouv');setTool('door')}},{l:'Ajouter une fenêtre',f:()=>{tab('fen');clk('pxwadd')}},{l:'Ajouter un renfoncement',f:()=>{tab('ren');clk('pxnadd')}},'-',
       {l:'Emplacements des tableaux',sub:()=>[tool('Outil Emplacements','slot','E'),tool('Ajouter un tableau','addw'),tool('Carré de départ (n° 1)','start','N'),'-',
-        {l:'Appliquer l’espacement',f:()=>{tab('sl');clk('pxsap')}},{l:'Réorganiser automatiquement',f:()=>{tab('sl');clk('pxsre')}}]},
+        {l:'Même espace à gauche et à droite',f:()=>{tab('sl');slotEntre()}},{l:'Appliquer l’espacement',f:()=>{tab('sl');clk('pxsap')}},{l:'Réorganiser automatiquement',f:()=>{tab('sl');clk('pxsre')}}]},
       {l:'Ordonner les œuvres selon les repères',f:()=>{tab('oeu');clk('pxordr')}},btn('Mobilier : couleurs d’origine','pxmobr'),'-',
       {l:'Plein écran',ck:()=>!!document.fullscreenElement,f:()=>clk('fs')}]},
     {t:'Fenêtre',it:()=>[...PANES.map(([k,l])=>({l,ck:()=>paneOn(k),f:()=>tab(k)})),'-',

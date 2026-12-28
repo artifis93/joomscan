@@ -67,7 +67,7 @@
       {l:'Choisir un espace…',f:()=>go3D(()=>clk('spb'))},'-',
       {l:'Ouverture de la pièce',f:()=>{tab('ouv');setTool('door')}},{l:'Ajouter une fenêtre',f:()=>{tab('fen');clk('pxwadd')}},{l:'Ajouter un renfoncement',f:()=>{tab('ren');clk('pxnadd')}},'-',
       {l:'Emplacements des tableaux',sub:()=>[tool('Outil Emplacements','slot','E'),tool('Ajouter un tableau','addw'),tool('Carré de départ (n° 1)','start','N'),'-',
-        {l:'Appliquer l’espacement',f:()=>{tab('sl');clk('pxsap')}},{l:'Réorganiser automatiquement',f:()=>{tab('sl');clk('pxsre')}}]},
+        {l:'Même espace à gauche et à droite',f:()=>{tab('sl');slotEntre()}},{l:'Appliquer l’espacement',f:()=>{tab('sl');clk('pxsap')}},{l:'Réorganiser automatiquement',f:()=>{tab('sl');clk('pxsre')}}]},
       {l:'Ordonner les œuvres selon les repères',f:()=>{tab('oeu');clk('pxordr')}},btn('Mobilier : couleurs d’origine','pxmobr'),'-',
       {l:'Plein écran',ck:()=>!!document.fullscreenElement,f:()=>clk('fs')}]},
     {t:'Fenêtre',it:()=>[...PANES.map(([k,l])=>({l,ck:()=>paneOn(k),f:()=>tab(k)})),'-',

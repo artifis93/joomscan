@@ -1,5 +1,5 @@
 /* ===== 30. v178-v181 : plan 2D — pendant le déplacement d'un repère d'emplacement OU d'une fenêtre, cotes jusqu'aux éléments voisins
-   du même mur (emplacements, fenêtres) ou jusqu'au bout du mur ===== */
+   du même mur (emplacements, fenêtres) ou jusqu'au bout du mur, mesurées de cadre à cadre ; en vert quand elles sont égales ===== */
 {
   const CO='#0b7285',CW='#1a6fe0',GR='#868e96';
   /* une cote : de A à B (coordonnées écran), décalée de off pixels selon la normale écran (nx,ny) */
@@ -13,20 +13,22 @@
     c.fillStyle=col;c.fillText(t,mx,my+.5);c.restore()};
   /* éléments posés sur la même ligne de mur : [t0,t1,type] (t = abscisse le long du mur, 0 au milieu) */
   const feats=(ln,skipS,skipW)=>{const out=[],on=p=>{const vx=p[0]-ln.m[0],vz=p[1]-ln.m[1],t=vx*ln.d[0]+vz*ln.d[1],o=Math.abs(vx*ln.d[1]-vz*ln.d[0]);return o<.35&&t>=-ln.L/2-.05&&t<=ln.L/2+.05?t:null};
-    if(PX.lv.sl)try{slotsNow().forEach(s=>{if(skipS(s))return;const E=GE.E[s.wall];if(!E)return;const t=on([E.m[0]+E.d[0]*s.a,E.m[1]+E.d[1]*s.a]);if(t!==null)out.push([t,t,'s'])})}catch(e){signale('emplacements',e)}
+    if(PX.lv.sl)try{slotsNow().forEach(s=>{if(skipS(s))return;const E=GE.E[s.wall];if(!E)return;const t=on([E.m[0]+E.d[0]*s.a,E.m[1]+E.d[1]*s.a]);const o=slotMatches(s).w[0],q=o?hx(o).w:0;if(t!==null)out.push([t-q,t+q,'s'])})}catch(e){signale('emplacements',e)}
     const A=window._winAPI;if(A&&PX.lv.sh)A.wins().forEach(w=>{if(skipW(w))return;const g=A.seg(w);if(!g)return;const t0=on(g.p0),t1=on(g.p1);if(t0!==null&&t1!==null)out.push([Math.min(t0,t1),Math.max(t0,t1),'w'])});
     return out};
   /* cotes à gauche et à droite de l'intervalle [lo,hi] */
   const both=(c,ln,lo,hi,F,nx,ny,off)=>{const P=t=>[sx(ln.m[0]+ln.d[0]*t),sz(ln.m[1]+ln.d[1]*t)];
     const L=F.filter(f=>f[1]<=lo+1e-3),Rr=F.filter(f=>f[0]>=hi-1e-3);
     const l=L.length?L.reduce((a,b)=>b[1]>a[1]?b:a):null,rr=Rr.length?Rr.reduce((a,b)=>b[0]<a[0]?b:a):null;
-    [[lo,l?l[1]:-ln.L/2,l],[hi,rr?rr[0]:ln.L/2,rr]].forEach(([a,b,f])=>{const d=Math.abs(b-a);if(d<.01)return;
-      cote(c,P(a),P(b),nx,ny,off,fmN(d)+' m'+(f?(f[2]==='w'?' (fenêtre)':''):' (bout du mur)'),f?(f[2]==='w'?CW:CO):GR)})};
+    const D=[[lo,l?l[1]:-ln.L/2,l],[hi,rr?rr[0]:ln.L/2,rr]],pareil=Math.abs((lo-D[0][1])-(D[1][1]-hi))<.006;
+    D.forEach(([a,b,f])=>{const d=Math.abs(b-a);if(d<.01)return;
+      cote(c,P(a),P(b),nx,ny,off,(pareil?'= ':'')+fmN(d)+' m'+(f?(f[2]==='w'?' (fenêtre)':''):' (bout du mur)'),pareil?'#2b8a3e':f?(f[2]==='w'?CW:CO):GR)})};
   PXC.dessin.push(()=>{try{const c=pxx;if(!GE||!GE.E)return;
     /* emplacements de tableaux */
     if(PX.mode==='sdrag'&&PX.st&&PX.st.cs&&PX.st.cs.length&&PX.lv.sl){const drag=PX.st.cs.map(o=>o.c).filter(Boolean);
       drag.forEach(d=>{const E=GE.E[d.wall];if(!E)return;const ln={m:E.m,d:E.d,L:E.len};
-        both(c,ln,d.a,d.a,feats(ln,s=>drag.some(z=>skm(s,z)),()=>false),E.n[0],-E.n[1],92)})}
+        const o=slotMatches(d).w[0],q=o?hx(o).w:0;
+        both(c,ln,d.a-q,d.a+q,feats(ln,s=>drag.some(z=>skm(s,z)),()=>false),E.n[0],-E.n[1],92)})}
     /* fenêtre en cours de déplacement ou d'élargissement */
     const A=window._winAPI;if(A&&A.DR&&A.DR.w){const w=A.DR.w,g=A.seg(w),P=A.poly();if(g&&P){const ln={m:g.m,d:g.d,L:g.L};
       const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];
