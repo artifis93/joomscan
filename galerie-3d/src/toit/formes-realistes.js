@@ -2,12 +2,12 @@
 {const g=$,sel=g('rft');if(sel&&!g('rfdesc')){
   const OLD={pyr:'gable',dome:'vault',vaultp:'vault'};['pyr','dome','vaultp'].forEach(v=>{const o=sel.querySelector('option[value="'+v+'"]');if(o)o.remove()});
   /* ordre logique des formes */
-  const ORD=[['none'],['flat'],['light'],['coffer'],['cat'],['catoct'],['lantern'],['glass'],['gablegl'],['vault'],['truss'],['gable'],['shed'],['cathall']];
+  const ORD=[['none'],['flat'],['light'],['coffer'],['cat'],['catoct'],['catpuits'],['lantern'],['glass'],['gablegl'],['vault'],['truss'],['gable'],['shed'],['cathall']];
   {const os=[...sel.options];ORD.forEach(([v])=>{const o=os.find(q=>q.value===v);if(o)sel.appendChild(o)});os.forEach(o=>{if(!ORD.some(([v])=>v===o.value))sel.appendChild(o)})}
   const DESC={none:'Pas de toit : la salle est à ciel ouvert.',flat:'Plafond plat en plâtre, avec poutres et lucarnes en option.',light:'Plafond plat avec luminaires encastrés.',glass:'Plafond entièrement vitré, à petits carreaux dépolis sur une grille d’acier.',
     gable:'Toit à deux pentes en bac acier sur fermes métalliques, avec tirants.',shed:'Toit à une seule pente sur poutres métalliques.',truss:'Fermes en bois peint en blanc, assemblées par des platines boulonnées.',gablegl:'Deux pentes entièrement vitrées sur fermes légères.',
     vault:'Voûte en berceau vitrée, arcs et tirants.',coffer:'Caissons en béton, chaque caisson est un puits de lumière.',lantern:'Lanterneau central vitré au-dessus d’un plafond plat.',
-    cat:'Plafond de galerie à puits de lumière (modèle détaillé).',catoct:'Plafond à lanterneau octogonal (modèle détaillé).',cathall:'Halle à charpente métallique (modèle détaillé, réglages ci-dessous).'};
+    cat:'Plafond de galerie à puits de lumière (modèle détaillé).',catoct:'Plafond à lanterneau octogonal (modèle détaillé).',catpuits:'Grande verrière au fond d’un puits de lumière, comme dans les musées (modèle détaillé).',cathall:'Halle à charpente métallique (modèle détaillé, réglages ci-dessous).'};
   const L=id=>{const e=g(id);return e&&(e.closest('label')||e)};
   const card=sel.closest('.cd2'),h4=card.querySelector('h4');if(h4)h4.lastChild&&h4.lastChild.nodeType===3?h4.lastChild.nodeValue='Forme du toit':0;
   const ds=document.createElement('p');ds.id='rfdesc';ds.style.cssText='margin:-2px 0 4px;font-size:12.5px;line-height:1.4;color:#666';L('rft').after(ds);
@@ -32,7 +32,7 @@
     const pnl=cl&&t!=='glass'&&!(pmOn&&R.pm==='glass');show('rtx',pnl);show('rtxi',pnl&&R.tx==='img');show('rsx',strVis);show('rsxi',strVis&&R.sx==='img');
     /* éclairage */
     const lt=g('rlt')&&g('rlt').closest('.cd2');DS(lt,t!=='none');const lv=R.lt==null?(/^cat/.test(t)?'rail':'none'):R.lt;
-    show('rlc',lv!=='none');{/* les lignes ont besoin d'un plafond plat */const o=g('rlt').querySelector('[value=lignes]');if(o)o.hidden=o.disabled=!IN(t,['flat','light','lantern','cat','catoct'])&&lv!=='lignes'}show('rrc',cl&&(lv==='rail'||lv==='galerie'));show('rlx',lv!=='none')};
+    show('rlc',lv!=='none');{/* les lignes ont besoin d'un plafond plat */const o=g('rlt').querySelector('[value=lignes]');if(o)o.hidden=o.disabled=!IN(t,['flat','light','lantern','cat','catoct','catpuits'])&&lv!=='lignes'}show('rrc',cl&&(lv==='rail'||lv==='galerie'));show('rlx',lv!=='none')};
   TOIT.ancienneForme=()=>{const R=S.roof;if(R&&OLD[R.t])S.roof=Object.assign({},R,{t:OLD[R.t]},ROOFPRE[OLD[R.t]]||{})};TOIT.reglages=()=>rfVis();
   ['rtx','rsx','rlt','rfs','rpm','rfk','rfb','rjt'].forEach(id=>{const e=g(id);if(e){e.addEventListener('change',()=>setTimeout(rfVis,0));e.addEventListener('input',()=>setTimeout(rfVis,0))}});
   try{rfVis()}catch(e){signale('toit',e)}}}

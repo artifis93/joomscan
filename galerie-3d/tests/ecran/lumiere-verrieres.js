@@ -6,7 +6,7 @@ await p.evaluate(()=>{eng.stopRenderLoop();if(mode!=='edit')$('mode').click();wi
  window.__toit=t=>{$('rft').value=t;$('rft').dispatchEvent(new Event('change',{bubbles:true}))};window.__curseur=v=>{$('rlj').value=v;for(const e of ['input','change'])$('rlj').dispatchEvent(new Event(e,{bubbles:true}))};window.__vu=()=>!$('rlj').closest('label').hidden});
 const neutre='0.62,1';
 const t=await p.evaluate(()=>{const R={};for(const o of [...$('rft').options].map(o=>o.value)){__toit(o);R[o]=[__vu(),__L()]}return R});
-const vitres=['cat','catoct','cathall','glass','gablegl','vault','coffer','lantern'];
+const vitres=['cat','catoct','catpuits','cathall','glass','gablegl','vault','coffer','lantern'];
 ok('curseur proposé pour tous les toits vitrés, pas sans toit',vitres.every(k=>t[k]&&t[k][0])&&!t.none[0]&&!t.flat[0],Object.entries(t).map(([k,x])=>k+':'+x[0]));
 ok('éteint par défaut : lumière inchangée sur chaque toit',Object.values(t).every(x=>x[1]===neutre));
 const a=await p.evaluate(()=>{__toit('cat');const n=scene.lights.length,m0=roofN[0];__curseur(70);const e=[__L(),scene.lights.length-n,roofN[0]===m0,S.roof.lj];__toit('cathall');e.push(__L(),+$('rlj').value);__toit('none');e.push(__L());__toit('cat');e.push(__L());return e});

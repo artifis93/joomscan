@@ -6,7 +6,7 @@ TOIT.matieres=before=>{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.fo
 /* Toits adaptés au plan : un toit en pente, une voûte ou des caissons demandent un plan simple (sans mur rentrant, 8 côtés au plus, assez proche d'un rectangle).
    Un petit décrochement (renfoncement, niche : moins de 7 % de la surface) ne compte pas.
    Plafonds plats, verrière et puits de lumière suivent toutes les formes. Renvoie '' si le toit convient, sinon la raison, en clair. */
-function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(aireP(Q)),
+function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct','catpuits'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(aireP(Q)),
     xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),A=aire(P);
   if(t==='lantern'){const cx=(x0+x1)/2,cz=(z0+z1)/2;return P.every(p=>ptIn(cx+(p[0]-cx)*.52,cz+(p[1]-cz)*.52,P))?'':'le lanterneau central sortirait des murs'}
   const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),Q=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),demi=L=>{const h=[];L.forEach(p=>{while(h.length>1&&cr(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)});h.pop();return h},env=[...demi(Q),...demi(Q.reverse())];
@@ -27,7 +27,7 @@ function limiterToits(){const e=document.getElementById('rft'),d=document.getEle
 const MT={};
 function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',bd:0},S.roof||{}),t=R.t,out=[];if(!GE||S.solid||t==='none')return out;
   const pts=GE.pts,n=pts.length,xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),along=(x1-x0)>=(z1-z0),
-    v0=along?z0:x0,v1=along?z1:x1,vc=(v0+v1)/2,T=(v1-v0)/2||1,rise=Math.max(.2,+R.r||1.5),hall=t==='cathall',cat=t==='cat'||t==='catoct';
+    v0=along?z0:x0,v1=along?z1:x1,vc=(v0+v1)/2,T=(v1-v0)/2||1,rise=Math.max(.2,+R.r||1.5),hall=t==='cathall',cat=t==='cat'||t==='catoct'||t==='catpuits';
   let base=h+(cat?0:Math.max(0,+R.bd||0)),Y=null;/* Y : dessous de la couverture en fonction de la position dans la largeur */
   if(hall){const k=HALW[R.hw||'f']||.48,H=2*T*Math.max(0,Math.min(.4,R.hr==null?.12:+R.hr));base=h+Math.max(0,Math.min(3,R.cl==null?1.2:+R.cl));const yo=.18*k+.04*k+(.08*k+.02)/2+.03;Y=v=>base+H*(1-Math.abs(v-vc)/T)+yo}
   else if(['gable','truss','gablegl'].includes(t))Y=v=>base+rise*(1-Math.abs(v-vc)/T);

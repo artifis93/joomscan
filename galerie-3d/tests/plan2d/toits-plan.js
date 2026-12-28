@@ -5,7 +5,7 @@ const {ouvrir}=require('../outils');
 const plan=(P,toit)=>p.evaluate(async([P,toit])=>{S.plan=P;S.rects=null;S.holes=null;S.solid=false;S.rm=false;S.planW=12;S.door={...S.door,e:0};S.roof={...S.roof,t:toit};rebuildAll();await new Promise(z=>setTimeout(z,300));
   const o=[...$('rft').options];return {ok:o.filter(q=>!q.disabled).map(q=>q.value),non:o.filter(q=>q.disabled&&q.hidden).map(q=>q.value),texte:$('rflim')&&!$('rflim').hidden?$('rflim').textContent:'',choisi:$('rft').value,toit:S.roof.t}},[P,toit]);
 const tour=(n,rx,rz)=>Array.from({length:n},(_,i)=>{const a=2*Math.PI*(i+.5)/n;return [rx*Math.cos(a),rz*Math.sin(a)]});
-const PENTE=['gable','gablegl','truss','shed','vault','cathall','coffer'],LIB=['none','flat','light','glass','cat','catoct'];
+const PENTE=['gable','gablegl','truss','shed','vault','cathall','coffer'],LIB=['none','flat','light','glass','cat','catoct','catpuits'];
 let r=await plan([[-6,-4],[6,-4],[6,4],[-6,4]],'flat');T('rectangle : tous les toits proposés, aucun message',!r.non.length&&!r.texte,r);
 for(const [n,P] of [['L',[[-6,-4],[6,-4],[6,0],[0,0],[0,4],[-6,4]]],['U',[[-6,-4],[6,-4],[6,4],[3,4],[3,-1],[-3,-1],[-3,4],[-6,4]]],['croix',[[-2,-6],[2,-6],[2,-2],[6,-2],[6,2],[2,2],[2,6],[-2,6],[-2,2],[-6,2],[-6,-2],[-2,-2]]]]){r=await plan(P,'flat');
   T('plan en '+n+' : pentes, voûte et caissons retirés',PENTE.every(t=>r.non.includes(t)),r.non);T('plan en '+n+' : plafonds plats, verrière et puits toujours là',LIB.every(t=>r.ok.includes(t)));T('plan en '+n+' : aucun message, le menu s’adapte seul',!r.texte,r.texte)}

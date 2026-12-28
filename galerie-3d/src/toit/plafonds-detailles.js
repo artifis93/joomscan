@@ -30,8 +30,25 @@ const CTM={};const ctMat=(k,f)=>CTM[k]&&CTM[k].getScene&&CTM[k].getScene()?CTM[k
 function ctPlaster(){return ctMat('pl',()=>{const m=pbr('#efeeeb',.92);m.environmentIntensity=.35;m.emissiveColor=new BABYLON.Color3(.36,.36,.355);m.maxSimultaneousLights=12;const q=PC.whitewall||(PC.whitewall=PRE.whitewall());m.albedoTexture=TT(q[0],.4,.4);m.albedoColor=new BABYLON.Color3(1.05,1.05,1.04);m.backFaceCulling=false;m.twoSidedLighting=true;return m})}
 function ctBlack(){return ctMat('bk',()=>{const m=pbr('#1b1c1f',.45,.6);m.maxSimultaneousLights=12;return m})}
 function ctGlowM(){return ctMat('gw',()=>{const m=new BABYLON.StandardMaterial('ctg',scene);m.disableLighting=true;m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(1,1,1);m.backFaceCulling=false;m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.zOffset=-2;return m})}
+/* verrière plate au sommet du puits : ciel bleu pâle et fine grille de métal clair */
+function ctVerrierePlate(q,top,add){const gm=(()=>{const c=cnv(256,256),x=c.getContext('2d'),g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'#c4dcf5');g.addColorStop(.55,'#e9f3fd');g.addColorStop(1,'#cfe2f6');x.fillStyle=g;x.fillRect(0,0,256,256);
+      const m=new BABYLON.StandardMaterial('ciel',scene);m.disableLighting=true;m.emissiveTexture=new BABYLON.Texture(c.toDataURL(),scene);m.emissiveColor=new BABYLON.Color3(.04,.05,.07);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;m.fogEnabled=false;return m})(),
+    metal=pbr('#b9bdc2',.4,.5);metal.maxSimultaneousLights=12;
+  const [a,b,c,d]=q.P,ciel=ctMesh('sky',[{P:q.P.map(p=>[p[0],top,p[1]]),T:[0,1,2,0,2,3],N:[0,-1,0]}],gm,1/Math.max(q.w,q.d));ciel._propre=1;add(ciel);
+  const barres=[],pose=(p1,p2,w,hh,y)=>{const m=ctBeam(V(p1[0],y,p1[1]),V(p2[0],y,p2[1]),w,hh,metal);m&&barres.push(m)},mix=mixP,
+    nx=Math.max(2,Math.round(q.w/1.1)),nz=Math.max(2,Math.round(q.d/1.1));
+  for(let i=1;i<nx;i++)pose(mix(a,b,i/nx),mix(d,c,i/nx),.035,.05,top-.03);
+  for(let j=1;j<nz;j++)pose(mix(a,d,j/nz),mix(b,c,j/nz),.035,.046,top-.028);
+  q.P.forEach((p,i)=>pose(p,q.P[(i+1)%4],.09,.07,top-.04));
+  const f=BABYLON.Mesh.MergeMeshes(barres,true,true);if(f){f.material=metal;f._propre=1;add(f)}}
 /* plan des puits de lumière (même règle que les images raytracées du catalogue) */
 function ctSkies(P,holes,mode){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),Lx=x1-x0,Lz=z1-z0,o=[];
+  if(mode==='puits'){/* un grand puits au milieu, deux dans une salle très longue ; s'il sort des murs, on revient aux petits puits */
+    const lx=Lx>=Lz,L=lx?Lx:Lz,n=L>16?2:1,w=(lx?L/n:Lx)*.56,d=(lx?Lz:L/n)*.56;
+    for(let i=0;i<n;i++){const cx=lx?x0+Lx*(i+.5)/n:(x0+x1)/2,cz=lx?(z0+z1)/2:z0+Lz*(i+.5)/n,R=[[cx-w/2,cz-d/2],[cx+w/2,cz-d/2],[cx+w/2,cz+d/2],[cx-w/2,cz+d/2]];
+      const libre=R.every((a,k)=>{const b=R[(k+1)%4];return [0,.25,.5,.75].every(t=>{const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;return ptIn(x,z,P)&&!holes.some(h=>ptIn(x,z,h))})})&&!holes.some(h=>h.some(q=>ptIn(q[0],q[1],R)));
+      if(libre)o.push({k:'rect',P:R,cx,cz,w,d})}
+    if(o.length)return o}
   if(mode==='oct'){const r=Math.min(Lx,Lz)*.2,cx=(x0+x1)/2,cz=(z0+z1)/2;const OP=[...Array(8).keys()].map(k=>[cx+r*Math.cos(Math.PI/8+k*Math.PI/4),cz+r*Math.sin(Math.PI/8+k*Math.PI/4)]);if(!holes.some(hq=>OP.some(c=>ptIn(c[0],c[1],hq))||hq.some(q=>ptIn(q[0],q[1],OP)))){o.push({k:'oct',P:OP,cx,cz,r});return o}}
   const nx=Math.max(1,Math.round(Lx/7)),nz=Math.max(1,Math.round(Lz/9));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const sx=x0+Lx*(i+.5)/nx,sz=z0+Lz*(j+.5)/nz,w=Math.min(Lx/nx*.5,3.2),d=Math.min(Lz/nz*.55,4.5),m=.4;
     const cs=[[sx-w/2-m,sz-d/2-m],[sx+w/2+m,sz-d/2-m],[sx+w/2+m,sz+d/2+m],[sx-w/2-m,sz+d/2+m]];if(!cs.every(c=>ptIn(c[0],c[1],P)))continue;
@@ -97,9 +114,9 @@ function ctLantern(q,top,add){const bk=ctBlack(),n=q.P.length,cx=q.cx,cz=q.cz,R0
   F.push({P:T.map(p=>[p[0],top+hp,p[1]]),T:earcut(T.flat(),null,2),N:[0,-1,0]});const g=ctMesh('sky',F,gm);g.isPickable=false;add(g);
   if(q.k==='rect'){for(let j=1;j<4;j++){const f=j/4,A=V(T[0][0]+(T[1][0]-T[0][0])*f,top+hp,T[0][1]+(T[1][1]-T[0][1])*f),B=V(T[3][0]+(T[2][0]-T[3][0])*f,top+hp,T[3][1]+(T[2][1]-T[3][1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)}}
   const mb=BABYLON.Mesh.MergeMeshes(bars,true,true);if(mb){mb.material=bk;add(mb)}}
-function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode==='oct'?1.1:.75,sk=ctSkies(P,holes,mode),y=h,pl=ctPlaster(),bk=ctBlack(),wm=ctMat('well',()=>{const m=pbr('#f3f2ef',.95);m.environmentIntensity=.6;m.maxSimultaneousLights=12;m.backFaceCulling=false;return m});
+function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode==='oct'||mode==='puits'?1.1:.75,sk=ctSkies(P,holes,mode),y=h,pl=ctPlaster(),bk=ctBlack(),wm=ctMat('well',()=>{const m=pbr('#f3f2ef',.95);m.environmentIntensity=.6;m.maxSimultaneousLights=12;m.backFaceCulling=false;return m});
   const sl=ctSlab(O,sk.map(s=>s.P),y,y+Tk,pl,wm);sl.forEach(m=>{m.receiveShadows=true;add(m)});
-  const gw=ctGlowM();sk.forEach(q=>{const top=y+Tk;ctLantern(q,top,add);
+  const gw=ctGlowM();sk.forEach(q=>{const top=y+Tk;if(mode==='puits')ctVerrierePlate(q,top,add);else ctLantern(q,top,add);
     /* lumière du jour qui descend le long des parois du puits */const n=q.P.length,PP=[],C=[],I=[];q.P.forEach((a,i)=>{const b=q.P[(i+1)%n],cx=q.cx,cz=q.cz,ia=[a[0]+(cx-a[0])*.004,a[1]+(cz-a[1])*.004],ib=[b[0]+(cx-b[0])*.004,b[1]+(cz-b[1])*.004],o=PP.length/3;
       [[ia,top,.5],[ib,top,.5],[ib,y,.04],[ia,y,.04]].forEach(([p,yy,al])=>{PP.push(p[0],yy,p[1]);C.push(1,.99,.97,al)});I.push(o,o+1,o+2,o,o+2,o+3)});
     const gm=new BABYLON.Mesh('wg',scene),vd=new BABYLON.VertexData(),nn=[];BABYLON.VertexData.ComputeNormals(PP,I,nn);vd.positions=PP;vd.indices=I;vd.normals=nn;vd.colors=C;vd.applyToMesh(gm);gm.hasVertexAlpha=true;gm.material=gw;gm.isPickable=false;add(gm);
@@ -153,10 +170,10 @@ TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(fals
   S.roof=Object.assign({},R,{t:'none'});try{toitDeBase()}catch(e){signale('toit',e)}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(e){signale('toit',e)}
   roofN.forEach(m=>{try{m.dispose(false,!!m._propre)}catch(e){signale('libération de mémoire',e)}});roofN=[];if(!GE)return true;
   const add=m=>{m.isPickable=false;m.receiveShadows=true;m._ct=1;roofN.push(m);return m};CTL={lt:R.lt==null?'rail':R.lt,lc:/^#[0-9a-f]{6}$/i.test(R.lc||'')?R.lc:'#fff0d6'};
-  try{if(R.t==='cathall')ctHalle(R,add);else ctPlafond(R.t==='catoct'?'oct':'sky',add)}catch(e){signale('toit détaillé',e)}
+  try{if(R.t==='cathall')ctHalle(R,add);else ctPlafond(R.t==='catoct'?'oct':R.t==='catpuits'?'puits':'sky',add)}catch(e){signale('toit détaillé',e)}
   try{sunList()}catch(e){signale('ombres',e)}return true};
-{const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
-ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.cathall={};
+{const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['catpuits','Verrière encaissée dans un puits de lumière (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
+ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.catpuits={};ROOFPRE.cathall={};
 /* application d'un espace du catalogue : toit, sol et banc assortis à l'image */
 window.rzSpaceApply=function(s,ix){try{const FL=['polished','oak','polished','oak','oak','polished','polished','oak','tiles','oak','polished','oak','tiles','polished'];
   if(s.neutral){S.roof={t:'none'};buildRoof();return}
