@@ -915,3 +915,5 @@ de 4 Ko, plus que l'attente de l'application). Test express ensuite : page = bui
 Un premier passage, sur a07be13, avait trouvé 2 échecs dans `fiche-suit-tableau` (espace en trop après un titre sans année) :
 corrigé dans bf9301c. Après cette copie : aperçu 3D sans vitres (fb0886d), 6 tests de fenêtres et de plan, 116 contrôles OK.
 Test complet sur téléphone, tablette et visiteur non relancé. Non couvert : Firefox, WebKit (absents ici), appareils réels.
+Dernière version (4dd356b : aperçu sans vitres, bouton d'import retiré) : 13 tests de la liste, des menus et de l'accrochage,
+242 contrôles OK ; test express tout est OK en 17 minutes.
