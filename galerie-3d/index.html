@@ -4352,8 +4352,15 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
   const sm=BABYLON.Mesh.MergeMeshes(steel.filter(m=>m&&m.getTotalVertices()>0),true,true);if(sm){sm.material=st;sm.receiveShadows=true;sm.material._cs=1;add(sm)}const mm=mul.length?BABYLON.Mesh.MergeMeshes(mul,true,true):null;if(mm){mm.material=st;add(mm)}
   /* couverture : toile/polycarbonate translucide qui diffuse la lumière du jour */
   const pm=ctMat('pan',()=>{const c=cnv(256,256),x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=8){x.fillStyle='rgba(200,198,190,.18)';x.fillRect(i,0,2,256)}for(let i=0;i<500;i++){x.fillStyle=`rgba(225,222,214,${Math.random()*.2})`;x.fillRect(Math.random()*256,Math.random()*256,6,2)}
-    const m=new BABYLON.StandardMaterial('pan',scene);m.disableLighting=true;m.emissiveTexture=TT(c,1,1);m.emissiveColor=new BABYLON.Color3(1.12,1.11,1.08);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;return m});
+    const m=new BABYLON.StandardMaterial('pan',scene);m.disableLighting=true;m.emissiveTexture=TT(c,1,1);m.emissiveColor=BABYLON.Color3.Black();m.emissiveTexture.level=.66;/* sous le blanc pur, pour que les lanterneaux et les croix se détachent */m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;return m});
   const yo=rd*.5+.04*k+(.08*k+.02)/2+.03;[[c0-.15,mid],[mid,c1+.15]].forEach(([ca,cb])=>{const ya=rz(ca)+yo,yb=rz(cb)+yo,q=[P3(a0-.15,ca,ya),P3(a1+.15,ca,ya),P3(a1+.15,cb,yb),P3(a0-.15,cb,yb)];const m=ctMesh('roof',[{P:q.map(v=>[v.x,v.y,v.z]),T:[0,1,2,0,2,3],N:[0,-1,0]}],pm,.35);m.isPickable=false;add(m)});
+  {const jour=ctMat('jour',()=>{const m=new BABYLON.StandardMaterial('jour',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(1.6,1.68,1.8);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;m.fogEnabled=false;return m}),croix=[],
+      pt=(al,ac,dy)=>{const v=P3(al,ac,rz(ac)+dy);return [v.x,v.y,v.z]},pente=ac=>ac<mid?0:1;
+    for(let i=0;i+1<fr.length;i++){const a=fr[i],b=fr[i+1],l=Math.min(1.1,(b-a)*.4),al=(a+b)/2;
+      [.5,1.5].forEach(k=>{const ca=c0+(mid-c0)*(k<1?.42:0)+(k<1?0:(mid-c0)+(c1-mid)*.3),cb=ca+Math.min(2.2,(c1-c0)*.18);if(pente(ca)!==pente(cb-.01))return;
+        const m=ctMesh('jour',[{P:[pt(al-l/2,ca,yo-.012),pt(al+l/2,ca,yo-.012),pt(al+l/2,cb,yo-.012),pt(al-l/2,cb,yo-.012)],T:[0,1,2,0,2,3],N:[0,-1,0]}],jour);m.isPickable=false;add(m)});
+      if(i%2===0)[[c0+ins,mid],[mid,c1-ins]].forEach(([ca,cb])=>{const A=pt(a,ca,yo-.04),B=pt(b,cb,yo-.04),C=pt(a,cb,yo-.04),D=pt(b,ca,yo-.04);for(const [p,q] of [[A,B],[C,D]]){const m=ctBeam(V(...p),V(...q),.03,.03,st);m&&croix.push(m)}})}
+    const f=croix.length&&BABYLON.Mesh.MergeMeshes(croix,true,true);if(f){f.material=st;add(f)}}
   /* rails de projecteurs le long des cimaises (suspendus sous le bandeau vitré) */
   ctLights(P,E-.3,add,{hang:Math.max(0,CL-.05),off:1.4,pend:1},(x,z)=>rz(sx?z:x),null)}
 TOIT=TOIT||{};
@@ -4362,10 +4369,10 @@ TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(fals
   S.roof=Object.assign({},R,{t:'none'});try{toitDeBase()}catch(e){signale('toit',e)}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(e){signale('toit',e)}
   roofN.forEach(m=>{try{m.dispose(false,!!m._propre)}catch(e){signale('libération de mémoire',e)}});roofN=[];if(!GE)return true;
   const add=m=>{m.isPickable=false;m.receiveShadows=true;m._ct=1;roofN.push(m);return m};CTL={lt:R.lt==null?'rail':R.lt,lc:/^#[0-9a-f]{6}$/i.test(R.lc||'')?R.lc:'#fff0d6'};
-  try{if(R.t==='cathall')ctHalle(R,add);else ctPlafond(R.t==='catoct'?'oct':R.t==='catpuits'?'puits':'sky',add)}catch(e){signale('toit détaillé',e)}
+  try{if(R.t==='cathall')ctHalle(R,add);else if(R.t==='catbeton'||R.t==='cattreillis')ctPoutres(R.t==='cattreillis'?'treillis':'beton',R,add);else ctPlafond(R.t==='catoct'?'oct':R.t==='catpuits'?'puits':'sky',add)}catch(e){signale('toit détaillé',e)}
   try{sunList()}catch(e){signale('ombres',e)}return true};
-{const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['catpuits','Verrière encaissée dans un puits de lumière (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
-ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.catpuits={};ROOFPRE.cathall={};
+{const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['catpuits','Verrière encaissée dans un puits de lumière (détaillé)'],['catbeton','Poutres béton et bois, gorge chaude (détaillé)'],['cattreillis','Charpente blanche à treillis (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
+ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.catpuits={};ROOFPRE.cathall={};ROOFPRE.catbeton={lt:'gorge',lc:'#ffdfae'};ROOFPRE.cattreillis={lt:'rail'};
 /* application d'un espace du catalogue : toit, sol et banc assortis à l'image */
 window.rzSpaceApply=function(s,ix){try{const FL=['polished','oak','polished','oak','oak','polished','polished','oak','tiles','oak','polished','oak','tiles','polished'];
   if(s.neutral){S.roof={t:'none'};buildRoof();return}
@@ -4956,12 +4963,12 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 {const g=$,sel=g('rft');if(sel&&!g('rfdesc')){
   const OLD={pyr:'gable',dome:'vault',vaultp:'vault'};['pyr','dome','vaultp'].forEach(v=>{const o=sel.querySelector('option[value="'+v+'"]');if(o)o.remove()});
   /* ordre logique des formes */
-  const ORD=[['none'],['flat'],['light'],['coffer'],['cat'],['catoct'],['catpuits'],['lantern'],['glass'],['gablegl'],['vault'],['truss'],['gable'],['shed'],['cathall']];
+  const ORD=[['none'],['flat'],['light'],['coffer'],['cat'],['catoct'],['catpuits'],['catbeton'],['cattreillis'],['lantern'],['glass'],['gablegl'],['vault'],['truss'],['gable'],['shed'],['cathall']];
   {const os=[...sel.options];ORD.forEach(([v])=>{const o=os.find(q=>q.value===v);if(o)sel.appendChild(o)});os.forEach(o=>{if(!ORD.some(([v])=>v===o.value))sel.appendChild(o)})}
   const DESC={none:'Pas de toit : la salle est à ciel ouvert.',flat:'Plafond plat en plâtre, avec poutres et lucarnes en option.',light:'Plafond plat avec luminaires encastrés.',glass:'Plafond entièrement vitré, à petits carreaux dépolis sur une grille d’acier.',
     gable:'Toit à deux pentes en bac acier sur fermes métalliques, avec tirants.',shed:'Toit à une seule pente sur poutres métalliques.',truss:'Fermes en bois peint en blanc, assemblées par des platines boulonnées.',gablegl:'Deux pentes entièrement vitrées sur fermes légères.',
     vault:'Voûte en berceau vitrée, arcs et tirants.',coffer:'Caissons en béton, chaque caisson est un puits de lumière.',lantern:'Lanterneau central vitré au-dessus d’un plafond plat.',
-    cat:'Plafond de galerie à puits de lumière (modèle détaillé).',catoct:'Plafond à lanterneau octogonal (modèle détaillé).',catpuits:'Grande verrière au fond d’un puits de lumière, comme dans les musées (modèle détaillé).',cathall:'Halle à charpente métallique (modèle détaillé, réglages ci-dessous).'};
+    cat:'Plafond de galerie à puits de lumière (modèle détaillé).',catoct:'Plafond à lanterneau octogonal (modèle détaillé).',catpuits:'Grande verrière au fond d’un puits de lumière, comme dans les musées (modèle détaillé).',catbeton:'Plafond blanc traversé de poutres en béton coffré, avec une gorge de lumière chaude (modèle détaillé).',cattreillis:'Fermes blanches à treillis sous une dalle en béton (modèle détaillé).',cathall:'Halle à charpente métallique (modèle détaillé, réglages ci-dessous).'};
   const L=id=>{const e=g(id);return e&&(e.closest('label')||e)};
   const card=sel.closest('.cd2'),h4=card.querySelector('h4');if(h4)h4.lastChild&&h4.lastChild.nodeType===3?h4.lastChild.nodeValue='Forme du toit':0;
   const ds=document.createElement('p');ds.id='rfdesc';ds.style.cssText='margin:-2px 0 4px;font-size:12.5px;line-height:1.4;color:#666';L('rft').after(ds);
@@ -5022,7 +5029,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
     if(R.t==='shed'&&R.st!=='none'){for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{box(P3(u,a+.08,Ys(a+.08)-.12),along?.014:.28,.28,along?.28:.014,blk);box(P3(u,b-.08,Ys(b-.08)-.12),along?.014:.28,.28,along?.28:.014,blk)})}
     /* 3. fermes bois blanches : platines d'acier noir boulonnées à chaque nœud (faîtage, entrait, pieds) */
     if(R.t==='truss'){const yt=.42,ty=y0+rise*yt-.1;for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{if(!(a<vc&&b>vc))return;const t1=Math.max(a,vc-T*(1-yt)),t2=Math.min(b,vc+T*(1-yt));
-        [[vc,Yg(vc)-.16,.36],[vc,ty,.3],[t1+.06,ty,.28],[t2-.06,ty,.28],[a+.1,Yg(a+.1)-.1,.3],[b-.1,Yg(b-.1)-.1,.3]].forEach(([v,y,s])=>{const c=P3(u,v,y);box(c,along?bw+.03:s,s,along?s:bw+.03,blk);bolts(c,s)})})}
+        [[vc,Yg(vc)-.16,.36],[vc,ty,.3],[t1+.06,ty,.28],[t2-.06,ty,.28],[a+.1,Yg(a+.1)-.1,.3],[b-.1,Yg(b-.1)-.1,.3]].forEach(([v,y,s])=>{const c=P3(u,v,y),a=s*.55,clair=mat('dtr'+stC,()=>{const q=pbr(stC,.55,.1);q.maxSimultaneousLights=12;return q});box(c,along?bw+.014:a,a,along?a:bw+.014,clair);bolts(c,a)})})}
     /* 4. voûte : tirants aux naissances des arcs, avec ridoir, et longrines de rive */
     if(R.t==='vault'){for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{const y=y0+.06,A=P3(u,a+.12,y),B=P3(u,b-.12,y);rod(A,B,.011);box(P3(u,(a+b)/2,y),along?.05:.22,.05,along?.22:.05,blk);box(P3(u,a+.1,y0+.05),.16,.16,.16,steel);box(P3(u,b-.1,y0+.05),.16,.16,.16,steel)});
       [vmin+.12,vmax-.12].forEach(v=>coupeP(Pv,v).forEach(([a,b])=>{const A=P3(a,v,y0+.05),B=P3(b,v,y0+.05),L=BABYLON.Vector3.Distance(A,B);box(A.add(B).scale(.5),along?L:.14,.14,along?.14:L,steel)}))}
@@ -5069,6 +5076,36 @@ function lumiereLineaire(lt,P,y,poser,lc){const add=m=>{m._propre=1;m._lum=1;pos
   barre(pt(a0),pt(a1),.035,.03,y-.016,blanc);const k=Math.max(2,Math.round((a1-a0)/1.3));
   for(let j=0;j<k;j++){const t=a0+(a1-a0)*(j+.5)/k,s=j%2?1:-1;ctSpot(corps,verres,pt(t),lx?[0,-s]:[-s,0],y-.032,BABYLON.Vector3.Normalize(V(lx?0:s,-.8,lx?s:0)))}
   for(const [liste,mat] of [[corps,blanc],[verres,trait]]){const f=liste.length&&BABYLON.Mesh.MergeMeshes(liste,true,true);if(f){f.material=mat;add(f)}}}
+/* Plafonds à structure apparente : poutres en béton coffré sur planches, ou charpente blanche à treillis sous une dalle en béton.
+   Les poutres franchissent la petite portée et sont découpées au contour du plan. */
+/* matière béton teintée ; les joints des planches de coffrage sont dans la texture */
+function ctBeton(teinte,planches){return ctMat('bet'+teinte+planches,()=>{const c=cnv(512,512),x=c.getContext('2d'),q=PC.concrete||(PC.concrete=PRE.concrete());x.drawImage(q[0],0,0,512,512);
+  if(planches){for(let j=0;j<512;j+=43){x.fillStyle='rgba(60,45,25,.22)';x.fillRect(0,j,512,2);x.fillStyle='rgba(80,60,30,'+(.04+(j%5)*.025)+')';x.fillRect(0,j+2,512,41);for(let k=0;k<26;k++){x.fillStyle='rgba(70,50,25,.09)';x.fillRect((k*97+j)%512,j+4+(k*13)%36,60+(k*31)%120,1)}}}
+  const m=pbr(teinte,.86,0);m.albedoTexture=TT(c,1,1);m.albedoColor=col(teinte);m.emissiveColor=col(teinte).scale(.1);m.maxSimultaneousLights=12;m.backFaceCulling=false;m.twoSidedLighting=true;return m})}
+/* prisme droit entre a et b (dessous à y0, dessus à y1), texture à l'échelle du monde */
+function ctPoutre(a,b,larg,y0,y1,mat){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.05)return null;const nx=-dz/L*larg/2,nz=dx/L*larg/2,
+    q=[[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]],N=[[nx,nz],[dx,dz],[-nx,-nz],[-dx,-dz]],
+    F=[{P:q.map(p=>[p[0],y0,p[1]]),T:[0,1,2,0,2,3],N:[0,-1,0]}];
+  q.forEach((p,i)=>{const s=q[(i+1)%4],l=Math.hypot(...N[i])||1;F.push({P:[[p[0],y0,p[1]],[s[0],y0,s[1]],[s[0],y1,s[1]],[p[0],y1,p[1]]],T:[0,1,2,0,2,3],N:[N[i][0]/l,0,N[i][1]/l]})});
+  return ctMesh('poutre',F,mat,.6)}
+function ctPoutres(mode,R,add){const P=GE.pts,y=h,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),lx=(x1-x0)>=(z1-z0),
+    /* u : le long de la salle ; v : en travers */
+    Pu=P.map(p=>lx?p:[p[1],p[0]]),W=(u,v)=>lx?[u,v]:[v,u],u0=lx?x0:z0,u1=lx?x1:z1,treillis=mode==='treillis',pas=treillis?2.3:3.2,n=Math.max(1,Math.round((u1-u0)/pas)),
+    teinte=/^#[0-9a-f]{6}$/i.test(R.sc||'')?R.sc:treillis?'#f0efec':'#b7a582';
+  const dalle=ctSlab(ctOff(P,.26),HL(),y,y+.4,treillis?ctBeton('#e2e0db',false):ctPlaster());[].concat(dalle).forEach(m=>{m.receiveShadows=true;add(m)});
+  const pieces=[];let mat;
+  if(!treillis){mat=ctBeton(teinte,true);
+    for(let i=0;i<n;i++){const u=u0+(u1-u0)*(i+.5)/n;coupeP(Pu,u).forEach(([a,b])=>{const m=ctPoutre(W(u,a),W(u,b),.26,y-.34,y+.01,mat);m&&pieces.push(m)})}}
+  else{mat=ctMat('trb'+teinte,()=>{const q=pbr(teinte,.5,.15);q.emissiveColor=col(teinte).scale(.2);q.maxSimultaneousLights=12;return q});
+    const tube=(p,q,d)=>{const m=ctBeam(p,q,d,d,mat);m&&pieces.push(m)},pt=(u,v,yy)=>{const w=W(u,v);return V(w[0],yy,w[1])};
+    for(let i=0;i<n;i++){const u=u0+(u1-u0)*(i+.5)/n;coupeP(Pu,u).forEach(([a,b])=>{const haut=y-.03,bas=y-.45,k=Math.max(2,Math.round((b-a)/.6)),s=(b-a)/k;
+      tube(pt(u,a,haut),pt(u,b,haut),.055);tube(pt(u,a+s/2,bas),pt(u,b-s/2,bas),.05);
+      for(let j=0;j<k;j++){const v=a+s*j;tube(pt(u,v,haut),pt(u,v+s/2,bas),.024);tube(pt(u,v+s/2,bas),pt(u,v+s,haut),.024)}})}
+    /* lisses qui relient les fermes, et une gaine claire sous la dalle */
+    const Pv=Pu.map(p=>[p[1],p[0]]),vs=Pv.map(p=>p[0]),v0=Math.min(...vs),v1=Math.max(...vs);for(const f of [.2,.4,.6,.8]){const v=v0+(v1-v0)*f;coupeP(Pv,v).forEach(([a,b])=>tube(pt(a,v,y-.05),pt(b,v,y-.05),.028))}}
+  const f=pieces.length&&BABYLON.Mesh.MergeMeshes(pieces,true,true);if(f){f.material=mat;f.receiveShadows=true;f._poutres=1;add(f)}
+  /* éclairage : sous les fermes, les rails sont abaissés ; entre les poutres béton, ils restent au plafond */
+  ctLights(P,treillis?y-.47:y,add,{},()=>y,null)}
 /* ===== 23. v166–v167 : fenêtres dans le plan 2D — trait bleu fin sur le mur, outil « Fenêtre » sous l'outil Ouverture, réglages dans le panneau de droite ===== */
 {const cv=typeof pxc!=='undefined'?pxc:null;if(cv&&!document.getElementById('pxwin')){
   const WB='#1a6fe0',WS2='#0b4fb8',base=()=>(!S.solid&&S.rects&&S.rects.find(q=>q.base))||null,poly=()=>{const b=base();return b?shapePoly(b):null},n2=fmN,sigOf=P=>P.map(p=>p[0].toFixed(3)+','+p[1].toFixed(3)).join(';');
@@ -6094,7 +6131,7 @@ TOIT.matieres=before=>{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.fo
 /* Toits adaptés au plan : un toit en pente, une voûte ou des caissons demandent un plan simple (sans mur rentrant, 8 côtés au plus, assez proche d'un rectangle).
    Un petit décrochement (renfoncement, niche : moins de 7 % de la surface) ne compte pas.
    Plafonds plats, verrière et puits de lumière suivent toutes les formes. Renvoie '' si le toit convient, sinon la raison, en clair. */
-function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct','catpuits'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(aireP(Q)),
+function toitRefuse(t){const LIB=['none','flat','light','glass','cat','catoct','catpuits','catbeton','cattreillis'];if(!GE||S.solid||LIB.includes(t))return '';const P=GE.pts,n=P.length,aire=Q=>Math.abs(aireP(Q)),
     xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),A=aire(P);
   if(t==='lantern'){const cx=(x0+x1)/2,cz=(z0+z1)/2;return P.every(p=>ptIn(cx+(p[0]-cx)*.52,cz+(p[1]-cz)*.52,P))?'':'le lanterneau central sortirait des murs'}
   const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),Q=[...P].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),demi=L=>{const h=[];L.forEach(p=>{while(h.length>1&&cr(h[h.length-2],h[h.length-1],p)<=0)h.pop();h.push(p)});h.pop();return h},env=[...demi(Q),...demi(Q.reverse())];
@@ -6115,7 +6152,7 @@ function limiterToits(){const e=document.getElementById('rft'),d=document.getEle
 const MT={};
 function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',bd:0},S.roof||{}),t=R.t,out=[];if(!GE||S.solid||t==='none')return out;
   const pts=GE.pts,n=pts.length,xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),along=(x1-x0)>=(z1-z0),
-    v0=along?z0:x0,v1=along?z1:x1,vc=(v0+v1)/2,T=(v1-v0)/2||1,rise=Math.max(.2,+R.r||1.5),hall=t==='cathall',cat=t==='cat'||t==='catoct'||t==='catpuits';
+    v0=along?z0:x0,v1=along?z1:x1,vc=(v0+v1)/2,T=(v1-v0)/2||1,rise=Math.max(.2,+R.r||1.5),hall=t==='cathall',cat=t==='cat'||t==='catoct'||t==='catpuits'||t==='catbeton'||t==='cattreillis';
   let base=h+(cat?0:Math.max(0,+R.bd||0)),Y=null;/* Y : dessous de la couverture en fonction de la position dans la largeur */
   if(hall){const k=HALW[R.hw||'f']||.48,H=2*T*Math.max(0,Math.min(.4,R.hr==null?.12:+R.hr));base=h+Math.max(0,Math.min(3,R.cl==null?1.2:+R.cl));const yo=.18*k+.04*k+(.08*k+.02)/2+.03;Y=v=>base+H*(1-Math.abs(v-vc)/T)+yo}
   else if(['gable','truss','gablegl'].includes(t))Y=v=>base+rise*(1-Math.abs(v-vc)/T);

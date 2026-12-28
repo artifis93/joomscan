@@ -160,8 +160,15 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
   const sm=BABYLON.Mesh.MergeMeshes(steel.filter(m=>m&&m.getTotalVertices()>0),true,true);if(sm){sm.material=st;sm.receiveShadows=true;sm.material._cs=1;add(sm)}const mm=mul.length?BABYLON.Mesh.MergeMeshes(mul,true,true):null;if(mm){mm.material=st;add(mm)}
   /* couverture : toile/polycarbonate translucide qui diffuse la lumière du jour */
   const pm=ctMat('pan',()=>{const c=cnv(256,256),x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=8){x.fillStyle='rgba(200,198,190,.18)';x.fillRect(i,0,2,256)}for(let i=0;i<500;i++){x.fillStyle=`rgba(225,222,214,${Math.random()*.2})`;x.fillRect(Math.random()*256,Math.random()*256,6,2)}
-    const m=new BABYLON.StandardMaterial('pan',scene);m.disableLighting=true;m.emissiveTexture=TT(c,1,1);m.emissiveColor=new BABYLON.Color3(1.12,1.11,1.08);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;return m});
+    const m=new BABYLON.StandardMaterial('pan',scene);m.disableLighting=true;m.emissiveTexture=TT(c,1,1);m.emissiveColor=BABYLON.Color3.Black();m.emissiveTexture.level=.66;/* sous le blanc pur, pour que les lanterneaux et les croix se détachent */m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;return m});
   const yo=rd*.5+.04*k+(.08*k+.02)/2+.03;[[c0-.15,mid],[mid,c1+.15]].forEach(([ca,cb])=>{const ya=rz(ca)+yo,yb=rz(cb)+yo,q=[P3(a0-.15,ca,ya),P3(a1+.15,ca,ya),P3(a1+.15,cb,yb),P3(a0-.15,cb,yb)];const m=ctMesh('roof',[{P:q.map(v=>[v.x,v.y,v.z]),T:[0,1,2,0,2,3],N:[0,-1,0]}],pm,.35);m.isPickable=false;add(m)});
+  {const jour=ctMat('jour',()=>{const m=new BABYLON.StandardMaterial('jour',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(1.6,1.68,1.8);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;m.fogEnabled=false;return m}),croix=[],
+      pt=(al,ac,dy)=>{const v=P3(al,ac,rz(ac)+dy);return [v.x,v.y,v.z]},pente=ac=>ac<mid?0:1;
+    for(let i=0;i+1<fr.length;i++){const a=fr[i],b=fr[i+1],l=Math.min(1.1,(b-a)*.4),al=(a+b)/2;
+      [.5,1.5].forEach(k=>{const ca=c0+(mid-c0)*(k<1?.42:0)+(k<1?0:(mid-c0)+(c1-mid)*.3),cb=ca+Math.min(2.2,(c1-c0)*.18);if(pente(ca)!==pente(cb-.01))return;
+        const m=ctMesh('jour',[{P:[pt(al-l/2,ca,yo-.012),pt(al+l/2,ca,yo-.012),pt(al+l/2,cb,yo-.012),pt(al-l/2,cb,yo-.012)],T:[0,1,2,0,2,3],N:[0,-1,0]}],jour);m.isPickable=false;add(m)});
+      if(i%2===0)[[c0+ins,mid],[mid,c1-ins]].forEach(([ca,cb])=>{const A=pt(a,ca,yo-.04),B=pt(b,cb,yo-.04),C=pt(a,cb,yo-.04),D=pt(b,ca,yo-.04);for(const [p,q] of [[A,B],[C,D]]){const m=ctBeam(V(...p),V(...q),.03,.03,st);m&&croix.push(m)}})}
+    const f=croix.length&&BABYLON.Mesh.MergeMeshes(croix,true,true);if(f){f.material=st;add(f)}}
   /* rails de projecteurs le long des cimaises (suspendus sous le bandeau vitré) */
   ctLights(P,E-.3,add,{hang:Math.max(0,CL-.05),off:1.4,pend:1},(x,z)=>rz(sx?z:x),null)}
 TOIT=TOIT||{};
@@ -170,10 +177,10 @@ TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(fals
   S.roof=Object.assign({},R,{t:'none'});try{toitDeBase()}catch(e){signale('toit',e)}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(e){signale('toit',e)}
   roofN.forEach(m=>{try{m.dispose(false,!!m._propre)}catch(e){signale('libération de mémoire',e)}});roofN=[];if(!GE)return true;
   const add=m=>{m.isPickable=false;m.receiveShadows=true;m._ct=1;roofN.push(m);return m};CTL={lt:R.lt==null?'rail':R.lt,lc:/^#[0-9a-f]{6}$/i.test(R.lc||'')?R.lc:'#fff0d6'};
-  try{if(R.t==='cathall')ctHalle(R,add);else ctPlafond(R.t==='catoct'?'oct':R.t==='catpuits'?'puits':'sky',add)}catch(e){signale('toit détaillé',e)}
+  try{if(R.t==='cathall')ctHalle(R,add);else if(R.t==='catbeton'||R.t==='cattreillis')ctPoutres(R.t==='cattreillis'?'treillis':'beton',R,add);else ctPlafond(R.t==='catoct'?'oct':R.t==='catpuits'?'puits':'sky',add)}catch(e){signale('toit détaillé',e)}
   try{sunList()}catch(e){signale('ombres',e)}return true};
-{const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['catpuits','Verrière encaissée dans un puits de lumière (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
-ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.catpuits={};ROOFPRE.cathall={};
+{const sel=$('rft');if(sel&&![...sel.options].some(o=>o.value==='cat')){[['cat','Plafond de galerie à puits de lumière (détaillé)'],['catoct','Plafond à lanterneau octogonal (détaillé)'],['catpuits','Verrière encaissée dans un puits de lumière (détaillé)'],['catbeton','Poutres béton et bois, gorge chaude (détaillé)'],['cattreillis','Charpente blanche à treillis (détaillé)'],['cathall','Halle à charpente métallique (détaillée)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o)})}}
+ROOFPRE.cat={};ROOFPRE.catoct={};ROOFPRE.catpuits={};ROOFPRE.cathall={};ROOFPRE.catbeton={lt:'gorge',lc:'#ffdfae'};ROOFPRE.cattreillis={lt:'rail'};
 /* application d'un espace du catalogue : toit, sol et banc assortis à l'image */
 window.rzSpaceApply=function(s,ix){try{const FL=['polished','oak','polished','oak','oak','polished','polished','oak','tiles','oak','polished','oak','tiles','polished'];
   if(s.neutral){S.roof={t:'none'};buildRoof();return}
