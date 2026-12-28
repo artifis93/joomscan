@@ -63,7 +63,7 @@ const facade=p=>p.evaluate(([noms,alias])=>{const manque=[];for(const n of noms)
     if(alias[n]){Object.defineProperty(window,n,{configurable:true,get:()=>(0,eval)(alias[n])});continue}manque.push(n)}return manque},[INTERNES,ALIAS]);
 
 /* la galerie est prête quand l'écran de chargement a disparu (et les alias de la façade sont remis, après un rechargement) */
-const pret=async p=>{await p.waitForFunction(()=>document.getElementById('ldr').classList.contains('out'),null,{timeout:90000});return facade(p)};
+const pret=async p=>{await p.waitForFunction(()=>{const l=document.getElementById('ldr');/* retiré de la page une fois « Entrer » cliqué */return l?l.classList.contains('out'):document.readyState==='complete'},null,{timeout:90000});return facade(p)};
 
 /* page telle que « Publier » l'écrit : le moteur 3D n'est plus dedans, il est dans un fichier à côté */
 const sansMoteur=page=>page.replace(/<script id="moteur3d">[\s\S]*?<\/script>/,()=>'<script id="moteur3d" src="moteur/babylon-6.49.0.js"></script>');
@@ -76,10 +76,14 @@ const servirBabylon=p=>p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentTyp
 const attentesSures=p=>{const w=p.waitForTimeout.bind(p);p.waitForTimeout=async ms=>{await w(ms);
   await Promise.race([p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))).catch(()=>{}),new Promise(r=>setTimeout(r,5000).unref())])};return p};
 
+/* le texte d'introduction attend « Entrer » : les tests cliquent dès que le bouton paraît (sur un contexte ou une page) */
+const passerIntro=c=>c.addInitScript(()=>new MutationObserver(()=>{const x=document.querySelector('#ldr.texte:not(.out):not(.panne) button');if(x&&!x.textContent.startsWith('Fermer'))x.click()}).observe(document,{subtree:true,childList:true}));
+
 async function ouvrir(fichier,o={}){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.tactile?{hasTouch:true,isMobile:true}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
   if(o.init)await ctx.addInitScript(o.init);
+  if(!o.intro)await passerIntro(ctx);
   const p=attentesSures(await ctx.newPage());/* sans carte graphique, un clic peut attendre plus de 20 s */p.setDefaultTimeout(90000);const errs=[];
   p.on('pageerror',e=>errs.push(o.pile?e.stack.slice(0,900):e.message));
   if(o.console==='avert')p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});
@@ -95,4 +99,4 @@ async function ouvrir(fichier,o={}){
 /* page dont l'image de reflets est absente (texte vide) ou illisible */
 const reflets=(page,texte)=>page.replace(/(<script id="reflets3d"[^>]*>)[\s\S]*?(<\/script>)/,(_,a,z)=>a+texte+z);
 
-module.exports={reflets,sansMoteur,ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,facade,INTERNES,ALIAS,BJS};
+module.exports={reflets,sansMoteur,ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,passerIntro,facade,INTERNES,ALIAS,BJS};

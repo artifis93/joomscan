@@ -35,7 +35,7 @@ await p.evaluate(()=>localStorage.removeItem('g3dAuto'));ok('… et l’ancienne
 await p.evaluate(()=>{delete document.visibilityState});await sauver();ok('sauvegarde suivante normale',await p.evaluate(()=>__T.egal()));
 {const r=await p.evaluate(async()=>{S.title='Première';const a=_autoSave.tick(true);await new Promise(z=>setTimeout(z,0));S.title='Seconde';await _autoSave.tick();const r=await _autoSave.get();return r.title});ok('demande faite pendant une écriture : prise en compte',r==='Seconde',r)}
 // 5. deux onglets
-const q=await ctx.newPage();q.setDefaultTimeout(90000);await servirBabylon(q);await q.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
+const q=await ctx.newPage();await require('../outils').passerIntro(q);q.setDefaultTimeout(90000);await servirBabylon(q);await q.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());
 await q.goto('file://'+path.resolve(HTML));await pret(q);await pretAuto(q);
 ok('second onglet : l’exposition ouverte dans le premier n’est pas proposée',await q.evaluate(()=>!document.getElementById('g3drec')));
 await q.evaluate(()=>{__T.oeuvres(2,310);S.title='Onglet B'});await sauver(q);

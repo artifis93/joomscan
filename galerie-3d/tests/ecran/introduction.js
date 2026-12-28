@@ -1,8 +1,12 @@
 // Texte d'introduction : écrit dans la fenêtre, montré au démarrage suivant avec la jauge puis « Entrer », gardé à l'enregistrement.
 // node ecran/introduction.js ../index.html
 const {ok,ouvrir,pret}=require('../outils');
-(async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{console:'avert'});
-ok('sans texte : l’écran de chargement se ferme seul',true);
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{console:'avert',intro:true,charger:false});
+const url='file://'+require('path').resolve(process.argv[2]||'../index.html');
+await p.goto(url);await p.waitForSelector('#ldr button',{timeout:90000});
+const o=await p.evaluate(()=>({t:document.querySelector('#ldrin h3')?.textContent,n:document.querySelectorAll('#ldrin p').length,j:getComputedStyle(document.querySelector('#ldrin p')).textAlign}));
+ok('sans texte écrit : le texte d’origine, titre et paragraphes justifiés',o.t==='Du portrait à la Métamorphose'&&o.n===4&&o.j==='justify',o);
+await p.click('#ldr button');await pret(p);await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));window.rtOpenIntro();await z(100);const ed=document.querySelector('#rte .ed');
   ed.innerHTML='<h3 style="text-align:center">Mon exposition</h3><p style="text-align:justify">Un <b>long</b> texte <img src=x onerror="window.__x=1"> de présentation.</p>';document.querySelector('#rte [data-c=save]').click();await z(200);
   const j=JSON.parse(projectText());document.getElementById('intro_vu').click();const o=document.getElementById('ldr'),v={justifie:getComputedStyle(o.querySelector('#ldrin p')).textAlign,jauge:!!o.querySelector('.br i'),titre:o.querySelector('h3').textContent};o.querySelector('button').click();
@@ -20,4 +24,8 @@ const m=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));wi
   ed.innerHTML='<p>un deux trois</p><p>à encadrer</p>';choisir(ed.firstChild.firstChild,3,7);btn('[data-c=maj]').click();choisir(ed.firstChild.firstChild,0,2);btn('[data-x=bold]').click();
   btn('[data-c=col]').value='#aa2200';choisir(ed.lastChild);btn('[data-c=cadre]').click();btn('[data-c=save]').click();await z(200);return S.intro});
 ok('majuscules sur un mot, gras et encadré rouge enregistrés',/text-transform: uppercase;?">deux</.test(m)&&/<(b|strong)>un</.test(m)&&/border: 1px solid (rgb\(170, 34, 0\)|#aa2200)/.test(m),m);
+/* texte vidé par l'auteur : l'animation d'origine revient, sans bouton */
+await p.evaluate(()=>{window.rtOpenIntro();document.querySelector('#rte .ed').innerHTML='<p><br></p>';document.querySelector('#rte [data-c=save]').click()});
+await p.waitForTimeout(400);await p.reload();await pret(p);
+ok('texte vidé : l’écran de chargement se ferme seul',await p.evaluate(()=>S.intro===''||S.intro===undefined&&localStorage.getItem('g3dintro')===''));
 ok('aucune erreur',!errs.length,errs);await b.close()})();

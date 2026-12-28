@@ -10,7 +10,7 @@ const step=async(id,name,fn)=>{errs=[];const t0=Date.now();let st='OK',det='';tr
  if((PROF==='phone'||PROF==='tablet')&&NAV!=='chromium'){console.log('['+PROF+'] profil tactile : seulement avec NAVIGATEUR=chromium');return}
  const b=await PW[NAV].launch(NAV==='chromium'&&process.platform==='linux'?{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});console.log('['+PROF+'] navigateur '+NAV+' '+b.version()+' sur '+process.platform+' '+process.arch);
  const opt=PROF==='phone'?devices['Pixel 7']:PROF==='tablet'?devices['Galaxy Tab S4']:{viewport:{width:1366,height:820}};
- const ctx=await b.newContext({...opt,acceptDownloads:true});const p=attentesSures(await ctx.newPage());
+ const ctx=await b.newContext({...opt,acceptDownloads:true});await require('./outils').passerIntro(ctx);const p=attentesSures(await ctx.newPage());
  p.on('pageerror',e=>errs.push(e.message.slice(0,140)));
  p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ReadPixels|GL Driver|WebGL|Failed to load resource|net::ERR|assets\.babylonjs|fonts\.g/.test(t))errs.push(t.slice(0,140))});
  p.on('dialog',d=>d.accept().catch(()=>{}));

@@ -2,7 +2,7 @@
 // Navigateur coupé alors que deux onglets étaient ouverts : les deux expositions sont proposées, chacune se reprend, rien n'est effacé sans le vouloir
 const {ok,pret,servirBabylon,nonVerifie}=require('../outils');const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),os=require('os');
 const dos=fs.mkdtempSync(path.join(os.tmpdir(),'g3d-')),url='file://'+path.resolve(process.argv[2]),errs=[];
-const page=async c=>{const p=await c.newPage();p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await servirBabylon(p);await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());await p.goto(url);await pret(p);await p.evaluate(()=>eng.stopRenderLoop());return p};
+const page=async c=>{const p=await c.newPage();await require('../outils').passerIntro(p);p.setDefaultTimeout(60000);p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await servirBabylon(p);await p.route(/assets\.babylonjs|fonts\.g/,r=>r.abort());await p.goto(url);await pret(p);await p.evaluate(()=>eng.stopRenderLoop());return p};
 const lancer=()=>chromium.launchPersistentContext(dos,{viewport:{width:700,height:460},args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--remote-debugging-port=0']});
 const pretAuto=p=>p.waitForFunction(()=>_autoSave.state().ready,null,{timeout:60000}),question=p=>p.waitForSelector('#g3drec',{timeout:60000});
 const remplir=(p,t,n)=>p.evaluate(async([t,n])=>{const im=i=>{const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d'),d=x.createImageData(120,120);for(let k=0;k<d.data.length;k++)d.data[k]=k%4===3?255:(k*(i+n*9)*7919)%251;x.putImageData(d,0,0);return c.toDataURL()};
