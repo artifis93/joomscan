@@ -47,11 +47,18 @@ r=await p.evaluate(()=>{select(works[0]);return {px:$('e_px').value,t:$('e_t').v
 ok('« Recharger » (sans accès gardé au fichier : le fichier est redemandé) : les changements de la feuille passent dans la galerie',r.w[0].t==='EFFLORESCENCE II'&&r.w[0].y==='2027'&&r.w[0].p===1250&&r.w[0].m==='Technique mixte sur toile'&&r.w[1].t==='Loup',r.w.slice(0,2));
 r=await p.evaluate(async()=>{const txt=projectText();loadProject(JSON.parse(txt));await new Promise(z=>setTimeout(z,1500));return {f:S.fiches,p:works[0].price,t:works[0].title,lie:!$('cfl').hidden,txt:$('cfn').textContent}});
 ok('enregistré puis rouvert : prix gardé, feuille toujours liée',r.p===1250&&r.t==='EFFLORESCENCE II'&&r.f&&r.f.nom==='fiches_tableaux.xlsx'&&r.lie,r);
-/* accès gardé au fichier (Chrome, Edge) : relu tout seul quand il change */
-r=await p.evaluate(async([a,b])=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));let f=new File([u(a)],'fiches_tableaux.xlsx',{lastModified:1000});
-  window.showOpenFilePicker=async()=>[{getFile:async()=>f}];$('cfiche').click();for(let i=0;i<150&&!/relue toute seule/.test($('cfn').textContent);i++)await new Promise(z=>setTimeout(z,100));const t1=works[0].title;
-  f=new File([u(b)],'fiches_tableaux.xlsx',{lastModified:2000});for(let i=0;i<150&&works[0].title===t1;i++)await new Promise(z=>setTimeout(z,100));return {t1,t2:works[0].title,txt:$('cfn').textContent}},[V1.toString('base64'),V2.toString('base64')]);
+/* accès gardé au fichier (Chrome, Edge) : relu tout seul quand il change ; window.__f = le fichier tel qu'il est « sur le disque » */
+r=await p.evaluate(async([a,b])=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));window.__f=new File([u(a)],'fiches_tableaux.xlsx',{lastModified:1000});
+  window.showOpenFilePicker=async()=>[{getFile:async()=>window.__f}];$('cfiche').click();for(let i=0;i<150&&!/relue toute seule/.test($('cfn').textContent);i++)await new Promise(z=>setTimeout(z,100));const t1=works[0].title;
+  window.__f=new File([u(b)],'fiches_tableaux.xlsx',{lastModified:2000});for(let i=0;i<150&&works[0].title===t1;i++)await new Promise(z=>setTimeout(z,100));return {t1,t2:works[0].title,txt:$('cfn').textContent}},[V1.toString('base64'),V2.toString('base64')]);
 ok('Chrome, Edge : feuille relue toute seule quand elle est enregistrée',r.t1==='EFFLORESCENCE'&&r.t2==='EFFLORESCENCE II'&&/mise à jour/.test(r.txt),r);
+/* feuille enregistrée illisible (Excel en train de l'écrire) : signalée, lue une seule fois (pas en boucle), relue dès qu'elle change de nouveau */
+r=await p.evaluate(async a=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));window.__nl=0;const e0=signale.journal.length;
+  const g=new File([new Uint8Array([1,2,3])],'fiches_tableaux.xlsx',{lastModified:3000});g.arrayBuffer=async()=>{__nl++;return new Uint8Array([1,2,3]).buffer};window.__f=g;
+  for(let i=0;i<80&&!/illisible/.test($('cfn').textContent);i++)await new Promise(z=>setTimeout(z,100));const t1=$('cfn').textContent;
+  await new Promise(z=>setTimeout(z,7500));const lectures=__nl;window.__f=new File([u(a)],'fiches_tableaux.xlsx',{lastModified:4000});
+  for(let i=0;i<80&&!/mise à jour/.test($('cfn').textContent);i++)await new Promise(z=>setTimeout(z,100));return {t1,lectures,t3:$('cfn').textContent,titre:works[0].title,journal:signale.journal.length-e0}},V2.toString('base64'));
+ok('feuille enregistrée illisible : signalée, lue une seule fois, relue au changement suivant',/illisible/.test(r.t1)&&r.lectures===1&&/mise à jour/.test(r.t3)&&r.titre==='EFFLORESCENCE II'&&!r.journal,r);
 r=await p.evaluate(async()=>{window.showOpenFilePicker=undefined;$('cfd').click();await new Promise(z=>setTimeout(z,300));return {f:S.fiches,lie:!$('cfl').hidden,t:works[0].title}});
 ok('« × » délie la feuille, les informations restent',!r.f&&!r.lie&&r.t==='EFFLORESCENCE II',r);
 await choisir(Buffer.from('ceci n’est pas un classeur'),'faux.xlsx','#cfiche');await p.waitForFunction(()=>__al.length>0,null,{timeout:30000});r=await p.evaluate(()=>({al:__al,t:works[0].title,f:S.fiches}));

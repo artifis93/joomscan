@@ -51,7 +51,7 @@ function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(
 function prixTexte(p){if(p==null||p==='')return '';const n=typeof p==='number'?p:/^\d+([.,]\d+)?$/.test(String(p).trim())?+String(p).replace(',','.'):NaN;
   return isFinite(n)?n.toLocaleString('fr-FR',{maximumFractionDigits:2})+' €':String(p)}
 /* 4. bouton, liaison, rechargement */
-{const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='';
+{const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='',tente=0;/* tente : date du dernier fichier essayé par la veille (un fichier illisible n'est pas relu en boucle) */
   const bt=document.createElement('button');bt.id='cfiche';bt.type='button';bt.className='wide';bt.textContent='Importer les fiches (Excel)…';bt.title='Feuille Excel : Ordre, Nom et date, Technique et Lieu, Description, Prix, Lien';
   const lien=document.createElement('div');lien.id='cfl';lien.hidden=true;
   lien.innerHTML='<span id="cfn"></span><button type="button" id="cfr" title="Relire la feuille Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>Recharger</button><button type="button" id="cfd" title="Ne plus lier cette feuille à la galerie (les informations restent)" aria-label="Délier la feuille">×</button>';
@@ -67,7 +67,7 @@ function prixTexte(p){if(p==null||p==='')return '';const n=typeof p==='number'?p
     finally{lecture=false;etat()}}
   /* Chrome, Edge : accès gardé au fichier ; il est relu dès qu'il change (toutes les 3 s, onglet visible, en édition) */
   const surveiller=()=>{clearInterval(veille);veille=0;if(!FH)return;veille=setInterval(async()=>{if(!FH||document.hidden||lecture||!S.fiches)return;
-      try{const f=await FH.getFile();if(f.lastModified!==S.fiches.mod)lire(f,true)}catch(e){FH=null;surveiller();etat()}},3000)};
+      try{const f=await FH.getFile();if(f.lastModified!==S.fiches.mod&&f.lastModified!==tente){tente=f.lastModified;lire(f,true)}}catch(e){FH=null;surveiller();etat()}},3000)};
   async function choisir(){if(window.showOpenFilePicker){try{const [h]=await showOpenFilePicker({types:[{description:'Feuille Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}]});
         FH=h;await lire(await h.getFile());surveiller();return}catch(e){if(e&&e.name==='AbortError')return;/* sélecteur refusé (page dans un cadre) : champ de fichier classique */}}
     inp.value='';inp.click()}
