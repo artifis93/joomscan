@@ -14,4 +14,10 @@ const d=await p.evaluate(()=>({texte:document.querySelector('#ldrin')?.textConte
 ok('au démarrage suivant : le texte, la jauge pleine et « Entrer »',/présentation/.test(d.texte)&&d.b==='Entrer dans la galerie'&&d.jauge==='100%',d);
 await p.screenshot({path:process.env.CAPTURE||require('os').tmpdir()+'/introduction.png'});
 await p.click('#ldr button');await p.waitForTimeout(1300);ok('« Entrer » ouvre la galerie',await p.evaluate(()=>!document.getElementById('ldr')));
+/* mise en forme : gras, majuscules, couleur, encadré — par les boutons, puis gardés à l'enregistrement */
+const m=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));window.rtOpenIntro();await z(100);const ed=document.querySelector('#rte .ed'),btn=s=>document.querySelector('#rte '+s),
+  choisir=(n,a,b)=>{ed.focus();const r=document.createRange();if(a===undefined)r.selectNodeContents(n);else{r.setStart(n,a);r.setEnd(n,b)}const s=getSelection();s.removeAllRanges();s.addRange(r)};
+  ed.innerHTML='<p>un deux trois</p><p>à encadrer</p>';choisir(ed.firstChild.firstChild,3,7);btn('[data-c=maj]').click();choisir(ed.firstChild.firstChild,0,2);btn('[data-x=bold]').click();
+  btn('[data-c=col]').value='#aa2200';choisir(ed.lastChild);btn('[data-c=cadre]').click();btn('[data-c=save]').click();await z(200);return S.intro});
+ok('majuscules sur un mot, gras et encadré rouge enregistrés',/text-transform: uppercase;?">deux</.test(m)&&/<(b|strong)>un</.test(m)&&/border: 1px solid (rgb\(170, 34, 0\)|#aa2200)/.test(m),m);
 ok('aucune erreur',!errs.length,errs);await b.close()})();
