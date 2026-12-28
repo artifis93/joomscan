@@ -110,7 +110,7 @@ function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode===
 /* halle : portiques en acier peint (poteaux fuselés jusqu'au sol, jarrets, arbalétriers), couverture translucide lumineuse, bandeau vitré (d'après la photo de référence) */
 const HALW={tf:.32,f:.48,m:.7,l:1};
 function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),
-    k=HALW[R.hw||'f']||.48,CL=Math.max(0,Math.min(3,R.cl==null?1.2:+R.cl)),E=h+CL,sx=(x1-x0)>=(z1-z0),a0=sx?x0:z0,a1=sx?x1:z1,c0=sx?z0:x0,c1=sx?z1:x1,mid=(c0+c1)/2,RISE=(c1-c0)*Math.max(0,Math.min(.4,R.hr==null?.12:+R.hr)),
+    k=HALW[R.hw||'m']||.7,CL=Math.max(0,Math.min(3,R.cl==null?1.2:+R.cl)),E=h+CL,sx=(x1-x0)>=(z1-z0),a0=sx?x0:z0,a1=sx?x1:z1,c0=sx?z0:x0,c1=sx?z1:x1,mid=(c0+c1)/2,RISE=(c1-c0)*Math.max(0,Math.min(.4,R.hr==null?.12:+R.hr)),
     P3=(al,ac,y)=>sx?V(al,y,ac):V(ac,y,al),rz=ac=>E+RISE*(1-Math.abs(ac-mid)/((c1-c0)/2)),sc=R.hc||'#2a2d31',
     st=ctMat('steel'+sc,()=>{const lt=col(sc).r+col(sc).g+col(sc).b>1.6,m=pbr(sc,lt?.5:.55,lt?.1:.55);m.maxSimultaneousLights=12;const B=rzN(256,4,6);m.bumpTexture=TT(nrm(gry(256,B,0,255),.6),2,2);m.bumpTexture.level=.2;return m}),
     gl=ctMat('cg',()=>{const m=new BABYLON.StandardMaterial('cg',scene);m.diffuseColor=new BABYLON.Color3(.8,.86,.92);m.emissiveColor=new BABYLON.Color3(1.25,1.3,1.38);m.specularColor=new BABYLON.Color3(.6,.6,.6);m.backFaceCulling=false;return m});
@@ -138,13 +138,22 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
       /* platine de pied + tiges d'ancrage */bx(cw*1.6,.018,cd*1.5,P3(al,ac,.009));[-1,1].forEach(e=>[-1,1].forEach(f=>bolt(P3(al+e*cw*.62,ac+f*cd*.58,.03),'y')))});
     /* clé de faîtage : double platine boulonnée */bx(rw*1.25,rd*1.5,.024,P3(al,mid,E+RISE-rd*.15));[rd*.3,-rd*.5].forEach(dy=>[-1,1].forEach(e=>bolt(P3(al+e*rw*.36,mid,E+RISE+dy),'c')));
     if(R.tir){const t=ctBeam(P3(al,c0+ins,E-.02),P3(al,c1-ins,E-.02),.025,.025,st);t&&steel.push(t)}});
-  const np=Math.max(0,Math.min(8,R.np==null?2:Math.round(+R.np)));for(let j=1;j<=np;j++)[0,1].forEach(sd=>{const f=j/(np+1),ac=sd?mid+(c1-ins-mid)*f:mid-(mid-c0-ins)*f,y=rz(ac)+rd*.5+.04*k,m=ctBeam(P3(a0,ac,y),P3(a1,ac,y),.05*k+.015,.08*k+.02,st);m&&steel.push(m)});
+  const np=Math.max(0,Math.min(8,R.np==null?5:Math.round(+R.np)));for(let j=1;j<=np;j++)[0,1].forEach(sd=>{const f=j/(np+1),ac=sd?mid+(c1-ins-mid)*f:mid-(mid-c0-ins)*f,y=rz(ac)+rd*.5+.04*k,m=ctBeam(P3(a0,ac,y),P3(a1,ac,y),.05*k+.015,.08*k+.02,st);m&&steel.push(m)});
   {const m=ctBeam(P3(a0,mid,E+RISE+rd*.5+.04),P3(a1,mid,E+RISE+rd*.5+.04),.08*k+.02,.1*k+.02,st);m&&steel.push(m)}
   const sm=BABYLON.Mesh.MergeMeshes(steel.filter(m=>m&&m.getTotalVertices()>0),true,true);if(sm){sm.material=st;sm.receiveShadows=true;sm.material._cs=1;add(sm)}const mm=mul.length?BABYLON.Mesh.MergeMeshes(mul,true,true):null;if(mm){mm.material=st;add(mm)}
-  /* couverture : toile/polycarbonate translucide qui diffuse la lumière du jour */
-  const pm=ctMat('pan',()=>{const c=cnv(256,256),x=c.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,256,256);for(let i=0;i<256;i+=8){x.fillStyle='rgba(200,198,190,.18)';x.fillRect(i,0,2,256)}for(let i=0;i<500;i++){x.fillStyle=`rgba(225,222,214,${Math.random()*.2})`;x.fillRect(Math.random()*256,Math.random()*256,6,2)}
-    const m=new BABYLON.StandardMaterial('pan',scene);m.disableLighting=true;m.emissiveTexture=TT(c,1,1);m.emissiveColor=new BABYLON.Color3(1.12,1.11,1.08);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;return m});
-  const yo=rd*.5+.04*k+(.08*k+.02)/2+.03;[[c0-.15,mid],[mid,c1+.15]].forEach(([ca,cb])=>{const ya=rz(ca)+yo,yb=rz(cb)+yo,q=[P3(a0-.15,ca,ya),P3(a1+.15,ca,ya),P3(a1+.15,cb,yb),P3(a0-.15,cb,yb)];const m=ctMesh('roof',[{P:q.map(v=>[v.x,v.y,v.z]),T:[0,1,2,0,2,3],N:[0,-1,0]}],pm,.35);m.isPickable=false;add(m)});
+  /* couverture : bac acier clair nervuré (nervures dans le sens de la pente) et, dans chaque travée, une bande de polycarbonate
+     par versant qui laisse passer le jour. Matières sans éclairage : la couverture ne reçoit pas les lampes de la salle */
+  const mat=(n,c)=>ctMat(n,()=>{const m=new BABYLON.StandardMaterial(n,scene);m.disableLighting=true;m.emissiveColor=BABYLON.Color3.FromHexString(c);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;return m}),
+    deck=mat('halbac','#a9aba9'),rib=mat('halnerv','#8d9092'),jour=mat('haljour','#ffffff'),frame=mat('halcadre','#5c6064'),
+    yo=rd*.5+.04*k+(.08*k+.02)/2+.03,pans={deck:[],rib:[],jour:[],frame:[]};
+  /* quadrilatère posé sur un versant : de al0 à al1 le long du faîtage, de ac0 à ac1 en travers, dy sous la couverture */
+  const pan=(liste,al0,al1,ac0,ac1,dy)=>{const q=[P3(al0,ac0,rz(ac0)+yo-dy),P3(al1,ac0,rz(ac0)+yo-dy),P3(al1,ac1,rz(ac1)+yo-dy),P3(al0,ac1,rz(ac1)+yo-dy)];
+    const m=ctMesh('roof',[{P:q.map(v=>[v.x,v.y,v.z]),T:[0,1,2,0,2,3],N:[0,-1,0]}],deck,.35);m.isPickable=false;liste.push(m)};
+  [[c0-.15,mid],[mid,c1+.15]].forEach(([ca,cb])=>{pan(pans.deck,a0-.15,a1+.15,ca,cb,0);
+    for(let al=a0+.2;al<a1;al+=.4)pan(pans.rib,al,al+.05,ca,cb,.004);
+    const bord=(cb-ca)*.14,bay=(a1-a0)/nfr,lw=Math.min(1,bay*.24);
+    for(let i=0;i<nfr;i++)[.3,.7].forEach(f=>{const al=a0+bay*(i+f);pan(pans.frame,al-lw/2-.05,al+lw/2+.05,ca+bord-.05,cb-bord+.05,.008);pan(pans.jour,al-lw/2,al+lw/2,ca+bord,cb-bord,.012)})});
+  [[pans.deck,deck],[pans.rib,rib],[pans.frame,frame],[pans.jour,jour]].forEach(([l,mt])=>{const m=l.length?BABYLON.Mesh.MergeMeshes(l,true,true):null;if(m){m.material=mt;add(m)}});
   /* rails de projecteurs le long des cimaises (suspendus sous le bandeau vitré) */
   ctLights(P,E-.3,add,{hang:Math.max(0,CL-.05),off:1.4,pend:1},(x,z)=>rz(sx?z:x),null)}
 TOIT=TOIT||{};
