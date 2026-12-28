@@ -940,3 +940,11 @@ accrochées : ouverture en 4,9 s, aucune erreur.
 Non couvert : Firefox, WebKit (absents ici), appareils réels.
 Test express sur la dernière version (0b62187) : page = build.sh, empreinte, test complet sur ordinateur
 24/24 et 10 tests rapides : tout est OK, en 19 minutes.
+
+## Tests ciblés du 28/12 (commit a2570c3) — toit de la halle, tout est OK
+
+Chromium et SwiftShader : `etat-toit`, `raccord-toit`, `lumiere-verrieres`, `toits-plan`, `linteaux`,
+`champs-limites` et `format-projet` : **161 contrôles OK, 0 échec**. Halle reconstruite 5 fois : mêmes nombres de
+maillages, matières, textures et géométries.
+Non lancés : batterie express et batterie complète. Rien n'a été essayé sur une carte graphique réelle, un
+téléphone ou une tablette.
