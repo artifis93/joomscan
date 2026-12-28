@@ -825,7 +825,7 @@ setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTim
 <div id="vm" hidden><div class="vmh"><b>Menu</b><button class="rb" id="vmx" aria-label="Fermer"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <button data-a="fs" aria-label="Plein écran"><i><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></i><span data-i="fs"></span></button><button data-a="help"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.9.7c0 1.7-2.5 2.1-2.5 3.6"/><path d="M12 17.2v.1"/></svg></i><span data-i="help"></span></button><button data-a="back"><i><svg viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4v5h5"/></svg></i><span data-i="back"></span></button>
 <hr class="vmsep"><button data-a="tour"><i><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg></i><span data-i="tour"></span></button><button data-a="list"><i><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></i><span data-i="list"></span></button><button data-a="about"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.8v.1"/></svg></i><span data-i="about"></span></button>
-<div class="lg"><a data-l="en">EN</a><a data-l="fr">FR</a><a data-l="de">DE</a><a data-l="es">ES</a></div></div>
+<div class="lg"><a data-l="en">EN</a><a data-l="fr">FR</a></div></div>
 <div id="vl" hidden><button class="rb x" id="vlx" aria-label="Fermer">✕</button><h3 data-i="list"></h3><div id="vll"></div></div>
 <div id="hp" hidden><button class="rb x" id="hpx" aria-label="Fermer">✕</button><h3 data-i="how"></h3>
 <div class="hr" data-i="h1"></div><div class="hr" data-i="h2"></div><div class="hr" data-i="h3"></div><div class="hr tch" data-i="h4"></div>
@@ -2357,21 +2357,13 @@ const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Dé
  en:{fs:'Enter fullscreen',help:'Help',back:'Back to start',tour:'Start guided tour',stop:'Stop guided tour',list:'List of works',about:'About the Exhibition',how:'How to?',
  h1:'<b>click and drag the mouse</b> to turn the camera',h2:'Use the <b>arrow keys</b> or the <b>on-screen buttons</b> to navigate',h3:'<b>click on an artwork</b> or on the floor to go straight there',
  h4:'<b>pinch / spread two fingers</b> to zoom · <b>one finger</b> to look around · tap the floor or an artwork to go there',
- kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',prix:'Price',part:'Private collection',site:'→ Website',info:'Information',sujet:'Information request',msg:'Hello,\n\nI would like some information about this work:',dim:'h x w'},
- de:{fs:'Vollbild',help:'Hilfe',back:'Zurück',tour:'Geführte Tour starten',stop:'Tour beenden',list:'Werkliste',about:'Über die Ausstellung',how:'Wie?',
- h1:'<b>Maus klicken und ziehen</b>, um die Kamera zu drehen',h2:'Mit den <b>Pfeiltasten</b> oder den <b>Bildschirmtasten</b> navigieren',h3:'<b>Klicken Sie auf ein Werk</b> oder auf den Boden, um direkt dorthin zu gehen',
- h4:'<b>Zwei Finger zusammenziehen / spreizen</b> zum Zoomen · <b>ein Finger</b> zum Umsehen · Boden oder Werk antippen, um dorthin zu gehen',
- kb:'Tastenkürzel für die Navigation',k1:'Navigieren mit den Pfeiltasten oder WASD + QE',k2:'Menüs und Bedienelemente auswählen',k3:'Ein sichtbares Werk auswählen',k4:'Details des ausgewählten Werks anzeigen',k5:'Geführte Tour starten/beenden',k6:'Vollbild umschalten',works:'Werk(e)',prix:'Preis',part:'Privatsammlung',site:'→ Website',info:'Informationen',sujet:'Informationsanfrage',msg:'Guten Tag,\n\nich möchte gern Informationen zu diesem Werk erhalten:',dim:'H x B'},
- es:{fs:'Pantalla completa',help:'Ayuda',back:'Volver',tour:'Iniciar la visita guiada',stop:'Detener la visita',list:'Lista de obras',about:'Acerca de la exposición',how:'¿Cómo?',
- h1:'<b>haga clic y arrastre el ratón</b> para girar la cámara',h2:'Use las <b>teclas de flecha</b> o los <b>botones en pantalla</b> para desplazarse',h3:'<b>haga clic en una obra</b> o en el suelo para ir directamente allí',
- h4:'<b>junte / separe dos dedos</b> para hacer zoom · <b>un dedo</b> para mirar alrededor · toque el suelo o una obra para ir allí',
- kb:'Atajos de teclado',k1:'Desplácese con las teclas de flecha o WASD + QE',k2:'Seleccione los menús y elementos de la interfaz',k3:'Seleccione una obra visible',k4:'Muestre los detalles de la obra seleccionada',k5:'Iniciar/detener la visita guiada',k6:'Pantalla completa',works:'obra(s)',prix:'Precio',part:'Colección particular',site:'→ Sitio web',info:'Información',sujet:'Solicitud de información',msg:'Hola:\n\nMe gustaría recibir información sobre esta obra:',dim:'al. x an.'}};
+ kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',prix:'Price',part:'Private collection',site:'→ Website',info:'Information',sujet:'Information request',msg:'Hello,\n\nI would like some information about this work:',dim:'h x w'}};
 const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
-/* infobulles et noms lus aux personnes malvoyantes : en, de, es (le français est dans la page) */
-const LIBELLES={'Menu':['Menu','Menü','Menú'],'Fermer':['Close','Schließen','Cerrar'],'Aller au centre de la pièce':['Go to the centre of the room','Zur Raummitte gehen','Ir al centro de la sala'],'Recentrer':['Recentre','Zentrieren','Recentrar'],'Recentrer la caméra':['Recentre the camera','Kamera zentrieren','Recentrar la cámara'],
- 'Œuvre précédente':['Previous work','Vorheriges Werk','Obra anterior'],'Œuvre suivante':['Next work','Nächstes Werk','Obra siguiente'],'Avancer':['Move forward','Vorwärts','Avanzar'],'Reculer':['Move back','Rückwärts','Retroceder'],'Tourner à gauche':['Turn left','Nach links drehen','Girar a la izquierda'],'Tourner à droite':['Turn right','Nach rechts drehen','Girar a la derecha']},LBO=[];
+/* infobulles et noms lus aux personnes malvoyantes : en anglais (le français est dans la page) */
+const LIBELLES={'Menu':'Menu','Fermer':'Close','Aller au centre de la pièce':'Go to the centre of the room','Recentrer':'Recentre','Recentrer la caméra':'Recentre the camera',
+ 'Œuvre précédente':'Previous work','Œuvre suivante':'Next work','Avancer':'Move forward','Reculer':'Move back','Tourner à gauche':'Turn left','Tourner à droite':'Turn right'},LBO=[];
 function applyLibelles(){if(!LBO.length)document.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{const f=e.getAttribute(a);if(LIBELLES[f])LBO.push([e,a,f])}));
-  const i=['en','de','es'].indexOf(LANG);LBO.forEach(([e,a,f])=>e.setAttribute(a,i<0?f:LIBELLES[f][i]));document.documentElement.lang=LANG}
+  LBO.forEach(([e,a,f])=>e.setAttribute(a,LANG==='en'?LIBELLES[f]:f));document.documentElement.lang=LANG}
 function applyLang(){applyLibelles();document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.classList.toggle('on',a.dataset.l===LANG)})}
 const solidHit=(x,z)=>GE.H.some(p=>{let c=false,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return c||m<.3});
@@ -6450,7 +6442,7 @@ function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(
 /* prix affiché : un nombre devient « 1 250,00 € », un texte (« Vendu », « Sur demande ») reste tel quel */
 function prixTexte(p){if(p==null||p==='')return '';if(estParticuliere(p))return tr('part');const n=ecrirePrix(p);
   /* écrit à la façon de la langue du visiteur : « 1 250,00 € », « €1,250.00 », « 1.250,00 € » */
-  const L={en:'en-GB',de:'de-DE',es:'es-ES'}[typeof LANG==='string'?LANG:'']||'fr-FR';
+  const L=typeof LANG==='string'&&LANG==='en'?'en-GB':'fr-FR';
   return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}
 /* 4. choix du fichier, liaison, rechargement */
 {const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='',tente=0;/* tente : date du dernier fichier essayé par la veille (un fichier illisible n'est pas relu en boucle) */

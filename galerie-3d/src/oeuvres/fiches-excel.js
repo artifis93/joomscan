@@ -87,7 +87,7 @@ function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(
 /* prix affiché : un nombre devient « 1 250,00 € », un texte (« Vendu », « Sur demande ») reste tel quel */
 function prixTexte(p){if(p==null||p==='')return '';if(estParticuliere(p))return tr('part');const n=ecrirePrix(p);
   /* écrit à la façon de la langue du visiteur : « 1 250,00 € », « €1,250.00 », « 1.250,00 € » */
-  const L={en:'en-GB',de:'de-DE',es:'es-ES'}[typeof LANG==='string'?LANG:'']||'fr-FR';
+  const L=typeof LANG==='string'&&LANG==='en'?'en-GB':'fr-FR';
   return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}
 /* 4. choix du fichier, liaison, rechargement */
 {const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='',tente=0;/* tente : date du dernier fichier essayé par la veille (un fichier illisible n'est pas relu en boucle) */
