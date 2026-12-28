@@ -24,6 +24,14 @@ const m=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));wi
   ed.innerHTML='<p>un deux trois</p><p>à encadrer</p>';choisir(ed.firstChild.firstChild,3,7);btn('[data-c=maj]').click();choisir(ed.firstChild.firstChild,0,2);btn('[data-x=bold]').click();
   btn('[data-c=col]').value='#aa2200';choisir(ed.lastChild);btn('[data-c=cadre]').click();btn('[data-c=save]').click();await z(200);return S.intro});
 ok('majuscules sur un mot, gras et encadré rouge enregistrés',/text-transform: uppercase;?">deux</.test(m)&&/<(b|strong)>un</.test(m)&&/border: 1px solid (rgb\(170, 34, 0\)|#aa2200)/.test(m),m);
+/* un seul cadre autour de deux paragraphes, puis retiré */
+const c=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));window.rtOpenIntro();await z(100);const ed=document.querySelector('#rte .ed'),btn=s=>document.querySelector('#rte '+s),
+  tout=()=>{ed.focus();const r=document.createRange();r.selectNodeContents(ed);getSelection().removeAllRanges();getSelection().addRange(r)};
+  ed.innerHTML='<p>premier</p><p>second</p>';tout();btn('[data-c=cadre]').click();btn('[data-c=save]').click();await z(200);const pose=S.intro;
+  window.rtOpenIntro();await z(100);tout();btn('[data-c=cadre]').click();btn('[data-c=save]').click();await z(200);
+  return {pose,retire:S.intro,fond:getComputedStyle(btn('[data-c=sz]')).backgroundColor}});
+ok('un seul cadre autour de la sélection, puis retiré',(c.pose.match(/border:/g)||[]).length===1&&/^<div[^>]*border[^>]*><p>premier<\/p><p>second<\/p><\/div>$/.test(c.pose)&&!/border/.test(c.retire),c);
+ok('champ de taille sur fond blanc',c.fond==='rgb(255, 255, 255)',c.fond);
 /* texte vidé par l'auteur : l'animation d'origine revient, sans bouton */
 await p.evaluate(()=>{window.rtOpenIntro();document.querySelector('#rte .ed').innerHTML='<p><br></p>';document.querySelector('#rte [data-c=save]').click()});
 await p.waitForTimeout(400);await p.reload();await pret(p);

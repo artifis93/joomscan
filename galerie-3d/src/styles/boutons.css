@@ -25,3 +25,5 @@ button:is(#_z#_z,*):disabled{box-shadow:none}
 /* groupes de boutons : de l'air entre les pilules */
 #tb:is(#_z#_z,*){gap:6px;padding:5px;border-radius:999px}
 .rw3:is(#_z#_z,*){display:flex;gap:8px;flex-wrap:wrap}.rw3:is(#_z#_z,*)>button{flex:1}
+/* champs de saisie toujours clairs : certains navigateurs ou hôtes les noircissent en mode sombre */
+input:not([type=color],[type=range],[type=checkbox],[type=radio],[type=file]),select,textarea{background-color:#fff;color:#1d2123;color-scheme:light}
