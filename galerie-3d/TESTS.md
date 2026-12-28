@@ -917,3 +917,5 @@ corrigé dans bf9301c. Après cette copie : aperçu 3D sans vitres (fb0886d), 6 
 Test complet sur téléphone, tablette et visiteur non relancé. Non couvert : Firefox, WebKit (absents ici), appareils réels.
 Dernière version (4dd356b : aperçu sans vitres, bouton d'import retiré) : 13 tests de la liste, des menus et de l'accrochage,
 242 contrôles OK ; test express tout est OK en 17 minutes.
+Noms de fichiers lus à l'ajout (9b228f6) : 18 tests ciblés (noms, liste, Excel, menus, accrochage, vidéo), 310 contrôles OK, 2 non
+vérifiables ici (vidéo) ; test express avec test complet sur ordinateur : tout est OK en 15 minutes.
