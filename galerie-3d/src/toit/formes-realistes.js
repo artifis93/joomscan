@@ -32,7 +32,7 @@
     const pnl=cl&&t!=='glass'&&!(pmOn&&R.pm==='glass');show('rtx',pnl);show('rtxi',pnl&&R.tx==='img');show('rsx',strVis);show('rsxi',strVis&&R.sx==='img');
     /* éclairage */
     const lt=g('rlt')&&g('rlt').closest('.cd2');DS(lt,t!=='none');const lv=R.lt==null?(/^cat/.test(t)?'rail':'none'):R.lt;
-    show('rlc',lv!=='none');show('rrc',cl&&(lv==='rail'||lv==='galerie'));show('rlx',lv!=='none')};
+    show('rlc',lv!=='none');{/* les lignes ont besoin d'un plafond plat */const o=g('rlt').querySelector('[value=lignes]');if(o)o.hidden=o.disabled=!IN(t,['flat','light','lantern','cat','catoct'])&&lv!=='lignes'}show('rrc',cl&&(lv==='rail'||lv==='galerie'));show('rlx',lv!=='none')};
   TOIT.ancienneForme=()=>{const R=S.roof;if(R&&OLD[R.t])S.roof=Object.assign({},R,{t:OLD[R.t]},ROOFPRE[OLD[R.t]]||{})};TOIT.reglages=()=>rfVis();
   ['rtx','rsx','rlt','rfs','rpm','rfk','rfb','rjt'].forEach(id=>{const e=g(id);if(e){e.addEventListener('change',()=>setTimeout(rfVis,0));e.addEventListener('input',()=>setTimeout(rfVis,0))}});
   try{rfVis()}catch(e){signale('toit',e)}}}

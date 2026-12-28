@@ -56,7 +56,7 @@ function ctScallopM(){return ctMat('scal'+CTL.lc,()=>{const W=128,H=256,c=cnv(W,
 let CTL={lt:'rail',lc:'#fff0d6'};
 function ctHaloM(){const lc=CTL.lc;return ctMat('halo'+lc,()=>{const c=cnv(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
   const t=new BABYLON.Texture(c.toDataURL(),scene);t.hasAlpha=true;const m=new BABYLON.StandardMaterial('halo',scene);m.disableLighting=true;m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveTexture=t;m.emissiveColor=col(lc).scale(.13);m.diffuseColor=BABYLON.Color3.Black();m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.backFaceCulling=false;m.disableDepthWrite=true;m.zOffset=-2;return m})}
-function ctLights(P,y,add,o,ry,sk){o=o||{};const lt=CTL.lt||'rail';if(lt==='none')return;if(lt==='rail'||lt==='galerie')ctRails(P,y,add,o);if(lt==='rail')return;
+function ctLights(P,y,add,o,ry,sk){o=o||{};const lt=CTL.lt||'rail';if(lt==='none')return;if(lt==='gorge'||lt==='lignes'){lumiereLineaire(lt,P,y,add,CTL.lc);return}if(lt==='rail'||lt==='galerie')ctRails(P,y,add,o);if(lt==='rail')return;
   const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),lx=(x1-x0)>=(z1-z0),pend=!!o.pend,
     ok=(x,z,m)=>ptIn(x,z,P)&&ptIn(x+m,z,P)&&ptIn(x-m,z,P)&&ptIn(x,z+m,P)&&ptIn(x,z-m,P)&&!(sk&&sk.some(q=>ptIn(x,z,q.P)||Math.hypot(x-q.cx,z-q.cz)<1.2)),
     blk=[],lens=[],wh=[],hal=[],wire=(x,z,ya,yb)=>{if(yb-ya<.02)return;const w=BABYLON.MeshBuilder.CreateCylinder('lw',{diameter:.005,height:yb-ya,tessellation:5},scene);w.position.set(x,(ya+yb)/2,z);blk.push(w)},
@@ -148,10 +148,10 @@ function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Ma
   /* rails de projecteurs le long des cimaises (suspendus sous le bandeau vitré) */
   ctLights(P,E-.3,add,{hang:Math.max(0,CL-.05),off:1.4,pend:1},(x,z)=>rz(sx?z:x),null)}
 TOIT=TOIT||{};
-TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(false,false)}catch(e){signale('libération de mémoire',e)}});roofN=[]}
+TOIT.detaille=()=>{if(roofN.some(m=>m._ct)){roofN.forEach(m=>{try{m.dispose(false,!!m._propre)}catch(e){signale('libération de mémoire',e)}});roofN=[]}
   const R=S.roof||{};if(!R.t||!/^cat/.test(R.t))return false;
   S.roof=Object.assign({},R,{t:'none'});try{toitDeBase()}catch(e){signale('toit',e)}S.roof=R;try{if($('rft'))$('rft').value=R.t}catch(e){signale('toit',e)}
-  roofN.forEach(m=>{try{m.dispose(false,false)}catch(e){signale('libération de mémoire',e)}});roofN=[];if(!GE)return true;
+  roofN.forEach(m=>{try{m.dispose(false,!!m._propre)}catch(e){signale('libération de mémoire',e)}});roofN=[];if(!GE)return true;
   const add=m=>{m.isPickable=false;m.receiveShadows=true;m._ct=1;roofN.push(m);return m};CTL={lt:R.lt==null?'rail':R.lt,lc:/^#[0-9a-f]{6}$/i.test(R.lc||'')?R.lc:'#fff0d6'};
   try{if(R.t==='cathall')ctHalle(R,add);else ctPlafond(R.t==='catoct'?'oct':'sky',add)}catch(e){signale('toit détaillé',e)}
   try{sunList()}catch(e){signale('ombres',e)}return true};

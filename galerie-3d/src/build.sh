@@ -20,7 +20,7 @@ B=['toit/plafonds-detailles','mobilier/plantes-detaillees','page/chargement']
 C='''
 mobilier/plantes mobilier/chaises-bois mobilier/canapes mobilier/formes-importees toit/halle
 visite/boutons interface/editeur-texte mobilier/canapes-design mobilier/familles interface/a-propos
-toit/formes-realistes plan2d/fenetres plan2d/historique plan2d/renfoncements salle/texture-perso
+toit/formes-realistes toit/lumieres-lineaires plan2d/fenetres plan2d/historique plan2d/renfoncements salle/texture-perso
 visite/tactile projet/sauvegarde-auto plan2d/cotes plan2d/mobilier plan2d/couleurs
 plan2d/orientation plan2d/onglets plan2d/outils-familles rendu/lissage
 mobilier/fauteuils-chaises-v188 mobilier/fiche projet/ouvrir toit/raccord rendu/grandes-photos oeuvres/fiches-excel oeuvres/liste-oeuvres
