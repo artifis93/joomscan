@@ -948,3 +948,12 @@ Chromium et SwiftShader : `etat-toit`, `raccord-toit`, `lumiere-verrieres`, `toi
 maillages, matières, textures et géométries.
 Non lancés : batterie express et batterie complète. Rien n'a été essayé sur une carte graphique réelle, un
 téléphone ou une tablette.
+
+## Express et tests ciblés du 28/12 (commit a1fbd4c) — murs, halos, sol : tout est OK
+
+Sur une copie figée, Chromium et SwiftShader. Batterie express : tout est OK (test complet ordinateur 24/24,
+calculs et tests rapides), 14 minutes. Ciblés (`performances` au complet, `memoire-3d` compris, puis
+`etat-toit`, `raccord-toit`, `lumiere-verrieres`, `matieres-objets`, `murs-courbes`, `murs-suivis`, `plinthes`,
+`publication`, `video`) : **221 contrôles OK, 0 échec**, 2 non vérifiables ici (vidéo, lecteur trop lent).
+Non lancés : batterie complète, téléphone et tablette. Rien n'a été essayé sur une carte graphique réelle :
+la fluidité du sol plus réfléchissant reste à vérifier sur un vrai appareil.
