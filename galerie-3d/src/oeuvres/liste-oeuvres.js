@@ -79,7 +79,7 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
   const ouvrir=()=>{if(mode!=='edit')$('mode').click();m.hidden=false;afficher();$('lsx').focus()},menuEnr=v=>{$('lsd').hidden=!v;$('lse').setAttribute('aria-expanded',v)},
    finir=()=>{const a=document.activeElement;if(m.contains(a))a.blur()},fermer=()=>{finir();menuEnr(false);m.hidden=true;fillCat();syncPanel()};
   const ajouter=()=>{const L=rangsLignes(),l=nouvelleLigne((L.length?L.at(-1)[1]:works.filter(k=>k.wall>=0).length)+1);etatModifie();afficher();const tr=R.get(l.id);tr.scrollIntoView({block:'nearest'});tr.querySelector('[data-k=nom]').focus()};
-  $('lsp').onclick=$('lsp2').onclick=ajouter;$('lsx').onclick=fermer;$('lsa').onclick=()=>{finir();pend=null;$('f').click()};$('lsi').onclick=()=>{finir();$('cfiche').click()};
+  $('lsp').onclick=$('lsp2').onclick=ajouter;$('lsx').onclick=fermer;$('lsa').onclick=()=>{finir();pend=null;$('f').click()};$('lsi').onclick=()=>{finir();FICHES.choisir()};
   $('lse').onclick=()=>menuEnr($('lsd').hidden);m.addEventListener('click',e=>{if(!e.target.closest('.lsm'))menuEnr(false)});
   $('lst0').onclick=()=>{menuEnr(false);finir();$('sv').click()};
   $('lsl').onclick=()=>{menuEnr(false);finir();return enregistrerFichier('Liste des tableaux'+(S.title?' - '+S.title:''),'.xlsx',listeXlsx(rangees()),'Feuille Excel',XLSX_MIME)};

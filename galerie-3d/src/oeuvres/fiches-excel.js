@@ -89,13 +89,12 @@ function prixTexte(p){if(p==null||p==='')return '';if(estParticuliere(p))return 
   /* écrit à la façon de la langue du visiteur : « 1 250,00 € », « €1,250.00 », « 1.250,00 € » */
   const L={en:'en-GB',de:'de-DE',es:'es-ES'}[typeof LANG==='string'?LANG:'']||'fr-FR';
   return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}
-/* 4. bouton, liaison, rechargement */
+/* 4. choix du fichier, liaison, rechargement */
 {const cadd=$('cadd');let FH=null,veille=0,lecture=false,dernier='',tente=0;/* tente : date du dernier fichier essayé par la veille (un fichier illisible n'est pas relu en boucle) */
-  const bt=document.createElement('button');bt.id='cfiche';bt.type='button';bt.className='wide';bt.textContent='Importer les fiches (Excel)…';bt.title='Feuille Excel : Ordre, Nom et date, Technique, Taille et lieu, Description, Prix, Lien';
   const lien=document.createElement('div');lien.id='cfl';lien.hidden=true;
   lien.innerHTML='<span id="cfn"></span><button type="button" id="cfr" title="Relire la feuille Excel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>Recharger</button><button type="button" id="cfd" title="Ne plus lier cette feuille à la galerie (les informations restent)" aria-label="Délier la feuille">×</button>';
   const inp=document.createElement('input');inp.type='file';inp.accept='.xlsx,'+XLSX_MIME;inp.hidden=true;
-  cadd.after(bt,lien,inp);/* juste sous « Ajouter des images » */
+  cadd.after(lien,inp);/* feuille liée : sous « Ajouter des images ». L'import lui-même est dans la liste des tableaux */
   const heure=t=>new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
   const etat=()=>{const f=S.fiches;lien.hidden=!f;if(!f)return;$('cfn').textContent='Feuille liée : '+f.nom+(dernier?' — '+dernier:'')+(FH?' (relue toute seule)':'')};
   async function lire(file,seul){if(lecture)return;lecture=true;try{const T=xlsxTableau(await xlsxFichiers(await file.arrayBuffer())),r=fichesAppliquer(T);
@@ -111,8 +110,7 @@ function prixTexte(p){if(p==null||p==='')return '';if(estParticuliere(p))return 
         FH=h;await lire(await h.getFile());surveiller();return}catch(e){if(e&&e.name==='AbortError')return;/* sélecteur refusé (page dans un cadre) : champ de fichier classique */}}
     inp.value='';inp.click()}
   inp.onchange=()=>{const f=inp.files&&inp.files[0];if(f){FH=null;surveiller();lire(f)}};
-  bt.onclick=choisir;
   $('cfr').onclick=async()=>{if(FH){try{await lire(await FH.getFile());return}catch(e){FH=null;surveiller()}}choisir()};
   $('cfd').onclick=()=>{delete S.fiches;FH=null;dernier='';surveiller();etat();etapes('oeuvres')};
   OUVRIR.apres.push(()=>{FH=null;dernier='';surveiller();etat()});etat();
-  window.FICHES={lire,etat}}
+  window.FICHES={lire,etat,choisir}}

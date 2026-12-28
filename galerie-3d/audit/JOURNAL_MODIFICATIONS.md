@@ -1910,6 +1910,13 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `plan2d/apercu-3d` (25 contrôles, dont 4 nouveaux : ordinateur, téléphones et tablette simulés).
 - **Annulation :** `git revert` de ce commit.
 
+### 28/12/2026 — Onglet Œuvres : bouton « Importer les fiches (Excel)… » retiré
+- **Retiré (demandé) :** ce bouton, sous « Ajouter des images ». L'import reste dans « Liste des tableaux… », bouton « Importer (Excel)… » : même fonction, mêmes règles.
+- **Gardé :** la ligne « Feuille liée » (Recharger, délier) apparaît toujours dans l'onglet Œuvres quand une feuille est liée.
+- **Fichiers :** `src/oeuvres/fiches-excel.js`, `src/oeuvres/liste-oeuvres.js`.
+- **Tests :** `ecran/fiches-excel` (18 contrôles) : l'import passe par la liste ; le premier contrôle vérifie maintenant l'absence du bouton.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

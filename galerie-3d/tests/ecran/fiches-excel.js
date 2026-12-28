@@ -32,12 +32,12 @@ await p.evaluate(()=>{if(mode!=='edit')$('mode').click();window.showOpenFilePick
   works=[0,1,2].map(i=>({id:'w'+i,title:'image-'+i,img,w:65,h:50,wall:0,a:-1.5+1.5*i,y:1.5,f:0,m:0,desc:'ancienne description '+i}));S.ordAuto=false;buildWorks()});
 await p.waitForTimeout(800);
 const lire=()=>p.evaluate(()=>({w:works.filter(k=>k.wall>=0).map(k=>({t:k.title,y:k.year,m:k.medium,d:k.desc,p:k.price,u:k.url})),f:S.fiches,txt:$('cfn').textContent,lie:!$('cfl').hidden}));
-const choisir=async(buf,nom,bouton)=>{const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click(bouton)]);await fc.setFiles({name:nom,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:buf})};
+const choisir=async(buf,nom,bouton)=>{await p.evaluate(l=>l?LISTE.ouvrir():LISTE.fermer(),bouton==='#lsi');const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.click(bouton)]);await fc.setFiles({name:nom,mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:buf})};
 /* attend que la ligne d'état change et contienne t */
 const attendre=async(t,avant)=>p.waitForFunction(([t,a])=>$('cfn').textContent.includes(t)&&$('cfn').textContent!==a,[t,avant??null],{timeout:30000});const etat=()=>p.evaluate(()=>$('cfn').textContent);
-let r=await p.evaluate(()=>{const a=$('cadd'),f=$('cfiche'),suit=a.nextElementSibling===f,ra=a.getBoundingClientRect(),rf=f.getBoundingClientRect();return {suit,sous:rf.top>=ra.bottom-1,meme:Math.abs(rf.width-ra.width)<2,texte:f.textContent,lie:!$('cfl').hidden}});
-ok('bouton « Importer les fiches (Excel)… » juste sous « Ajouter des images », pas encore de feuille liée',r.suit&&r.sous&&r.meme&&/Excel/.test(r.texte)&&!r.lie,r);
-await choisir(V1,'fiches_tableaux.xlsx','#cfiche');await attendre('lue');r=await lire();
+await p.click('#mh [aria-controls=mh_a]');await p.click('#mh [data-clic=cliste]');let r=await p.evaluate(()=>{const b=$('lsi').getBoundingClientRect();return {panneau:$('cadd').parentNode.textContent.includes('Importer les fiches'),liste:document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)?.closest('button')===$('lsi'),texte:$('lsi').textContent,lie:!$('cfl').hidden}});
+ok('import Excel dans la liste des tableaux, plus de bouton dans l’onglet Œuvres, pas encore de feuille liée',!r.panneau&&r.liste&&/Excel/.test(r.texte)&&!r.lie,r);
+await choisir(V1,'fiches_tableaux.xlsx','#lsi');await attendre('lue');r=await lire();
 ok('ligne 1 : titre et année séparés, technique sur une ligne, description, prix en nombre',r.w[0].t==='EFFLORESCENCE'&&r.w[0].y==='2026'&&r.w[0].m==='Technique mixte sur papier, 65 x 50 cm, Paris'&&/Deuxième paragraphe/.test(r.w[0].d)&&r.w[0].p===550,r.w[0]);
 ok('lien inséré dans Excel (texte « Voir le site ») : l’adresse du lien est gardée',r.w[0].u==='https://exemple.org/efflorescence',r.w[0].u);
 ok('ligne 2 : texte en ligne, résultat de formule, prix en texte, lien',r.w[1].t==='Loup'&&r.w[1].m==='Encre sur papier'&&r.w[1].p==='Vendu'&&r.w[1].u==='https://exemple.org/loup'&&r.w[1].d==='',r.w[1]);
@@ -53,7 +53,7 @@ r=await p.evaluate(async()=>{const txt=projectText();loadProject(JSON.parse(txt)
 ok('enregistré puis rouvert : prix gardé, feuille toujours liée',r.p===1250&&r.t==='EFFLORESCENCE II'&&r.f&&r.f.nom==='fiches_tableaux.xlsx'&&r.lie,r);
 /* accès gardé au fichier (Chrome, Edge) : relu tout seul quand il change ; window.__f = le fichier tel qu'il est « sur le disque » */
 r=await p.evaluate(async([a,b])=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));window.__f=new File([u(a)],'fiches_tableaux.xlsx',{lastModified:1000});
-  window.showOpenFilePicker=async()=>[{getFile:async()=>window.__f}];$('cfiche').click();for(let i=0;i<150&&!/relue toute seule/.test($('cfn').textContent);i++)await new Promise(z=>setTimeout(z,100));const t1=works[0].title;
+  window.showOpenFilePicker=async()=>[{getFile:async()=>window.__f}];$('lsi').click();for(let i=0;i<150&&!/relue toute seule/.test($('cfn').textContent);i++)await new Promise(z=>setTimeout(z,100));const t1=works[0].title;
   window.__f=new File([u(b)],'fiches_tableaux.xlsx',{lastModified:2000});for(let i=0;i<150&&works[0].title===t1;i++)await new Promise(z=>setTimeout(z,100));return {t1,t2:works[0].title,txt:$('cfn').textContent}},[V1.toString('base64'),V2.toString('base64')]);
 ok('Chrome, Edge : feuille relue toute seule quand elle est enregistrée',r.t1==='EFFLORESCENCE'&&r.t2==='EFFLORESCENCE II'&&/mise à jour/.test(r.txt),r);
 /* feuille enregistrée illisible (Excel en train de l'écrire) : signalée, lue une seule fois (pas en boucle), relue dès qu'elle change de nouveau */
@@ -69,6 +69,6 @@ r=await p.evaluate(async L=>{const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(
 ok('« Technique » et « Taille et lieu » séparées : réunies dans l’œuvre ; lieu seul complété, gardé à part sans image',r[0].join('|')==='Huile, 50 x 65 cm, Paris|Encre, 50 x 65 cm, Lyon|Bois|Nice',r[0]);ok('feuille sans colonne « Taille » : la taille de l’œuvre n’est pas touchée',r[1][0]==='Acrylique, 50 x 65 cm, Paris',r[1])}
 r=await p.evaluate(async()=>{window.showOpenFilePicker=undefined;$('cfd').click();await new Promise(z=>setTimeout(z,300));return {f:S.fiches,lie:!$('cfl').hidden,t:works[0].title}});
 ok('« × » délie la feuille, les informations restent',!r.f&&!r.lie&&r.t==='A',r);
-await choisir(Buffer.from('ceci n’est pas un classeur'),'faux.xlsx','#cfiche');await p.waitForFunction(()=>__al.length>0,null,{timeout:30000});r=await p.evaluate(()=>({al:__al,t:works[0].title,f:S.fiches}));
+await choisir(Buffer.from('ceci n’est pas un classeur'),'faux.xlsx','#lsi');await p.waitForFunction(()=>__al.length>0,null,{timeout:30000});r=await p.evaluate(()=>({al:__al,t:works[0].title,f:S.fiches}));
 ok('fichier illisible : message clair, rien n’est changé',/illisible/.test(r.al[0])&&r.t==='A'&&!r.f,r);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();
