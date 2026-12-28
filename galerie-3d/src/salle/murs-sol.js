@@ -22,14 +22,14 @@ function lisserAngles({e,ne,pe,w}){const tA=Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[
           let x=nm[v*3]*.0+l[0],z=-1+l[1];const k=Math.hypot(x,z)||1;nm[v*3]=x/k;nm[v*3+2]=z/k}
         w.setVerticesData(BABYLON.VertexBuffer.NormalKind,nm,false)}}
 /* v99 : une fenêtre : allège, linteau, cadre, vitrage, lumière du jour et plinthe continue */
-function poserFenetre({A,P,R,c,e,ha,i,kh,wd}){const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b};if(gh<.1)return;
+function poserFenetre({A,P,R,c,e,ha,i,kh,wd}){const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b},V2=b=>{GE.VIT.push(b);return b}/* ce que l'aperçu du plan 2D n'affiche pas */;if(gh<.1)return;
       GE.WIN.push({wall:i,a:wd.a,hw:ha,y:gy,hh:gh/2});
       if(sy>kh)T2(P(wmat(i),wd.w,sy-kh,.2,c,kh+(sy-kh)/2,.1));if(h-top>.005)T2(P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1));
-      T2(P(fm,wd.w,fw,.12,c,sy+fw/2,.1));T2(P(fm,wd.w,fw,.12,c,top-fw/2,.1));T2(P(fm,fw,gh,.12,c-ha+fw/2,gy,.1));T2(P(fm,fw,gh,.12,c+ha-fw/2,gy,.1));if(wd.w>1.4)T2(P(fm,Math.max(.03,fw*.8),gh-2*fw,.07,c,gy,.1));
-      const lk=Math.max(0,Math.min(100,+wd.li))/100;T2(P(winGlassMat(lk),wd.w-2*fw,gh-2*fw,.01,c,gy,.1));
+      V2(T2(P(fm,wd.w,fw,.12,c,sy+fw/2,.1)));V2(T2(P(fm,wd.w,fw,.12,c,top-fw/2,.1)));V2(T2(P(fm,fw,gh,.12,c-ha+fw/2,gy,.1)));V2(T2(P(fm,fw,gh,.12,c+ha-fw/2,gy,.1)));if(wd.w>1.4)V2(T2(P(fm,Math.max(.03,fw*.8),gh-2*fw,.07,c,gy,.1)));
+      const lk=Math.max(0,Math.min(100,+wd.li))/100;V2(T2(P(winGlassMat(lk),wd.w-2*fw,gh-2*fw,.01,c,gy,.1)));
       if(lk>0){const fx=winFX(),cx=e.m[0]+e.d[0]*wd.a,cz=e.m[1]+e.d[1]*wd.a;let nx=e.n[0],nz=e.n[1];if(typeof inRoom==='function'&&!inRoom(cx+nx*.4,cz+nz*.4)){nx=-nx;nz=-nz}const ry=Math.atan2(nx,nz),Lp=Math.min(4.5,1.2+gh*1.3);
-        const fl=A(BABYLON.MeshBuilder.CreatePlane('wpool',{width:wd.w*1.25,height:Lp},scene));fl.rotation.set(Math.PI/2,ry,0);fl.position.set(cx+nx*(Lp/2+.02),.006,cz+nz*(Lp/2+.02));fl.material=winAdd(fx.pool,.6*lk,'p');fl.isPickable=false;
-        const hl=A(BABYLON.MeshBuilder.CreatePlane('whalo',{width:wd.w+1.1,height:gh+1.1},scene));hl.rotation.y=ry;hl.position.set(cx+nx*.012,gy,cz+nz*.012);hl.material=winAdd(fx.halo,.28*lk,'h');hl.isPickable=false;
+        const fl=V2(A(BABYLON.MeshBuilder.CreatePlane('wpool',{width:wd.w*1.25,height:Lp},scene)));fl.rotation.set(Math.PI/2,ry,0);fl.position.set(cx+nx*(Lp/2+.02),.006,cz+nz*(Lp/2+.02));fl.material=winAdd(fx.pool,.6*lk,'p');fl.isPickable=false;
+        const hl=V2(A(BABYLON.MeshBuilder.CreatePlane('whalo',{width:wd.w+1.1,height:gh+1.1},scene)));hl.rotation.y=ry;hl.position.set(cx+nx*.012,gy,cz+nz*.012);hl.material=winAdd(fx.halo,.28*lk,'h');hl.isPickable=false;
         if(GE.WLc<4){const dl=new BABYLON.Color3(1,.98,.95),sp=new BABYLON.SpotLight('wl',V(cx+nx*.15,gy+gh*.3,cz+nz*.15),V(nx,-.6,nz).normalize(),Math.PI*.75,2,scene);sp.intensity=2.6*lk;sp.range=10;sp.diffuse=dl;sp.specular=dl.scale(.6);A(sp);GE.WLc++}}
       /* v100 : la plinthe continue sous la fenêtre */
       if(!e.circ){const L=wd.w+.1,V4=(a,b)=>new BABYLON.Vector4(0,0,a,b),b=Box({width:L,height:kh,depth:.15,faceUV:[V4(L,kh),V4(L,kh),V4(.15,kh),V4(.15,kh),V4(L,.15),V4(L,.15)]});b.parent=R;b.position.set(c,kh/2,.125);b.material=skirt;P(skD,L,.005,.15,c,.0025,.12)}}
@@ -111,7 +111,7 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   const {pts,LP,E,circ,loopStart,gap,gapI}=aretes();
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
   GE={pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap};const A=m=>{room.push(m);return m};
-  GE.WIN=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0;if(gapI>=0){const di=gapI-1;if(k===di)return;if(k>di)k+=1}if(k!==i)return;const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
+  GE.WIN=[];GE.VIT=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0;if(gapI>=0){const di=gapI-1;if(k===di)return;if(k>di)k+=1}if(k!==i)return;const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
   /* Chaque arête = dalle de 3 m d'épaisseur 20 cm, onglets droits ; plinthe grise de 10 cm en léger relief */
   E.forEach((e,i)=>{murArete({A,E,e,gapI,i,kh,winsFor})});
   /* v127 : pas de plinthe sur les formes pleines (le mur descend jusqu'au sol) */

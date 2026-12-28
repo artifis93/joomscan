@@ -126,14 +126,14 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | plan2d/arrondis-et-numeros.js | 11 | Forme arrondie, désarrondie, retaillée, supprimée, retournée : tableaux, repères et couleurs restent en place |
 | ecran/fiche-suit-tableau.js | 16 | Étiquette et fiche d'un tableau : ne restent pas quand on passe à un autre ; en édition, le panneau suit le choix |
 | ecran/visite-guidee.js | 9 | Visite guidée : s'arrête quand on ouvre un projet, édite ou entre dans le plan ; suit les tableaux accrochés |
-| plan2d/apercu-3d.js | 20 | Aperçu 3D du plan : image visible, bouton à l'écran, gestes à un et deux doigts |
+| plan2d/apercu-3d.js | 25 | Aperçu 3D du plan : image visible, bouton à l'écran, gestes à un et deux doigts |
 | ecran/couleur-espace.js | 15 | Choisir un espace : couleur des murs libre avec le sélecteur TSL |
 | ecran/raccord-mur-toit.js | 10 | Raccord entre murs et toit : formes, couleur, menu des toits |
 | ecran/fiches-excel.js | 18 | Feuille Excel importée, rechargée ou relue toute seule ; prix et langues ; feuille illisible |
 | ecran/liste-oeuvres.js | 32 | Liste des tableaux : saisie immédiate, mise en page, lignes en attente, Excel aller et retour, fiche du visiteur, téléphone |
 | plan2d/espacement-voisins.js | 18 | Plan 2D : même espace à gauche et à droite, aimant, petits tableaux voisins, téléphone |
 | ecran/liste-deplacer.js | 21 | Liste des tableaux : déplacer une ligne change l'ordre et la place sur les murs ; tailles différentes, piles, place insuffisante, téléphone |
-| **Total (88 fichiers)** | **1168** | |
+| **Total (88 fichiers)** | **1173** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

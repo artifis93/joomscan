@@ -1902,6 +1902,14 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `ecran/liste-deplacer` (nouveau, 21 contrôles, souris, clavier et toucher simulé).
 - **Annulation :** `git revert` de ce commit.
 
+### 28/12/2026 — Aperçu 3D du plan : fenêtres vides
+- **Changé (demandé) :** dans l'aperçu 3D du plan 2D, les fenêtres apparaissent comme des ouvertures vides : ni vitre, ni cadre, ni halo, ni tache de lumière au sol. Avant, la vitre y montrait un reflet sombre et brouillé.
+- **Inchangé :** la galerie elle-même (« Voir en 3D », visite, publication) garde ses fenêtres vitrées.
+- **Comment :** ces éléments sont listés dans `GE.VIT` à la construction de la salle, puis masqués pendant le dessin de l'aperçu seulement, par le mécanisme qui masquait déjà le toit.
+- **Fichiers :** `src/salle/murs-sol.js`, `src/plan2d/barre-menus.js`.
+- **Tests :** `plan2d/apercu-3d` (25 contrôles, dont 4 nouveaux : ordinateur, téléphones et tablette simulés).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

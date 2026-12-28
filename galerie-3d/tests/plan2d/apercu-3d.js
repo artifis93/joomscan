@@ -16,5 +16,9 @@ const {ok,ouvrir}=require('../outils');
   const x=(r.f[0]+r.f[2])/2,y=(r.f[1]+r.f[3])/2+15,c0=await cam();await T('touchStart',[[x,y]]);for(let i=1;i<6;i++)await T('touchMove',[[x+i*12,y]]);await T('touchEnd',[]);const c1=await cam();ok('un doigt : la vue tourne',c1[1]!==c0[1]&&c1[0]===c0[0],[c0,c1]);
   await T('touchStart',[[x-20,y],[x+20,y]]);for(let i=1;i<6;i++)await T('touchMove',[[x-20-i*10,y],[x+20+i*10,y]]);await T('touchEnd',[]);const c2=await cam();ok('écarter deux doigts : la vue s’approche sans tourner',c2[0]<c1[0]*.6&&c2[1]===c1[1]&&c2[2]===c1[2],[c1,c2]);
   await T('touchStart',[[x-30,y],[x+30,y]]);for(let i=1;i<6;i++)await T('touchMove',[[x-30+i*8,y],[x+30+i*8,y]]);await T('touchEnd',[]);const c3=await cam();ok('glisser deux doigts : la vue se déplace',Math.hypot(c3[3]-c2[3],c3[4]-c2[4])>.05&&c3[1]===c2[1],[c2,c3])}
+ /* fenêtres : ouvertures vides dans l'aperçu, avec ou sans « Coupe » ; vitre et cadre reviennent dans la vue 3D */
+ {const v=await p.evaluate(()=>{S.win=[{e:0,a:0,w:1.6,hh:1.4,y:.9,c:'#2a2c30',f:5,li:60}];rebuildAll();const dessin=()=>{let n=null;const o=scene.onBeforeRenderObservable.add(()=>{n=GE.VIT.filter(m=>m.isVisible).length});eng.beginFrame();scene.render();eng.endFrame();scene.onBeforeRenderObservable.remove(o);return n};
+   const cut=document.querySelector('#pxpv [data-v=cut]'),a=dessin();cut.click();const b=dessin();cut.click();const apres=GE.VIT.filter(m=>m.isVisible).length;$('pxpvb').click();const galerie=dessin();$('pxpvb').click();return {a,b,apres,galerie,total:GE.VIT.length,trou:GE.WIN.length}});
+ ok(n+' : fenêtres vides dans l’aperçu, intactes dans la galerie',v.a===0&&v.b===0&&v.total>5&&v.apres===v.total&&v.galerie===v.total&&v.trou===1,v)}
  await p.click('#pxpvb');const f=await p.evaluate(()=>[$('pxpv').hidden,scene.activeCamera===cam]);ok(n+' : le même bouton la ferme',f[0]&&f[1],f);fautes=fautes.concat(errs);await b.close()}
 ok('aucune erreur JavaScript',!fautes.length,fautes)})();

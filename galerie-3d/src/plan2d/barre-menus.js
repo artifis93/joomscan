@@ -149,9 +149,10 @@
   function pvCut(){const orb=pv.on&&!plx.hidden&&!pv.vis;if(orb&&pv.fog===undefined){pv.fog=scene.fogEnabled;scene.fogEnabled=false}else if(!orb&&pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}scene.clipPlane=pvCoupe()?new BABYLON.Plane(0,1,0,-((typeof h==='number'?h:3)+.004)):null}
   /* « Coupe » : on voit le dessus des murs (leur épaisseur de 20 cm), comme sur une maquette. Le plan de coupe passe 4 mm au-dessus
      des murs (il tranche pignons et rives), et le toit (roofN : plafond, poutres, verrières, rails) est masqué pendant le dessin de
-     l'aperçu seulement, puis remis à chaque image : un toit reconstruit pendant que l'aperçu est ouvert est masqué lui aussi. */
+     l'aperçu seulement, puis remis à chaque image : un toit reconstruit pendant que l'aperçu est ouvert est masqué lui aussi.
+     Les fenêtres (vitre, cadre, halo : GE.VIT) le sont toujours dans l'aperçu : on y voit des ouvertures vides, sans reflet. */
   const pvCoupe=()=>pv.on&&!plx.hidden&&!pv.vis&&pv.cut;let pvCache=null;
-  scene.onBeforeRenderObservable.add(()=>{if(!pvCoupe()||typeof roofN==='undefined')return;pvCache=roofN.filter(m=>m&&!m.isDisposed()&&m.isVisible);pvCache.forEach(m=>{m.isVisible=false})});
+  scene.onBeforeRenderObservable.add(()=>{if(!pv.on||plx.hidden)return;pvCache=[...(pvCoupe()&&typeof roofN!=='undefined'?roofN:[]),...(GE&&GE.VIT||[])].filter(m=>m&&!m.isDisposed()&&m.isVisible);pvCache.forEach(m=>{m.isVisible=false})});
   scene.onAfterRenderObservable.add(()=>{if(!pvCache)return;pvCache.forEach(m=>{if(!m.isDisposed())m.isVisible=true});pvCache=null});
   function rect(){const W=$('pxcw').getBoundingClientRect();if(pv.big)return {x:W.left+6,y:W.top+6,w:W.width-12,h:W.height-36};
     /* écran étroit : toute la largeur, en bas ; le plan reste visible au-dessus */if(!pv.r)pv.r=W.width<500?{w:W.width-12,h:W.height*.42,x:W.left+6}:{w:Math.min(400,W.width*.45),h:Math.min(270,W.height*.45)};const r=pv.r;if(r.y==null){r.x??=W.right-r.w-14;r.y=W.bottom-r.h-34}
