@@ -44,7 +44,7 @@ function ctVerrierePlate(q,top,add){const gm=(()=>{const c=cnv(256,256),x=c.getC
 /* plan des puits de lumière (même règle que les images raytracées du catalogue) */
 function ctSkies(P,holes,mode){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),Lx=x1-x0,Lz=z1-z0,o=[];
   if(mode==='puits'){/* un grand puits au milieu, deux dans une salle très longue ; s'il sort des murs, on revient aux petits puits */
-    const lx=Lx>=Lz,L=lx?Lx:Lz,n=L>16?2:1,w=(lx?L/n:Lx)*.56,d=(lx?Lz:L/n)*.56;
+    const lx=Lx>=Lz,L=lx?Lx:Lz,Rt=S.roof||{},n=+Rt.pn?Math.min(3,+Rt.pn):L>16?2:1,f=Math.max(.3,Math.min(.75,(+Rt.pl||56)/100)),w=(lx?L/n:Lx)*f,d=(lx?Lz:L/n)*f;
     for(let i=0;i<n;i++){const cx=lx?x0+Lx*(i+.5)/n:(x0+x1)/2,cz=lx?(z0+z1)/2:z0+Lz*(i+.5)/n,R=[[cx-w/2,cz-d/2],[cx+w/2,cz-d/2],[cx+w/2,cz+d/2],[cx-w/2,cz+d/2]];
       const libre=R.every((a,k)=>{const b=R[(k+1)%4];return [0,.25,.5,.75].every(t=>{const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;return ptIn(x,z,P)&&!holes.some(h=>ptIn(x,z,h))})})&&!holes.some(h=>h.some(q=>ptIn(q[0],q[1],R)));
       if(libre)o.push({k:'rect',P:R,cx,cz,w,d})}
@@ -114,7 +114,7 @@ function ctLantern(q,top,add){const bk=ctBlack(),n=q.P.length,cx=q.cx,cz=q.cz,R0
   F.push({P:T.map(p=>[p[0],top+hp,p[1]]),T:earcut(T.flat(),null,2),N:[0,-1,0]});const g=ctMesh('sky',F,gm);g.isPickable=false;add(g);
   if(q.k==='rect'){for(let j=1;j<4;j++){const f=j/4,A=V(T[0][0]+(T[1][0]-T[0][0])*f,top+hp,T[0][1]+(T[1][1]-T[0][1])*f),B=V(T[3][0]+(T[2][0]-T[3][0])*f,top+hp,T[3][1]+(T[2][1]-T[3][1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)}}
   const mb=BABYLON.Mesh.MergeMeshes(bars,true,true);if(mb){mb.material=bk;add(mb)}}
-function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode==='oct'||mode==='puits'?1.1:.75,sk=ctSkies(P,holes,mode),y=h,pl=ctPlaster(),bk=ctBlack(),wm=ctMat('well',()=>{const m=pbr('#f3f2ef',.95);m.environmentIntensity=.6;m.maxSimultaneousLights=12;m.backFaceCulling=false;return m});
+function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode==='puits'?Math.max(.5,Math.min(2.2,+(S.roof||{}).pp||1.1)):mode==='oct'?1.1:.75,sk=ctSkies(P,holes,mode),y=h,pl=ctPlaster(),bk=ctBlack(),wm=ctMat('well',()=>{const m=pbr('#f3f2ef',.95);m.environmentIntensity=.6;m.maxSimultaneousLights=12;m.backFaceCulling=false;return m});
   const sl=ctSlab(O,sk.map(s=>s.P),y,y+Tk,pl,wm);sl.forEach(m=>{m.receiveShadows=true;add(m)});
   const gw=ctGlowM();sk.forEach(q=>{const top=y+Tk;if(mode==='puits')ctVerrierePlate(q,top,add);else ctLantern(q,top,add);
     /* lumière du jour qui descend le long des parois du puits */const n=q.P.length,PP=[],C=[],I=[];q.P.forEach((a,i)=>{const b=q.P[(i+1)%n],cx=q.cx,cz=q.cz,ia=[a[0]+(cx-a[0])*.004,a[1]+(cz-a[1])*.004],ib=[b[0]+(cx-b[0])*.004,b[1]+(cz-b[1])*.004],o=PP.length/3;

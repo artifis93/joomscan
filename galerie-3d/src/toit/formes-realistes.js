@@ -18,7 +18,7 @@
   if(L('rlo'))L('rlo').style.setProperty('display','none','important');const lc=L('rlc');if(L('rrc')&&lc)lc.after(L('rrc'));
   const lbl=(id,t)=>{const l=L(id);if(!l)return;const n=[...l.childNodes].find(c=>c.nodeType===3&&c.nodeValue.trim());if(n)n.nodeValue=t};
   const CL=['flat','light','glass','gable','shed','truss','gablegl','vault','coffer','lantern'],IN=(t,a)=>a.includes(t),DS=(e,on,v)=>{if(!e)return;e.hidden=!on;if(on){if(v)e.style.setProperty('display',v);else e.style.removeProperty('display')}else e.style.setProperty('display','none','important')},show=(id,on)=>DS(L(id),on);
-  window.rfVis=function(){const R=S.roof||{},t=R.t||'none',cl=IN(t,CL),st=R.st||'none',strOn=IN(t,['flat','light','gable','shed','gablegl','vault']),
+  window.rfVis=function(){reglagesPlafond();const R=S.roof||{},t=R.t||'none',cl=IN(t,CL),st=R.st||'none',strOn=IN(t,['flat','light','gable','shed','gablegl','vault']),
       strVis=IN(t,['glass','truss','lantern'])||(strOn&&st!=='none')||(cl&&(+R.bd||0)>0),pmOn=IN(t,['flat','light','gable','shed','truss','gablegl','vault']);
     ds.textContent=DESC[t]||'';DS(g('hlop'),t==='cathall','flex');
     show('rfr',IN(t,['gable','shed','truss','gablegl','vault','coffer','lantern']));show('rep',IN(t,['flat','light','glass','coffer','lantern']));show('rfb',cl);
