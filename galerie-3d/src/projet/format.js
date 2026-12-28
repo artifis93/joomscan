@@ -38,7 +38,7 @@ function lirePlan(j){const liste=Array.isArray(j),R=liste?j:objet(j)&&j.rects;if
   const o={rects:formesSaines(R)};if(liste)return o;
   if(objet(j.layer)&&typeof j.layer.src==='string'&&j.layer.src)o.layer={op:.45,w:20,x:0,z:0,rot:0,vis:true,...calqueSain(j.layer)};if(Array.isArray(j.guides))o.guides=reperesSains(j.guides);if(porteValable(j.door))o.door=j.door;
   return {...o,slotGap:nombreValable('slotGap',j.slotGap)?j.slotGap:0,off:nombreValable('off',j.off)?j.off:0,crosses:Array.isArray(j.crosses)?emplacementsSains(j.crosses):null}}
-const LISTES=['win','rects','guides','crosses','holes','lignes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH','contact'],
+const LISTES=['win','rects','guides','crosses','holes','lignes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH','contact','intro'],
   salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
     for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},
   surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));

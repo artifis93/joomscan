@@ -700,15 +700,23 @@ body.pub.embed #hp{top:12px!important}
 #ldr p{margin:0;font-size:12.5px;letter-spacing:.12em;color:#6d665c;min-height:1.4em;text-align:center}
 @keyframes ldrw{to{stroke-dashoffset:0}}@keyframes ldrf{to{opacity:1}}@keyframes ldrg{from{stroke:#c9a45c;filter:none}to{stroke:#e8c97f;filter:drop-shadow(0 0 4px #e8c97f)}}@keyframes ldrp{from{opacity:.55}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#ldr *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* texte d'introduction : justifié, défilable, jauge en bas */
+#ldr.texte{justify-content:flex-start;gap:14px;padding:clamp(18px,5vh,56px) 20px 22px;box-sizing:border-box}
+#ldr.texte>svg,#ldr.texte>h1{display:none}
+#ldrin{flex:1;min-height:0;overflow:auto;width:min(680px,100%);font-size:16px;line-height:1.65;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+#ldrin>:first-child{margin-top:auto}#ldrin p{margin:0 0 .9em;font-size:inherit;letter-spacing:0;color:inherit;text-align:inherit;min-height:0}
+#ldrin h3{font-weight:300;font-size:26px;line-height:1.3;text-align:center;margin:0 0 1em}#ldrin h4{font-weight:600;font-size:17px;margin:1.2em 0 .5em}
+#ldr.panne #ldrin{display:none}
 </style><svg viewBox="0 0 340 200" aria-hidden="true"><defs><linearGradient id="ldrL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6de" stop-opacity=".95"/><stop offset="1" stop-color="#fff6de" stop-opacity="0"/></linearGradient></defs>
 <path class="ln" d="M20 180 L110 130 L230 130 L320 180"/><path class="ln l2" d="M110 130 L110 30 L230 30 L230 130"/><path class="ln l3" d="M20 10 L110 30 M320 10 L230 30"/>
 <path class="gd" d="M114 34 L226 34"/><polygon class="sh" points="130,36 210,36 222,128 118,128"/>
 <rect class="ln l4" x="146" y="62" width="48" height="36"/><rect class="pt" x="150" y="66" width="40" height="28" fill-opacity=".85"/></svg>
 <h1 id="ldrh">Galerie 3D</h1><div class="br"><i id="ldrb"></i></div><p id="ldrt">Ouverture de la galerie…</p>
 <script>window.__ldrTitle=function(t){try{var h=document.getElementById('ldrh');if(!h)return;t=String(t||'').trim();if(!t||/^Galerie 3D( v\d+.*)?$/i.test(t)||/\(test Babylon\)/.test(t))t='Galerie 3D';if(h.textContent===t)return;h.textContent=t;h.classList.toggle('lg',t.length>18);h.classList.toggle('xl',t.length>34)}catch(_){/* normal : écran de chargement : décor */}};(function(){var m=document.querySelector('meta[name=g3d-visiteur]');if(m)window.__ldrTitle(document.title)})();window.__ldr=function(p,t){try{if(document.querySelector('#ldr.panne'))return;var b=document.getElementById('ldrb'),x=document.getElementById('ldrt');if(b&&p!=null)b.style.width=Math.max(4,Math.min(100,p))+'%';if(x&&t)x.textContent=t}catch(_){/* normal : écran de chargement : décor */}};/* attente : l'exposition publiée n'est pas encore là ; panne : l'écran reste, avec l'explication et un bouton pour réessayer */
+window.__ldrIntro=function(html){var l=document.getElementById('ldr');if(!l||l.classList.contains('out')||l.classList.contains('panne'))return;var z=document.getElementById('ldrin');if(!html){l.classList.remove('texte');if(z)z.remove();return}if(!z){z=document.createElement('div');z.id='ldrin';l.insertBefore(z,l.querySelector('.br'))}z.innerHTML=html;l.classList.add('texte')};
 window.__ldrAttente=function(oui){var v=window.__ldrDone.voulu;window.__ldrDone.attente=oui;if(!oui&&v)window.__ldrDone()};
 window.__ldrPanne=function(titre,texte){var l=document.getElementById('ldr');if(!l||l.classList.contains('panne'))return;l.classList.add('panne');l.setAttribute('role','alert');document.getElementById('ldrh').textContent=titre;document.getElementById('ldrt').textContent=texte;var b=document.createElement('button');b.type='button';b.textContent='Réessayer';b.onclick=function(){location.reload()};l.appendChild(b)};
-window.__ldrDone=function(){var l=document.getElementById('ldr');if(!l||l.classList.contains('out')||l.classList.contains('panne'))return;if(window.__ldrDone.attente){window.__ldrDone.voulu=true;window.__ldr(97,'Téléchargement de l’exposition…');return}window.__ldr(100,'Bonne visite');setTimeout(function(){l.classList.add('out');setTimeout(function(){l.remove()},1000)},350)};
+window.__ldrDone=function(){var l=document.getElementById('ldr');if(!l||l.classList.contains('out')||l.classList.contains('panne'))return;if(window.__ldrDone.attente){window.__ldrDone.voulu=true;window.__ldr(97,'Téléchargement de l’exposition…');return}/* avec un texte d'introduction, le visiteur lit à son rythme : l'écran attend « Entrer » */if(l.classList.contains('texte')){window.__ldr(100,'La galerie est prête');if(!l.querySelector('button')){var e=document.createElement('button');e.type='button';e.textContent='Entrer dans la galerie';e.onclick=function(){l.classList.add('out');setTimeout(function(){l.remove()},1000)};l.appendChild(e);e.focus()}return}window.__ldr(100,'Bonne visite');setTimeout(function(){l.classList.add('out');setTimeout(function(){l.remove()},1000)},350)};
 setTimeout(function(){window.__ldr(12,'Chargement du moteur 3D…')},600);setTimeout(function(){if(window.__ldrDone)window.__ldrDone()},45000);window.addEventListener('error',function(){setTimeout(function(){window.__ldrDone&&window.__ldrDone()},2500)});</script></div>
 <script>/* v64 : classe d'appareil posée tout de suite, pour que les boutons smartphone s'affichent même si la suite du script rencontre une erreur */try{var _c=matchMedia('(pointer:coarse)').matches,_a=(new URLSearchParams(location.search).get('appareil')||'').toLowerCase(),_m={tel:'phone',telephone:'phone',smartphone:'phone',phone:'phone',tablette:'tablet',tablet:'tablet',ordi:'desktop',ordinateur:'desktop',desktop:'desktop'},_d=_m[_a]||(!_c?'desktop':(Math.min(screen.width||innerWidth,screen.height||innerHeight)<600?'phone':'tablet'));document.body.classList.add('dev-'+_d)}catch(_){console.warn('[Galerie3D]',_)}</script>
 <canvas id="c"></canvas><div id="skg"></div>
@@ -2703,7 +2711,7 @@ function lirePlan(j){const liste=Array.isArray(j),R=liste?j:objet(j)&&j.rects;if
   const o={rects:formesSaines(R)};if(liste)return o;
   if(objet(j.layer)&&typeof j.layer.src==='string'&&j.layer.src)o.layer={op:.45,w:20,x:0,z:0,rot:0,vis:true,...calqueSain(j.layer)};if(Array.isArray(j.guides))o.guides=reperesSains(j.guides);if(porteValable(j.door))o.door=j.door;
   return {...o,slotGap:nombreValable('slotGap',j.slotGap)?j.slotGap:0,off:nombreValable('off',j.off)?j.off:0,crosses:Array.isArray(j.crosses)?emplacementsSains(j.crosses):null}}
-const LISTES=['win','rects','guides','crosses','holes','lignes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH','contact'],
+const LISTES=['win','rects','guides','crosses','holes','lignes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH','contact','intro'],
   salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
     for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},
   surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));
@@ -4804,6 +4812,9 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   const live=()=>{if(RT.mode!=='text'||!RT.t)return;clearTimeout(RT.lt);RT.lt=setTimeout(()=>{const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts()}catch(e){signale('textes',e)}},200)};
   const open=()=>{RT.mode='pres';RT.t=null;m.classList.remove('tmode');hdr.textContent='Présentation de l’exposition';dlg.setAttribute('aria-label',hdr.textContent);ed.removeAttribute('style');q('[data-c=szu]').textContent='px';ed.dataset.ph='Écrivez ici la présentation de l’exposition : le propos, l’artiste, la démarche…';
     ed.innerHTML=aboutHTML();m.hidden=false;cnt();setTimeout(()=>{ed.focus();try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(_){/* normal : commande inconnue de ce navigateur */}st()},30)};
+  /* texte d'introduction : même fenêtre ; vide, il commence par le titre de l'exposition et un paragraphe justifié */
+  window.rtOpenIntro=()=>{RT.mode='intro';RT.t=null;m.classList.remove('tmode');hdr.textContent='Texte d’introduction';dlg.setAttribute('aria-label',hdr.textContent);ed.removeAttribute('style');q('[data-c=szu]').textContent='px';ed.dataset.ph='Écrivez le texte affiché pendant le chargement…';
+    ed.innerHTML=rtClean(S.intro||'')||'<h3 style="text-align:center">'+esc(S.title||'Titre de l’exposition')+'</h3><p style="text-align:justify"><br></p>';m.hidden=false;cnt();setTimeout(()=>{ed.focus();try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(_){/* normal : commande inconnue de ce navigateur */}st()},30)};
   window.rtOpenText=t=>{if(!t)return;RT.mode='text';RT.t=t;RT.bk={lines:JSON.parse(JSON.stringify(t.lines||(t.text||'').split('\n').map(s=>({s})))),text:t.text};
     m.classList.add('tmode');hdr.textContent=t.kind==='poster'||t.img?'Texte de l’affiche':'Texte mural';dlg.setAttribute('aria-label',hdr.textContent);q('[data-c=szu]').textContent='cm';ed.dataset.ph='Écrivez le texte à afficher sur le mur…';
     const bg=(t.kind==='poster'||t.img)&&!t.nb?t.bg:'#e9e7e2';ed.style.cssText="font-family:'"+t.font+"',sans-serif;font-size:"+t.size*RT.K+'px;color:'+t.color+';text-align:'+(t.al||'center')+';font-weight:'+(t.bo?700:400)+';font-style:'+(t.it?'italic':'normal')+';background:'+bg+';line-height:1.25';
@@ -4826,7 +4837,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   ed.addEventListener('paste',e=>{const h=e.clipboardData&&e.clipboardData.getData('text/html'),t=e.clipboardData&&e.clipboardData.getData('text/plain');e.preventDefault();if(h)document.execCommand('insertHTML',false,rtClean(h));else if(t)document.execCommand('insertText',false,t);live()});
   q('[data-c=x]').onclick=()=>close();q('[data-c=cancel]').onclick=()=>close();m.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();if(ajusterTexte(t))buildTexts();tenirLettres(t);fillText()}catch(e){signale('textes',e)}close(1);return}
-    const h=rtClean(ed.innerHTML),t=rtText(h);S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
+    const h=rtClean(ed.innerHTML),t=rtText(h);if(RT.mode==='intro'){if(t)S.intro=h;else delete S.intro;window.introEnregistree();close(1);etatModifie();return}S.aboutH=t?h:'';S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
   window._RT=RT;
   const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};APRES.etat.push(sync);sync()}}
 
@@ -6555,6 +6566,26 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
   APRES.etat.push(afficher);
   const bt=document.createElement('button');bt.id='cliste';bt.type='button';bt.className='wide';bt.textContent='Liste des tableaux…';bt.title='Noms, techniques, descriptions, prix et liens de tous les tableaux, dans un tableau modifiable';bt.onclick=ouvrir;$('csup').before(bt);
   return {ouvrir,fermer,afficher,rangees}})();
+/* Texte d'introduction : il remplace l'animation de l'écran de chargement, avec la jauge en bas puis le bouton « Entrer ».
+   S.intro (texte mis en page, enregistré avec l'exposition) ; sans texte, l'animation d'origine reste.
+   L'écran de chargement apparaît avant que l'exposition soit relue : une copie est gardée dans ce navigateur (g3dintro).
+   Limite : sur un autre appareil, le texte n'apparaît au démarrage qu'après une première ouverture de l'exposition. */
+{const CLE='g3dintro',ecran=document.getElementById('ldr'),style=ecran&&ecran.querySelector('style').cloneNode(true),
+  garder=h=>{if(PUB)return;try{h?localStorage.setItem(CLE,h):localStorage.removeItem(CLE)}catch(e){signale('introduction',e)}};
+  if(ecran&&!PUB){let h='';try{h=localStorage.getItem(CLE)||''}catch(e){signale('introduction',e)}if(h)window.__ldrIntro(rtClean(h))}
+  const appliquer=()=>{const h=rtClean(S.intro||'');garder(h);window.__ldrIntro(h)};
+  OUVRIR.apres.push(appliquer);
+  /* aperçu : le même écran que les visiteurs, jauge pleine, avec un bouton pour le fermer */
+  const apercu=()=>{const h=rtClean(S.intro||'');if(!h){notify('Écrivez d’abord le texte d’introduction.');return}
+    const o=document.createElement('div');o.id='ldr';o.className='texte';o.setAttribute('role','dialog');o.append(style.cloneNode(true));
+    const t=document.createElement('div');t.id='ldrin';t.innerHTML=h;const j=document.createElement('div');j.className='br';j.innerHTML='<i style="width:100%"></i>';
+    const b=document.createElement('button');b.type='button';b.textContent='Fermer l’aperçu';b.onclick=()=>o.remove();o.onkeydown=e=>{if(e.key==='Escape')o.remove();e.stopPropagation()};
+    o.append(t,j,b);document.body.append(o);b.focus()};
+  window.introEnregistree=appliquer;
+  const zone=document.getElementById('paw');if(zone){const r=document.createElement('div');r.className='rw3';r.id='intro_bt';
+    r.innerHTML='<button type="button" id="intro_ed" title="Le texte affiché pendant le chargement de la galerie">✎ Texte d’introduction</button><button type="button" id="intro_vu">Aperçu</button>';
+    zone.closest('label')?zone.closest('label').after(r):zone.after(r);
+    r.querySelector('#intro_ed').onclick=()=>window.rtOpenIntro();r.querySelector('#intro_vu').onclick=apercu}}
 
 /* ===== 30. v190 : plan 2D — barre de menus façon Illustrator (Fichier, Édition, Objet, Sélection, Affichage, Galerie, Fenêtre, Aide),
    fenêtre d'aperçu 3D (orbite, coupe, agrandissable) et panneau « Formes » (formes paramétriques, percer) ===== */
