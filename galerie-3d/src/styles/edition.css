@@ -81,3 +81,9 @@ button.dg:hover,.act button.dg:hover,#et .ppn button.dg:hover,#eb .ppn button.dg
 #erz .cws button.sw2{width:25px;height:25px;min-height:0;min-width:0;padding:0;display:block;flex:none;border-radius:7px}
 #erz .erzn{margin:0;font-size:13px;color:#555;line-height:1.4}#erz #rzop{display:grid!important;gap:10px}#erz #rzop[hidden],#erz .erzn[hidden]{display:none!important}#erz #rzop label{display:grid!important;grid-template-columns:1fr 120px;gap:6px;align-items:center}#erz #rzop label[hidden]{display:none!important}#erz #rzop input,#erz #rzop select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px;width:100%;box-sizing:border-box}#erz .ptabs button[hidden]{display:none}
 
+/* fiches Excel liées : nom de la feuille, Recharger, Délier */
+#cfl{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:12.5px;line-height:1.35;color:#444}#cfl[hidden]{display:none}
+#cfn{flex:1;min-width:0;overflow-wrap:anywhere}
+#cfr{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:9px;font-size:12.5px;white-space:nowrap}
+#cfr svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cfd{padding:3px 8px;border-radius:9px;font-size:15px;line-height:1}

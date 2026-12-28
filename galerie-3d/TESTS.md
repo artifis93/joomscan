@@ -900,3 +900,43 @@ galerie) reste OK avec cet ajout.
 
 À retenir : lancer `memoire-3d.js` (et toute batterie) **en arrière-plan** ou avec `nohup`, jamais dans une commande
 au premier plan limitée à 10 min.
+
+## Tests ciblés du 27/12 au soir — vitrine, raccord mur/toit, aperçu 3D, fiches Excel
+
+Chromium seulement, dans le conteneur de travail (rendu logiciel). Aucun appareil réel.
+- Vitrine (54f6721) : nouveau `vitrine` 20/20 ; mobilier (`formes-3d`, `fiche-meubles`,
+  `mobilier-2d`, `matieres-objets`, `nouveaux-meubles`, `mobilier-outils`, `mobilier-abime`) : 99 OK.
+- Raccord mur/toit et menu des toits sans message (62ab040) : `etat-toit`, `raccord-toit`,
+  `lumiere-verrieres`, `toits-plan`, nouveau `raccord-mur-toit` 10/10, `vitrine`, enregistrement,
+  `une-fiche`, `catalogue` : 138 OK, 0 échec.
+- Aperçu 3D, coupe au-dessus des murs (b9ce334) : tout le dossier `plan2d` (14 tests) : OK, 0 échec.
+- Fiches Excel et prix des œuvres : nouveau `fiches-excel` 13/13 ; œuvres, menus, visiteur,
+  enregistrement, `selection-2d`, `toits-plan` : 238 OK, 0 échec.
+
+Non concluant ici : `memoire-3d` ferme le navigateur vers la fin (étapes « panneau Formes » ou
+« gorges allumées »), aussi sur la version précédente a089232 : le problème n'est pas dû à ces
+changements. À reprendre à part. Pas de batterie complète sur cette série.
+
+## Batterie complète du 27-28/12 (copie figée de b50ae21) et série de débogage
+
+Chromium seulement, rendu logiciel du conteneur ; téléphone et tablette simulés, aucun appareil réel.
+- Test complet : 54 OK, 0 échec.
+- Tests ciblés : 1 111 contrôles OK, 1 échec, 2 non vérifiables ici (vidéo, sans lecteur).
+  L'échec : `signal-etat` attendait l'ancienne coupe de l'aperçu 3D (1 cm sous le haut des murs) ;
+  la coupe passe maintenant 4 mm au-dessus (b9ce334). Contrôle mis à jour (0b62187) : 10/10.
+- `memoire-3d` : 15/15 dans la batterie et lancé seul. Les plantages précédents venaient de
+  plusieurs séries de tests lancées en même temps, pas de la galerie.
+
+Série de débogage (après b50ae21), chaque correction avec ses tests ciblés :
+- erreurs qui passaient en silence (toit après les murs, glTF sans ses fichiers joints) : salle,
+  mobilier, vitrine, erreurs-muettes, etat-toit : 136 OK ;
+- enveloppe jamais exécutée de « À propos » retirée : menus, visite, une-fiche : 81 OK ;
+- fiches Excel : feuille illisible plus relue en boucle, liens insérés dans Excel, prix selon la
+  langue : `fiches-excel` 16/16 (vérifié en échec sans la correction), visite et menus : 97 OK.
+Contrôles ponctuels sans test permanent : textes échappés partout (titres, descriptions, liens
+http/https/mailto seulement) ; observateurs du rendu stables sur 8 opérations répétées ; aucun bouton
+sans nom ; fichiers d'exposition abîmés refusés sans toucher à l'exposition ouverte ; 120 œuvres
+accrochées : ouverture en 4,9 s, aucune erreur.
+Non couvert : Firefox, WebKit (absents ici), appareils réels.
+Test express sur la dernière version (0b62187) : page = build.sh, empreinte, test complet sur ordinateur
+24/24 et 10 tests rapides : tout est OK, en 19 minutes.
