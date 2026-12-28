@@ -4,7 +4,7 @@ const {ok,ouvrir}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{console:'avert'});
 const regler=(t,lt)=>p.evaluate(async([t,lt])=>{const att=()=>new Promise(z=>setTimeout(z,500));const e=$('rft');if((S.roof||{}).t!==t){e.value=t;e.dispatchEvent(new Event('change',{bubbles:true}));await att()}
   const l=$('rlt');l.value=lt;l.dispatchEvent(new Event('change',{bubbles:true}));await att();
-  return {lt:S.roof.lt,n:scene.meshes.filter(m=>m._propre&&!m.isDisposed()).length,mat:scene.materials.length,tex:scene.textures.length,lignes:!l.querySelector('[value=lignes]').disabled}},[t,lt]);
+  return {lt:S.roof.lt,n:scene.meshes.filter(m=>m._lum&&!m.isDisposed()).length,mat:scene.materials.length,tex:scene.textures.length,lignes:!l.querySelector('[value=lignes]').disabled}},[t,lt]);
 for(const t of ['flat','cat','catpuits']){
   let r=await regler(t,'gorge');ok(t+' : gorge lumineuse posée',r.lt==='gorge'&&r.n>0,r);
   r=await regler(t,'lignes');ok(t+' : lignes de lumière posées',r.lt==='lignes'&&r.n>0,r);

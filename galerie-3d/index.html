@@ -5036,7 +5036,7 @@ setTimeout(()=>{try{const tl=document.querySelector('section.tp[data-t="mobilier
 /* Éclairage de galerie par lignes : « gorge » (lumière cachée en haut des murs) et « lignes » (rubans encastrés dans le plafond,
    avec un rail blanc central à petits projecteurs). Limites : la lumière est dessinée (surfaces lumineuses et halos),
    elle n'éclaire pas vraiment la salle ; les lignes supposent un plafond plat à la hauteur y. */
-function lumiereLineaire(lt,P,y,poser,lc){const add=m=>{m._propre=1;poser(m)};/* _propre : ses matières sont à libérer avec lui */const C=BABYLON.Color3.FromHexString(/^#[0-9a-f]{6}$/i.test(lc||'')?lc:'#fff0d6'),n=P.length,inP=(x,z)=>ptIn(x,z,P);
+function lumiereLineaire(lt,P,y,poser,lc){const add=m=>{m._propre=1;m._lum=1;poser(m)};/* _propre : ses matières sont à libérer avec lui */const C=BABYLON.Color3.FromHexString(/^#[0-9a-f]{6}$/i.test(lc||'')?lc:'#fff0d6'),n=P.length,inP=(x,z)=>ptIn(x,z,P);
   const trait=new BABYLON.StandardMaterial('lig',scene);trait.disableLighting=true;trait.diffuseColor=trait.specularColor=BABYLON.Color3.Black();trait.emissiveColor=BABYLON.Color3.Lerp(C,BABYLON.Color3.White(),.6).scale(1.6);trait.fogEnabled=false;
   /* halo : dégradé ajouté par-dessus la surface, fort en haut de la texture, nul en bas */
   const c=cnv(4,128),g=c.getContext('2d');for(let j=0;j<128;j++){g.fillStyle='rgba(255,255,255,'+Math.pow(1-j/127,2.2).toFixed(3)+')';g.fillRect(0,j,4,1)}
