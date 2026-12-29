@@ -957,3 +957,9 @@ après correction, aucune erreur ; cinq tailles d'écran de 320 × 568 à 1920 �
 La dernière retouche des onglets sous 340 px n'a pas été revue en capture.
 
 Non testé : Firefox, WebKit, appareils réels, mode sombre du Mac.
+
+## Tests du 29/12 (index.html identique à la version livrée) — tout est OK
+Boutons du visiteur dans une page de site, « À propos », clic sur un tableau : `tableau-immobile` 18 contrôles OK, puis 18 tests
+ciblés (clic, déplacement, fiches, téléphone, mémoire 3D), 268 contrôles OK, 2 non vérifiables ici (vidéo) ; test express avec
+test complet sur ordinateur : tout est OK en 18 minutes. Juste avant la correction du clic : 8 tests, 79 contrôles OK
+(anglais, introduction, plafonds, traduction). Batterie complète non relancée. Non testé : Firefox, WebKit, iPhone réel.
