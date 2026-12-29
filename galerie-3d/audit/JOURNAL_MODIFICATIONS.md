@@ -1935,6 +1935,14 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** nouveau `ecran/visiteur-cadre` (9 contrôles), en échec sur l'ancienne version. L'annonce de l'iPhone y est imitée : non essayé sur un iPhone réel.
 - **Annulation :** `git revert` de ce commit.
 
+### 29/12/2026 — « À propos » : mention bleue retirée, titre remonté
+- **Retiré (demandé) :** le mot « EXPOSITION » en bleu au-dessus du titre (« About » en anglais).
+- **Changé :** le titre remonte en haut de la fenêtre, à hauteur de la croix, sur téléphone et sur ordinateur.
+- **Gardé :** sans titre d'exposition, la fenêtre s'intitule toujours « Exposition ».
+- **Fichiers :** `src/interface/a-propos.js`, `src/styles/fenetres.css`.
+- **Tests :** `ecran/visiteur-cadre` (10 contrôles, dont 1 nouveau).
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
