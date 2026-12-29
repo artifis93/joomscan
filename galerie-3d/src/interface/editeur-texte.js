@@ -2,9 +2,12 @@
 function rtClean(html){const d=new DOMParser().parseFromString(String(html||''),'text/html'),OK={P:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,H3:1,H4:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,A:1,SPAN:1,DIV:1,FONT:1,HR:1};
   const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1){c.remove();return}walk(c);
     if(/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|TEMPLATE|NOSCRIPT|SVG|MATH)$/i.test(c.tagName)){c.remove();return}if(!OK[c.tagName]){while(c.firstChild)c.parentNode.insertBefore(c.firstChild,c);c.remove();return}
-    const ff=((c.style&&c.style.fontFamily)||c.getAttribute('face')||'').trim(),fz=(c.style&&c.style.fontSize)||'',al=(c.style&&c.style.textAlign)||c.getAttribute('align')||'',co=(c.style&&c.style.color)||c.getAttribute('color')||'',maj=c.style&&c.style.textTransform==='uppercase',cadre=c.style&&/^(P|DIV|H3|H4|BLOCKQUOTE)$/.test(c.tagName)&&c.style.borderTopStyle==='solid',bc=cadre?c.style.borderTopColor:'',hr=c.tagName==='A'?c.getAttribute('href')||'':'';
+    const ff=((c.style&&c.style.fontFamily)||c.getAttribute('face')||'').trim(),fz=(c.style&&c.style.fontSize)||'',al=(c.style&&c.style.textAlign)||c.getAttribute('align')||'',co=(c.style&&c.style.color)||c.getAttribute('color')||'',maj=c.style&&c.style.textTransform==='uppercase',gras=(c.style&&c.style.fontWeight)||'',pente=(c.style&&c.style.fontStyle)||'',cadre=c.style&&/^(P|DIV|H3|H4|BLOCKQUOTE)$/.test(c.tagName)&&c.style.borderTopStyle==='solid',bc=cadre?c.style.borderTopColor:'',hr=c.tagName==='A'?c.getAttribute('href')||'':'';
     [...c.attributes].forEach(a=>c.removeAttribute(a.name));
-    /* majuscules et cadre : les seules autres mises en forme gardées, avec un cadre toujours identique */
+    /* gras et italique écrits en style : le navigateur s'en sert aussi pour RETIRER le gras d'un passage placé dans du gras (et le texte collé de
+       certains logiciels aussi). Effacés, tout le texte devenait gras à l'enregistrement */
+    if(/^(normal|bold|[1-9]00)$/.test(gras))c.style.fontWeight=gras;if(/^(normal|italic)$/.test(pente))c.style.fontStyle=pente;
+    /* majuscules et cadre : avec un cadre toujours identique */
     if(maj)c.style.textTransform='uppercase';if(cadre){c.style.border='1px solid';c.style.padding='0.7em 1em';if(/^(#[0-9a-f]{3,8}|rgb\([\d,\s.]+\))$/i.test(bc))c.style.borderColor=bc}
     if(/^(left|right|center|justify)$/.test(al))c.style.textAlign=al;if(co&&/^(#[0-9a-f]{3,8}|rgb\([\d,\s.]+\))$/i.test(co))c.style.color=co;if(ff&&/^[\w\s"',-]{1,80}$/.test(ff))c.style.fontFamily=ff;{const m=/^(\d+(?:\.\d+)?)px$/.exec(fz);if(m)c.style.fontSize=Math.max(8,Math.min(72,+m[1]))+'px'}
     if(c.tagName==='A'){if(/^(https?:|mailto:)/i.test(hr)){c.setAttribute('href',hr);c.setAttribute('target','_blank');c.setAttribute('rel','noopener noreferrer')}else{while(c.firstChild)c.parentNode.insertBefore(c.firstChild,c);c.remove()}}})};
@@ -28,7 +31,20 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
    '<div class="ed" contenteditable="true" spellcheck="true" data-ph="Écrivez ici la présentation de l’exposition : le propos, l’artiste, la démarche…"></div>'+
    '<footer><small data-c="cnt"></small><button type="button" data-c="cancel">Annuler</button><button type="button" class="ok" data-c="save">Enregistrer</button></footer></div>';document.body.appendChild(m);
   const ed=m.querySelector('.ed'),q=s=>m.querySelector(s),cnt=()=>{const t=ed.innerText.trim();q('[data-c=cnt]').textContent=(t?t.split(/\s+/).length:0)+' mots · '+t.length+' caractères'};
-  const st=()=>{m.querySelectorAll('[data-x]').forEach(b=>{let on=false;try{on=['bold','italic','underline','insertUnorderedList','insertOrderedList','justifyLeft','justifyCenter','justifyRight','justifyFull'].includes(b.dataset.x)&&document.queryCommandState(b.dataset.x)}catch(_){/* normal : commande inconnue de ce navigateur */}b.classList.toggle('on',on)});
+  /* alignement : le navigateur ne l'applique pas toujours (bouton allumé, texte resté centré). Il est donc vérifié sur les paragraphes
+     choisis, et posé directement quand il manque (limite : « Annuler » ne défait alors pas l'alignement, recliquer un autre le change) */
+  const ALIGNE={justifyLeft:'left',justifyCenter:'center',justifyRight:'right',justifyFull:'justify'},BLOC=/^(P|DIV|H3|H4|LI|BLOCKQUOTE)$/,
+    blocDe=n=>{for(;n&&n!==ed;n=n.parentNode)if(BLOC.test(n.nodeName))return n;return null},
+    /* paragraphes touchés par la sélection ; « nu » : du texte n'est dans aucun paragraphe */
+    choisis=()=>{const s=getSelection(),B=new Set();let nu=false;if(s.rangeCount&&ed.contains(s.anchorNode)){const r=s.getRangeAt(0),w=document.createTreeWalker(ed,NodeFilter.SHOW_TEXT);
+        for(let n;(n=w.nextNode());)if(n.nodeValue.trim()&&r.intersectsNode(n)){const b=blocDe(n);if(b)B.add(b);else nu=true}
+        if(!B.size&&!nu){const b=blocDe(s.anchorNode);if(b)B.add(b)}}return {B:[...B],nu}},
+    alignement=b=>{const a=getComputedStyle(b).textAlign;return a==='start'?'left':a==='end'?'right':a.replace('-webkit-','')},
+    aligner=a=>{if(choisis().nu)document.execCommand('formatBlock',false,'<p>');
+      choisis().B.forEach(b=>{const dedans=[...b.querySelectorAll('*')].filter(e=>!BLOC.test(e.nodeName));
+        if(alignement(b)===a&&!dedans.some(e=>e.style.textAlign||e.hasAttribute('align')))return;
+        [b,...dedans].forEach(e=>{e.removeAttribute('align');e.style.textAlign=''});b.style.textAlign=a})};
+  const st=()=>{m.querySelectorAll('[data-x]').forEach(b=>{const x=b.dataset.x;let on=false;try{on=ALIGNE[x]?choisis().B.length>0&&choisis().B.every(p=>alignement(p)===ALIGNE[x]):['bold','italic','underline','insertUnorderedList','insertOrderedList'].includes(x)&&document.queryCommandState(x)}catch(_){/* normal : commande inconnue de ce navigateur */}b.classList.toggle('on',on)});
     let v='p';try{v=(document.queryCommandValue('formatBlock')||'p').toLowerCase().replace(/[<>]/g,'')}catch(_){/* normal : commande inconnue de ce navigateur */}q('[data-c=blk]').value=['h3','h4','blockquote'].includes(v)?v:'p';try{const s=getSelection();let n=s.anchorNode;if(n&&ed.contains(n)){if(n.nodeType===3)n=n.parentElement;const cs=getComputedStyle(n),f=cs.fontFamily.split(',')[0].replace(/["']/g,'').trim(),F=q('[data-c=fnt]');F.value=[...F.options].some(o=>o.value===f)?f:'';const px=parseFloat(cs.fontSize);q('[data-c=sz]').value=m.classList.contains('tmode')?Math.round(px/RT.K*2)/2:Math.round(px)}}catch(e){signale('barre de texte',e)}};
   /* v163 : un seul éditeur pour la présentation ET les textes / affiches des murs */
   const RT={K:3,mode:'pres',t:null,bk:null,lt:0},hdr=m.querySelector('header b'),dlg=m.querySelector('[role=dialog]');
@@ -67,7 +83,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
     ed.innerHTML=RT.bk.lines.map(l=>lineHTML(t,l)).join('');m.hidden=false;cnt();setTimeout(()=>{ed.focus();try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(_){/* normal : commande inconnue de ce navigateur */}st()},30)};
   const close=(ok)=>{if(RT.mode==='text'&&RT.t&&!ok){clearTimeout(RT.lt);RT.t.lines=RT.bk.lines;RT.t.text=RT.bk.text;try{buildTexts();fillText()}catch(e){signale('textes',e)}}m.hidden=true;RT.t=null};
   pa.onclick=open;eb.onclick=open;pa.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
-  m.querySelectorAll('[data-x]').forEach(b=>{b.type='button';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{document.execCommand(b.dataset.x,false,null);ed.focus();st();cnt();live()}});
+  m.querySelectorAll('[data-x]').forEach(b=>{b.type='button';b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const x=b.dataset.x;document.execCommand(x,false,null);if(ALIGNE[x])aligner(ALIGNE[x]);ed.focus();st();cnt();live()}});
   q('[data-c=blk]').onchange=e=>{ed.focus();document.execCommand('formatBlock',false,'<'+e.target.value+'>');st();live()};
   q('[data-c=col]').oninput=e=>{ed.focus();document.execCommand('foreColor',false,e.target.value);live()};
   /* police et taille : sur la sélection, ou sur toute la ligne si rien n'est sélectionné */
