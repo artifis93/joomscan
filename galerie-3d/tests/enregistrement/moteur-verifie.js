@@ -6,7 +6,7 @@ const sceau=x=>'sha512-'+crypto.createHash('sha512').update(x).digest('base64');
 (async()=>{const f=path.resolve(process.argv[2]),src=fs.readFileSync(f,'utf8'),bloc=id=>(src.match(new RegExp('<script id="'+id+'"[^>]*>([\\s\\S]*?)</script>'))||[])[1]||'';
 ok('empreinte de la page : celle de Babylon.js 6.49.0',src.includes("SCEAU='"+sceau(BJS)+"'"));
 ok('moteur écrit dans la page : le fichier officiel, à l’octet près',bloc('moteur3d')===BJS.toString('utf8'),bloc('moteur3d').length);
-const lec=bloc('lecteur3d');ok('lecteur de formes 3D écrit dans la page : celui dont l’empreinte est dans le code',lec.length>1e5&&src.includes("SCEAU='"+sceau(lec)+"'"),lec.length);
+const lec=bloc('lecteur3d');ok('lecteur de formes 3D écrit dans la page : celui dont l’empreinte est dans le code',lec.length>1e5&&[`'${sceau(lec)}'`,`"${sceau(lec)}"`].some(e=>src.includes(e))/* page compactée : le compactage change les guillemets et les noms */,lec.length);
 /* sans réseau : tout ce qui n'est pas la page elle-même est noté et refusé */
 {const {b,p,errs}=await ouvrir(f,{viewport:{width:700,height:460},charger:false,console:'avert'});const vus=[];await p.route(/^https?:/,r=>{vus.push(r.request().url());r.abort()});await p.goto('file://'+f);await pret(p);
 const tri={asset:{version:'2.0'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0}],meshes:[{primitives:[{attributes:{POSITION:0}}]}],buffers:[{byteLength:36,uri:'data:application/octet-stream;base64,'+Buffer.from(new Float32Array([0,0,0,1,0,0,0,1,0]).buffer).toString('base64')}],bufferViews:[{buffer:0,byteLength:36}],accessors:[{bufferView:0,componentType:5126,count:3,type:'VEC3',min:[0,0,0],max:[1,1,0]}]};

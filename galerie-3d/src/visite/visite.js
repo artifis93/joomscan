@@ -33,7 +33,8 @@ const LIBELLES={'Menu':'Menu','Fermer':'Close','Aller au centre de la pièce':'G
  'Œuvre précédente':'Previous work','Œuvre suivante':'Next work','Avancer':'Move forward','Reculer':'Move back','Tourner à gauche':'Turn left','Tourner à droite':'Turn right'},LBO=[];
 function applyLibelles(){if(!LBO.length)document.querySelectorAll('[title],[aria-label]').forEach(e=>['title','aria-label'].forEach(a=>{const f=e.getAttribute(a);if(LIBELLES[f])LBO.push([e,a,f])}));
   LBO.forEach(([e,a,f])=>e.setAttribute(a,LANG==='en'?LIBELLES[f]:f));document.documentElement.lang=LANG}
-function applyLang(){applyLibelles();document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
+let langueVue='fr';
+function applyLang(){applyLibelles();/* titre et textes sur les murs : refaits seulement quand la langue change */if(langueVue!==LANG){langueVue=LANG;titre();buildTexts()}document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.classList.toggle('on',a.dataset.l===LANG)})}
 const solidHit=(x,z)=>GE.H.some(p=>{let c=false,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return c||m<.3});
 const dansPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
@@ -75,7 +76,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
 function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;const titre=selonLangue(w,'title');$('ct').innerHTML='<b>'+esc(titre)+(titre&&w.year?',':'')+'</b>'+(w.year?' '+esc(w.year):'');
   /* technique, puis dimensions et lieu ; dimensions du tableau accroché si la technique n'en donne pas */
   const technique=techniqueVue(w),T=lignesTechnique(technique).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(technique))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
-  const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(w.price);
+  const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(LANG==='en'&&w.priceEn||w.price);
   $('cm').innerHTML=bloc('cl',T.map(t=>'– '+t).join('<br>'))+selonLangue(w,'desc').split(/\n{2,}/).filter(t=>t.trim()).map(t=>bloc('cl cj',rich(t.trim()))).join('')+(P?bloc('cl',estParticuliere(w.price)?'<b>'+esc(P)+'</b>':'<b>'+esc(tr('prix')+(LANG==='fr'?' :':':'))+'</b> '+esc(P)):'');
   const u=$('cu'),q=$('cq'),A=contact(),ok=/^https?:\/\//i.test(w.url||'');u.hidden=!ok;if(ok){u.href=w.url;u.textContent=tr('site')}
   /* le message s'ouvre dans la messagerie du visiteur, nom du tableau écrit dans l'objet. L'adresse n'est pas affichée sur la fiche. Limite : sans messagerie réglée sur l'appareil, rien ne s'ouvre */

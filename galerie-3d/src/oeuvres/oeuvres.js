@@ -15,7 +15,7 @@ function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveText
   else m.emissiveColor=BABYLON.Color3.FromHexString(p.c||'#d2d2d2')}
 function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
 function updTitle(){titre();etapes('titre')}
-function titre(){const t=$('ttl');t.innerHTML='<b>'+esc(S.title||'Sans titre')+'</b><span>'+esc([S.artist,S.year].filter(Boolean).join(' · '))+'</span>';document.title=S.title||'Galerie 3D'}
+function titre(){const t=$('ttl'),nom=document.documentElement.lang==='en'&&S.titleEn||S.title;t.innerHTML='<b>'+esc(nom||'Sans titre')+'</b><span>'+esc([S.artist,S.year].filter(Boolean).join(' · '))+'</span>';document.title=nom||'Galerie 3D'}
 const TX={},mkTex=u=>{const t=new BABYLON.Texture(u,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.anisotropicFilteringLevel=16;return t};
 function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
   c.forEach(([x,y])=>pos.push(x*aw,y*ah,0,x*aw,y*ah,-t));

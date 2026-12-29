@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`24b205ea83fbe6ee0a2952ebd48c4be82b110edf2d34de4af9c06e5339d23d34`.
+`0aad25057d7585976f6de3d1f867c736037dccca661380fcf1f001dab254c90a`.
 
 ## Contenu
 
@@ -28,6 +28,11 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
   demande encore un outil de lecture au site de Babylon.js.
 - **Mettre une exposition sur un site** : ouvrez la galerie, puis cliquez sur
   « Publier sur un site » et suivez les étapes.
+- **Version anglaise** : au moment de créer le dossier à publier, vos textes (présentation, fiches, textes sur
+  les murs, introduction, titre de l'exposition) sont traduits en anglais. Les titres des œuvres ne le sont pas.
+  La traduction demande l'artefact Claude (avec votre accord, sur votre compte) ou Chrome sur ordinateur ;
+  ailleurs le dossier est créé en français et la galerie le dit. Un anglais retouché par vous est gardé tant
+  qu'il vient de vous ; une traduction automatique est refaite quand le français change. Relisez avant de diffuser.
 - **Remplir les fiches des tableaux** : « Ajouter », puis « Liste des tableaux… ».
   La liste s'enregistre en feuille Excel et se relit.
   Pour changer l’ordre de l’exposition, glissez une ligne par sa poignée.

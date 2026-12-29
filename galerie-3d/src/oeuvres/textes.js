@@ -5,8 +5,10 @@ const IMC={};function IM(t){let i=IMC[t.img];if(!i){i=IMC[t.img]=new Image;i.onl
 function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
   texts.forEach(t=>{if(t.wall<0)return;const [px,py,pz]=pos(t.wall,t.a,t.y),n=nO(t.wall),PX=5.12,wpx=Math.round(t.w*PX),c=cnv(wpx,64),x=c.getContext('2d'),im=t.img?IM(t):null,phys=[];
     const src=(t.lines&&t.lines.length)?t.lines:(t.text||'').split('\n').map(s=>({s}));
-    src.forEach(l=>{const sz=l.size||t.size,fnt=(l.it!==undefined?l.it:t.it)?'italic ':'',bo=(l.bo!==undefined?l.bo:t.bo)?'bold ':'',F=fnt+bo+sz*PX+'px "'+(l.font||t.font)+'",sans-serif',lh=sz*PX*1.25;x.font=F;let ln='';
-      (l.s||'').split(' ').forEach(wd=>{const q=ln?ln+' '+wd:wd;if(x.measureText(q).width>wpx-48&&ln){phys.push({s:ln,fnt:F,lh,col:l.color,al:l.al});ln=wd}else ln=q});phys.push({s:ln,fnt:F,lh,last:1,col:l.color,al:l.al})});
+    /* version anglaise (traduite à la publication), tant que le français n'a pas changé. La langue est lue sur la page : ce fichier s'exécute avant celui de la visite */
+    const anglais=document.documentElement.lang==='en'&&t.linesEn&&t.trad===francaisMural(t).join('\n')?t.linesEn:null;
+    src.forEach((l,i)=>{const sz=l.size||t.size,fnt=(l.it!==undefined?l.it:t.it)?'italic ':'',bo=(l.bo!==undefined?l.bo:t.bo)?'bold ':'',F=fnt+bo+sz*PX+'px "'+(l.font||t.font)+'",sans-serif',lh=sz*PX*1.25;x.font=F;let ln='';
+      String((anglais?anglais[i]:l.s)||'').split(' ').forEach(wd=>{const q=ln?ln+' '+wd:wd;if(x.measureText(q).width>wpx-48&&ln){phys.push({s:ln,fnt:F,lh,col:l.color,al:l.al});ln=wd}else ln=q});phys.push({s:ln,fnt:F,lh,last:1,col:l.color,al:l.al})});
     const poster=t.kind==='poster'||!!t.img,hasT=src.some(l=>(l.s||'').trim()),tot=phys.reduce((q,l)=>q+l.lh,0),th=hasT?tot+24:0;
     if(poster&&t.img&&im&&im.naturalWidth&&!hasT&&!t._ar){t._ar=1;t.h=t.w*im.naturalHeight/im.naturalWidth}
     c.height=Math.max(40,poster?Math.round(t.h*PX):Math.round(th));if(!poster)t.h=c.height/PX;
