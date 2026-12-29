@@ -42,7 +42,6 @@ feuilles=[n for n in liste if "createElement('style')" in lire(n)]
 if feuilles:sys.exit('Assemblage arrêté : styles écrits dans le code (les mettre dans styles/) : '+', '.join(feuilles))
 js=lambda L:''.join(lire(n+'.js') for n in L)
 s=lire('page/page.html').replace('<body>','<body>'+lire('overlay.html'),1)
-s=s.replace('<title>Galerie 3D v145 (test Babylon)</title>','<title>Galerie 3D v190 (test Babylon)</title>')
 s+=js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'+lire('page/fin.html')
 # styles : chaque {{styles/nom.css}} de page.html et d'overlay.html est remplacé par le fichier (l'ordre compte : à force égale, la dernière règle l'emporte)
 css=re.findall(r'\{\{(styles/[\w-]+\.css)\}\}\n',s);ecarts=sorted(set(css)^{f.replace('\\','/') for f in glob.glob('styles/*.css')})
