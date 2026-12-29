@@ -49,10 +49,10 @@ body:has(#plx:not([hidden])) #vm,body:has(#plx:not([hidden])) #vui{display:none!
 /* fiche d’une œuvre ouverte : la barre de boutons se cache */
 body.cardon #vm,body.cardon #vui,body.cardon #vl,body.cardon #hp{display:none!important}
 /* flèches et boutons œuvre précédente / suivante, en bas contre le bord */
-#pad{bottom:max(10px,env(safe-area-inset-bottom));right:10px}
+#pad{bottom:max(10px,var(--bas));right:10px}
 body.edit #pad{left:10px;right:auto}
-body:not(.dev-phone) #wnav{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 108px);right:10px}
-body.dev-tablet:not(.edit) #wnav{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 136px)}
+body:not(.dev-phone) #wnav{bottom:calc(max(10px,var(--bas)) + 108px);right:10px}
+body.dev-tablet:not(.edit) #wnav{bottom:calc(max(10px,var(--bas)) + 136px)}
 /* visite guidée */
 body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touron #ctr,body.touron #rcb{display:none!important}
 #vm [data-a=tour].on i{color:#c0392b}
@@ -107,7 +107,9 @@ body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touro
 body.pub.embed #bar{display:none!important}
 body.pub.embed #c{top:0!important;height:100%!important}
 body.pub.embed #skg{top:0!important}
-body.pub.embed #hp{top:12px!important}
+/* galerie posée dans une page de site : pas de barre de titre, les boutons montent en haut du cadre ; et pas de réserve pour la barre du bas de l'iPhone, qu'il annonce même à un cadre placé au milieu de la page */
+body.pub.embed #vui,body.pub.embed #vl,body.pub.embed #hp{top:12px!important}
+body.pub.embed{--bas:0px}
 /* affiche dans l’éditeur : feuille et poignées */
 #rte .stage{flex:1;display:flex;min-height:0;overflow:hidden}
 #rte .pgw{display:contents}
@@ -130,8 +132,7 @@ body.pub.embed #hp{top:12px!important}
 /* présentation de l’exposition */
 #ab2>div{padding:0!important;max-width:min(760px,94vw)!important;width:min(760px,94vw);max-height:88vh;overflow:auto;border-radius:18px!important;box-shadow:0 24px 70px #0006}
 #ab2 #ab2x{position:sticky;float:right;top:14px;margin:14px 14px 0 0;z-index:2}
-#ab2t{margin:0;padding:38px 70px 0 44px;font:700 clamp(24px,3.4vw,34px)/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;color:#15171c;letter-spacing:-.01em}
-#ab2t:before{content:attr(data-eye);display:block;font:600 12px/1 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#1a5fd6;margin-bottom:12px}
+#ab2t{margin:0;padding:18px 70px 0 44px;font:700 clamp(24px,3.4vw,34px)/1.15 system-ui,-apple-system,"Segoe UI",sans-serif;color:#15171c;letter-spacing:-.01em}
 #ab2p{padding:10px 44px 34px;margin:0;color:#23262d}
 #ab2p .who{font:500 17px/1.4 system-ui,sans-serif;color:#555b66;margin:0 0 20px}
 #ab2p .who b{color:#15171c;font-weight:650}
@@ -150,7 +151,7 @@ body.pub.embed #hp{top:12px!important}
 #ab2p .ft button:hover{background:#f1f4fb}
 #ab2p .ft button.pr{background:#1a5fd6;border-color:#1a5fd6;color:#fff}
 #ab2p .ft svg{width:16px;height:16px}
-@media (max-width:600px){#ab2t{padding:30px 60px 0 24px}#ab2p{padding:8px 24px 26px}#ab2p .txt{font-size:16px}}
+@media (max-width:600px){#ab2t{padding:22px 60px 0 24px}#ab2p{padding:8px 24px 26px}#ab2p .txt{font-size:16px}}
 .prw{display:grid;gap:8px;margin-top:4px}
 .prw .pl{font-size:14px;color:inherit}
 .prw .prv{border:1px solid #dcdfe5;border-radius:12px;padding:10px 12px;font:13.5px/1.5 Georgia,serif;color:#333;max-height:7.6em;overflow:hidden;cursor:pointer;background:#fafbfc;position:relative}
