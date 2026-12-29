@@ -70,9 +70,11 @@ const PARTICULIERE='Collection particulière',estParticuliere=p=>normeTxt(p)==='
 /* « 1 250 », « 550,00 € » → nombre ; « Vendu », « Sur demande » → texte */
 function ecrirePrix(t){if(typeof t==='number')return t;t=String(t).trim();const n=t.replace(/[\s\u00a0\u202f]|€|euros?$/gi,'').replace(',','.');return /^\d+(\.\d+)?$/.test(n)?+n:t}
 const adresseSite=t=>{t=t.trim();return !t||/^[a-z]+:/i.test(t)||!/^[^\s@]+\.[^\s@]{2,}/.test(t)?t:'https://'+t};
-function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(h);for(const k in FCOL)if(ix[k]==null&&FCOL[k].test(n))ix[k]=i});
+/* colonnes anglaises (« Titre EN », « Technique EN », « Description EN ») : reconnues avant les françaises, qui commencent par les mêmes mots */
+const FCOL_EN={titleEn:/^(nom|titre).*\b(en|anglais|english)\)?$|^(english )?title$/,mediumEn:/^techni.*\b(en|anglais|english)\)?$|^medium$/,descEn:/^descr.*\b(en|anglais|english)\)?$/};
+function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(h),en=Object.keys(FCOL_EN).find(k=>FCOL_EN[k].test(n));if(en){if(ix[en]==null)ix[en]=i;return}for(const k in FCOL)if(ix[k]==null&&FCOL[k].test(n))ix[k]=i});
   const H=works.filter(k=>k.wall>=0),faits=[],attente=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
-  T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','taille','desc','prix','lien'].some(k=>a(l,k))&&!(l.liens&&l.liens[ix.lien]))return;/* ligne vide : l'œuvre garde ses informations */
+  T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','taille','desc','prix','lien',...Object.keys(FCOL_EN)].some(k=>a(l,k))&&!(l.liens&&l.liens[ix.lien]))return;/* ligne vide : l'œuvre garde ses informations */
     /* pas de tableau à ce numéro : la ligne attend son image dans la liste */
     const w=H[o-1]||lignesEnAttente().find(x=>x.rang===o)||nouvelleLigne(o),avant=w.medium;
     const nom=a(l,'nom');if(nom){const an=w.year;ecrireNom(w,nom);if(!w.year)w.year=an}
@@ -82,10 +84,12 @@ function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(
     if(taille||taille===''&&!DIMENSIONS.test(tech||''))ecrireTaille(w,taille);
     if(ix.desc!=null)w.desc=String((l.gras&&l.gras[ix.desc])??l[ix.desc]??'').trim();if(ix.lien!=null)w.url=(l.liens&&l.liens[ix.lien])||a(l,'lien');
     if(ix.prix!=null){const p=ecrirePrix(l[ix.prix]??'');if(p==='')delete w.price;else w.price=p}
+    Object.keys(FCOL_EN).forEach(k=>{if(ix[k]==null)return;const v=String((k==='descEn'?l.gras&&l.gras[ix[k]]:null)??l[ix[k]]??'').trim();if(v)w[k]=v;else delete w[k]});
     if(H[o-1]){if(w.medium!==avant)tailleSelonTechnique(w);faits.push(o)}else attente.push(o)});
   return {faits,attente}}
 /* prix affiché : un nombre devient « 1 250,00 € », un texte (« Vendu », « Sur demande ») reste tel quel */
-function prixTexte(p){if(p==null||p==='')return '';if(estParticuliere(p))return tr('part');const n=ecrirePrix(p);
+const PRIX_EN={vendu:'Sold',reserve:'Reserved','sur demande':'On request','prix sur demande':'Price on request'};
+function prixTexte(p){if(p==null||p==='')return '';if(typeof LANG==='string'&&LANG==='en'&&PRIX_EN[normeTxt(p)])return PRIX_EN[normeTxt(p)];if(estParticuliere(p))return tr('part');const n=ecrirePrix(p);
   /* écrit à la façon de la langue du visiteur : « 1 250,00 € », « €1,250.00 », « 1.250,00 € » */
   const L=typeof LANG==='string'&&LANG==='en'?'en-GB':'fr-FR';
   return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}

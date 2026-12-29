@@ -27,7 +27,7 @@ await photo('liste.png');
 r=await p.evaluate(()=>{const k=works.filter(w=>w.wall>=0)[2];return [S.lignes.length,k&&k.title,k&&k.year]});ok('image choisie dans la ligne : le tableau est accroché avec ses informations',r.join()==='0,Nouveau,2025',r);
 {const q=p.locator('#lst tbody tr').nth(2).locator('.lo input');await q.fill('1');await q.press('Enter')}r=(await T()).map(l=>l[1]);ok('changer le numéro change l’ordre de la visite',r.slice(0,3).join('|')==='Nouveau, 2025|EFFLORESCENCE, 2026|Deux',r);
 /* colonnes « Technique » et « Taille et lieu » */
-r=await p.evaluate(()=>[...document.querySelectorAll('#lst th')].map(c=>c.textContent).join('|'));ok('colonnes : Technique, puis Taille et lieu',r==='Image|Ordre|Nom et date|Technique|Taille et lieu|Description|Prix|Lien|',r);
+r=await p.evaluate(()=>[...document.querySelectorAll('#lst th')].map(c=>c.textContent).join('|'));ok('colonnes : Technique, puis Taille et lieu',r==='Image|Ordre|Nom et date|Technique|Taille et lieu|Description|Prix|Lien|Titre EN|Technique EN|Description EN|',r);
 r=(await T())[1].slice(2,4);ok('collées ensemble dans « Technique », technique et taille se rangent chacune dans sa colonne',r.join('|')==='– Technique mixte sur papier|– 77 x 100 cm, Paris',r);
 r=await cel(2,'taille').evaluate(e=>[e.textContent,getComputedStyle(e,'::before').content]);ok('aucune taille écrite : celle du tableau est montrée en gris, sans être inscrite',r[0]===''&&r[1]==='"77 x 100 cm"',r);
 const ecrire=async(n,k,t)=>{await cel(n,k).click();await p.keyboard.press('Control+A');if(t)await p.keyboard.type(t);else await p.keyboard.press('Delete');await cel(n,'nom').click();await p.waitForTimeout(80)},med=()=>p.evaluate(()=>{const k=works.find(w=>w.id==='b');return [k.medium,k.h,k.w]});

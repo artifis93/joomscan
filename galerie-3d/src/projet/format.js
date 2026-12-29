@@ -38,7 +38,7 @@ function lirePlan(j){const liste=Array.isArray(j),R=liste?j:objet(j)&&j.rects;if
   const o={rects:formesSaines(R)};if(liste)return o;
   if(objet(j.layer)&&typeof j.layer.src==='string'&&j.layer.src)o.layer={op:.45,w:20,x:0,z:0,rot:0,vis:true,...calqueSain(j.layer)};if(Array.isArray(j.guides))o.guides=reperesSains(j.guides);if(porteValable(j.door))o.door=j.door;
   return {...o,slotGap:nombreValable('slotGap',j.slotGap)?j.slotGap:0,off:nombreValable('off',j.off)?j.off:0,crosses:Array.isArray(j.crosses)?emplacementsSains(j.crosses):null}}
-const LISTES=['win','rects','guides','crosses','holes','lignes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH','contact','intro','introCadre'],
+const LISTES=['win','rects','guides','crosses','holes','lignes'],GROUPES=['roof','layer','orig','wn','weW'],MOTS=['title','artist','year','about','aboutH','aboutEnH','contact','intro','introEn','introCadre'],
   salleSaine=S=>{const o=sans(S,(k,v)=>['fc','chW','chM'].includes(k)?!teinte(v):k==='door'?!porteValable(v):v!=null&&(k in NOMBRES?!nombreValable(k,v):k==='we'?!teinte(v):k==='start'?!(objet(v)&&nb(v.x)&&nb(v.z)):k==='orig'?!(objet(v)&&(v.plan==null||pointsDe(v.plan,3))):k==='layer'?!(objet(v)&&typeof v.src==='string'):LISTES.includes(k)?!Array.isArray(v):GROUPES.includes(k)?!objet(v):MOTS.includes(k)&&typeof v==='object'));
     for(const k in LISTE_SAINE)if(o[k])o[k]=LISTE_SAINE[k](o[k]);if(o.layer)o.layer=calqueSain(o.layer);if(o.weW)o.weW=sans(o.weW,(_,c)=>!teinte(c));return o},
   surfacesSaines=SF=>Object.fromEntries(Object.entries(SF).filter(([,v])=>objet(v)).map(([k,v])=>[k,teinte(v.c)?v:{...v,c:'#ffffff'}]));
@@ -51,7 +51,7 @@ function verifierFormat(j){const objs=a=>Array.isArray(a)&&a.every(objet),nbs=P=
 const REGLAGES_PLAN=['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'],salleNeuve=()=>({plan:null,planW:12,door:{e:1,a:0,c:'#d2d5da',w:3.5}});
 /* œuvre ou texte sans mur valable : non accroché */
 const murValable=k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1;return k};
-const lireOeuvre=k=>murValable(sain(sans(k,(n,v)=>n==='img'?typeof v!=='string':['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR)),/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */
+const lireOeuvre=k=>murValable(sain(sans(k,(n,v)=>n==='img'||['titleEn','mediumEn','descEn'].includes(n)?typeof v!=='string':['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR)),/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */
   lireTexte=t=>murValable(sain(sans(typeof t.text==='number'?{...t,text:String(t.text)}:t,(n,v)=>n==='text'?v!=null&&typeof v!=='string':n==='lines'?!Array.isArray(v):['color','bg'].includes(n)&&!teinte(v)),TEXTE_NEUF,LIMITES_MUR)),
   lireCube=b=>sain(b,CUBE_NEUF,{...LIMITES_OBJET,w:[1,5e3],h:[1,5e3],d:[1,5e3]}),
   lireMeuble=c=>sain(c,{x:0,z:0,ry:0,...(c.k==='t'?TABLE_NEUVE:{})},LIMITES_OBJET);

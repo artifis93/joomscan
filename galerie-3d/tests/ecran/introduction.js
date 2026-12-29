@@ -37,7 +37,7 @@ const g=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));wi
   const depart=[k('t').value,k('e').value,k('c').value];k('t').value='double';k('e').value='6';k('c').value='#aa2200';k('t').oninput();
   const ed=getComputedStyle(document.querySelector('#rte .ed')).borderTopWidth;document.querySelector('#rte .ed').innerHTML='<h3>Titre</h3><p>Texte court.</p>';document.querySelector('#rte [data-c=save]').click();await z(200);
   document.getElementById('intro_vu').click();const o=document.getElementById('ldr'),c=o.querySelector('#ldrin'),s=getComputedStyle(c),b=c.getBoundingClientRect(),fin=o.querySelector('button').getBoundingClientRect().bottom;
-  const v={depart,ed,cadre:[s.borderTopStyle,s.borderTopWidth,s.borderTopColor],h:Math.round(b.left-(innerWidth-b.right)),v:Math.round(b.top-(innerHeight-fin)),fichier:JSON.parse(projectText()).S.introCadre};o.querySelector('button').click();return v});
+  const v={depart,ed,cadre:[s.borderTopStyle,s.borderTopWidth,s.borderTopColor],h:Math.round(b.left-(innerWidth-b.right)),/* l'ensemble commence aux boutons FR · EN quand il y a deux langues */v:Math.round((o.querySelector('#ldrlg')?.getBoundingClientRect().top??b.top)-(innerHeight-fin)),fichier:JSON.parse(projectText()).S.introCadre};o.querySelector('button').click();return v});
 ok('cadre général : trait fin gris au départ, puis style, épaisseur et couleur choisis',g.depart.join()==='solid,1,#8f8c86'&&g.ed==='6px'&&g.cadre.join()==='double,6px,rgb(170, 34, 0)'&&g.fichier==='double|6|#aa2200',g);
 ok('l’ensemble est centré horizontalement et verticalement',Math.abs(g.h)<=2&&Math.abs(g.v)<=40,g);
 /* texte vidé par l'auteur : titre et jauge seuls, sans bouton */

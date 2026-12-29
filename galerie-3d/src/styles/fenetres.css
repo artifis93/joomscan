@@ -72,6 +72,7 @@ body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touro
 #rte>div{background:#fff;border-radius:14px;width:min(920px,95vw);height:min(86vh,900px);display:flex;flex-direction:column;box-shadow:0 20px 60px #0005;overflow:hidden;font-family:system-ui,sans-serif}
 #rte header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e6e6ea}
 #rte header b{font-size:16px}
+#rte .lgt{display:inline-flex;gap:4px;margin-left:auto;margin-right:12px}#rte.tmode .lgt{display:none}#rte .lgt button{border:1px solid #cdd1da;border-radius:999px;background:#fff;color:#1d2123;padding:4px 12px;font-size:13px;cursor:pointer}#rte .lgt button[aria-pressed=true]:is(#_z#_z#_z,*){background:#1a5fd6;border-color:#1a5fd6;color:#fff;font-weight:600}
 #rte .tb{display:flex;flex-wrap:wrap;gap:4px;padding:8px 12px;border-bottom:1px solid #e6e6ea;background:#f7f7f9}
 #rte .tb button,#rte .tb select{height:32px;min-width:32px;padding:0 8px;border:1px solid transparent;border-radius:7px;background:transparent;cursor:pointer;font:14px system-ui;color:#1b1f27}
 #rte .tb button:hover{background:#e8ecf7}

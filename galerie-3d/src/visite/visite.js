@@ -24,6 +24,10 @@ const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Dé
  h4:'<b>pinch / spread two fingers</b> to zoom · <b>one finger</b> to look around · tap the floor or an artwork to go there',
  kb:'Keyboard navigation shortcuts',k1:'Navigate with the arrow keys or WASD + QE',k2:'Select menus and interface elements',k3:'Select an artwork visible in 3D',k4:'Show details of the selected artwork',k5:'Start/stop the guided tour',k6:'Toggle fullscreen',works:'work(s)',prix:'Price',part:'Private collection',site:'→ Website',info:'Information',sujet:'Information request',msg:'Hello,\n\nI would like some information about this work:',dim:'h x w'}};
 const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
+/* textes écrits par l'auteur : en anglais, le champ « …En » (titleEn, mediumEn, descEn) ; vide, le français reste */
+const selonLangue=(o,c)=>(LANG==='en'&&o[c+'En'])||o[c]||'';
+/* technique anglaise : elle remplace la technique, les dimensions et le lieu restent */
+const techniqueVue=w=>LANG!=='en'||!w.mediumEn?w.medium||'':DIMENSIONS.test(w.mediumEn)?w.mediumEn:[w.mediumEn,partsTechnique(w.medium)[1]].filter(Boolean).join(', ');
 /* infobulles et noms lus aux personnes malvoyantes : en anglais (le français est dans la page) */
 const LIBELLES={'Menu':'Menu','Fermer':'Close','Aller au centre de la pièce':'Go to the centre of the room','Recentrer':'Recentre','Recentrer la caméra':'Recentre the camera',
  'Œuvre précédente':'Previous work','Œuvre suivante':'Next work','Avancer':'Move forward','Reculer':'Move back','Tourner à gauche':'Turn left','Tourner à droite':'Turn right'},LBO=[];
@@ -68,19 +72,19 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 /* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
-function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;$('ct').innerHTML='<b>'+esc(w.title||'')+(w.title&&w.year?',':'')+'</b>'+(w.year?' '+esc(w.year):'');
+function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;const titre=selonLangue(w,'title');$('ct').innerHTML='<b>'+esc(titre)+(titre&&w.year?',':'')+'</b>'+(w.year?' '+esc(w.year):'');
   /* technique, puis dimensions et lieu ; dimensions du tableau accroché si la technique n'en donne pas */
-  const T=lignesTechnique(w.medium).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(w.medium||''))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
+  const technique=techniqueVue(w),T=lignesTechnique(technique).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(technique))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
   const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(w.price);
-  $('cm').innerHTML=bloc('cl',T.map(t=>'– '+t).join('<br>'))+(w.desc||'').split(/\n{2,}/).filter(t=>t.trim()).map(t=>bloc('cl cj',rich(t.trim()))).join('')+(P?bloc('cl',estParticuliere(w.price)?'<b>'+esc(P)+'</b>':'<b>'+esc(tr('prix')+(LANG==='fr'?' :':':'))+'</b> '+esc(P)):'');
+  $('cm').innerHTML=bloc('cl',T.map(t=>'– '+t).join('<br>'))+selonLangue(w,'desc').split(/\n{2,}/).filter(t=>t.trim()).map(t=>bloc('cl cj',rich(t.trim()))).join('')+(P?bloc('cl',estParticuliere(w.price)?'<b>'+esc(P)+'</b>':'<b>'+esc(tr('prix')+(LANG==='fr'?' :':':'))+'</b> '+esc(P)):'');
   const u=$('cu'),q=$('cq'),A=contact(),ok=/^https?:\/\//i.test(w.url||'');u.hidden=!ok;if(ok){u.href=w.url;u.textContent=tr('site')}
   /* le message s'ouvre dans la messagerie du visiteur, nom du tableau écrit dans l'objet. L'adresse n'est pas affichée sur la fiche. Limite : sans messagerie réglée sur l'appareil, rien ne s'ouvre */
-  q.hidden=!A;if(A){const nom=lireNom(w)||tr('works');q.textContent=tr('info');q.href='mailto:'+encodeURIComponent(A).replace(/%40/g,'@')+'?subject='+encodeURIComponent(tr('sujet')+' : '+nom)+'&body='+encodeURIComponent([tr('msg'),'',nom,...lignesTechnique(w.medium),ok?w.url:''].join('\n').trim()+'\n\n')}$('card').hidden=false}
+  q.hidden=!A;if(A){const nom=lireNom({title:titre,year:w.year})||tr('works');q.textContent=tr('info');q.href='mailto:'+encodeURIComponent(A).replace(/%40/g,'@')+'?subject='+encodeURIComponent(tr('sujet')+' : '+nom)+'&body='+encodeURIComponent([tr('msg'),'',nom,...lignesTechnique(technique),ok?w.url:''].join('\n').trim()+'\n\n')}$('card').hidden=false}
 /* adresse qui reçoit les demandes d'information : onglet Expo ; sinon celle écrite dans la page (<meta name="g3d-contact">) */
 function contact(){const a=String(S.contact??document.querySelector('meta[name=g3d-contact]')?.content??'').trim();return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a)?a:''}
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};
 function fillVL(){const L=$('vll');L.innerHTML='';works.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';
-  r.innerHTML=`<img src="${esc(k.img)}" alt=""><div><b>${i+1}. ${esc(k.title||'')}</b><br><small>${esc(k.h)} x ${esc(k.w)} cm</small></div><span class="go">⌖</span>`;r.onclick=()=>{tour(0);toWork(k);$('vl').hidden=true};L.append(r)})}
+  r.innerHTML=`<img src="${esc(k.img)}" alt=""><div><b>${i+1}. ${esc(selonLangue(k,'title'))}</b><br><small>${esc(k.h)} x ${esc(k.w)} cm</small></div><span class="go">⌖</span>`;r.onclick=()=>{tour(0);toWork(k);$('vl').hidden=true};L.append(r)})}
 function pickVisible(){const f=cam.getDirection(V(0,0,1));let best=null,bd=.75;works.forEach(k=>{if(k.wall<0)return;const [px,py,pz]=pos(k.wall,k.a,k.y),d=V(px-cam.position.x,py-cam.position.y,pz-cam.position.z),L=d.length();
   if(L>9)return;const c=BABYLON.Vector3.Dot(d.scale(1/L),f);if(c>bd){bd=c;best=k}});return best}
 const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, au centre de la salle */
@@ -93,7 +97,7 @@ $('pt').oninput=e=>{S.title=e.target.value;updTitle()};$('pa').oninput=e=>{S.abo
 /* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
 addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||[' ','Enter'].includes(e.key)&&e.target.closest&&e.target.closest('button,a,summary,[role=button]'))return;const k=e.key.toLowerCase();
   if(k==='q'||k==='e')KR[k]=1;else if(k==='f')fsT();else if(k==='k')tour(!tourT);
-  else if(e.key===' '){e.preventDefault();focusW=pickVisible();if(focusW){const t=$('tip');t.textContent=focusW.title+' – Entrée';t.style.display='block';t.style.left='45%';t.style.top='62%';setTimeout(()=>t.style.display='none',2500)}}
+  else if(e.key===' '){e.preventDefault();focusW=pickVisible();if(focusW){const t=$('tip');t.textContent=selonLangue(focusW,'title')+(LANG==='en'?' – Enter':' – Entrée');t.style.display='block';t.style.left='45%';t.style.top='62%';setTimeout(()=>t.style.display='none',2500)}}
   else if(e.key==='Enter'&&focusW&&mode==='visit')showCard(focusW);
   else if(e.key==='Escape')[$('vm'),$('vl'),$('hp'),$('ab2'),$('card')].forEach(x=>x.hidden=true)});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='q'||k==='e')KR[k]=0});
