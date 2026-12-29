@@ -980,3 +980,10 @@ Boutons du visiteur dans une page de site, « À propos », clic sur un tableau 
 ciblés (clic, déplacement, fiches, téléphone, mémoire 3D), 268 contrôles OK, 2 non vérifiables ici (vidéo) ; test express avec
 test complet sur ordinateur : tout est OK en 18 minutes. Juste avant la correction du clic : 8 tests, 79 contrôles OK
 (anglais, introduction, plafonds, traduction). Batterie complète non relancée. Non testé : Firefox, WebKit, iPhone réel.
+
+## Tests du 29/12, suite (index.html identique à la version livrée) — tout est OK
+Toits et luminaires refaits, projecteurs allégés, « Réinitialiser » vers la version enregistrée, « Dernier projet » :
+test express avec test complet sur ordinateur (24 contrôles OK) en 20 minutes ; tests ciblés toits, performances et enregistrement :
+488 contrôles OK, 0 en échec. Sur la version précédente, `performances` avait échoué (215 170 triangles par image, limite 32 000) :
+corrigé, 26 626 mesurés. Menus (`menu-haut`, `menu-plan`, `commandes-visibles`) testés juste avant l'allègement des projecteurs : OK.
+Batterie complète non relancée. Non testé : Firefox, WebKit, iPhone réel.
