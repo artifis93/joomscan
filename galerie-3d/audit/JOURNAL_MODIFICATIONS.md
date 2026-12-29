@@ -2011,6 +2011,12 @@ Elles sont décrites dans TESTS.md.
 - **Limites :** propre à chaque appareil et navigateur ; effacer les données du site l'efface. Le fichier d'origine n'est pas relié : le premier « Enregistrer » redemande où écrire. Stockage refusé : la copie ne dure que jusqu'à la fermeture de la page.
 - **Tests :** nouveau `enregistrement/dernier-projet`.
 
+### 29/12/2026 — Toits : projecteurs allégés, même aspect
+
+- **Défaut :** `performances/performances` en échec depuis la refonte des luminaires : 215 170 triangles par image (limite 32 000, 23 810 avant). Les anneaux de quelques millimètres d'un projecteur comptaient chacun plus de 1 000 triangles, et tous les rails formaient un seul objet, dessiné même quand on ne le regardait pas.
+- **Corrigé :** dans `toit/plafonds-detailles.js`, pièces minuscules à peu de facettes, faces cachées retirées, un objet par rail. Résultat : 26 626 triangles et 227 appels de dessin (249 avant la refonte). Limite du test inchangée.
+- **Vérifié à l'œil :** plafond plat, treillis, toit à deux pentes, avant et après.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
