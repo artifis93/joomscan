@@ -136,7 +136,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/vitrine.js | 20 | Vitrine : réglages, vitre, éclairage et objets posés dedans |
 | enregistrement/noms-fichiers.js | 27 | Noms de fichiers : numéro, titre, année, taille et lieu rangés ; consignes affichées |
 | ecran/visiteur-cadre.js | 10 | Galerie dans une page de site, sur téléphone : boutons aux bords du cadre, menu déplié compact |
-| **Total (91 fichiers)** | **1230** | |
+| ecran/tableau-immobile.js | 18 | Cliquer un tableau (image, cadre, passe-partout) ne bouge ni la vue ni le tableau ; marcher remet les yeux à 1,70 m |
+| **Total (92 fichiers)** | **1248** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

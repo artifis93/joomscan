@@ -1943,6 +1943,17 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `ecran/visiteur-cadre` (10 contrôles, dont 1 nouveau).
 - **Annulation :** `git revert` de ce commit.
 
+### 29/12/2026 — Un clic sur un tableau ne le fait plus bouger
+- **Signalé :** en cliquant un tableau pour voir sa fiche, il descend à l'écran.
+- **Causes :**
+  1. à chaque appui, la vue remontait les yeux de la hauteur du tableau à 1,70 m (hauteur de marche) : 227 px mesurés sur un écran de 640. Même chose avec Entrée et Échap ;
+  2. le passe-partout n'était pas rattaché au tableau : le toucher faisait descendre la vue, y compris au doigt, et n'ouvrait pas la fiche ;
+  3. dans l'éditeur, le moindre tremblement pendant le clic déplaçait vraiment le tableau (1,30 m → 1,20 m mesuré).
+- **Corrigé :** les yeux reviennent à 1,70 m seulement quand on se déplace (glisser, clic au sol, flèches) ; le passe-partout ouvre la fiche, sauf tableau « Non sélectionnable » ; dans l'éditeur, il faut glisser de plus de 5 px à la souris, 10 au doigt.
+- **Fichiers :** `src/visite/appareils.js` (`yeuxMarche`), `src/commun/souris-3d.js`, `src/oeuvres/oeuvres.js`.
+- **Tests :** nouveau `ecran/tableau-immobile` (18 contrôles) : 8 échecs avant la correction, dont 2 tenaient au test lui-même (point visé), corrigés avec lui.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

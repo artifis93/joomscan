@@ -52,8 +52,11 @@ setTimeout(()=>{try{updNav()}catch(e){signale('visite',e)}},600);addEventListene
  scene.onBeforeRenderObservable.add(()=>{if(!PIN.on&&goal)FOVT=FOVB;const d=FOVT-cam.fov;if(Math.abs(d)>.002)cam.fov+=d*.18;else if(d)cam.fov=FOVT});
 }
 
-scene.onPointerObservable.add(pi=>{const ev=pi.event;if(PIN.on)return;
-  if(pi.type===BABYLON.PointerEventTypes.POINTERDOWN){if(drag||dragC){viewPitch=0;viewY=1.7;return}const p=scene.pick(scene.pointerX,scene.pointerY);if(!(ev.pointerType==='touch'&&p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work)){viewPitch=0;viewY=1.7}
+/* devant un tableau, les yeux sont à la hauteur de son centre ; ils reviennent à 1,70 m quand le visiteur se remet à marcher ou à tourner, jamais sur un simple clic (le tableau descendait à l'écran quand on ouvrait sa fiche) */
+const yeuxMarche=()=>{viewPitch=0;viewY=1.7};let appui=null;
+scene.onPointerObservable.add(pi=>{const ev=pi.event;if(PIN.on){appui=null;return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&appui&&Math.hypot(ev.clientX-appui.x,ev.clientY-appui.y)>5){appui=null;yeuxMarche()}else if(pi.type===BABYLON.PointerEventTypes.POINTERUP)appui=null;
+  if(pi.type===BABYLON.PointerEventTypes.POINTERDOWN){if(drag||dragC)return;const p=scene.pick(scene.pointerX,scene.pointerY);if(!(ev.pointerType==='touch'&&p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work))appui={x:ev.clientX,y:ev.clientY};
     if(ev.button===2||ev.shiftKey)fd={x:ev.clientX,y:ev.clientY,m:'pan'};else if(p.hit&&p.pickedMesh===floor)fd={x:ev.clientX,y:ev.clientY,m:'floor'};
     if(fd){cam.detachControl($('c'));goal=null;goalYaw=null}}
   else if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&fd){const dx=ev.clientX-fd.x,dy=ev.clientY-fd.y,f=cam.getDirection(V(0,0,1));fd.x=ev.clientX;fd.y=ev.clientY;f.y=0;f.normalize();
