@@ -11,7 +11,7 @@ function rzCenter(){const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);let cx=(
 function rzFree(x,z,r){try{if(!inRoom(x,z))return false}catch(e){signale('place libre',e)}return !chairs.some(c=>Math.hypot(c.x-x,c.z-z)<r)&&!works.some(k=>{try{const p=pos(k.wall,k.a,0);return k.wall>=0&&Math.hypot(p[0]-x,p[2]-z)<r*.8}catch(_){return false}})}
 function rzAmb(key){const A=RZA[key];if(!A||!GE)return;const ff=sf('f');ff.t=A.f[0];ff.c=A.f[1];ff.img=null;ff.z=RZZ[A.f[0]]||ff.z;
   GE.E.forEach((_,i)=>{const q=sf(i);if(q.img)return;q.t=A.w[0];q.c=A.w[1];q.z=RZZ[A.w[0]]||2});
-  const o=S.roof||{};S.roof=Object.assign({lc:'#fff0d6',rc:o.rc,ep:o.ep,tx:'plaster',sx:'none',by:2.6,bw:11,pm:'solid',rg:0},{t:A.roof},ROOFPRE[A.roof]||{},A.ro||{},{lt:A.lt});
+  const o=S.roof||{};S.roof=Object.assign({lc:'#fff0d6',rc:o.rc,fc:o.fc,ep:o.ep,tx:'plaster',sx:'none',by:2.6,bw:11,pm:'solid',rg:0},{t:A.roof},ROOFPRE[A.roof]||{},A.ro||{},{lt:A.lt});
   S.cove=A.cove?{on:1,c:A.cove,i:A.ci||1}:{on:0,c:(S.cove&&S.cove.c)||'#ffd6a0',i:.9};S.rf=A.rf;
   if(A.deco){const C=rzCenter(),L=C.e.len;A.deco.forEach(k=>{if(chairs.some(c=>c.k===k))return;let x=C.cx,z=C.cz,ok=false;
     if(k==='tr'){for(const p of GE.pts){const dx=C.cx-p[0],dz=C.cz-p[1],d=Math.hypot(dx,dz)||1;x=p[0]+dx/d*.95;z=p[1]+dz/d*.95;if(rzFree(x,z,1)){ok=true;break}}}
@@ -24,6 +24,8 @@ function rzEnvRefresh(){try{if(RZ.probe){rzEnv()}}catch(e){signale('reflets',e)}
 function rzUI(){const g=$;if(!g('rzon'))return;const ae=document.activeElement;
   g('rzon').checked=RZ.on;if(ae!==g('rzrf'))g('rzrf').value=Math.round((S.rf??1)*100);if(ae!==g('rzex'))g('rzex').value=Math.round((S.ex??1.35)*100);
   const C=S.cove||{};g('rzcv').checked=!!C.on;g('rzcc').value=C.c||'#ffd6a0';if(ae!==g('rzci'))g('rzci').value=Math.round((C.i??.9)*100);g('rzq').value=S.q||'auto'}
+/* retour aux valeurs de départ de cette carte seulement : sol, murs, toit et mobilier ne bougent pas */
+function rzReset(){['rz','q','rf','ex','cove'].forEach(k=>delete S[k]);if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}rzSet();rzCove();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=1.35;notify('Rendu remis aux réglages de départ. Le sol, les murs et le toit n’ont pas changé.')}
 function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
 {const sec=document.querySelector('section.tp[data-t="murs"]');if(sec&&!document.getElementById('rzon')){const d=document.createElement('div');d.className='cd2';d.id='rzcard';
   d.innerHTML='<h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>Ambiance &amp; rendu photo</h4>'+
@@ -33,10 +35,11 @@ function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
    '<label title="Intensité des reflets dans un sol poli (béton ciré, marbre, terrazzo…)">Reflets du sol<input type="range" id="rzrf" min="0" max="200" step="5"></label>'+
    '<label title="Luminosité générale de l\'image">Exposition<input type="range" id="rzex" min="70" max="200" step="2"></label>'+
    '<label title="Bandeau LED caché au plafond qui éclaire le haut des murs">Gorges lumineuses<input type="checkbox" id="rzcv"></label>'+
-   '<label>Teinte des gorges<input type="color" id="rzcc"></label><label>Intensité des gorges<input type="range" id="rzci" min="20" max="150" step="5"></label>';
+   '<label>Teinte des gorges<input type="color" id="rzcc"></label><label>Intensité des gorges<input type="range" id="rzci" min="20" max="150" step="5"></label>'+
+   '<button type="button" id="rzreset" title="Remettre le rendu, la qualité, les reflets, l\'exposition et les gorges à leurs valeurs de départ">Réinitialiser</button>';
   const p=sec.querySelector('p.ds');p?p.after(d):sec.prepend(d);
   d.querySelectorAll('[data-rza]').forEach(b=>b.onclick=()=>rzAmb(b.dataset.rza));
-  const g=$;
+  const g=$;g('rzreset').onclick=rzReset;
   g('rzon').onchange=e=>{S.rz=e.target.checked?1:0;rzSet()};
   g('rzq').onchange=e=>{S.q=e.target.value==='auto'?undefined:e.target.value;if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}rzSet()};
   g('rzrf').oninput=e=>{S.rf=+e.target.value/100;rzFloor()};
