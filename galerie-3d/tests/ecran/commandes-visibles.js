@@ -16,6 +16,7 @@ const mal=await p.evaluate(async n=>{const W=ms=>new Promise(r=>setTimeout(r,ms)
    if(x<0||y<0||x>innerWidth||y>innerHeight){mal.push(ou+' : '+nom(e)+' hors écran');return}
    const t=document.elementFromPoint(x,y);if(!t||t===e||e.contains(t)||(e.labels&&[...e.labels].some(l=>l.contains(t)))||(t.tagName==='LABEL'&&t.contains(e)))return;mal.push(ou+' : '+nom(e)+' sous '+nom(t))})};
  document.body.classList.remove('dev-phone','dev-tablet','dev-desktop');document.body.classList.add({tel:'dev-phone',petit:'dev-phone',couche:'dev-phone',tab:'dev-tablet',tabc:'dev-tablet'}[n]||'dev-desktop');
+ /* blocs repliés (« Version anglaise ») : ouverts, pour que leurs champs soient contrôlés aussi */document.querySelectorAll('#ed details').forEach(d=>d.open=true);
  if(mode!=='edit')$('mode').click();await W(500);voir('édition');
  for(const t of document.querySelectorAll('[data-rt]')){t.click();await W(60);voir('onglet '+t.dataset.rt)}document.querySelector('[data-rt]').click();
  const c=document.createElement('canvas');c.width=60;c.height=40;works=[0,1].map(i=>({id:'m'+i,title:'M'+i,w:90,h:60,wall:-1,a:0,y:1.5,img:c.toDataURL()}));works.forEach(placeFree);buildWorks();
