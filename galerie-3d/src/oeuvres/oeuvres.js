@@ -44,7 +44,7 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
     if(k.sc&&k.sc!==1)root.scaling.setAll(k.sc);
     if(k.tr>0){const al=1-k.tr/100;[fr.material,cm].forEach(q=>{q.alpha=al;q.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND})}
     if(k.np&&mode!=='edit'){cv.isPickable=false;fr.isPickable=false}
-    {const fw=sh?aw:aw+2*(m+f),fh=sh?ah:ah+2*(m+f),ds=BABYLON.MeshBuilder.CreatePlane('ds',{width:fw*2,height:fh*2},scene);ds.parent=root;ds.position.set(.02,-.04,.006);ds.isPickable=false;ds.material=pdSh}
+    {const fw=sh?aw:aw+2*(m+f),fh=sh?ah:ah+2*(m+f),ds=BABYLON.MeshBuilder.CreatePlane('ds',{width:fw*2,height:fh*2},scene);ds.parent=root;ds.position.set(.02,-.04,.006);ds.isPickable=false;ds.material=pdSh;pastilleSon(k,root,fw,fh)}
     if(k.id===sel){fr.renderOutline=true;fr.outlineColor=new BABYLON.Color3(.16,.24,.61);fr.outlineWidth=.02}
     {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]],
         /* le mur éclairé ; sur un mur courbe, aussi les pans voisins que la lumière atteint */pans=suiteMur(k.wall%GE.E.length).filter(p=>!p.o||Math.abs(p.o-k.a)<GE.E[p.j].len/2+lat+.5).flatMap(p=>WALLP[p.j]||[WALLM[p.j]]);

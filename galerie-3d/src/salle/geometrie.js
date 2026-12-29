@@ -66,7 +66,8 @@ function vaMesh(R,P,C,I,mat){const m=new BABYLON.Mesh('va',scene),vd=new BABYLON
 /* Angle intérieur : bande verticale de 70 cm, très légèrement assombrie, qui s'estompe en s'éloignant du coin */
 function aoStrip(R,x,dir){const x2=x+dir*.7,z=-.006,a=.09;vaMesh(R,[x,.1,z,x,h,z,x2,h,z,x2,.1,z],[0,0,0,a,0,0,0,a,0,0,0,0,0,0,0,0],[0,1,2,0,2,3],aoMat)}
 /* Ouverture, côté d'un mur à l'abscisse x (sens : vers le vide) : ombre qui fonce vers l'arrière du tableau, et arête sombre côté salle */
-function ombreOuverture(R,x,sens,y0,y1){const X=x+sens*.008,q=(P,C)=>{const m=vaMesh(R,P,C,[0,1,2,0,2,3],aoMat);if(m)m.isPickable=false},a=v=>[0,0,0,v];
+/* marque : { chantOuv } pour la part du haut, masquée quand un linteau est posé (voir toit/raccord.js) */
+function ombreOuverture(R,x,sens,y0,y1,marque){const X=x+sens*.008,q=(P,C)=>{const m=vaMesh(R,P,C,[0,1,2,0,2,3],aoMat);if(m){m.isPickable=false;if(marque)m.metadata=marque}},a=v=>[0,0,0,v];
   q([X,y0,0,X,y1,0,X,y1,.2,X,y0,.2],[...a(.1),...a(.1),...a(.36),...a(.36)]);
   q([x,y0,-.008,x,y1,-.008,x-sens*.012,y1,-.008,x-sens*.012,y0,-.008],[...a(.34),...a(.34),...a(.34),...a(.34)])}
 /* Lumière extérieure : voile blanc au sol, plus fort au seuil de l'ouverture, qui s'estompe vers l'intérieur et vers l'extérieur */

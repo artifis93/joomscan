@@ -11,6 +11,12 @@ const etat=()=>p.evaluate(()=>{const r=v=>Math.round(v*1000)/1000,L=scene.meshes
     const d=s=>Math.hypot(bb.centerWorld.x-(cx+s*g.e.n[0]*.1),bb.centerWorld.z-(cz+s*g.e.n[1]*.1));o.ecartCentre=r(Math.min(d(1),d(-1)))}
   if(GE.WIN&&GE.WIN[0])o.hautFenetre=r(GE.WIN[0].y+GE.WIN[0].hh);return o});
 const toit=t=>p.evaluate(t=>{const e=$('rft');e.value=t;e.dispatchEvent(new Event('change',{bubbles:true}))},t);
+// sans toit, l'ombre des côtés de l'ouverture monte jusqu'en haut du mur (défaut : les 10 cm du haut restaient clairs) ; avec un toit, le linteau prend cette place
+const ombre=()=>p.evaluate(()=>{let haut=0;scene.meshes.forEach(m=>{if(m.material===aoMat&&m.metadata&&m.metadata.chantOuv&&m.isEnabled()){m.computeWorldMatrix(true);haut=Math.max(haut,m.getBoundingInfo().boundingBox.maximumWorld.y)}});return {haut:Math.round(haut*1000)/1000,h:Math.round(h*1000)/1000}});
+await p.evaluate(async()=>{S.roof={t:'none'};rebuildAll();await new Promise(z=>setTimeout(z,800))});let om=await ombre();
+ok('sans toit : l’ombre des côtés de l’ouverture va jusqu’en haut du mur',om.haut===om.h,om);
+await toit('flat');await p.waitForTimeout(2500);om=await ombre();
+ok('toit plat : la part du haut de l’ombre est masquée sous le linteau',om.haut===0,om);
 // une fenêtre très haute (elle irait jusqu'en haut du mur) sur le mur 0, sans toit
 await p.evaluate(async()=>{S.roof={t:'none'};S.win=[{e:0,a:0,w:1.2,hh:9,y:1}];rebuildAll();await new Promise(z=>setTimeout(z,800))});
 let e=await etat();
