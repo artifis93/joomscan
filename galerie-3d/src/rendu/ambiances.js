@@ -9,7 +9,7 @@ const RZA={
   chaud:{n:'Galerie chaleureuse',f:['travertin','#ffffff'],w:['chaux','#f1e9dc'],roof:'coffer',lt:'rail',cove:'#ffd19a',rf:.6,deco:['bn','tr']}};
 function rzCenter(){const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);let cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {cx,cz,ry:Math.atan2(-e.n[0],-e.n[1]),e}}
 function rzFree(x,z,r){try{if(!inRoom(x,z))return false}catch(e){signale('place libre',e)}return !chairs.some(c=>Math.hypot(c.x-x,c.z-z)<r)&&!works.some(k=>{try{const p=pos(k.wall,k.a,0);return k.wall>=0&&Math.hypot(p[0]-x,p[2]-z)<r*.8}catch(_){return false}})}
-function rzAmb(key){const A=RZA[key];if(!A||!GE)return;const ff=sf('f');ff.t=A.f[0];ff.c=A.f[1];ff.img=null;ff.z=RZZ[A.f[0]]||ff.z;
+function rzAmb(key){const A=RZA[key];if(!A||!GE)return;if(window._autoSave)rzAmbDepuis=window._autoSave.version();const ff=sf('f');ff.t=A.f[0];ff.c=A.f[1];ff.img=null;ff.z=RZZ[A.f[0]]||ff.z;
   GE.E.forEach((_,i)=>{const q=sf(i);if(q.img)return;q.t=A.w[0];q.c=A.w[1];q.z=RZZ[A.w[0]]||2});
   const o=S.roof||{};S.roof=Object.assign({lc:'#fff0d6',rc:o.rc,fc:o.fc,ep:o.ep,tx:'plaster',sx:'none',by:2.6,bw:11,pm:'solid',rg:0},{t:A.roof},ROOFPRE[A.roof]||{},A.ro||{},{lt:A.lt});
   S.cove=A.cove?{on:1,c:A.cove,i:A.ci||1}:{on:0,c:(S.cove&&S.cove.c)||'#ffd6a0',i:.9};S.rf=A.rf;
@@ -24,8 +24,18 @@ function rzEnvRefresh(){try{if(RZ.probe){rzEnv()}}catch(e){signale('reflets',e)}
 function rzUI(){const g=$;if(!g('rzon'))return;const ae=document.activeElement;
   g('rzon').checked=RZ.on;if(ae!==g('rzrf'))g('rzrf').value=Math.round((S.rf??1)*100);if(ae!==g('rzex'))g('rzex').value=Math.round((S.ex??1.35)*100);
   const C=S.cove||{};g('rzcv').checked=!!C.on;g('rzcc').value=C.c||'#ffd6a0';if(ae!==g('rzci'))g('rzci').value=Math.round((C.i??.9)*100);g('rzq').value=S.q||'auto'}
-/* retour aux valeurs de départ de cette carte seulement : sol, murs, toit et mobilier ne bougent pas */
-function rzReset(){['rz','q','rf','ex','cove'].forEach(k=>delete S[k]);if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}rzSet();rzCove();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=1.35;notify('Rendu remis aux réglages de départ. Le sol, les murs et le toit n’ont pas changé.')}
+/* Réinitialiser : retour à la version enregistrée (dernier fichier enregistré ou ouvert ; sinon l'exposition de départ).
+   Les réglages de cette carte toujours ; sol, murs, toit et mobilier ajouté seulement si une ambiance les a changés depuis, pour ne rien effacer d'autre */
+let rzAmbDepuis=null;/* version enregistrée au moment où une ambiance a été appliquée */
+function rzReset(){const A=window._autoSave,v=(A&&A.enregistre())||JSON.parse(OUVRIR.depart),VS=v.S||{},decor=rzAmbDepuis!==null&&A&&rzAmbDepuis===A.version(),rendre=k=>{if(VS[k]===undefined)delete S[k];else S[k]=VS[k]};
+  ['rz','q','rf','ex','cove'].forEach(rendre);
+  if(decor){rzAmbDepuis=null;rendre('roof');const plan=JSON.stringify(VS.plan??null)===JSON.stringify(S.plan??null);
+    /* murs : seulement si le plan est le même, sinon leurs numéros ne correspondent plus */
+    new Set([...Object.keys(SF),...Object.keys(v.SF||{})]).forEach(k=>{if(k!=='f'&&!plan)return;if(v.SF&&v.SF[k])SF[k]=v.SF[k];else delete SF[k]});
+    const avant=new Set((v.chairs||[]).map(c=>c.id));for(let i=chairs.length;i--;)if(/^c\d+(bn|bm|pl|tr)$/.test(chairs[i].id)&&!avant.has(chairs[i].id)){if(selC===chairs[i])selC=null;chairs.splice(i,1)}
+    buildChairs();syncPanel();applyAll();buildRoof();setTimeout(rzEnvRefresh,120);try{fillSurf()}catch(e){signale('surfaces',e)}}
+  if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}rzSet();rzCove();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex??1.35;
+  notify(decor?'Retour à la version enregistrée : rendu, sol, murs, toit et mobilier de l’ambiance.':'Rendu remis comme dans la version enregistrée.')}
 function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
 {const sec=document.querySelector('section.tp[data-t="murs"]');if(sec&&!document.getElementById('rzon')){const d=document.createElement('div');d.className='cd2';d.id='rzcard';
   d.innerHTML='<h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>Ambiance &amp; rendu photo</h4>'+
@@ -36,7 +46,7 @@ function rzSet(){RZ.on=S.rz!==0;rzPipe();rzFloor();rzCanvases();rzUI()}
    '<label title="Luminosité générale de l\'image">Exposition<input type="range" id="rzex" min="70" max="200" step="2"></label>'+
    '<label title="Bandeau LED caché au plafond qui éclaire le haut des murs">Gorges lumineuses<input type="checkbox" id="rzcv"></label>'+
    '<label>Teinte des gorges<input type="color" id="rzcc"></label><label>Intensité des gorges<input type="range" id="rzci" min="20" max="150" step="5"></label>'+
-   '<button type="button" id="rzreset" title="Remettre le rendu, la qualité, les reflets, l\'exposition et les gorges à leurs valeurs de départ">Réinitialiser</button>';
+   '<button type="button" id="rzreset" title="Revenir à la version enregistrée : rendu, reflets, exposition, gorges, et ce qu\'une ambiance a changé">Réinitialiser</button>';
   const p=sec.querySelector('p.ds');p?p.after(d):sec.prepend(d);
   d.querySelectorAll('[data-rza]').forEach(b=>b.onclick=()=>rzAmb(b.dataset.rza));
   const g=$;g('rzreset').onclick=rzReset;

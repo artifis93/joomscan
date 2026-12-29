@@ -1997,6 +1997,13 @@ Elles sont décrites dans TESTS.md.
 - **Ajouté :** `rendu/ambiances.js`, `rzReset()` : rendu photo, qualité, reflets, exposition et gorges reviennent aux valeurs de départ. Sol, murs, toit et mobilier ne changent pas.
 - **Tests :** nouveau `ecran/reinitialiser-rendu`.
 
+### 29/12/2026 — Réinitialiser : retour à la version enregistrée
+
+- **Demande :** le bouton doit revenir à la version enregistrée, et non aux valeurs de départ du logiciel.
+- **Modifié :** `rzReset()` (`rendu/ambiances.js`) relit la dernière version enregistrée ou ouverte, que `projet/sauvegarde-auto.js` gardait déjà pour la pastille orange (`_autoSave.enregistre()`). Les réglages de la carte reviennent toujours. Le sol, les murs, le toit et le mobilier ajouté ne reviennent que si une ambiance les a changés depuis l'enregistrement : les autres modifications ne sont pas effacées.
+- **Limites :** jamais enregistrée, l'exposition revient à son état d'ouverture ; après une reprise automatique, sans fichier connu, aux réglages de départ. Si le plan a changé depuis l'enregistrement, les murs gardent la matière de l'ambiance (leurs numéros ne correspondent plus).
+- **Tests :** `ecran/reinitialiser-rendu` réécrit (5 contrôles), dont la pastille « non enregistré » qui s'éteint après le retour.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

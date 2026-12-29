@@ -89,5 +89,7 @@
     box.querySelector('#g3drn').onclick=async()=>{voile.remove();await del(recs.map(r=>r.place));garder(mienne??recs[0].place);ready=true;mark(now())}};
   /* on attend la fin de l'ouverture (animation) pour lire l'état de départ */
   const wait=()=>{const l=document.getElementById('ldr');if(l&&!l.classList.contains('out')&&performance.now()<60000)return setTimeout(wait,500);setTimeout(boot,800)};wait();
-  window._autoSave={tick,get,del,state:()=>({ready,dirty:fileT!=null&&now()!==fileT})}}}
+  window._autoSave={tick,get,del,
+    /* dernière version enregistrée dans un fichier, ou ouverte ; après une reprise automatique il n'y en a pas (null) */
+    version:()=>fileT,enregistre:()=>fileT?remplir(fileT,new Map([...IMG].map(([x,id])=>[id,x]))).j:null,state:()=>({ready,dirty:fileT!=null&&now()!==fileT})}}}
 
