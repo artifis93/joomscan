@@ -13,9 +13,9 @@ for(const [n,w,h] of [['debout',390,660],['petit',320,480],['couché',750,340]])
   if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'-'+n+'.png'});
   ok('fiche, téléphone '+n+' : croix et boutons à l’écran, texte qui défile, image visible',r.croix&&r.info&&r.site&&r.defile&&r.texte>=40&&r.image>=80&&r.lien==='> Site',r);
   await p.click('#cx');ok('fiche, téléphone '+n+' : la croix ferme la fiche',await p.evaluate(()=>$('card').hidden))}
-/* galerie intégrée à un site : le lien « Plein écran » de la page est masqué sur téléphone, gardé sur ordinateur */
+/* galerie intégrée à un site : le lien « Plein écran » de la page est masqué partout : il recouvrait le menu ☰, qui contient « Plein écran » */
 {const page=require('fs').readFileSync(require('path').resolve(process.argv[2]||'../index.html'),'utf8'),q=await b.newPage();
  await q.route('http://g3d.test/**',x=>x.fulfill({contentType:'text/html; charset=utf-8',body:x.request().url().includes('galerie')?page:'<meta charset="utf-8"><a href="galerie.html" title="Plein écran"><svg width="20" height="20"></svg></a><iframe src="galerie.html'+(x.request().url().includes('tel')?'?appareil=tel':'?appareil=ordi')+'" width="360" height="500"></iframe>'}));
- for(const [n,u,cache] of [['téléphone','site-tel',true],['ordinateur','site-bureau',false]]){await q.goto('http://g3d.test/'+u);await q.waitForFunction(()=>document.querySelector('a').dataset.g3dIco==='1',null,{timeout:90000});
-  const d=await q.evaluate(()=>getComputedStyle(document.querySelector('a')).display);ok('page du site, '+n+' : lien « Plein écran » '+(cache?'masqué':'gardé'),(d==='none')===cache,d)}await q.close()}
+ for(const [n,u] of [['téléphone','site-tel'],['ordinateur','site-bureau']]){await q.goto('http://g3d.test/'+u);await q.waitForFunction(()=>getComputedStyle(document.querySelector('a')).display==='none',null,{timeout:90000}).catch(()=>{});
+  const d=await q.evaluate(()=>getComputedStyle(document.querySelector('a')).display);ok('page du site, '+n+' : lien « Plein écran » masqué, il reste dans le menu',d==='none'&&await q.frames()[1].evaluate(()=>!!document.querySelector('#vm [data-a=fs]')),d)}await q.close()}
 ok('aucune erreur',!errs.length,errs);await b.close()})().catch(e=>{console.log('ÉCHEC arrêt : '+e.message.slice(0,500));process.exit(1)});

@@ -7,21 +7,18 @@ function makeZip(files){const en=new TextEncoder(),parts=[],cen=[],d=new Date(),
   let cs=0;cen.forEach(b=>cs+=b.byteLength);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
 const wpCode=(url,h,ttl)=>`<!-- Galerie 3D : collez ce bloc dans un bloc « HTML personnalisé » -->
-<p class="g3d-fs" style="text-align:right;margin:.2rem 0 .3rem;line-height:0"><a href="${url}" target="_blank" rel="noopener" title="Plein écran" aria-label="Plein écran" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:#111;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></a></p>
 <div class="g3d" style="--h:${h}vh">
 <iframe src="${url}" title="${String(ttl).replace(/"/g,'&quot;')}" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe>
 </div>
 <style>
 .g3d{position:relative;width:100%;height:clamp(420px,var(--h),900px);margin:1.5em 0;border-radius:12px;overflow:hidden;background:#e8e8e6}
 .g3d iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-@media(max-width:700px){.g3d{height:78vh;height:78svh;border-radius:0}.g3d-fs{display:none}}
+@media(max-width:700px){.g3d{height:78vh;height:78svh;border-radius:0}}
 </style>`;
 const joCode=(url,h,ttl)=>`<!-- Galerie 3D (Joomla 5 / 6) : collez ce code dans un module « Personnalisé » ou un article, avec l'éditeur « CodeMirror » ou « Aucun » -->
-<p class="g3d-fs" style="text-align:right;margin:.2rem 0 .3rem;line-height:0"><a href="${url}" target="_blank" rel="noopener" title="Plein écran" aria-label="Plein écran" style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:#111;text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></a></p>
 <div style="position:relative;width:100%;height:${h}vh;min-height:420px;max-height:900px;margin:1.2rem 0;overflow:hidden;background:#e8e8e6;border-radius:12px">
 <iframe src="${url}" title="${String(ttl).replace(/"/g,'&quot;')}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0" allow="fullscreen; autoplay" allowfullscreen loading="lazy"></iframe>
-</div>
-<style>@media(max-width:700px){.g3d-fs{display:none}}</style>`;
+</div>`;
 const optImgs=async(txt,maxPx,q)=>{const j=JSON.parse(txt);if(j.S&&j.S.layer)delete j.S.layer;
   const cache=new Map();
   const shrink=async u=>{if(cache.has(u))return cache.get(u);let out=u;
@@ -59,7 +56,7 @@ function htmlPublier({mb,nv}){return '<div class="bx" role="dialog" aria-modal="
   +'<div class="st" id="pb_s3"></div>'
   +'<label>Code à coller (mis à jour automatiquement)<textarea id="pb_code" readonly></textarea></label>'
   +'<div class="rw3"><button type="button" class="pri" id="pb_cp">2. Copier le code</button><button type="button" id="pb_x">Fermer</button></div>'
-  +'<div class="st"><i>4</i><div><b>Vérifiez sur téléphone</b><p>Ouvrez la page sur votre mobile : la galerie occupe la largeur de l’écran ; l’icône ⤢ au-dessus de la galerie (ou le menu ☰) l’ouvre en plein écran.</p></div></div>'
+  +'<div class="st"><i>4</i><div><b>Vérifiez sur téléphone</b><p>Ouvrez la page sur votre mobile : la galerie occupe la largeur de l’écran ; le menu ☰ l’ouvre en plein écran.</p></div></div>'
   +'<details><summary>Bon à savoir</summary><p id="pb_know"></p></details></div>'}
 /* étape « coller le code », selon le site */
 const PUB_ETAPES={wp:'<b>Collez le code dans une page WordPress</b><p>Pages › Ajouter › bouton « + » › bloc <b>HTML personnalisé</b> › collez le code ci-dessous › Publier.</p>',

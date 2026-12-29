@@ -1954,6 +1954,15 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** nouveau `ecran/tableau-immobile` (18 contrôles) : 8 échecs avant la correction, dont 2 tenaient au test lui-même (point visé), corrigés avec lui.
 - **Annulation :** `git revert` de ce commit.
 
+### 29/12/2026 — Page du site : bouton d'agrandissement ⤢ enlevé
+- **Signalé (image, ordinateur) :** le bouton « Plein écran » de la page du site recouvrait le menu ☰, remonté en haut du cadre le même jour (régression).
+- **Retiré (demandé) :** ce bouton, sur ordinateur et tablette comme déjà sur téléphone. « Plein écran » reste dans le menu ☰.
+- **Codes d'intégration :** WordPress et Joomla ne le contiennent plus. Dans une page qui a l'ancien code, la galerie le masque ; il n'est pas nécessaire de recoller le code.
+- **Limite :** la galerie ne peut le masquer que si elle est hébergée sur le même site que la page.
+- **Fichiers :** `src/visite/boutons.js`, `src/projet/publier.js`.
+- **Tests :** `ecran/fiche-telephone` : le contrôle « gardé sur ordinateur » devient « masqué », à la demande.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
