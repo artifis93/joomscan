@@ -8,7 +8,7 @@ const PRISTINE=(()=>{try{const d=document.documentElement.cloneNode(true),b=d.qu
  for(let n=d.querySelector('#main').nextElementSibling;n&&n.nextSibling;)n.nextSibling.remove();
  /* galerie publiée : moteur et lecteur de formes dans des fichiers à part (dossier moteur/), que le navigateur du visiteur garde d'une visite à l'autre */
  for(const [id,a,nom] of FICHIERS_MOTEUR){const e=d.querySelector('#'+id);if(e.textContent){e.textContent='';e.setAttribute(a,nom)}}
- const l=d.querySelector('#ldr');l.removeAttribute('class');l.querySelector('#ldrb').removeAttribute('style');l.querySelector('#ldrt').textContent='Ouverture de la galerie…';l.querySelector('#ldrh').textContent='Galerie 3D';l.querySelector('#ldrh').removeAttribute('class');
+ const l=d.querySelector('#ldr');l.className='texte';/* la page publiée repart du texte d'origine, jamais de celui affiché ici */let z=l.querySelector('#ldrin');if(!z){z=l.ownerDocument.createElement('div');z.id='ldrin';l.insertBefore(z,l.querySelector('.br'))}z.innerHTML=window.__ldrDefaut;z.removeAttribute('hidden');z.setAttribute('style','border:1px solid #8f8c86');l.querySelector('#ldrb').removeAttribute('style');l.querySelector('#ldrt').textContent='Ouverture de la galerie…';l.querySelector('#ldrh').textContent='Galerie 3D';l.querySelector('#ldrh').removeAttribute('class');
  return '<!DOCTYPE html>\n'+d.outerHTML}catch(_){return null}})();
 
 /* fonctions absentes des navigateurs de 2021-2022 (Safari 15.3 et 15.6, Firefox 111) : ajoutées seulement si elles manquent. structuredClone ne sert ici qu'à des fiches simples (nombres, textes, listes) */

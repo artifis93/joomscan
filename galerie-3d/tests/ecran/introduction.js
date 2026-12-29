@@ -40,8 +40,15 @@ const g=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));wi
   const v={depart,ed,cadre:[s.borderTopStyle,s.borderTopWidth,s.borderTopColor],h:Math.round(b.left-(innerWidth-b.right)),v:Math.round(b.top-(innerHeight-fin)),fichier:JSON.parse(projectText()).S.introCadre};o.querySelector('button').click();return v});
 ok('cadre général : trait fin gris au départ, puis style, épaisseur et couleur choisis',g.depart.join()==='solid,1,#8f8c86'&&g.ed==='6px'&&g.cadre.join()==='double,6px,rgb(170, 34, 0)'&&g.fichier==='double|6|#aa2200',g);
 ok('l’ensemble est centré horizontalement et verticalement',Math.abs(g.h)<=2&&Math.abs(g.v)<=40,g);
-/* texte vidé par l'auteur : l'animation d'origine revient, sans bouton */
+/* texte vidé par l'auteur : titre et jauge seuls, sans bouton */
 await p.evaluate(()=>{window.rtOpenIntro();document.querySelector('#rte .ed').innerHTML='<p><br></p>';document.querySelector('#rte [data-c=save]').click()});
 await p.waitForTimeout(400);await p.reload();await pret(p);
 ok('texte vidé : l’écran de chargement se ferme seul',await p.evaluate(()=>S.intro===''||S.intro===undefined&&localStorage.getItem('g3dintro')===''));
+/* avant que le moteur 3D soit là (code principal retenu) : jamais l'ancien dessin animé */
+{const s=require('fs').readFileSync(require('path').resolve(process.argv[2]||'../index.html'),'utf8'),debut=s.slice(0,s.indexOf('<script id="reflets3d"'))+'</body></html>';
+const q=await b.newPage(),vu=async h=>{await q.route('http://g3d.test/**',x=>x.fulfill({contentType:'text/html; charset=utf-8',body:debut}));await q.goto('http://g3d.test/p');if(h!==undefined){await q.evaluate(h=>localStorage.setItem('g3dintro',h),h);await q.reload()}
+  return q.evaluate(()=>{const voit=s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0};return {dessin:!!document.querySelector('#ldr svg'),titre:voit('#ldrh'),texte:voit('#ldrin'),jauge:voit('#ldr .br')}})};
+const n=await vu();ok('avant la galerie : le texte d’origine et la jauge, ni dessin ni titre',!n.dessin&&!n.titre&&n.texte&&n.jauge,n);
+const e=await vu('<p>à moi</p>');ok('avant la galerie, texte écrit par l’auteur : la jauge seule',!e.dessin&&!e.titre&&!e.texte&&e.jauge,e);
+const v=await vu('');ok('avant la galerie, texte vidé : titre et jauge',!v.dessin&&v.titre&&!v.texte&&v.jauge,v);await q.close()}
 ok('aucune erreur',!errs.length,errs);await b.close()})();

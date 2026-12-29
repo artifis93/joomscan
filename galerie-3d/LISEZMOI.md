@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`18ff5a2c553c5a57bde73d4a55578928a26ad73a9b3f2060751e9903c132546b`.
+`eeb17dadde2d584c01d032a1903203119750fc3277c7e6f9297fe2c095655ce2`.
 
 ## Contenu
 
@@ -12,7 +12,7 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 |---|---|
 | `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 7 Mo, moteur 3D compris : il fonctionne sans Internet. |
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
-| `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'animation d'ouverture. |
+| `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'écran de chargement (texte d'introduction et jauge). |
 | `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
 | `src/moteur/` | Les fichiers officiels de Babylon.js 6.49.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci` dans ce dossier (`package.json`). |
