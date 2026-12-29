@@ -1963,6 +1963,15 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** `ecran/fiche-telephone` : le contrôle « gardé sur ordinateur » devient « masqué », à la demande.
 - **Annulation :** `git revert` de ce commit.
 
+### 29/12/2026 — Boutons : le choix en cours et l'action principale en couleur
+- **Demandé (image) :** dans « Publier », des couleurs sur WordPress et Joomla, et un bouton choisi qui reste en couleur (« Automatique »…).
+- **Origine :** le choix était bien retenu, mais la règle générale de `boutons.css` était plus forte que celles du choix en cours, de l'action principale, des onglets et de la suppression : leurs couleurs étaient effacées dans toute l'application.
+- **Correction :** les exclusions de cette règle passent par `:where()` et n'ajoutent plus de force. L'onglet ouvert, « Aimant », « Grille », « Magnétisme », « Règles », l'outil choisi du plan 2D, « Enregistrer » et « Voir en 3D » retrouvent leur bleu.
+- **« Publier » :** WordPress bleu, Joomla orange, appareils bleus ; couleur pleine et coche pour le choix en cours, annoncé aussi aux lecteurs d'écran (`aria-pressed`) ; titre « Votre site fonctionne avec : ».
+- **Fichiers :** `src/styles/boutons.css`, `src/styles/visiteur.css`, `src/projet/publier.js`.
+- **Tests :** nouveau `ecran/boutons-actifs` (16 contrôles, ordinateur et téléphone, contraste compris) ; écrans comparés avant / après.
+- **Annulation :** `git revert` de ce commit.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

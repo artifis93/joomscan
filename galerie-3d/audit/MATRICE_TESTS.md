@@ -137,7 +137,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | enregistrement/noms-fichiers.js | 27 | Noms de fichiers : numéro, titre, année, taille et lieu rangés ; consignes affichées |
 | ecran/visiteur-cadre.js | 10 | Galerie dans une page de site, sur téléphone : boutons aux bords du cadre, menu déplié compact |
 | ecran/tableau-immobile.js | 18 | Cliquer un tableau (image, cadre, passe-partout) ne bouge ni la vue ni le tableau ; marcher remet les yeux à 1,70 m |
-| **Total (92 fichiers)** | **1248** | |
+| ecran/boutons-actifs.js | 16 | Boutons choisis et actions principales en couleur, textes lisibles |
+| **Total (93 fichiers)** | **1264** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

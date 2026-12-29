@@ -43,7 +43,7 @@ const splitImgs=txt=>{const j=JSON.parse(txt),files=[],seen=new Map();
 /* contenu de la fenêtre « Publier votre galerie sur votre site » */
 function htmlPublier({mb,nv}){return '<div class="bx" role="dialog" aria-modal="true" aria-label="Publier sur un site"><h2>Publier votre galerie sur votre site</h2>'
   +'<p>Solution la plus fiable : la galerie est placée dans un dossier de votre site, puis affichée dans une page grâce à un petit cadre (iframe) qui s’adapte à l’écran, ordinateur comme téléphone. Rien à installer dans WordPress.</p>'
-  +'<div class="seg" id="pb_cms" role="group" aria-label="Votre site fonctionne avec"><button type="button" data-c="wp">WordPress</button><button type="button" data-c="jo">Joomla 5 / 6</button></div>'
+  +'<div><div style="font-size:13px;color:#4a5060;margin-bottom:6px">Votre site fonctionne avec :</div><div class="seg" id="pb_cms"role="group" aria-label="Votre site fonctionne avec"><button type="button" data-c="wp">WordPress</button><button type="button" data-c="jo">Joomla 5 / 6</button></div></div>'
   +'<div class="fl"><label>Adresse de votre site<input type="text" id="pb_site" placeholder="https://www.monsite.fr" autocapitalize="off" spellcheck="false"></label><label>Nom du dossier<input type="text" id="pb_dir" placeholder="expo3d" autocapitalize="off" spellcheck="false"></label></div>'
   +'<label><span>Hauteur de la galerie sur ordinateur : <b id="pb_hv">80</b> % de l’écran</span><input type="range" id="pb_h" min="55" max="95" step="5"></label>'
   +'<div class="fl"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pb_opt" checked style="width:auto"><span><b>Optimiser les images</b> (recommandé) : chargement bien plus rapide, qualité quasi identique. Vos originaux ne sont pas modifiés.</span></label><label>Taille maximale des images<select id="pb_px"><option value="1600">1600 px (très léger)</option><option value="2048" selected>2048 px (recommandé)</option><option value="2560">2560 px (haute qualité)</option></select></label></div>'
@@ -87,9 +87,10 @@ $('pub').onclick=()=>{
   [site,dir,hr].forEach(e=>e.oninput=upd);upd();
   const S3=PUB_ETAPES,
     KN=PUB_AIDE;
-  const setCms=c=>{cms=c;$$('pb_cms').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));$$('pb_s3').innerHTML='<i>3</i><div>'+S3[c]+'</div>';$$('pb_know').innerHTML=KN[c];upd()};
+  const choisi=(b,v)=>{b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)};
+  const setCms=c=>{cms=c;$$('pb_cms').querySelectorAll('button').forEach(b=>choisi(b,b.dataset.c===c));$$('pb_s3').innerHTML='<i>3</i><div>'+S3[c]+'</div>';$$('pb_know').innerHTML=KN[c];upd()};
   $$('pb_cms').querySelectorAll('button').forEach(b=>b.onclick=()=>setCms(b.dataset.c));setCms(cms);
-  {const dv=$$('pb_dv'),mark=()=>dv.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===(DEVF||'')));dv.querySelectorAll('button').forEach(b=>b.onclick=()=>{setDev(b.dataset.d);mark()});mark()}
+  {const dv=$$('pb_dv'),mark=()=>dv.querySelectorAll('button').forEach(b=>choisi(b,b.dataset.d===(DEVF||'')));dv.querySelectorAll('button').forEach(b=>b.onclick=()=>{setDev(b.dataset.d);mark()});mark()}
 
   const end=()=>o.remove();$$('pb_x').onclick=end;o.onclick=e=>{if(e.target===o)end()};o.onkeydown=e=>{if(e.key==='Escape')end();e.stopPropagation()};
   $$('pb_cp').onclick=async()=>{const t=$$('pb_code');try{await navigator.clipboard.writeText(t.value)}catch(_){t.select();document.execCommand('copy')}$$('pb_cp').textContent='Code copié ✓';setTimeout(()=>$$('pb_cp').textContent='2. Copier le code',2500)};
