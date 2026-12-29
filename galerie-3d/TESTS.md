@@ -957,3 +957,20 @@ après correction, aucune erreur ; cinq tailles d'écran de 320 × 568 à 1920 �
 La dernière retouche des onglets sous 340 px n'a pas été revue en capture.
 
 Non testé : Firefox, WebKit, appareils réels, mode sombre du Mac.
+
+## Anglais, téléphone et page compactée — 29 décembre 2026 (Linux, Chromium)
+
+**Batterie complète** sur une copie figée du commit `cdb9ac7` (page compactée et version anglaise) :
+test complet 54 contrôles OK ; tests ciblés 1 281 OK, 8 en échec, 2 non vérifiables ici (vidéo).
+
+Les 8 échecs, corrigés ensuite et relancés avec succès sur la version actuelle :
+- `commandes-visibles` (7 tailles d'écran) : les nouveaux champs anglais sont dans un bloc replié ;
+  le test l'ouvre avant de contrôler ;
+- `moteur-verifie` (lecteur de formes 3D) : le test cherchait des guillemets que le compactage change.
+
+Après cette batterie (retouches téléphone, traduction à la publication), seuls des tests ciblés ont été lancés :
+`fiche-telephone`, `introduction`, `une-fiche`, `menu-haut`, `traduction` (traducteur simulé),
+`publication`, `format-seul`, `unitaires-geometrie`, `erreurs-muettes`, `copies`, `anglais`,
+`visiteur-langues`, `liste-oeuvres`, `commandes-visibles`, `moteur-verifie` : 0 échec.
+
+Non testé : Firefox, WebKit, appareils réels, traduction réelle par Claude ou par Chrome.
