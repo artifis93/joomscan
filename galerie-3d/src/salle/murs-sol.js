@@ -23,6 +23,12 @@ function lisserAngles({e,ne,pe,w}){const tA=Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[
         w.setVerticesData(BABYLON.VertexBuffer.NormalKind,nm,false)}}
 /* v99 : une fenêtre : allège, linteau, cadre, vitrage, lumière du jour et plinthe continue */
 function poserFenetre({A,P,R,c,e,ha,i,kh,wd}){
+  /* perçage en travers d'une cloison (Formes › Percer, sens X ou Z) : sous le trou, au-dessus, et la plinthe qui continue ; les parois sont posées par percerParois */
+  if(wd.t){const bas=wd.y,haut=wd.y+wd.hh;GE.WIN.push({wall:i,a:wd.a,hw:ha,y:(bas+haut)/2,hh:wd.hh/2,t:1});/* texture à la même échelle et au même endroit que sur le reste du mur, sinon on voit la découpe */
+    let cum=0;for(let k=0;k<e.i;k++)cum+=GE.E[e.o+k].len;const u0=(cum+e.len/2-c-ha)/e.wl,u1=(cum+e.len/2-c+ha)/e.wl,
+      bloc=(y0,y1)=>{const v=y=>(y-kh)/Math.max(.5,h-kh),F=new BABYLON.Vector4(u0,v(y0),u1,v(y1)),N=new BABYLON.Vector4(u0,0,u0+.2/e.wl,1);P(wmat(i),wd.w,y1-y0,.2,c,(y0+y1)/2,.1,[F,F,N,N,F,F])};
+    if(bas>kh)bloc(kh,bas);if(h-haut>.005)bloc(haut,h);
+    if(kh){const b=Box({width:wd.w,height:kh,depth:.15});b.parent=R;b.position.set(c,kh/2,.125);b.material=skirt;P(skD,wd.w,.005,.15,c,.0025,.12)}return}
   /* ouverture ajoutée : le mur est coupé du sol au plafond ; avec un toit, 10 cm de linteau, comme l'ouverture principale */
   if(wd.o){const top=h-(GE.rOn?.1:0),EC=edgeCol(i);GE.WIN.push({wall:i,a:wd.a,hw:ha,y:h/2,hh:h/2,o:1});if(h-top>.005)P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1);
     ombreOuverture(R,c+ha,-1,kh,top);ombreOuverture(R,c-ha,1,kh,top);if(EC)[c+ha+.003,c-ha-.003].forEach(x=>{P(edgeM(EC),.006,top,.2,x,top/2,.1).isPickable=false});
@@ -69,6 +75,18 @@ function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const xs=p.ma
     const cy=(ax,az,hh,y,m)=>{const c=BABYLON.MeshBuilder.CreateCylinder('cyl',{diameter:1,height:hh,tessellation:Math.max(96,Math.min(256,Math.round(Math.max(ax,az)*48)))},scene);c.scaling.set(2*ax,1,2*az);c.position.set(cx,y,cz);c.material=m;c.isPickable=false;A(c);return c};
     const body=cy(rx,rz,h-kh,kh+(h-kh)/2,wmat(loopStart[li]));body.receiveShadows=true;body.metadata={wallsel:loopStart[li]};body.isPickable=true;cy(rx-.05,rz-.05,kh,kh/2,skirt);cy(rx-.045,rz-.045,.005,.0025,skD);
     E.forEach((e,j)=>{if(e.o===loopStart[li]&&WALLP[j])WALLP[j].push(body)})}
+/* perçages en travers (q.tr, sur une forme posée dans la pièce) : {ax: sens du trou, d: décalage depuis le milieu de la forme, y: bas, w, h: taille}.
+   Les faces perpendiculaires au sens sont percées, à 20 cm au moins de leurs bouts (l'épaisseur des faces voisines). Trous rectangulaires seulement */
+function trousEnTravers(E,LP,loopStart){const faces={},tunnels=[];if(S.solid||!Array.isArray(S.rects))return {faces,tunnels};
+  LP.forEach((pts,li)=>{const q=li&&S.rects[li];if(!q||!Array.isArray(q.tr)||q.t==='circle')return;const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
+    q.tr.forEach(t=>{const x=t.ax==='x',m=x?0:1,o=x?1:0,pos=(x?cz:cx)+t.d,y=Math.max(SKH()+.02,Math.min(t.y,h-.2)),hh=Math.min(t.h,h-.1-y),L=[];if(hh<.05)return;
+      E.forEach((e,i)=>{if(e.ol||e.o!==loopStart[li]||Math.abs(e.n[m])<.95)return;const a=(pos-e.m[o])*e.d[o];if(Math.abs(a)+t.w/2>e.len/2-.2+1e-6)return;(faces[i]=faces[i]||[]).push({t:1,a,w:t.w,y,hh});L.push({i,p:e.m[m]})});
+      L.sort((u,v)=>u.p-v.p);for(let k=0;k+1<L.length;k+=2)tunnels.push({x,pos,y,hh,w:t.w,p0:L[k].p,p1:L[k+1].p,i:L[k].i})})});
+  return {faces,tunnels}}
+/* les quatre parois du tunnel, d'une face à l'autre : on ne voit pas l'intérieur creux de la forme */
+function percerParois({x,pos,y,hh,w,p0,p1,i},A){const long=p1-p0-.004,mid=(p0+p1)/2,ep=.006,
+  paroi=(l,ht,dp,yy)=>{const b=A(Box(x?{width:long,height:ht,depth:l}:{width:l,height:ht,depth:long},'trou'));b.position.set(x?mid:pos+dp,yy,x?pos+dp:mid);b.material=wmat(i);b.isPickable=false;b.receiveShadows=true};
+  paroi(w,ep,0,y+ep/2);paroi(w,ep,0,y+hh-ep/2);[-1,1].forEach(s=>paroi(ep,hh,s*(w/2-ep/2),y+hh/2))}
 /* les murs, dans l'ordre de leurs numéros : les côtés du plan (celui de l'ouverture compte pour deux), puis les cloisons et volumes */
 function aretes(){const pts=PL(),E=[];
   const LP=S.solid&&S.plan?HL():[pts,...HL()],circ=(S.rm&&S.rects&&(S.solid||(S.rects[0]&&S.rects[0].base)))?S.rects.map(q=>q.t==='circle'&&!q.base):[]/* v130 : une colonne ronde dans une salle est aussi un vrai cylindre lisse */,loopStart=[];LP.forEach((p,li)=>{loopStart[li]=E.length;const o=E.length,c=p.length;p.forEach((a,i)=>{const q=p[(i+1)%c],dx=q[0]-a[0],dz=q[1]-a[1],len=Math.hypot(dx,dz)||1e-6,d=[dx/len,dz/len];
@@ -122,12 +140,15 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   GE.WIN=[];GE.VIT=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0,dec=0;if(gapI>=0){const di=gapI-1;if(k===di){/* mur de l'ouverture principale, coupé en deux : seules les ouvertures ajoutées s'y reportent */if(!w.o||i!==di&&i!==di+1)return;dec=(e.m[0]-gap.e.m[0])*e.d[0]+(e.m[1]-gap.e.m[1])*e.d[1];k=i}else if(k>di)k+=1}if(k!==i)return;
     if(w.o){const l=Math.max(.3,+w.w||1.5),a0=Math.max(-e.len/2,(+w.a||0)-dec-l/2),a1=Math.min(e.len/2,(+w.a||0)-dec+l/2);if(a1-a0>=.2)o.push({ix,o:1,a:(a0+a1)/2,w:a1-a0,y:0,hh:h});return}const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
   /* Chaque arête = dalle de 3 m d'épaisseur 20 cm, onglets droits ; plinthe grise de 10 cm en léger relief */
-  E.forEach((e,i)=>{murArete({A,E,e,gapI,i,kh,winsFor})});
+  const percages=trousEnTravers(E,LP,loopStart);
+  E.forEach((e,i)=>{murArete({A,E,e,gapI,i,kh,winsFor:(i,e)=>[...winsFor(i,e),...percages.faces[i]||[]]})});percages.tunnels.forEach(t=>percerParois(t,A));
   /* v127 : pas de plinthe sur les formes pleines (le mur descend jusqu'au sol) */
   floor=A(poly(pts,0,fm,'floor'));floor.receiveShadows=true;
   if(gap){const R=A(new BABYLON.TransformNode('gap',scene));R.position.set(gap.e.m[0]+gap.e.d[0]*gap.a,0,gap.e.m[1]+gap.e.d[1]*gap.a);R.rotation.y=Math.atan2(-gap.e.n[0],-gap.e.n[1]);doorGlow(R,{a:0,w:gap.W})}
   /* Ronds : cylindre parfait (96 facettes) inscrit dans le polygone, plinthe en retrait de 5 cm et liseré sombre */
   LP.forEach((p,li)=>{murRond({A,E,circ,kh,li,loopStart,p})});
+  /* une forme posée est pleine, comme sur le plan : ses parois de 20 cm reçoivent un dessus (avant : vue de haut, elle était creuse). Les ronds ont déjà le leur */
+  LP.forEach((p,li)=>{if(circ[li]||!li&&!S.solid)return;const aire=p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0),c=A(poly(aire<0?p.slice().reverse()/* le découpage en triangles attend ce sens */:p,h-.002,edgeM(edgeCol(loopStart[li])),'dessus'));c.isPickable=false});
   /* plinthes réglées à 0 : aucune, ni son liseré sombre */
   if(!kh)room.forEach(n=>[n,...(n.getDescendants?n.getDescendants(false):[])].forEach(m=>{if(m.material&&(m.material===skirt||m.material===skD))m.dispose()}));
   bakeFloor(pts,LP,A);fillSurf();applyAll()}

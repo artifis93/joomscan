@@ -22,7 +22,7 @@ const teinte=c=>typeof c==='string'&&/^#[0-9a-f]{3,8}$/i.test(c),objet=o=>!!o&&t
 const nb=v=>Number.isFinite(v),pointsDe=(P,n)=>Array.isArray(P)&&P.length>=n&&P.every(q=>Array.isArray(q)&&nb(q[0])&&nb(q[1])),numeroMur=e=>Number.isInteger(e)&&e>=0,
   reparer=(o,def,bornes)=>{const r=sain(o,{},bornes);for(const k in def)if(k in o&&!(k in r))r[k]=def[k];return r},
   FORMES=['rect','circle','L','T','Lr','poly'],LIMITES_PLAN={x:[-1e4,1e4],z:[-1e4,1e4],w:[.01,1e4],d:[.01,1e4],th:[.01,1e3]},
-  formeSaine=q=>{const o=sain(q,{x:0,z:0,w:1,d:1},LIMITES_PLAN);if('t' in o&&!FORMES.includes(o.t))delete o.t;if(o.fill!=null&&!teinte(o.fill))delete o.fill;if('r' in o&&!nb(o.r))delete o.r;for(const k of ['cr','ck'])if(k in o&&!Array.isArray(o[k]))delete o[k];return o},
+  formeSaine=q=>{const o=sain(q,{x:0,z:0,w:1,d:1},LIMITES_PLAN);if('t' in o&&!FORMES.includes(o.t))delete o.t;if(o.fill!=null&&!teinte(o.fill))delete o.fill;if('r' in o&&!nb(o.r))delete o.r;if('tr' in o)o.tr=(Array.isArray(o.tr)?o.tr:[]).filter(t=>objet(t)&&(t.ax==='x'||t.ax==='z')&&[t.d,t.y,t.w,t.h].every(nb)&&t.w>0&&t.h>0);/* perçages en travers */for(const k of ['cr','ck'])if(k in o&&!Array.isArray(o[k]))delete o[k];return o},
   formesSaines=L=>L.filter(q=>objet(q)&&(q.t!=='poly'||pointsDe(q.P,3))).map(formeSaine),
   reperesSains=L=>L.filter(g=>objet(g)&&(g.o==='v'||g.o==='h')&&nb(g.v)),
   emplacementsSains=L=>L.filter(c=>objet(c)&&numeroMur(c.wall)&&nb(c.a)&&(c.y==null||nb(c.y))),

@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`2affd2dae29b3dd3e46e33d51e194fc14e919472dd9db4c98add78cdb1918024`.
+`d0ef80ed8d41b522613ce5cbc5a64d682542178236243ccd788b6853efa477d0`.
 
 ## Contenu
 
@@ -35,6 +35,8 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
   qu'il vient de vous ; une traduction automatique est refaite quand le français change. Relisez avant de diffuser.
 - **Plusieurs ouvertures** : dans le plan 2D, avec l'outil Ouverture, un clic sur un mur en ajoute une (jusqu'au sol,
   sans cadre ni vitre). On la glisse, on tire ses extrémités, Suppr la retire. L'ouverture principale reste à part.
+- **Percer en travers** : Formes › Percer, « Sens du perçage » X ou Z : un trou rectangulaire à travers une cloison ou
+  un volume posé dans la pièce. Pas les murs de la pièce (outil Fenêtre) ni les formes rondes.
 - **Parcours audio** : dans la fiche d'un tableau, « Ajouter un audio (MP3) » (15 Mo au plus). Le visiteur voit
   alors un casque à droite du cadre, près du coin du bas (le toucher lance le son), sur la fiche, à côté des flèches et dans la liste des œuvres. La visite guidée ne lance pas les
   sons d'elle-même.

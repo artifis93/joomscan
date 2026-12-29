@@ -203,10 +203,11 @@
     '<canvas id="pxfmc" width="480" height="220"></canvas><div class="g2">'+fld('w','Largeur (m)',3,.1,.1)+fld('d','Profondeur (m)',3,.1,.1)+fld('rot','Rotation (°)',0,5)+fld('n','Côtés',6,1,3,64)+fld('k','Rayon intérieur (%)',45,5,5,95)+
     fld('a','Ouverture (°)',180,5,10,350)+fld('t','Épaisseur (m)',.6,.05,.05)+fld('r','Arrondi (m)',.5,.05,0)+fld('s','Segments',32,1,8,128)+'</div>'+
     '<button type="button" class="go" id="pxfmgo">Créer au centre de la vue</button><div class="nt" id="pxfmn">Après la création, les réglages modifient la forme tant qu’elle reste sélectionnée (comme dans un logiciel 3D).</div></div>'+
-    '<div data-fp="hole" class="fb" style="padding:0" hidden><div class="g2"><label>Forme du trou<select id="pxf_ht"><option value="rect">Rectangle</option><option value="ell">Rond</option><option value="poly">Polygone</option></select></label>'+fld('hn','Côtés',6,1,3,32)+
+    '<div data-fp="hole" class="fb" style="padding:0" hidden><label>Sens du perçage<select id="pxf_sens"><option value="y">De haut en bas (comme sur le plan)</option><option value="x">En travers, selon l’axe X</option><option value="z">En travers, selon l’axe Z</option></select></label>'+
+    '<div class="g2" id="pxfmt" hidden>'+fld('tw','Largeur (m)',.6,.05,.1)+fld('th','Hauteur (m)',.6,.05,.1)+fld('td','Décalage sur la face (m)',0,.05)+fld('ty','Bas du trou (m)',1.2,.05,0)+'</div><div id="pxfmv"><div class="g2"><label>Forme du trou<select id="pxf_ht"><option value="rect">Rectangle</option><option value="ell">Rond</option><option value="poly">Polygone</option></select></label>'+fld('hn','Côtés',6,1,3,32)+
     fld('hw','Largeur (m)',.6,.05,.05)+fld('hd','Profondeur (m)',.6,.05,.05)+fld('ox','Décalage X (m)',0,.1)+fld('oz','Décalage Z (m)',0,.1)+'</div><label class="ck" style="flex-direction:row;align-items:center;gap:6px;font-size:12px;color:#333"><input type="checkbox" id="pxf_hg" style="height:auto;width:auto"> Plusieurs trous (grille)</label>'+
     '<div class="g2" id="pxfmg" hidden>'+fld('hc','Colonnes',2,1,1,20)+fld('hr','Rangées',1,1,1,20)+fld('hx','Entraxe X (m)',2,.1,.1)+fld('hz','Entraxe Z (m)',2,.1,.1)+'</div>'+
-    '<canvas id="pxfmh" width="480" height="220"></canvas><button type="button" class="go" id="pxfmhgo">Percer la forme sélectionnée</button>'+
+    '</div><canvas id="pxfmh" width="480" height="220"></canvas><button type="button" class="go" id="pxfmhgo">Percer la forme sélectionnée</button><button type="button" class="go" id="pxfmhx" hidden>Reboucher les trous en travers</button>'+
     '<div class="nt" id="pxfmhn">Dans la pièce (forme de base), chaque trou devient un pilier. Une autre forme est entaillée : le trou doit alors toucher son bord.</div></div></div>';
   document.body.appendChild(fm);
   const F=id=>$('pxf_'+id),val=(id,d)=>{const v=num(F(id).value);return isFinite(v)?v:d};
@@ -244,8 +245,19 @@
   function holePolys(q){const P=shapePoly(q),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2+val('ox',0),cz=(Math.min(...zs)+Math.max(...zs))/2+val('oz',0);
     const t=F('ht').value,g=F('hg').checked,nc=g?Math.round(Math.max(1,Math.min(20,val('hc',1)))):1,nr=g?Math.round(Math.max(1,Math.min(20,val('hr',1)))):1,gx=val('hx',2),gz=val('hz',2),p={w:val('hw',.6),d:val('hd',.6),n:val('hn',6),s:32,rot:0},o=gen(t==='ell'?'ell':t==='poly'?'poly':'rect',p),L=[];
     for(let i=0;i<nc;i++)for(let j=0;j<nr;j++)L.push(at(o,cx+(i-(nc-1)/2)*gx,cz+(j-(nr-1)/2)*gz));return L}
+  /* sens X ou Z : la forme vue de face (longueur de la face × hauteur des murs), avec les trous déjà faits et celui que l'on règle */
+  function travers(q,sens){const x=sens==='x',P=shapePoly(q),u=P.map(p=>x?p[1]:p[0]),long=Math.max(...u)-Math.min(...u),haut=typeof h==='number'?h:3,n=$('pxfmhn'),
+    w=val('tw',.6),ht=val('th',.6),d=val('td',0),y=val('ty',1.2),rect=(d,y,w,ht)=>[[d-w/2,y],[d+w/2,y],[d+w/2,y+ht],[d-w/2,y+ht]];
+    paint($('pxfmh'),[rect(0,0,long,haut),...(q.tr||[]).filter(t=>t.ax===sens).map(t=>rect(t.d,t.y,t.w,t.h)),rect(d,y,w,ht)],true);
+    const refus=S.solid||q.base?'Choisissez une cloison ou un volume posé dans la pièce (pour un mur de la pièce : outil Fenêtre).':q.t==='circle'?'Une forme ronde ne se perce pas en travers.':w<.1||ht<.1?'Le trou est trop petit.':
+      Math.abs(d)+w/2>long/2-.2+1e-6?'La face fait '+fmN(long)+' m : gardez 20 cm de chaque côté du trou (essayez l’autre sens).':y<SKH()+.02||y+ht>haut-.1+1e-6?'Le trou doit rester au-dessus de la plinthe et à 10 cm sous le haut du mur.':
+      (q.tr||[]).some(t=>t.ax===sens&&Math.abs(t.d-d)<(t.w+w)/2&&y<t.y+t.h&&t.y<y+ht)?'Il y a déjà un trou à cet endroit.':'';
+    return {refus,t:{ax:sens,d,y,w,h:ht},n}}
   function holes(only){if(!only)msgT=Date.now();const q=PX.ms.length===1?PX.ms[0]:null,n=$('pxfmhn'),b=$('pxfmhgo');b.disabled=!q;fm.querySelector('[data-k="hn"]').hidden=F('ht').value!=='poly';$('pxfmg').hidden=!F('hg').checked;
+    const sens=F('sens').value;$('pxfmt').hidden=sens==='y';$('pxfmv').hidden=sens!=='y';$('pxfmhx').hidden=!(q&&q.tr&&q.tr.length);
     if(!q){paint($('pxfmh'),[]);if(only&&Date.now()-msgT<6000)return;n.classList.remove('bad');n.textContent='Sélectionnez une seule forme : la pièce (les trous deviennent des piliers) ou une autre forme (entaille sur son bord).';return}
+    if(sens!=='y'){const r=travers(q,sens);n.classList.toggle('bad',!!r.refus);if(only){n.textContent=r.refus||'Glissez le trou dans l’aperçu, puis « Percer ».';return}
+      if(shLk())return;if(r.refus){n.textContent=r.refus;return}pxSnap();q.tr=[...q.tr||[],r.t];pxApply();refresh();done('Percer en travers');n.textContent='Trou percé.';holes(true);n.textContent='Trou percé.';return}
     const H=holePolys(q);paint($('pxfmh'),[shapePoly(q),...H],true);if(only)return;
     if(shLk())return;
     if(F('hg').checked&&((val('hc',1)>=1.5&&Math.abs(val('hx',2))<val('hw',.6))||(val('hr',1)>=1.5&&Math.abs(val('hz',2))<val('hd',.6)))){n.classList.add('bad');n.textContent='Les trous se chevauchent : l’entraxe doit être au moins égal à la taille du trou.';return}
@@ -264,9 +276,15 @@
   fm.addEventListener('change',e=>{if(e.target.closest('[data-fp="new"]'))live(true)});
   /* « Percer » : le trou se déplace à la souris (ou au doigt) dans l'aperçu ; cela règle les champs Décalage X et Z. L'échelle du début du geste est gardée */
   {const c=$('pxfmh');let G=null;c.style.cursor='move';c.style.touchAction='none';
-    c.addEventListener('pointerdown',e=>{if(PX.ms.length!==1||e.button>0||!c.echelle)return;e.preventDefault();G={x:e.clientX,y:e.clientY,ox:val('ox',0),oz:val('oz',0),k:c.echelle*c.getBoundingClientRect().width/c.width};try{c.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}});
-    c.addEventListener('pointermove',e=>{if(!G)return;const pas=v=>String(Math.round(v*20)/20);/* champs numériques : le point, pas la virgule */F('ox').value=pas(G.ox+(e.clientX-G.x)/G.k);F('oz').value=pas(G.oz-(e.clientY-G.y)/G.k);holes(true)});
+    c.addEventListener('pointerdown',e=>{if(PX.ms.length!==1||e.button>0||!c.echelle)return;e.preventDefault();const t=F('sens').value!=='y',ch=t?['td','ty']:['ox','oz'];G={x:e.clientX,y:e.clientY,ch,ox:val(ch[0],0),oz:val(ch[1],0),k:c.echelle*c.getBoundingClientRect().width/c.width};try{c.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}});
+    c.addEventListener('pointermove',e=>{if(!G)return;const pas=v=>String(Math.round(v*20)/20);/* champs numériques : le point, pas la virgule */F(G.ch[0]).value=pas(G.ox+(e.clientX-G.x)/G.k);F(G.ch[1]).value=pas(G.oz-(e.clientY-G.y)/G.k);holes(true)});
     const fin=()=>{G=null};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin)}
+  $('pxfmhx').onclick=()=>{const q=PX.ms.length===1?PX.ms[0]:null;if(!q||!q.tr||shLk())return;pxSnap();delete q.tr;pxApply();refresh();done('Reboucher les trous');holes(true)};
+  /* sur le plan : un perçage en travers se voit (bande claire bordée de pointillés rouges, à l'endroit et à la largeur du trou) */
+  PXC.dessin.push(()=>{try{if(!PX.lv.sh)return;(S.rects||[]).forEach(q=>{if(q.base||!q.tr||!q.tr.length)return;const P=shapePoly(q),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),c=pxx;
+    q.tr.forEach(t=>{const x=t.ax==='x',m=(x?(z0+z1):(x0+x1))/2+t.d,A=x?[sx(x0),sz(m+t.w/2)]:[sx(m-t.w/2),sz(z1)],B=x?[sx(x1),sz(m-t.w/2)]:[sx(m+t.w/2),sz(z0)];
+      c.save();c.fillStyle='rgba(255,255,255,.85)';c.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.strokeStyle='#c0392b';c.lineWidth=1.5;c.setLineDash([5,3]);c.beginPath();
+      if(x){c.moveTo(A[0],A[1]);c.lineTo(B[0],A[1]);c.moveTo(A[0],B[1]);c.lineTo(B[0],B[1])}else{c.moveTo(A[0],A[1]);c.lineTo(A[0],B[1]);c.moveTo(B[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();c.restore()})})}catch(e){signale('trous sur le plan',e)}});
   $('pxfmgo').onclick=create;$('pxfmhgo').onclick=()=>holes(false);
   /* les touches tapées dans le panneau ne doivent pas agir sur le plan */
   fm.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
