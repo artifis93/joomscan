@@ -1,4 +1,4 @@
-body.pub #add,body.pub #addv,body.pub #spb,body.pub #plb,body.pub #mode,body.pub #sv,body.pub #op,body.pub #pub,body.pub #fs,body.pub #mh,body.pub #mhb{display:none!important}body.pub #ttl{max-width:none}
+body.pub #add,body.pub #addv,body.pub #spb,body.pub #plb,body.pub #mode,body.pub #sv,body.pub #op,body.pub #pub,body.pub #fs,body.pub #undo,body.pub #mh,body.pub #mhb{display:none!important}body.pub #ttl{max-width:none}
 .pbd{position:fixed;inset:0;background:#0007;z-index:calc(var(--z-modal) + 2);display:flex;align-items:center;justify-content:center;padding:12px}
 .pbd .bx{background:#fff;border-radius:18px;padding:22px;width:min(760px,100%);max-height:94vh;overflow:auto;display:grid;gap:14px;box-shadow:0 10px 40px #0005;color:#1b1f27;font-size:14px;line-height:1.5}
 .pbd h2{margin:0;font-size:21px}.pbd h3{margin:0;font-size:15px}.pbd p{margin:0;color:#4a5060}

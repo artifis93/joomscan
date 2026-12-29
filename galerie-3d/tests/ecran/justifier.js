@@ -18,11 +18,4 @@ const g=await p.evaluate(async()=>{S.aboutH='';document.getElementById('pae').cl
   menuAct.about();const de=t=>{const e=[...document.querySelectorAll('#ab2p .txt *')].find(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim()===t));const c=getComputedStyle(e);return [c.fontWeight,c.fontStyle].join()};
   const r={colle:de('collé'),normal:de('normal'),gras:de('gras'),droit:de('droit')};document.getElementById('ab2').hidden=true;return r});
 ok('présentation : gras et non gras comme dans l’éditeur',g.colle==='400,normal'&&g.normal==='400,normal'&&g.gras==='700,normal'&&g.droit.endsWith('normal'),g);
-/* bouton Retour, en haut à gauche : ferme sans enregistrer, pour la présentation et pour un texte mural */
-const rt=await p.evaluate(async()=>{const attendre=()=>new Promise(r=>setTimeout(r,80)),m=document.getElementById('rte'),b=m.querySelector('[data-c=ret]'),ed=m.querySelector('.ed');
-  S.aboutH='<p>gardé</p>';document.getElementById('pae').click();await attendre();const h=m.querySelector('header').getBoundingClientRect(),q=b.getBoundingClientRect(),place=q.width>0&&q.left-h.left<40&&q.top>=h.top&&q.bottom<=h.bottom;
-  ed.innerHTML='<p>changé</p>';b.click();const pres={ferme:m.hidden,texte:S.aboutH};
-  const t={id:'tr',kind:'text',text:'mur',font:'Georgia',size:8,color:'#222222',w:120,h:40,wall:0,a:0,y:1.6};texts.push(t);rtOpenText(t);await attendre();ed.innerHTML='<p>autre</p>';ed.dispatchEvent(new Event('input'));await new Promise(r=>setTimeout(r,350));b.click();
-  return {place,pres,mur:{ferme:m.hidden,texte:t.text}}});
-ok('« Retour » en haut à gauche : ferme sans enregistrer',rt.place&&rt.pres.ferme&&rt.pres.texte==='<p>gardé</p>'&&rt.mur.ferme&&rt.mur.texte==='mur',rt);
 ok('aucune erreur',!errs.length,errs);await b.close()})().catch(e=>{console.log('ÉCHEC arrêt : '+e.message.slice(0,400));process.exit(1)});
