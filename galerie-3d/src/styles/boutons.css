@@ -30,3 +30,6 @@ input:not([type=color],[type=range],[type=checkbox],[type=radio],[type=file]),se
 /* jamais de mode sombre : même si le système ou la page hôte le demandent, champs, listes, curseurs et ascenseurs restent clairs */
 :root,*,::before,::after{color-scheme:only light!important}
 input[type=range]{accent-color:#1a5fd6}
+/* téléphones étroits : la barre du bas tient dans l'écran */
+@media(max-width:420px){#tb:is(#_z#_z,*){gap:3px;padding:4px}#tb button:is(#_z#_z,*){padding:8px 9px;font-size:13px}}
+@media(max-width:340px){#rtabs button:is(#_z#_z,*){font-size:10px;padding-inline:0;letter-spacing:-.2px}}
