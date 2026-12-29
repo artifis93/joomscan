@@ -85,7 +85,7 @@ function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').
 function contact(){const a=String(S.contact??document.querySelector('meta[name=g3d-contact]')?.content??'').trim();return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a)?a:''}
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};
 function fillVL(){const L=$('vll');L.innerHTML='';works.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';
-  r.innerHTML=`<img src="${esc(k.img)}" alt=""><div><b>${i+1}. ${esc(selonLangue(k,'title'))}</b><br><small>${esc(k.h)} x ${esc(k.w)} cm</small></div><span class="go">⌖</span>`;r.onclick=()=>{tour(0);toWork(k);$('vl').hidden=true};L.append(r)})}
+  r.innerHTML=`<img src="${esc(k.img)}" alt=""><div><b>${i+1}. ${esc(selonLangue(k,'title'))}</b><br><small>${esc(k.h)} x ${esc(k.w)} cm${k.audio?' · 🎧':''}</small></div><span class="go">⌖</span>`;r.onclick=()=>{tour(0);toWork(k);$('vl').hidden=true};L.append(r)})}
 function pickVisible(){const f=cam.getDirection(V(0,0,1));let best=null,bd=.75;works.forEach(k=>{if(k.wall<0)return;const [px,py,pz]=pos(k.wall,k.a,k.y),d=V(px-cam.position.x,py-cam.position.y,pz-cam.position.z),L=d.length();
   if(L>9)return;const c=BABYLON.Vector3.Dot(d.scale(1/L),f);if(c>bd){bd=c;best=k}});return best}
 const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, au centre de la salle */
@@ -113,7 +113,7 @@ const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.p
 /* la cible : au centre de la salle (g3dCenter, dans plan2d/onglets.js) */
 $('ctr').onclick=()=>g3dCenter();
 function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=works.filter(k=>k.wall>=0);n.style.display=(L.length&&mode==='visit')?'flex':'none';
-  const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok}
+  const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok;$('wa').hidden=!(w&&w.audio);suivreSon()}
 const stepW=d=>{const L=works.filter(k=>k.wall>=0);if(!L.length)return;let i=L.indexOf(curW);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;tour(0);toWork(L[i])};
 $('wp').onclick=()=>stepW(-1);$('wn').onclick=()=>stepW(1);
 $('wlb').onclick=()=>{if(curW&&/^https?:\/\//i.test(curW.url||''))window.open(curW.url,'_blank','noopener')};

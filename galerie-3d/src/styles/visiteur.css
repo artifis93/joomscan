@@ -19,3 +19,7 @@ body.dev-phone #c,body.dev-tablet #c{-webkit-touch-callout:none;-webkit-user-sel
 #rcb{display:none;position:fixed;left:12px;bottom:max(12px,var(--bas));width:36px;height:36px;z-index:var(--z-hud)}#rcb svg{width:18px;height:18px}body.dev-phone:not(.edit) #rcb{display:grid}
 #pnav{display:none;position:fixed;left:56px;bottom:max(12px,var(--bas));gap:8px;z-index:calc(var(--z-hud) + 1)}body.dev-phone:not(.edit) #pnav{display:flex}#pnav .rb{width:36px;height:36px}#pnav svg{width:17px;height:17px}body.dev-phone:not(.edit) #wnav{display:none!important}
 /* v128 : jamais de mode sombre automatique */:root{color-scheme:light only}.nmd input{background:#fff!important;color:#1d1d1f!important}
+/* parcours audio */
+#ca_son{display:inline-flex;align-items:center;gap:8px}#ca_son[hidden],#wa[hidden]{display:none!important}
+#ca_son.joue,#wab.joue{background:#1a5fd6!important;border-color:#1a5fd6!important;color:#fff!important}
+#e_son{display:flex;flex-direction:column;gap:6px}#e_son audio{width:100%}#e_son audio[hidden]{display:none}#e_aun{word-break:break-all}

@@ -23,7 +23,7 @@ button:is(#_z#_z,*):is(.dg,#e_d){color:#a82c24;border-color:#e2aca7}
 button:is(#_z#_z,*):is(.dg,#e_d):hover:not(:disabled){background:#b3322b;border-color:#b3322b;color:#fff}
 button:is(#_z#_z,*):disabled{box-shadow:none}
 /* liens de la fiche visiteur, même dessin */
-#card a#cq,#card a#cu{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);color:#161a20;font-weight:500;text-decoration:none;box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d}
+#card a#cq,#card a#cu,#card #ca_son{display:inline-flex;gap:8px;cursor:pointer;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);color:#161a20;font-weight:500;text-decoration:none;box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d}
 /* barre du haut : les accès directs (lignes de menu ailleurs) sont aussi des pilules ; « Enregistrer » est l'action principale */
 .mg.dir .mi:is(#_z#_z,*){border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d;color:#161a20}
 #sv:is(#_z#_z,*){background:#1a5fd6;border-color:#1a5fd6;color:#fff;font-weight:600}

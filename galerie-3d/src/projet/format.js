@@ -51,7 +51,7 @@ function verifierFormat(j){const objs=a=>Array.isArray(a)&&a.every(objet),nbs=P=
 const REGLAGES_PLAN=['rects','guides','crosses','crossN','off','slotGap','layer','orig','rm','solid','holes','plan','ordAuto','we','weW'],salleNeuve=()=>({plan:null,planW:12,door:{e:1,a:0,c:'#d2d5da',w:3.5}});
 /* œuvre ou texte sans mur valable : non accroché */
 const murValable=k=>{const w=k.wall;k.wall=w!=null&&w!==''&&Number.isInteger(+w)?+w:-1;return k};
-const lireOeuvre=k=>murValable(sain(sans(k,(n,v)=>n==='img'||['titleEn','mediumEn','descEn','priceEn'].includes(n)?typeof v!=='string':n==='trad'?!objet(v):['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR)),/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */
+const lireOeuvre=k=>murValable(sain(sans(k,(n,v)=>n==='audio'?!(typeof v==='string'&&/^(data:audio\/|img\/[\w-]+\.mp3$)/.test(v))/* un son du projet ou du dossier publié, jamais une adresse */:n==='img'||['titleEn','mediumEn','descEn','priceEn'].includes(n)?typeof v!=='string':n==='trad'?!objet(v):['fc','mc'].includes(n)&&!!v&&!teinte(v)),OEUVRE_NEUVE,LIMITES_MUR)),/* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */
   lireTexte=t=>murValable(sain(sans(typeof t.text==='number'?{...t,text:String(t.text)}:t,(n,v)=>n==='text'?v!=null&&typeof v!=='string':n==='lines'||n==='linesEn'?!Array.isArray(v):n==='trad'?typeof v!=='string':['color','bg'].includes(n)&&!teinte(v)),TEXTE_NEUF,LIMITES_MUR)),
   lireCube=b=>sain(b,CUBE_NEUF,{...LIMITES_OBJET,w:[1,5e3],h:[1,5e3],d:[1,5e3]}),
   lireMeuble=c=>sain(c,{x:0,z:0,ry:0,...(c.k==='t'?TABLE_NEUVE:{})},LIMITES_OBJET);

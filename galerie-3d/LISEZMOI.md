@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`b447200b014c3d490ed17940c2bd682f8e3eb6225e34b0fdc30734c11caeeb8f`.
+`cd6f7bda5533fd4593ef15887ba09f16dfd04b3599d81a7ff28375e5d230b849`.
 
 ## Contenu
 
@@ -33,6 +33,9 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
   La traduction demande l'artefact Claude (avec votre accord, sur votre compte) ou Chrome sur ordinateur ;
   ailleurs le dossier est créé en français et la galerie le dit. Un anglais retouché par vous est gardé tant
   qu'il vient de vous ; une traduction automatique est refaite quand le français change. Relisez avant de diffuser.
+- **Parcours audio** : dans la fiche d'un tableau, « Ajouter un audio (MP3) » (15 Mo au plus). Le visiteur voit
+  alors un casque sur la fiche, à côté des flèches et dans la liste des œuvres. La visite guidée ne lance pas les
+  sons d'elle-même.
 - **Remplir les fiches des tableaux** : « Ajouter », puis « Liste des tableaux… ».
   La liste s'enregistre en feuille Excel et se relit.
   Pour changer l’ordre de l’exposition, glissez une ligne par sa poignée.
