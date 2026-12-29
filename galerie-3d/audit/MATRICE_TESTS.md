@@ -138,7 +138,9 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/visiteur-cadre.js | 10 | Galerie dans une page de site, sur téléphone : boutons aux bords du cadre, menu déplié compact |
 | ecran/tableau-immobile.js | 18 | Cliquer un tableau (image, cadre, passe-partout) ne bouge ni la vue ni le tableau ; marcher remet les yeux à 1,70 m |
 | ecran/boutons-actifs.js | 16 | Boutons choisis et actions principales en couleur, textes lisibles |
-| **Total (93 fichiers)** | **1264** | |
+| ecran/luminaires-accroches | 25 | 16 toits × 4 éclairages : chaque fixation touche une vraie pièce ; lanterneau 0,7 m ; halle ; couleurs ; matières stables |
+| ecran/reinitialiser-rendu | 4 | Bouton Réinitialiser de la carte Ambiance & rendu photo |
+| **Total (95 fichiers)** | **1293** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

@@ -1972,6 +1972,31 @@ Elles sont décrites dans TESTS.md.
 - **Tests :** nouveau `ecran/boutons-actifs` (16 contrôles, ordinateur et téléphone, contraste compris) ; écrans comparés avant / après.
 - **Annulation :** `git revert` de ce commit.
 
+### 29/12/2026 — Toits : luminaires accrochés, charpentes qui portent, couleurs réglables
+
+- **Demande :** 10 captures : néons, rails et spots qui flottent, spots dans l'ouverture du lanterneau, néons transparents sous la verrière, pièces noires sans réglage de couleur, poutres de la halle qui n'arrivent sur rien, angles de cadre mal finis, hauteur du lanterneau 0,7 m, halle gris clair.
+- **Origine :** deux systèmes d'éclairage différents, qui posaient les luminaires à une hauteur fixe sans connaître la structure ; dans la halle, poteaux placés sur le rectangle englobant et non au pied des vrais murs ; dans le lanterneau et la verrière, surfaces exactement superposées et cadres posés bout à bout.
+- **Modifié :**
+  - `toit/plafonds-detailles.js` : une seule fonction `luminaires()` pour tous les toits. Chaque toit lui indique où il y a un plafond, une poutre, une panne ou un meneau (`supportsToit()` dans `toit/toit.js`) ; un luminaire sans support n'est pas posé. Tiges, rosaces, embouts, boîtiers opaques. `luminairesToit`, `ctLights` et `ctRails` n'existent plus ;
+  - halle : portiques d'un vrai mur à l'autre, poteaux aussi dans les renfoncements, pannes et croix coupées aux murs, lanterneaux encadrés, gris clair par défaut ;
+  - lanterneau : 0,7 m par défaut, relevé plein puis vitrage dans son cadre ; verrière : cadre de rive d'un seul tenant ;
+  - deux pentes, une pente et voûte : profilés H, appuis boulonnés, tirants pris dans des goussets, potelets sous les poutres quand il y a un bandeau vitré ; treillis : montants d'extrémité, platines et goussets ;
+  - onglet Toit : « Couleur des luminaires » vaut aussi pour les néons et les spots ; nouveau réglage « Couleur des pièces métalliques » (`S.roof.fc`).
+- **Projets existants :** la hauteur et les couleurs déjà enregistrées sont gardées. Une halle dont la couleur n'avait jamais été choisie passe du noir au gris clair.
+- **Limite :** sur un petit mur de renfoncement, un rail qui toucherait celui du mur voisin, ou sans aucun support, n'est pas posé.
+- **Tests :** nouveau `ecran/luminaires-accroches` (16 toits × 4 éclairages) ; `ecran/lanterneau` adapté à la nouvelle hauteur.
+- **Annuler :** `git revert` du commit « Toits : luminaires accrochés… ».
+
+### 29/12/2026 — Assemblage : nom d'image coupé par le compacteur
+
+- **Défaut :** le compacteur coupe les lignes à 400 caractères, parfois au milieu de `{{images/…}}` : l'assemblage s'arrêtait alors en disant l'image absente.
+- **Corrigé :** `src/build.sh` recolle ces noms. Preuve : la version précédente des sources donne une page identique à l'octet près.
+
+### 29/12/2026 — Ambiance & rendu photo : bouton Réinitialiser
+
+- **Ajouté :** `rendu/ambiances.js`, `rzReset()` : rendu photo, qualité, reflets, exposition et gorges reviennent aux valeurs de départ. Sol, murs, toit et mobilier ne changent pas.
+- **Tests :** nouveau `ecran/reinitialiser-rendu`.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :
