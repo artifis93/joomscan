@@ -140,7 +140,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/boutons-actifs.js | 16 | Boutons choisis et actions principales en couleur, textes lisibles |
 | ecran/luminaires-accroches | 25 | 16 toits × 4 éclairages : chaque fixation touche une vraie pièce ; lanterneau 0,7 m ; halle ; couleurs ; matières stables |
 | ecran/reinitialiser-rendu | 5 | Bouton Réinitialiser : retour à la version enregistrée, sans effacer les autres modifications |
-| **Total (95 fichiers)** | **1294** | |
+| enregistrement/dernier-projet | 7 | Fichier › Dernier projet : rouvert après fermeture de la page, question avant de perdre un travail |
+| **Total (96 fichiers)** | **1301** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

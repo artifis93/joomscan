@@ -40,6 +40,16 @@
     try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction('kv','readwrite'),s=t.objectStore('kv'),T=s.getAll(textes()),TK=s.getAllKeys(textes()),q=s.getAllKeys(plage());
         q.onsuccess=()=>{const reste=imagesDe(TK.result,T.result,k=>!mes.includes(k));q.result.forEach(k=>{if(!reste.has(k.slice(KI.length)))s.delete(k)});mes.forEach(k=>s.delete(k));if(pls.includes(0))s.delete(K)};
         t.oncomplete=ok;t.onerror=t.onabort=()=>ko(t.error)})}catch(e){signale('sauvegarde automatique',e)}try{pls.forEach(i=>localStorage.removeItem(cle(K,i)))}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}};
+  /* Fichier › Dernier projet : copie du dernier projet enregistré ou ouvert, gardée dans ce navigateur (le navigateur ne laisse pas rouvrir un fichier
+     du disque sans le redemander). DI : son nom seul, pour le menu. Stockage refusé : gardée en mémoire, jusqu'à la fermeture de la page */
+  const D='g3dDernier',DI=D+'Nom';let dernierMem=null;
+  const direDernier=n=>{$('opdn').textContent=n||''},
+    base=(mode,f)=>idb().then(d=>new Promise((ok,ko)=>{const t=d.transaction('kv',mode),q=f(t.objectStore('kv'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>ko(t.error)}));
+  const noterDernier=t=>{const nom=lastSaveName||S.title||'galerie';dernierMem=null;direDernier(nom);
+    return base('readwrite',s=>{s.put({t,nom},D);s.put(nom,DI)}).catch(e=>{signale('dernier projet',e);dernierMem={t,nom}})};
+  $('opd').onclick=async()=>{const v=dernierMem||await base('readonly',s=>s.get(D)).catch(e=>signale('dernier projet',e));
+    if(!v)return notify('Aucun projet récent sur cet appareil : il apparaîtra ici dès que vous aurez enregistré ou ouvert un projet.');return ouvrirFichier(new File([v.t],v.nom+'.json',{type:'application/json'}))};
+  base('readonly',s=>s.get(DI)).then(n=>{if(!dernierMem&&!$('opdn').textContent)direDernier(n)}).catch(e=>signale('dernier projet',e));
   const now=()=>{try{return alleger(projet())}catch(_){return null}};
   const hm=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
   /* pastille sur « Enregistrer » */
@@ -54,7 +64,7 @@
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tick()});addEventListener('pagehide',()=>tick());
   addEventListener('beforeunload',e=>{if(!ready)return;const t=now();if(t!=null&&fileT!=null&&t!==fileT){tick(false,t);e.preventDefault();e.returnValue='';return ''}});
   /* enregistrement réussi dans un fichier : l'état devient « enregistré » */
-  APRES.enregistre.push((text,desc)=>{if(desc==='Galerie 3D'){fileT=alleger(JSON.parse(text));mark(fileT);tick(true,fileT)}});
+  APRES.enregistre.push((text,desc)=>{if(desc==='Galerie 3D'){fileT=alleger(JSON.parse(text));mark(fileT);tick(true,fileT);noterDernier(text)}});
   /* ouvrir un fichier : ce qui est ouvert est déjà sur le disque */
   /* la salle finit de se mettre en place juste après (plan rouvert, tableaux décalés) : la référence est prise 0,4 s plus tard, ou juste avant
      le premier geste s'il vient plus tôt, sinon cette modification passait pour déjà enregistrée */
@@ -89,7 +99,7 @@
     box.querySelector('#g3drn').onclick=async()=>{voile.remove();await del(recs.map(r=>r.place));garder(mienne??recs[0].place);ready=true;mark(now())}};
   /* on attend la fin de l'ouverture (animation) pour lire l'état de départ */
   const wait=()=>{const l=document.getElementById('ldr');if(l&&!l.classList.contains('out')&&performance.now()<60000)return setTimeout(wait,500);setTimeout(boot,800)};wait();
-  window._autoSave={tick,get,del,
+  window._autoSave={tick,get,del,noterDernier,
     /* dernière version enregistrée dans un fichier, ou ouverte ; après une reprise automatique il n'y en a pas (null) */
     version:()=>fileT,enregistre:()=>fileT?remplir(fileT,new Map([...IMG].map(([x,id])=>[id,x]))).j:null,state:()=>({ready,dirty:fileT!=null&&now()!==fileT})}}}
 

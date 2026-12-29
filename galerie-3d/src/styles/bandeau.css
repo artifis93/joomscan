@@ -43,3 +43,5 @@ body.edit #vm,body.edit #vl,body.edit #hp{display:none!important}
 #sup_o,#sup_r{display:grid;gap:9px}#sup_o[hidden],#sup_r[hidden],#sup_v[hidden]{display:none}#sup_c{width:100%;border-radius:10px;cursor:pointer}#sup_l,#sup_v{display:grid;gap:4px}#sup_v{max-height:260px;overflow:auto;border:1px solid var(--ln);border-radius:11px;padding:4px}
 #ed #sup_o .ci button{width:auto;min-height:34px;min-width:34px;padding:4px 8px;display:inline-flex}#ed #sup_o .ci button:disabled{opacity:.3}#sup_o .ci{align-items:center;grid-template-columns:44px 1fr auto;gap:8px;padding:5px 4px;cursor:pointer}#sup_o .ci img{width:44px;height:44px}#sup_o .ci span{flex-direction:row;gap:3px}#ed #sup_a button[aria-pressed=true]{background:#e6efff;border-color:var(--ac);color:var(--ac);font-weight:600}
 
+/* Fichier › Dernier projet : le nom du projet sous le libellé */
+#opdn{display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:15px;color:#667085}#opdn:empty{display:none}#opd span{line-height:17px;text-align:left}

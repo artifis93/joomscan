@@ -2004,6 +2004,13 @@ Elles sont décrites dans TESTS.md.
 - **Limites :** jamais enregistrée, l'exposition revient à son état d'ouverture ; après une reprise automatique, sans fichier connu, aux réglages de départ. Si le plan a changé depuis l'enregistrement, les murs gardent la matière de l'ambiance (leurs numéros ne correspondent plus).
 - **Tests :** `ecran/reinitialiser-rendu` réécrit (5 contrôles), dont la pastille « non enregistré » qui s'éteint après le retour.
 
+### 29/12/2026 — Fichier › Dernier projet
+
+- **Ajouté :** sous « Ouvrir un projet… », un bouton « Dernier projet » avec son nom dessous (et dans le menu Fichier du plan 2D). Il rouvre le dernier projet enregistré ou ouvert, même après avoir fermé la page.
+- **Comment :** `projet/sauvegarde-auto.js` garde une copie du projet dans la base du navigateur (`g3dDernier`), et l'ouvre par le même chemin qu'un fichier (`ouvrirFichier`) : mêmes contrôles, même question si l'exposition ouverte n'est pas enregistrée.
+- **Limites :** propre à chaque appareil et navigateur ; effacer les données du site l'efface. Le fichier d'origine n'est pas relié : le premier « Enregistrer » redemande où écrire. Stockage refusé : la copie ne dure que jusqu'à la fermeture de la page.
+- **Tests :** nouveau `enregistrement/dernier-projet`.
+
 <!-- Modèle d'entrée :
 ### JJ/MM/AAAA — Étape N.M : titre
 - Modifié :

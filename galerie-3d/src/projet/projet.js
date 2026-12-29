@@ -14,7 +14,7 @@ async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du proje
   if(window._autoSave&&_autoSave.state().ready&&_autoSave.state().dirty&&!await demander('Ouvrir « '+f.name+' » ?','L’exposition ouverte a des modifications qui ne sont pas enregistrées dans un fichier : elles seront perdues.','Ouvrir sans enregistrer'))return;
   try{loadProject(j)}catch(e){dire('« '+f.name+' » n’est pas un projet de la galerie, ou il est abîmé.',e);return}
   /* « Enregistrer » propose le nom du fichier ouvert (avant : celui du projet précédent, qu'on risquait d'écraser) */
-  lastSaveName=f.name.replace(/\.json$/i,'');return true}
+  lastSaveName=f.name.replace(/\.json$/i,'');if(window._autoSave)_autoSave.noterDernier(t);return true}
 $('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return ouvrirFichier(f)};
 /* Ouvrir un projet : une seule fonction, tout ou rien. Le format est dans format.js. OUVRIR.depart : réglages d'une exposition neuve (ouvrir.js) ;
    OUVRIR.apres : ce qui suit une ouverture réussie. */

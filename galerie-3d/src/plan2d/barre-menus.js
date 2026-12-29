@@ -38,7 +38,7 @@
   const btn=(l,id,x)=>Object.assign({l,en:()=>on(id),f:()=>clk(id)},x||{});
   const tool=(l,t,k)=>({l,k,ck:()=>PX.tool===t,f:()=>setTool(t)});
   const M=[
-    {t:'Fichier',it:[{l:'Ouvrir…',k:'Ctrl+O',f:openFile},{l:'Enregistrer',k:'Ctrl+S',f:save},{l:'Enregistrer sous…',k:'Maj+Ctrl+S',f:saveNew},'-',
+    {t:'Fichier',it:[{l:'Ouvrir…',k:'Ctrl+O',f:openFile},{l:'Dernier projet',f:()=>clk('opd')},{l:'Enregistrer',k:'Ctrl+S',f:save},{l:'Enregistrer sous…',k:'Maj+Ctrl+S',f:saveNew},'-',
       {l:'Importer',sub:()=>[{l:'Images d’œuvres…',f:()=>clk('add')},{l:'Vidéo…',f:()=>clk('addv')},'-',{l:'Image de fond du plan…',f:()=>{tab('fond');clk('lyim')}}]},
       {l:'Plan seul',sub:()=>[{l:'Ouvrir un plan…',f:()=>clk('pxop')},{l:'Enregistrer le plan…',f:()=>clk('pxsv')}]},'-',
       {l:'Publier sur un site…',f:()=>go3D(()=>clk('pub'))},'-',{l:'Fermer le plan',k:'',f:()=>clk('pxok')}]},
