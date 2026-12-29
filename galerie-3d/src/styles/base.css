@@ -20,9 +20,8 @@ button{font:inherit;padding:8px 12px;border:1px solid #1d2123;border-radius:6px;
 #ec{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);display:flex;align-items:center;background:#fffe;box-shadow:0 3px 14px #0003}#ec[hidden]{display:none}
 #eb{position:fixed;left:12px;box-shadow:0 3px 14px #0003;display:grid}#eb[hidden]{display:none}
 #eb label{display:grid;gap:6px;align-items:center}#eb input{width:100%;padding:4px}
-#bar .logo{font-size:26px}#bar .brand{font-size:17px;letter-spacing:.5px}
-.nv{display:flex;gap:26px;margin-left:18px}.nv span{display:grid;line-height:1.15;font-size:13px;padding:6px 0;border-bottom:3px solid transparent}.nv span.on{border-color:#111}.nv small{color:#666;font-size:11px}
 
+.nv{display:flex;gap:26px;margin-left:18px}.nv span{display:grid;line-height:1.15;font-size:13px;padding:6px 0;border-bottom:3px solid transparent}.nv span.on{border-color:#111}.nv small{color:#666;font-size:11px}
 
 #rc2{position:fixed;right:12px;overflow:auto;display:none;flex-direction:column;gap:10px;z-index:var(--z-hud)}body.edit #rc2{display:flex}
 #rc2 #sf{position:static;width:auto;max-height:none}
@@ -48,7 +47,7 @@ kbd{border:1px solid #999;border-radius:4px;padding:2px 7px;font-size:12px}#ab2{
 #card>div{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:36px;background:#fff;border-radius:0;padding:36px;width:min(1000px,100%);max-width:none;max-height:92vh;align-items:start}
 #card img{margin:0;max-height:78vh;max-width:100%;object-fit:contain}#card section{min-width:0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#333}
 #ca{margin:0 40px 9px 0;font-size:14px;letter-spacing:.5px;text-transform:uppercase}#ct{margin:0 40px 9px 0;font-size:14px;font-weight:400}#cm{margin:0}#cm .cl{display:block;margin-bottom:9px}#cm .cj{text-align:justify;overflow-wrap:anywhere}
-#card .ccb{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin-top:14px;max-width:none;overflow:visible;background:none}#card .ccb a{padding:10px 16px;border:1px solid #1a5fd6;border-radius:10px;color:#1a5fd6;text-decoration:none}#card .ccb a[hidden]{display:none}#card #cq{background:#1a5fd6;color:#fff}#cqa{display:block;margin-top:8px;color:#666;font-size:13px;user-select:text;-webkit-user-select:text}#cqa[hidden]{display:none}
+#card .ccb{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin-top:14px;max-width:none;overflow:visible;background:none}#card .ccb a{padding:10px 16px;border:1px solid #1a5fd6;border-radius:10px;color:#1a5fd6;text-decoration:none}#card .ccb a[hidden]{display:none}#card #cq{background:#1a5fd6;color:#fff}
 @media(max-width:700px){#card>div{grid-template-columns:1fr;padding:18px}}
 #ed textarea{width:100%}#ed .w1{grid-template-columns:1fr}
 #wnav{position:fixed;right:14px;bottom:176px;display:none;flex-direction:column;gap:12px;z-index:var(--z-hud);align-items:flex-end}body.edit #wnav{display:none!important}
