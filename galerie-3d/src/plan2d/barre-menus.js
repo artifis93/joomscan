@@ -232,7 +232,7 @@
   /* aperçu dans le panneau */
   function paint(c,polys,hl){const g=c.getContext('2d'),W=c.width,Hh=c.height;g.clearRect(0,0,W,Hh);const all=polys.flat();if(!all.length)return;
     const xs=all.map(p=>p[0]),zs=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),k=Math.min((W-30)/((x1-x0)||1),(Hh-30)/((z1-z0)||1));
-    const X=x=>W/2+(x-(x0+x1)/2)*k,Z=z=>Hh/2-(z-(z0+z1)/2)*k;polys.forEach((P,i)=>{g.beginPath();P.forEach(([x,z],j)=>j?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.closePath();
+    c.echelle=k;const X=x=>W/2+(x-(x0+x1)/2)*k,Z=z=>Hh/2-(z-(z0+z1)/2)*k;polys.forEach((P,i)=>{g.beginPath();P.forEach(([x,z],j)=>j?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.closePath();
       g.fillStyle=i&&hl?'#fff':'#c9d8f5';g.strokeStyle=i&&hl?'#c0392b':'#2f6fe0';g.lineWidth=2;g.fill();g.stroke()})}
   function draw(){if(fm.hidden)return;if(fmTab==='new')paint($('pxfmc'),[gen(ty,prm())]);else holes(true)}
   /* modifier la dernière forme créée, si elle est encore sélectionnée et inchangée */
@@ -262,6 +262,11 @@
   fm.addEventListener('click',e=>{const a=e.target.closest('[data-ft]'),b=e.target.closest('[data-ty]');if(a)fmTabSet(a.dataset.ft);if(b){setTy(b.dataset.ty);live(true)}});
   fm.addEventListener('input',e=>{if(e.target.closest('[data-fp="new"]'))live(false);else draw()});
   fm.addEventListener('change',e=>{if(e.target.closest('[data-fp="new"]'))live(true)});
+  /* « Percer » : le trou se déplace à la souris (ou au doigt) dans l'aperçu ; cela règle les champs Décalage X et Z. L'échelle du début du geste est gardée */
+  {const c=$('pxfmh');let G=null;c.style.cursor='move';c.style.touchAction='none';
+    c.addEventListener('pointerdown',e=>{if(PX.ms.length!==1||e.button>0||!c.echelle)return;e.preventDefault();G={x:e.clientX,y:e.clientY,ox:val('ox',0),oz:val('oz',0),k:c.echelle*c.getBoundingClientRect().width/c.width};try{c.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}});
+    c.addEventListener('pointermove',e=>{if(!G)return;const pas=v=>String(Math.round(v*20)/20);/* champs numériques : le point, pas la virgule */F('ox').value=pas(G.ox+(e.clientX-G.x)/G.k);F('oz').value=pas(G.oz-(e.clientY-G.y)/G.k);holes(true)});
+    const fin=()=>{G=null};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin)}
   $('pxfmgo').onclick=create;$('pxfmhgo').onclick=()=>holes(false);
   /* les touches tapées dans le panneau ne doivent pas agir sur le plan */
   fm.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});

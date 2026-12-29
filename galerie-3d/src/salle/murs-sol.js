@@ -22,7 +22,11 @@ function lisserAngles({e,ne,pe,w}){const tA=Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[
           let x=nm[v*3]*.0+l[0],z=-1+l[1];const k=Math.hypot(x,z)||1;nm[v*3]=x/k;nm[v*3+2]=z/k}
         w.setVerticesData(BABYLON.VertexBuffer.NormalKind,nm,false)}}
 /* v99 : une fenêtre : allège, linteau, cadre, vitrage, lumière du jour et plinthe continue */
-function poserFenetre({A,P,R,c,e,ha,i,kh,wd}){const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b},V2=b=>{GE.VIT.push(b);return b}/* ce que l'aperçu du plan 2D n'affiche pas */;if(gh<.1)return;
+function poserFenetre({A,P,R,c,e,ha,i,kh,wd}){
+  /* ouverture ajoutée : le mur est coupé du sol au plafond ; avec un toit, 10 cm de linteau, comme l'ouverture principale */
+  if(wd.o){const top=h-(GE.rOn?.1:0),EC=edgeCol(i);GE.WIN.push({wall:i,a:wd.a,hw:ha,y:h/2,hh:h/2,o:1});if(h-top>.005)P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1);
+    ombreOuverture(R,c+ha,-1,kh,top);ombreOuverture(R,c-ha,1,kh,top);if(EC)[c+ha+.003,c-ha-.003].forEach(x=>{P(edgeM(EC),.006,top,.2,x,top/2,.1).isPickable=false});
+    const g=A(new BABYLON.TransformNode('gap'+wd.ix,scene));g.position.set(e.m[0]+e.d[0]*wd.a,0,e.m[1]+e.d[1]*wd.a);g.rotation.y=R.rotation.y;doorGlow(g,{a:0,w:wd.w});return}const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b},V2=b=>{GE.VIT.push(b);return b}/* ce que l'aperçu du plan 2D n'affiche pas */;if(gh<.1)return;
       GE.WIN.push({wall:i,a:wd.a,hw:ha,y:gy,hh:gh/2});
       if(sy>kh)T2(P(wmat(i),wd.w,sy-kh,.2,c,kh+(sy-kh)/2,.1));if(h-top>.005)T2(P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1));
       V2(T2(P(fm,wd.w,fw,.12,c,sy+fw/2,.1)));V2(T2(P(fm,wd.w,fw,.12,c,top-fw/2,.1)));V2(T2(P(fm,fw,gh,.12,c-ha+fw/2,gy,.1)));V2(T2(P(fm,fw,gh,.12,c+ha-fw/2,gy,.1)));if(wd.w>1.4)V2(T2(P(fm,Math.max(.03,fw*.8),gh-2*fw,.07,c,gy,.1)));
@@ -115,7 +119,8 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   const {pts,LP,E,circ,loopStart,gap,gapI}=aretes();
   const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
   GE={pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap};const A=m=>{room.push(m);return m};
-  GE.WIN=[];GE.VIT=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0;if(gapI>=0){const di=gapI-1;if(k===di)return;if(k>di)k+=1}if(k!==i)return;const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
+  GE.WIN=[];GE.VIT=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0,dec=0;if(gapI>=0){const di=gapI-1;if(k===di){/* mur de l'ouverture principale, coupé en deux : seules les ouvertures ajoutées s'y reportent */if(!w.o||i!==di&&i!==di+1)return;dec=(e.m[0]-gap.e.m[0])*e.d[0]+(e.m[1]-gap.e.m[1])*e.d[1];k=i}else if(k>di)k+=1}if(k!==i)return;
+    if(w.o){const l=Math.max(.3,+w.w||1.5),a0=Math.max(-e.len/2,(+w.a||0)-dec-l/2),a1=Math.min(e.len/2,(+w.a||0)-dec+l/2);if(a1-a0>=.2)o.push({ix,o:1,a:(a0+a1)/2,w:a1-a0,y:0,hh:h});return}const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
   /* Chaque arête = dalle de 3 m d'épaisseur 20 cm, onglets droits ; plinthe grise de 10 cm en léger relief */
   E.forEach((e,i)=>{murArete({A,E,e,gapI,i,kh,winsFor})});
   /* v127 : pas de plinthe sur les formes pleines (le mur descend jusqu'au sol) */

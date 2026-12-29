@@ -72,3 +72,5 @@
 #pxfm .go:disabled{background:#a9bde6;cursor:default}
 #pxfm .nt{font-size:11px;color:#666;line-height:1.35}
 #pxfm .nt.bad{color:#c0392b}
+/* fenêtre « Formes » : texte des boutons centré en hauteur (le style général des boutons le poussait vers le bas) */
+#pxfm .tb button,#pxfm button.go{display:flex!important;align-items:center;justify-content:center;padding-top:0!important;padding-bottom:0!important;line-height:1.2}
