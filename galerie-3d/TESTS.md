@@ -936,3 +936,24 @@ texte d'introduction, boutons), seuls des tests ciblés ont été lancés, pas l
   `raccord-mur-toit` (trait fin #8f8c86 par défaut), `liste-oeuvres` (adresse non affichée).
 - Non testé : Firefox, WebKit, appareils réels ; boutons sur téléphone et dans le plan 2D
   (à l'œil).
+
+## Série de tests, débogage et simplification — 29 décembre 2026 (Linux, Chromium)
+
+**Batterie complète** sur une copie figée du commit `f65f812` : test complet 54 contrôles OK,
+tests ciblés 1 278 OK, **0 échec**, 2 non vérifiables ici (vidéo, lecteur trop lent).
+
+Corrigé pendant la série :
+- historique du plan : une action faite juste après l'ouverture perdait son nom
+  (`espacement-voisins`, échec signalé le 28/12) ;
+- « Choisir un espace » appliqué avec le plan 2D ouvert : erreur, le plan se ferme maintenant
+  (trouvé par clics au hasard) ;
+- écrans de 320 et 360 px : la barre du bas, le panneau d'édition et « Appliquer » débordaient ;
+- test `reflets-reseau` : le grain animé faussait la comparaison d'images, il est figé pendant la mesure.
+
+Simplification : styles sans aucun élément retirés, titre de la page écrit directement.
+
+Autres contrôles (sans test permanent) : clics au hasard, 660 actions sur trois tailles d'écran
+après correction, aucune erreur ; cinq tailles d'écran de 320 × 568 à 1920 × 1080, aucune erreur.
+La dernière retouche des onglets sous 340 px n'a pas été revue en capture.
+
+Non testé : Firefox, WebKit, appareils réels, mode sombre du Mac.
