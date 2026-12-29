@@ -21,6 +21,9 @@ les tests ont toujours du retard, et l'artefact aussi.
 ## Construire la page
 
 - Ne jamais modifier `index.html` à la main : modifier `src/`, puis `cd src && sh build.sh`.
+- La page est compactée à l'assemblage (notre code et nos styles, pas le moteur). Une seule fois par machine : `npm ci` dans
+  `galerie-3d/` (esbuild, version fixée ; sans lui l'assemblage s'arrête et le dit). `G3D_LISIBLE=1 G3D_SORTIE=/chemin/page.html sh build.sh`
+  donne la même page non compactée, pour déboguer.
 - `build.sh` contient la liste des fichiers dans leur ordre d'exécution. Un fichier ajouté doit y être écrit,
   sinon l'assemblage s'arrête. Il s'arrête aussi si deux fonctions portent le même nom (tous les fichiers
   partagent la même portée), ou si des styles sont écrits dans le code (ils vont dans `src/styles/`).

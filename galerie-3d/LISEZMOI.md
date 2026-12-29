@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`6fb5c156af5fe8d31be480934a9207514b45091c1ea1246d61e20b60884cbfaf`.
+`18ff5a2c553c5a57bde73d4a55578928a26ad73a9b3f2060751e9903c132546b`.
 
 ## Contenu
 
@@ -15,7 +15,7 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'animation d'ouverture. |
 | `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
 | `src/moteur/` | Les fichiers officiels de Babylon.js 6.49.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
-| `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. |
+| `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci` dans ce dossier (`package.json`). |
 | `TESTS.md` | Le rapport du test complet. |
 | `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |
 | `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `calculs`, `ecran`, `plan2d`, `enregistrement` et `performances`) et ses images d'essai. `lancer-express.sh` : test express après chaque modification (environ 25 minutes, 5 avec `SANS_SUITE=1`) ; `lancer-tout.sh` : la batterie complète. Mode d'emploi dans `TESTS.md`. |

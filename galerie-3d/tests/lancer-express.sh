@@ -18,6 +18,8 @@ log "=== Galerie 3D — test express — $(date) ==="
 ECHEC=0; DEBUT=$(date +%s)
 
 # 1. La page : reconstruite à part (index.html n'est pas touché) puis comparée
+#    (compacteur : celui de ../node_modules, installé par « npm ci » dans galerie-3d/)
+export ESBUILD="${ESBUILD:-$(cd .. && pwd)/node_modules/.bin/esbuild}"
 if command -v python3 >/dev/null; then
   T=$(mktemp -d); cp -R ../src "$T/src"
   if (cd "$T/src" && sh build.sh >/dev/null 2>"$T/erreur.txt") && cmp -s "$T/index.html" ../index.html; then

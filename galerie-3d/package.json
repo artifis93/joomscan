@@ -1,0 +1,8 @@
+{
+  "name": "galerie-3d",
+  "private": true,
+  "description": "Outil d'assemblage de la galerie : le compacteur de code, à version fixe (npm ci).",
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
