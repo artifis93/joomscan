@@ -77,11 +77,17 @@ function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const xs=p.ma
     E.forEach((e,j)=>{if(e.o===loopStart[li]&&WALLP[j])WALLP[j].push(body)})}
 /* perçages en travers (q.tr, sur une forme posée dans la pièce) : {ax: sens du trou, d: décalage depuis le milieu de la forme, y: bas, w, h: taille}.
    Les faces perpendiculaires au sens sont percées, à 20 cm au moins de leurs bouts (l'épaisseur des faces voisines). Trous rectangulaires seulement */
+/* une face peut être faite de plusieurs pans alignés (formes réunies, point ajouté) : ils comptent pour une seule face.
+   segs : [{p (position de la face sur l'axe percé), lo, hi (étendue en travers)}] */
+function facesAlignees(segs){const F=[];segs.slice().sort((a,b)=>a.p-b.p||a.lo-b.lo).forEach(s=>{const f=F.find(f=>Math.abs(f.p-s.p)<.01&&s.lo<=f.hi+.01&&s.hi>=f.lo-.01);
+  if(f){f.lo=Math.min(f.lo,s.lo);f.hi=Math.max(f.hi,s.hi);f.segs.push(s)}else F.push({p:s.p,lo:s.lo,hi:s.hi,segs:[s]})});return F}
 function trousEnTravers(E,LP,loopStart){const faces={},tunnels=[];if(S.solid||!Array.isArray(S.rects))return {faces,tunnels};
   LP.forEach((pts,li)=>{const q=li&&S.rects[li];if(!q||!Array.isArray(q.tr)||q.t==='circle')return;const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
     q.tr.forEach(t=>{const x=t.ax==='x',m=x?0:1,o=x?1:0,pos=(x?cz:cx)+t.d,y=Math.max(SKH()+.02,Math.min(t.y,h-.2)),hh=Math.min(t.h,h-.1-y),L=[];if(hh<.05)return;
-      E.forEach((e,i)=>{if(e.ol||e.o!==loopStart[li]||Math.abs(e.n[m])<.95)return;const a=(pos-e.m[o])*e.d[o];if(Math.abs(a)+t.w/2>e.len/2-.2+1e-6)return;(faces[i]=faces[i]||[]).push({t:1,a,w:t.w,y,hh});L.push({i,p:e.m[m]})});
-      L.sort((u,v)=>u.p-v.p);for(let k=0;k+1<L.length;k+=2)tunnels.push({x,pos,y,hh,w:t.w,p0:L[k].p,p1:L[k+1].p,i:L[k].i})})});
+      const segs=[];E.forEach((e,i)=>{if(e.ol||e.o!==loopStart[li]||Math.abs(e.n[m])<.95)return;const d=Math.abs(e.d[o])*e.len/2;segs.push({i,p:e.m[m],lo:e.m[o]-d,hi:e.m[o]+d})});
+      const g=pos-t.w/2,dr=pos+t.w/2;facesAlignees(segs).forEach(f=>{if(g<f.lo+.2-1e-6||dr>f.hi-.2+1e-6)return;
+        f.segs.forEach(s=>{const u=Math.max(g,s.lo),v=Math.min(dr,s.hi);if(v-u<.005)return;const e=E[s.i];(faces[s.i]=faces[s.i]||[]).push({t:1,a:((u+v)/2-e.m[o])*e.d[o],w:v-u,y,hh})});L.push({i:f.segs[0].i,p:f.p})});
+      /* déjà rangées par position */for(let k=0;k+1<L.length;k+=2)tunnels.push({x,pos,y,hh,w:t.w,p0:L[k].p,p1:L[k+1].p,i:L[k].i})})});
   return {faces,tunnels}}
 /* les quatre parois du tunnel, d'une face à l'autre : on ne voit pas l'intérieur creux de la forme */
 function percerParois({x,pos,y,hh,w,p0,p1,i},A){const long=p1-p0-.004,mid=(p0+p1)/2,ep=.006,

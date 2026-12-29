@@ -251,13 +251,21 @@
     paint($('pxfmh'),[rect(0,0,long,haut),...(q.tr||[]).filter(t=>t.ax===sens).map(t=>rect(t.d,t.y,t.w,t.h)),rect(d,y,w,ht)],true);
     const refus=S.solid||q.base?'Choisissez une cloison ou un volume posé dans la pièce (pour un mur de la pièce : outil Fenêtre).':q.t==='circle'?'Une forme ronde ne se perce pas en travers.':w<.1||ht<.1?'Le trou est trop petit.':
       Math.abs(d)+w/2>long/2-.2+1e-6?'La face fait '+fmN(long)+' m : gardez 20 cm de chaque côté du trou (essayez l’autre sens).':y<SKH()+.02||y+ht>haut-.1+1e-6?'Le trou doit rester au-dessus de la plinthe et à 10 cm sous le haut du mur.':
-      (q.tr||[]).some(t=>t.ax===sens&&Math.abs(t.d-d)<(t.w+w)/2&&y<t.y+t.h&&t.y<y+ht)?'Il y a déjà un trou à cet endroit.':'';
-    return {refus,t:{ax:sens,d,y,w,h:ht},n}}
+      faces(P,sens,d,w)||'';
+    const pris=(q.tr||[]).some(t=>t.ax===sens&&Math.abs(t.d-d)<(t.w+w)/2&&y<t.y+t.h&&t.y<y+ht);
+    return {refus,pris,t:{ax:sens,d,y,w,h:ht},n}}
+  /* le trou doit ressortir : chaque face qu'il rencontre le contient en entier (marge de 20 cm), et elles vont par deux. Sinon, dans un L, il ne serait percé que d'un côté */
+  function faces(P,sens,d,w){const m=sens==='x'?0:1,o=1-m,u=P.map(p=>p[o]),pos=(Math.min(...u)+Math.max(...u))/2+d,g=pos-w/2,dr=pos+w/2;let n=0;
+    const angle='Le trou rencontre un angle de la forme : déplacez-le ou réduisez-le (20 cm de chaque côté).',segs=[];
+    for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],lo=Math.min(a[o],b[o]),hi=Math.max(a[o],b[o]);if(hi-lo<1e-6)continue;
+      if(Math.abs(b[m]-a[m])>.33*(hi-lo)){if(hi>g+1e-6&&lo<dr-1e-6)return angle;continue}segs.push({p:(a[m]+b[m])/2,lo,hi})}
+    for(const f of facesAlignees(segs)){if(f.hi<=g+1e-6||f.lo>=dr-1e-6)continue;if(g<f.lo+.2-1e-6||dr>f.hi-.2+1e-6)return angle;n++}
+    return n&&n%2===0?'':'Le trou ne traverserait pas la forme à cet endroit.'}
   function holes(only){if(!only)msgT=Date.now();const q=PX.ms.length===1?PX.ms[0]:null,n=$('pxfmhn'),b=$('pxfmhgo');b.disabled=!q;fm.querySelector('[data-k="hn"]').hidden=F('ht').value!=='poly';$('pxfmg').hidden=!F('hg').checked;
     const sens=F('sens').value;$('pxfmt').hidden=sens==='y';$('pxfmv').hidden=sens!=='y';$('pxfmhx').hidden=!(q&&q.tr&&q.tr.length);
     if(!q){paint($('pxfmh'),[]);if(only&&Date.now()-msgT<6000)return;n.classList.remove('bad');n.textContent='Sélectionnez une seule forme : la pièce (les trous deviennent des piliers) ou une autre forme (entaille sur son bord).';return}
-    if(sens!=='y'){const r=travers(q,sens);n.classList.toggle('bad',!!r.refus);if(only){n.textContent=r.refus||'Glissez le trou dans l’aperçu, puis « Percer ».';return}
-      if(shLk())return;if(r.refus){n.textContent=r.refus;return}pxSnap();q.tr=[...q.tr||[],r.t];pxApply();refresh();done('Percer en travers');n.textContent='Trou percé.';holes(true);n.textContent='Trou percé.';return}
+    if(sens!=='y'){const r=travers(q,sens);n.classList.toggle('bad',!!r.refus);if(only){n.classList.toggle('bad',!!r.refus);n.textContent=r.refus||(r.pris?'Ce trou est percé. Déplacez-le dans l’aperçu pour en percer un autre.':'Glissez le trou dans l’aperçu, puis « Percer ».');return}
+      if(shLk())return;const refus=r.refus||(r.pris?'Il y a déjà un trou à cet endroit.':'');n.classList.toggle('bad',!!refus);if(refus){n.textContent=refus;return}pxSnap();q.tr=[...q.tr||[],r.t];pxApply();refresh();done('Percer en travers');n.textContent='Trou percé.';holes(true);n.textContent='Trou percé.';return}
     const H=holePolys(q);paint($('pxfmh'),[shapePoly(q),...H],true);if(only)return;
     if(shLk())return;
     if(F('hg').checked&&((val('hc',1)>=1.5&&Math.abs(val('hx',2))<val('hw',.6))||(val('hr',1)>=1.5&&Math.abs(val('hz',2))<val('hd',.6)))){n.classList.add('bad');n.textContent='Les trous se chevauchent : l’entraxe doit être au moins égal à la taille du trou.';return}
@@ -283,7 +291,7 @@
   /* sur le plan : un perçage en travers se voit (bande claire bordée de pointillés rouges, à l'endroit et à la largeur du trou) */
   PXC.dessin.push(()=>{try{if(!PX.lv.sh)return;(S.rects||[]).forEach(q=>{if(q.base||!q.tr||!q.tr.length)return;const P=shapePoly(q),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),c=pxx;
     q.tr.forEach(t=>{const x=t.ax==='x',m=(x?(z0+z1):(x0+x1))/2+t.d,A=x?[sx(x0),sz(m+t.w/2)]:[sx(m-t.w/2),sz(z1)],B=x?[sx(x1),sz(m-t.w/2)]:[sx(m+t.w/2),sz(z0)];
-      c.save();c.fillStyle='rgba(255,255,255,.85)';c.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.strokeStyle='#c0392b';c.lineWidth=1.5;c.setLineDash([5,3]);c.beginPath();
+      c.save();/* seulement sur la matière de la forme, pas sur le vide d'un L */c.beginPath();P.forEach((p,i)=>c[i?'lineTo':'moveTo'](sx(p[0]),sz(p[1])));c.closePath();c.clip();c.fillStyle='rgba(255,255,255,.85)';c.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.strokeStyle='#c0392b';c.lineWidth=1.5;c.setLineDash([5,3]);c.beginPath();
       if(x){c.moveTo(A[0],A[1]);c.lineTo(B[0],A[1]);c.moveTo(A[0],B[1]);c.lineTo(B[0],B[1])}else{c.moveTo(A[0],A[1]);c.lineTo(A[0],B[1]);c.moveTo(B[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();c.restore()})})}catch(e){signale('trous sur le plan',e)}});
   $('pxfmgo').onclick=create;$('pxfmhgo').onclick=()=>holes(false);
   /* les touches tapées dans le panneau ne doivent pas agir sur le plan */

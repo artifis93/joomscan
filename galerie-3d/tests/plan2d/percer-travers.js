@@ -23,4 +23,21 @@ ok('la cloison est pleine (un dessus) et son trou se voit sur le plan',r.dessus=
 ok('pas deux trous au même endroit ; le trou est enregistré et relu',r.double===1&&r.garde&&r.relu,{d:r.double,g:r.garde,l:r.relu});
 ok('« Reboucher » : la cloison redevient pleine',r.rebouche.n===0&&r.rebouche.centre>0&&r.rebouche.parois===0,r.rebouche);
 if(process.env.CAPTURE){await p.evaluate(async()=>{const q=S.rects[S.rects.length-1];q.tr=[{ax:'z',d:0,y:1,w:.9,h:.8}];pxApply();$('pxfm').hidden=true;$('plx').hidden=true;mode!=='visit'&&$('mode').click();$('card').hidden=true;goal=null;cam.position.set(1,1.7,-3);cam.setTarget(V(0,1.3,0));eng.runRenderLoop(()=>scene.render())});await p.waitForTimeout(5000);await p.screenshot({path:process.env.CAPTURE})}
+  /* forme en L : le trou dans la branche se perce des deux côtés ; en face de l'autre branche il est refusé ; le plan ne dessine rien dans le vide */
+  const l=await p.evaluate(async()=>{const W=ms=>new Promise(z=>setTimeout(z,ms));S.rects.length=1;const q=newPoly(enPilier([[-1.4,-1],[-1.1,-1],[-1.1,.7],[1.35,.7],[1.35,1],[-1.4,1]]));S.rects.push(q);pxApply();PX.ms=[q];PX.lv.sh=true;await W(600);
+    const champ=(id,v)=>{const e=$('pxf_'+id);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}))},msg=()=>$('pxfmhn').textContent;
+    document.querySelector('#pxfm [data-k="hn"]');const s=$('pxf_sens');s.value='z';s.dispatchEvent(new Event('change',{bubbles:true}));champ('tw','1');champ('th','1.5');champ('ty','1');
+    champ('td','-0.6');$('pxfmhgo').disabled=false;$('pxfmhgo').click();const angle={n:(q.tr||[]).length,msg:msg()};
+    champ('td','0');$('pxfmhgo').click();await W(900);const bon={n:(q.tr||[]).length,tun:scene.meshes.filter(m=>m.name==='trou'&&!m.isDisposed()).length};champ('td','0');const apres={msg:msg(),rouge:$('pxfmhn').classList.contains('bad')};
+    pxDraw();const px=(x,z)=>Array.from(pxx.getImageData(Math.round(sx(x)*(pxx.canvas.width/pxx.canvas.clientWidth)),Math.round(sz(z)*(pxx.canvas.height/pxx.canvas.clientHeight)),1,1).data);
+    const avec=[px(0,0),px(.2,-.5)];const tr=q.tr;q.tr=[];pxDraw();const sans=[px(0,0),px(.2,-.5)];q.tr=tr;pxDraw();
+    return {angle,bon,apres,vide:JSON.stringify(avec)===JSON.stringify(sans)}});
+  ok('L : trou en face de l’autre branche refusé avec une explication',l.angle.n===0&&/angle|traverserait/.test(l.angle.msg),l.angle);
+  ok('L : trou dans la branche percé, sans message rouge ensuite',l.bon.n===1&&l.bon.tun===4&&!l.apres.rouge&&/percé/.test(l.apres.msg),{bon:l.bon,apres:l.apres});
+  ok('L : le plan ne dessine rien dans le vide de la forme',l.vide,l.vide);
+  /* faces faites de deux pans alignés, au milieu du trou (formes réunies, point ajouté) : percées quand même */
+  const c=await p.evaluate(async()=>{const W=ms=>new Promise(z=>setTimeout(z,ms));S.rects.length=1;const q=newPoly(enPilier([[-1.4,-1],[-1.1,-1],[-1.1,.7],[0,.7],[1.35,.7],[1.35,1],[.2,1],[-1.4,1]]));q.tr=[{ax:'z',d:0,y:1,w:1,h:1.5}];S.rects.push(q);pxApply();await W(900);scene.meshes.forEach(m=>m.computeWorldMatrix(true));
+    const tir=x=>scene.multiPickWithRay(new BABYLON.Ray(V(x,1.7,0),V(0,0,1),1.5),m=>m.isEnabled()&&m.isVisible&&m.name!=='xs'&&m.name!=='floor').length;
+    return {milieu:[-.3,-.02,.3].map(tir),cote:tir(.9),tun:scene.meshes.filter(m=>m.name==='trou'&&!m.isDisposed()).length}});
+  ok('face en deux pans alignés : le trou traverse sur toute sa largeur',c.milieu.every(n=>n===0)&&c.cote>0&&c.tun===4,c);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})().catch(e=>{console.log('ÉCHEC arrêt : '+e.message.slice(0,400));process.exit(1)});

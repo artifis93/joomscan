@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`d0ef80ed8d41b522613ce5cbc5a64d682542178236243ccd788b6853efa477d0`.
+`64eb0c7a01d4078bb546407cf986487c15e60e1fb215de899472244e92f0e14d`.
 
 ## Contenu
 
