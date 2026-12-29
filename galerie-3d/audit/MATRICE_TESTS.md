@@ -135,7 +135,8 @@ Commande, depuis `tests/` : `node dossier/X.js ../index.html`, ou `CIBLES="plan2
 | ecran/liste-deplacer.js | 21 | Liste des tableaux : déplacer une ligne change l'ordre et la place sur les murs ; tailles différentes, piles, place insuffisante, téléphone |
 | ecran/vitrine.js | 20 | Vitrine : réglages, vitre, éclairage et objets posés dedans |
 | enregistrement/noms-fichiers.js | 27 | Noms de fichiers : numéro, titre, année, taille et lieu rangés ; consignes affichées |
-| **Total (90 fichiers)** | **1220** | |
+| ecran/visiteur-cadre.js | 9 | Galerie dans une page de site, sur téléphone : boutons aux bords du cadre, menu déplié compact |
+| **Total (91 fichiers)** | **1229** | |
 
 ## 2. État réel, vérifié aujourd'hui
 

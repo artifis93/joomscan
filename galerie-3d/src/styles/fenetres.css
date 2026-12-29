@@ -49,10 +49,10 @@ body:has(#plx:not([hidden])) #vm,body:has(#plx:not([hidden])) #vui{display:none!
 /* fiche d’une œuvre ouverte : la barre de boutons se cache */
 body.cardon #vm,body.cardon #vui,body.cardon #vl,body.cardon #hp{display:none!important}
 /* flèches et boutons œuvre précédente / suivante, en bas contre le bord */
-#pad{bottom:max(10px,env(safe-area-inset-bottom));right:10px}
+#pad{bottom:max(10px,var(--bas));right:10px}
 body.edit #pad{left:10px;right:auto}
-body:not(.dev-phone) #wnav{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 108px);right:10px}
-body.dev-tablet:not(.edit) #wnav{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 136px)}
+body:not(.dev-phone) #wnav{bottom:calc(max(10px,var(--bas)) + 108px);right:10px}
+body.dev-tablet:not(.edit) #wnav{bottom:calc(max(10px,var(--bas)) + 136px)}
 /* visite guidée */
 body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touron #ctr,body.touron #rcb{display:none!important}
 #vm [data-a=tour].on i{color:#c0392b}
@@ -107,7 +107,9 @@ body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touro
 body.pub.embed #bar{display:none!important}
 body.pub.embed #c{top:0!important;height:100%!important}
 body.pub.embed #skg{top:0!important}
-body.pub.embed #hp{top:12px!important}
+/* galerie posée dans une page de site : pas de barre de titre, les boutons montent en haut du cadre ; et pas de réserve pour la barre du bas de l'iPhone, qu'il annonce même à un cadre placé au milieu de la page */
+body.pub.embed #vui,body.pub.embed #vl,body.pub.embed #hp{top:12px!important}
+body.pub.embed{--bas:0px}
 /* affiche dans l’éditeur : feuille et poignées */
 #rte .stage{flex:1;display:flex;min-height:0;overflow:hidden}
 #rte .pgw{display:contents}
