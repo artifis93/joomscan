@@ -20,6 +20,11 @@ ok('police de la vidéo choisie et gardée avec l’exposition',await p.evaluate
 /* contour : des points de la couleur demandée apparaissent autour du texte */
 const contour=await p.evaluate(()=>{const t=document.createElement('canvas');t.width=640;t.height=360;const c=t.getContext('2d'),verts=e=>{videoCarton(c,640,360,{titre:'Contour',fond:'noir',effet:'aucun',contour:e,contourCouleur:'#00ff00'},.5,4,{},'anton');const d=c.getImageData(0,0,640,360).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+1]>200&&d[i]<80&&d[i+2]<80)n++;return n};return [verts(0),verts(6)]});
 ok('contour de texte réglable en épaisseur et en couleur',contour[0]===0&&contour[1]>100,contour);
+/* logo au-dessus ou au-dessous du titre */
+const rangs=await p.evaluate(()=>{const g=document.createElement('canvas');g.width=g.height=10;const x=g.getContext('2d');x.fillStyle='#00f';x.fillRect(0,0,10,10);
+  return ['dessus','dessous'].map(place=>{const t=cnv(640,360),c=t.getContext('2d');videoCarton(c,640,360,{titre:'Titre',fond:'noir',effet:'aucun',logoPlace:place,logoTaille:20},.5,4,{logo:g},'anton');
+    const d=c.getImageData(0,0,640,360).data,moy=f=>{let s=0,n=0;for(let i=0;i<d.length;i+=4)if(f(d[i],d[i+1],d[i+2])){s+=Math.floor(i/4/640);n++}return n?s/n:-1};return {logo:moy((r,v,b)=>b>200&&r<60&&v<60),titre:moy((r,v,b)=>r>200&&v>200&&b>200)}})});
+ok('logo placé au-dessus ou au-dessous du titre, au choix',rangs[0].logo<rangs[0].titre&&rangs[1].logo>rangs[1].titre&&rangs[1].titre>0,rangs);
 /* logos */
 await p.click('#vdm nav [data-o="debut"]');
 const poser=async(nom,mime,buffer)=>{await p.evaluate(()=>{delete S.video.gen[0].logo;videoPage()});await p.setInputFiles('#vd_p fieldset input[type=file]',{name:nom,mimeType:mime,buffer});

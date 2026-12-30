@@ -6,7 +6,7 @@ const VID_FONDS={salle:'La salle en 3D',oeuvre:'Un tableau',noir:'Noir',blanc:'B
   VID_PLACES={centre:'Au centre',haut:'En haut',bas:'En bas',gauche:'À gauche',droite:'À droite'},
   VID_PLACES_LEGENDE={'bas-gauche':'En bas à gauche',bas:'En bas au centre','bas-droite':'En bas à droite','haut-gauche':'En haut à gauche',haut:'En haut au centre','haut-droite':'En haut à droite'},
   VID_CADRES={aucun:'Sans',boite:'Boîte autour du texte',bandeau:'Bandeau sur toute la largeur'},
-  VID_LOGOS={dessus:'Au-dessus du texte','haut-gauche':'En haut à gauche','haut-droite':'En haut à droite','bas-gauche':'En bas à gauche','bas-droite':'En bas à droite'};
+  VID_LOGOS={dessus:'Au-dessus du texte',dessous:'Au-dessous du texte','haut-gauche':'En haut à gauche','haut-droite':'En haut à droite','bas-gauche':'En bas à gauche','bas-droite':'En bas à droite'};
 const videoTeinte=(v,defaut)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:defaut;
 const videoBorne=(v,min,max,defaut)=>Number.isFinite(+v)&&v!==''&&v!==null?Math.max(min,Math.min(max,+v)):defaut;
 function videoLignes(c,texte,large){const out=[];String(texte||'').split('\n').forEach(par=>{let l='';par.split(/\s+/).forEach(mot=>{const e=l?l+' '+mot:mot;if(l&&c.measureText(e).width>large){out.push(l);l=mot}else l=e});out.push(l)});return out}
@@ -30,12 +30,13 @@ function videoCarton(c,W,H,carton,k,d,images,police){const u=Math.min(W,H)/100,a
   const T=bloc(carton.titre,u*8*grossir,carton.gras),P=bloc(carton.sous,u*3.6*grossir,false,true),texteH=T.L.length*T.taille*1.18+(P.L.length?u*3+P.L.length*P.taille*1.35:0);
   const logo=images.logo&&images.logo.width?images.logo:null,lp=carton.logoPlace||'dessus';let lw=0,lh=0;
   if(logo){lw=u*videoBorne(carton.logoTaille,5,90,25);lh=lw*logo.height/logo.width;const max=H*.45;if(lh>max){lw*=max/lh;lh=max}}
-  const avec=logo&&lp==='dessus',haut=texteH+(avec?lh+(texteH?u*4:0):0);
+  const avec=logo&&(lp==='dessus'||lp==='dessous'),xl=place==='gauche'?x:place==='droite'?x-lw:x-lw/2,haut=texteH+(avec?lh+(texteH?u*4:0):0);
   let y=(place==='bas'?H-haut-u*9:place==='haut'?u*9:(H-haut)/2)+monte;
   if(logo&&!avec){const m=u*5;c.drawImage(logo,lp.endsWith('gauche')?m:W-m-lw,lp.startsWith('haut')?m:H-m-lh,lw,lh)}
-  if(avec){c.drawImage(logo,place==='gauche'?x:place==='droite'?x-lw:x-lw/2,y,lw,lh);y+=lh+(texteH?u*4:0)}
+  if(avec&&lp==='dessus'){c.drawImage(logo,xl,y,lw,lh);y+=lh+(texteH?u*4:0)}
   const l=Math.max(T.l,P.l);if(texteH)videoCadre(c,carton,W,place==='gauche'?x:place==='droite'?x-l:x-l/2,y,l,texteH,u);
   [[T,1.18],[P,1.35]].forEach(([B,i],n)=>{if(n&&B.L.length)y+=u*3;c.font=B.font;c.fillStyle=couleur;B.L.forEach(t=>{y+=B.taille*i;videoEcrire(c,carton,t,x,y-B.taille*(i-1),u,large)})});
+  if(avec&&lp==='dessous')c.drawImage(logo,xl,y+(texteH?u*4:0),lw,lh);
   c.restore()}
 /* le titre et l’artiste pendant l’arrêt devant un tableau ; style : réglages de la légende */
 function videoLegende(c,W,H,titre,artiste,k,d,style,police){const a=Math.max(0,Math.min(1,(k*d-.4)/.6,(1-k)*d/.6));if(!a||!titre&&!artiste)return;const u=Math.min(W,H)/100,f=videoBorne(style.taille,40,250,100)/100,id=style.police||police||'georgia',place=style.place||'bas-gauche';
