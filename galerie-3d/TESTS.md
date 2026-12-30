@@ -1032,5 +1032,5 @@ ne comptait déjà pas le moteur 3D (accord du 30/12). Mesure : 1,29 Mo (9,16 Mo
 ## Vitres transparentes (30/12)
 
 Réglage « Transparence (%) » des fenêtres (0 = vitre d'origine). Au-delà de 0 : reflet en direct de la salle (miroir, trois vitres
-au plus, aucun sur téléphone), plus fort en biais, et éclat en diagonale avec liseré. Nouveau test `ecran/vitre-transparente`.
+au plus, aucun sur téléphone), plus fort en biais, réglé comme un verre d'indice 1,6. Nouveau test `ecran/vitre-transparente`.
 Non vérifié : fluidité avec trois vitres sur une vraie carte graphique, Safari, Firefox, téléphone.
