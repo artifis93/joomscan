@@ -987,3 +987,12 @@ test express avec test complet sur ordinateur (24 contrôles OK) en 20 minutes ;
 488 contrôles OK, 0 en échec. Sur la version précédente, `performances` avait échoué (215 170 triangles par image, limite 32 000) :
 corrigé, 26 626 mesurés. Menus (`menu-haut`, `menu-plan`, `commandes-visibles`) testés juste avant l'allègement des projecteurs : OK.
 Batterie complète non relancée. Non testé : Firefox, WebKit, iPhone réel.
+
+## Tests du 30/12 — tout est OK (Linux, Chromium)
+Batterie complète sur une copie figée de `ab5d14d` (ouvertures multiples, « Percer », audio) : test complet 54 OK,
+tests ciblés 1430 contrôles OK, 0 en échec, 2 non vérifiables ici (vidéo : lecteur trop lent).
+Les deux commits suivants (« Percer en travers » : formes pleines, faces en plusieurs pans, formes en L) n'étaient pas
+dans cette copie : test express sur la copie figée de `a4095b7` (24 contrôles sur ordinateur et tests rapides : tout est OK,
+20 minutes) et tests ciblés `percer-travers` 12 OK, `percer-glisser`, `ouvertures`, géométrie, menus, plan et mémoire 3D : 0 échec.
+Batterie complète non relancée sur `a4095b7`. Non testé : Firefox, WebKit, appareils réels. Le perçage en X ou Z de la forme
+de l'utilisateur n'a été vérifié que sur des formes reproduites, pas sur son projet.
