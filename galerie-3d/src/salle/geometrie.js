@@ -65,12 +65,11 @@ const glowMat=(()=>{const m=new BABYLON.StandardMaterial('glm',scene);m.diffuseC
 function vaMesh(R,P,C,I,mat){const m=new BABYLON.Mesh('va',scene),vd=new BABYLON.VertexData(),n=[];BABYLON.VertexData.ComputeNormals(P,I,n);vd.positions=P;vd.indices=I;vd.normals=n;vd.colors=C;vd.applyToMesh(m);m.hasVertexAlpha=true;m.material=mat;m.parent=R;m.isPickable=false;return m}
 /* Angle intérieur : bande verticale de 70 cm, très légèrement assombrie, qui s'estompe en s'éloignant du coin */
 function aoStrip(R,x,dir){const x2=x+dir*.7,z=-.006,a=.09;vaMesh(R,[x,.1,z,x,h,z,x2,h,z,x2,.1,z],[0,0,0,a,0,0,0,a,0,0,0,0,0,0,0,0],[0,1,2,0,2,3],aoMat)}
-/* Ouverture, côté d'un mur à l'abscisse x (sens : vers le vide) : ombre qui fonce vers l'arrière du tableau, et arête adoucie côté salle
-   (un dégradé qui part de l’angle : un trait net se lisait comme un défaut, détaché du bord) */
+/* Ouverture, côté d’un mur à l’abscisse x (sens : vers le vide) : ombre nulle à l’angle avec la salle, qui fonce vers l’arrière du tableau.
+   Aucun voile sur la face du mur : superposé à celui du tableau, il dessinait un trait à l’angle. */
 /* marque : { chantOuv } pour la part du haut, masquée quand un linteau est posé (voir toit/raccord.js) */
-function ombreOuverture(R,x,sens,y0,y1,marque){const X=x+sens*.008,q=(P,C)=>{const m=vaMesh(R,P,C,[0,1,2,0,2,3],aoMat);if(m){m.isPickable=false;if(marque)m.metadata=marque}},a=v=>[0,0,0,v];
-  q([X,y0,0,X,y1,0,X,y1,.2,X,y0,.2],[...a(.1),...a(.1),...a(.36),...a(.36)]);
-  q([X,y0,-.001,X,y1,-.001,x-sens*.025,y1,-.001,x-sens*.025,y0,-.001],[...a(.1),...a(.1),...a(0),...a(0)])}
+function ombreOuverture(R,x,sens,y0,y1,marque){const X=x+sens*.002,m=vaMesh(R,[X,y0,0,X,y1,0,X,y1,.2,X,y0,.2],[0,0,0,0,0,0,0,0,0,0,0,.36,0,0,0,.36],[0,1,2,0,2,3],aoMat);
+  if(m){m.isPickable=false;if(marque)m.metadata=marque}}
 /* Lumière extérieure : voile blanc au sol, plus fort au seuil de l'ouverture, qui s'estompe vers l'intérieur et vers l'extérieur */
 function doorGlow(R,op){const oc=-op.a,Z=60,m0=1.5,hw=op.w/2+m0+Z*.8,nx=30,nz=20,P=[],C=[],I=[];
   for(let j=0;j<=nz;j++){const z=Z-(Z+3.5)*j/nz,az=z>=0?.8*(1-(z/Z)**3):.8*(1+z/3.5)**2,mz=m0+Math.max(0,z)*.8;
