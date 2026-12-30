@@ -51,7 +51,7 @@ const RZZ={polished:5,terrazzo:1.6,chevron:1.8,tiles:1.2,marblep:2.4,travertin:2
 
 /* -- 2. Reflets du sol (miroir flouté selon la brillance de la matière) -- */
 function rzFloorGloss(){const s=sf('f');return s.img?.15:(RZG[s.t]??.15)}
-function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1),on=RZ.on&&g>.04&&DEVQ()!=='low';
+function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1)*(rzRenforce()?1.7:1),on=RZ.on&&g>.04&&DEVQ()!=='low';
   if(!on){if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}fm.environmentIntensity=0;fm.roughness=.4;return}
   if(!RZ.mir){const mr=new BABYLON.MirrorTexture('rzm',{ratio:DEVQ()==='high'?.6:.4},scene,true);mr.mirrorPlane=new BABYLON.Plane(0,-1,0,0);
     mr.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&m!==floor&&m.name!=='gnd'&&m.name!=='dome'&&m.name!=='floor'&&!(m.material&&m.material.alpha<.05)&&!/^(cs|ds|sel|gd|gl[0-9])/.test(m.name);
@@ -63,15 +63,19 @@ function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1),on=RZ.o
 function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
 
 /* -- 3. Chaîne d'images « photo » : occlusion ambiante, tonalité filmique, halo des sources, grain et vignettage d'objectif -- */
+/* « Réalisme renforcé » (S.rr, décoché par défaut) : lumière plus dirigée, ombres de contact, contraste et reflets du sol plus marqués.
+   Sans effet si « Rendu photo » est décoché ; l'occlusion renforcée n'existe qu'en qualité haute */
+const rzRenforce=()=>!!(RZ.on&&S.rr);
 function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.name==='pxpvCam');/* aussi la caméra de l'aperçu 3D du plan : sans ces effets, elle n'affichait rien en qualité haute */
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
-  if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;RZ.ao=ao}catch(e){signale('occlusion',e)}}
+  if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;if(rzRenforce()){ao.radius=.8;ao.totalStrength=1.25;ao.base=.1;ao.samples=32}RZ.ao=ao}catch(e){signale('occlusion',e)}}
   const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,cams);window._PP=p;/* lignes fines nettes : MSAA ×4 (WebGL 2) + FXAA ; pas de filtre de netteté, il accentuait les marches d'escalier */p.samples=eng.webGLVersion>=2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false;
   const ip=p.imageProcessing;
   if(RZ.on){ip.toneMappingEnabled=true;ip.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=S.ex??1.35;ip.contrast=1.18;
     p.bloomEnabled=q!=='low';p.bloomThreshold=1.6;p.bloomWeight=.35;p.bloomKernel=72;p.bloomScale=.5;
     ip.vignetteEnabled=true;ip.vignetteWeight=1.6;ip.vignetteStretch=.6;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);ip.vignetteBlendMode=BABYLON.ImageProcessingConfiguration.VIGNETTEMODE_MULTIPLY;
-    p.grainEnabled=q!=='low';p.grain.intensity=5;p.grain.animated=true}
+    p.grainEnabled=q!=='low';p.grain.intensity=5;p.grain.animated=true;
+    if(rzRenforce()){ip.contrast=1.34;ip.vignetteWeight=2.2;p.bloomThreshold=1.25;p.bloomWeight=.45}}
   else{ip.toneMappingEnabled=false;ip.exposure=1;ip.contrast=1.05;p.bloomEnabled=false}
  }catch(e){signale('effets',e)}}
 
