@@ -1025,3 +1025,6 @@ export-video, publication, moteur vérifié, format du projet, raccord des toits
 Bord des ouvertures : défaut reproduit et revu en capture avant et après.
 **Non testé** : une police importée (Satoshi), un vrai fichier .ai d’Illustrator (essai avec un petit fichier compatible PDF),
 Safari, Firefox, téléphone réel. Batterie complète non relancée.
+
+`performances` : la limite de 1,5 Mo de la page ne compte plus les polices de la vidéo ni le lecteur des logos .ai, comme elle
+ne comptait déjà pas le moteur 3D (accord du 30/12). Mesure : 1,29 Mo (9,16 Mo au total) ; le test passe.
