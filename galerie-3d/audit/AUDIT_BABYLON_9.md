@@ -44,6 +44,16 @@ en espace écran (SSR) sont nettement étendus. Ces apports ne changent rien tan
 WebGPU : pas une simple case à cocher. `rendu/grandes-photos.js` écrit directement en WebGL et ne fonctionnerait pas ; le moteur
 s'initialise aussi autrement. À traiter à part.
 
+## Effets poussés sur la copie 9.40 (salle d'exemple, deux vues)
+
+| Effet | Résultat |
+|---|---|
+| Lumière, contraste, gorges, ombrage des recoins | Gain visible et propre. Ces réglages existent déjà en 6.49. |
+| Reflets en espace écran (SSR) | Inutilisable en l'état : bulles autour des spots (faisceaux pris pour des solides), puis image délavée ou blanche après deux essais de correction. Demande une vraie intégration à la chaîne de rendu. |
+| Lissage temporel (TAA) | Essayé seulement par-dessus le SSR ; écart faible. Pas jugé seul. |
+| Ombres ambiantes (IBL) | Aucune erreur, mais effet faible ici et le moteur va chercher une image de bruit sur assets.babylonjs.com (bloquée ici) : à intégrer à la page avant tout usage. Résultat mesuré sans cette image, et par-dessus le SSR défectueux. |
+| Lumières surfaciques | Non essayées : elles demandent aussi un fichier de ce site. |
+
 ## Modifications nécessaires
 
 Empreintes du moteur et du lecteur (`page/fin.html`, `mobilier/formes-importees.js`), adresses de secours, noms de fichiers et
