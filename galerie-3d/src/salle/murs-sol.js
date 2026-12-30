@@ -81,12 +81,15 @@ function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const xs=p.ma
    segs : [{p (position de la face sur l'axe percé), lo, hi (étendue en travers)}] */
 function facesAlignees(segs){const F=[];segs.slice().sort((a,b)=>a.p-b.p||a.lo-b.lo).forEach(s=>{const f=F.find(f=>Math.abs(f.p-s.p)<.01&&s.lo<=f.hi+.01&&s.hi>=f.lo-.01);
   if(f){f.lo=Math.min(f.lo,s.lo);f.hi=Math.max(f.hi,s.hi);f.segs.push(s)}else F.push({p:s.p,lo:s.lo,hi:s.hi,segs:[s]})});return F}
+/* ce qu'un trou traverse dans une forme : ses faces percées, rangées par position, et la hauteur vraiment percée (hh<.05 : aucune).
+   pts : contour de la forme ; cotes : ses côtés [{i,m,n,d,len}]. La 3D et le plan passent par ici : ils montrent les mêmes trous */
+function facesPercees(t,pts,cotes){const x=t.ax==='x',m=x?0:1,o=1-m,v=pts.map(p=>p[o]),pos=(Math.min(...v)+Math.max(...v))/2+t.d,g=pos-t.w/2,dr=pos+t.w/2,y=Math.max(SKH()+.02,Math.min(t.y,h-.2)),segs=[];
+  cotes.forEach(e=>{if(Math.abs(e.n[m])<.95)return;const d=Math.abs(e.d[o])*e.len/2;segs.push({i:e.i,p:e.m[m],lo:e.m[o]-d,hi:e.m[o]+d})});
+  return {x,o,pos,g,dr,y,hh:Math.min(t.h,h-.1-y),faces:facesAlignees(segs).filter(f=>!(g<f.lo+.2-1e-6||dr>f.hi-.2+1e-6))}}
 function trousEnTravers(E,LP,loopStart){const faces={},tunnels=[];if(S.solid||!Array.isArray(S.rects))return {faces,tunnels};
-  LP.forEach((pts,li)=>{const q=li&&S.rects[li];if(!q||!Array.isArray(q.tr)||q.t==='circle')return;const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2;
-    q.tr.forEach(t=>{const x=t.ax==='x',m=x?0:1,o=x?1:0,pos=(x?cz:cx)+t.d,y=Math.max(SKH()+.02,Math.min(t.y,h-.2)),hh=Math.min(t.h,h-.1-y),L=[];if(hh<.05)return;
-      const segs=[];E.forEach((e,i)=>{if(e.ol||e.o!==loopStart[li]||Math.abs(e.n[m])<.95)return;const d=Math.abs(e.d[o])*e.len/2;segs.push({i,p:e.m[m],lo:e.m[o]-d,hi:e.m[o]+d})});
-      const g=pos-t.w/2,dr=pos+t.w/2;facesAlignees(segs).forEach(f=>{if(g<f.lo+.2-1e-6||dr>f.hi-.2+1e-6)return;
-        f.segs.forEach(s=>{const u=Math.max(g,s.lo),v=Math.min(dr,s.hi);if(v-u<.005)return;const e=E[s.i];(faces[s.i]=faces[s.i]||[]).push({t:1,a:((u+v)/2-e.m[o])*e.d[o],w:v-u,y,hh})});L.push({i:f.segs[0].i,p:f.p})});
+  LP.forEach((pts,li)=>{const q=li&&S.rects[li];if(!q||!Array.isArray(q.tr)||q.t==='circle')return;const cotes=E.map((e,i)=>({...e,i})).filter(e=>!e.ol&&e.o===loopStart[li]);
+    q.tr.forEach(t=>{const {x,o,pos,g,dr,y,hh,faces:F}=facesPercees(t,pts,cotes),L=[];if(hh<.05)return;
+      F.forEach(f=>{f.segs.forEach(s=>{const u=Math.max(g,s.lo),v=Math.min(dr,s.hi);if(v-u<.005)return;const e=E[s.i];(faces[s.i]=faces[s.i]||[]).push({t:1,a:((u+v)/2-e.m[o])*e.d[o],w:v-u,y,hh})});L.push({i:f.segs[0].i,p:f.p})});
       /* déjà rangées par position */for(let k=0;k+1<L.length;k+=2)tunnels.push({x,pos,y,hh,w:t.w,p0:L[k].p,p1:L[k+1].p,i:L[k].i})})});
   return {faces,tunnels}}
 /* les quatre parois du tunnel, d'une face à l'autre : on ne voit pas l'intérieur creux de la forme */

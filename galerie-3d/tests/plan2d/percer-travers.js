@@ -40,4 +40,9 @@ if(process.env.CAPTURE){await p.evaluate(async()=>{const q=S.rects[S.rects.lengt
     const tir=x=>scene.multiPickWithRay(new BABYLON.Ray(V(x,1.7,0),V(0,0,1),1.5),m=>m.isEnabled()&&m.isVisible&&m.name!=='xs'&&m.name!=='floor').length;
     return {milieu:[-.3,-.02,.3].map(tir),cote:tir(.9),tun:scene.meshes.filter(m=>m.name==='trou'&&!m.isDisposed()).length}});
   ok('face en deux pans alignés : le trou traverse sur toute sa largeur',c.milieu.every(n=>n===0)&&c.cote>0&&c.tun===4,c);
+  /* forme rétrécie après le perçage : la 3D ne perce plus, le plan ne dessine plus de trou et le panneau le dit */
+  const e=await p.evaluate(async()=>{const W=ms=>new Promise(z=>setTimeout(z,ms));S.rects.length=1;const q=newPoly(enPilier([[-.6,-.4],[.6,-.4],[.6,.4],[-.6,.4]]));q.tr=[{ax:'z',d:0,y:1,w:1,h:1}];S.rects.push(q);PX.ms=[q];PX.sel=q;PX.lv.sh=true;pxApply();await W(900);
+    const image=()=>{pxDraw();return pxx.canvas.toDataURL()},avec=image(),tr=q.tr;q.tr=[];const sans=image();q.tr=tr;pxDraw();$('pxfm').hidden=false;$('pxfm').querySelector('[data-ft=hole]').click();const s=$('pxf_sens');s.value='z';s.dispatchEvent(new Event('change',{bubbles:true}));dispatchEvent(new Event('pointerup'));await W(300);
+    return {meme:avec===sans,tun:scene.meshes.filter(m=>m.name==='trou'&&!m.isDisposed()).length,msg:$('pxfmhn').textContent}});
+  ok('forme rétrécie : pas de trou en 3D, aucun sur le plan, et le panneau le dit',e.meme&&e.tun===0&&/n’est plus percé/.test(e.msg),e);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})().catch(e=>{console.log('ÉCHEC arrêt : '+e.message.slice(0,400));process.exit(1)});

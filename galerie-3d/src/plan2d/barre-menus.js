@@ -264,7 +264,7 @@
   function holes(only){if(!only)msgT=Date.now();const q=PX.ms.length===1?PX.ms[0]:null,n=$('pxfmhn'),b=$('pxfmhgo');b.disabled=!q;fm.querySelector('[data-k="hn"]').hidden=F('ht').value!=='poly';$('pxfmg').hidden=!F('hg').checked;
     const sens=F('sens').value;$('pxfmt').hidden=sens==='y';$('pxfmv').hidden=sens!=='y';$('pxfmhx').hidden=!(q&&q.tr&&q.tr.length);
     if(!q){paint($('pxfmh'),[]);if(only&&Date.now()-msgT<6000)return;n.classList.remove('bad');n.textContent='Sélectionnez une seule forme : la pièce (les trous deviennent des piliers) ou une autre forme (entaille sur son bord).';return}
-    if(sens!=='y'){const r=travers(q,sens);n.classList.toggle('bad',!!r.refus);if(only){n.classList.toggle('bad',!!r.refus);n.textContent=r.refus||(r.pris?'Ce trou est percé. Déplacez-le dans l’aperçu pour en percer un autre.':'Glissez le trou dans l’aperçu, puis « Percer ».');return}
+    if(sens!=='y'){const r=travers(q,sens);n.classList.toggle('bad',!!r.refus);if(only){const ferme=(q.tr||[]).some(t=>!percees(q,t).L.length);n.classList.toggle('bad',!!r.refus||ferme);n.textContent=ferme?'La forme a changé : un trou n’est plus percé. « Reboucher » l’enlève.':r.refus||(r.pris?'Ce trou est percé. Déplacez-le dans l’aperçu pour en percer un autre.':'Glissez le trou dans l’aperçu, puis « Percer ».');return}
       if(shLk())return;const refus=r.refus||(r.pris?'Il y a déjà un trou à cet endroit.':'');n.classList.toggle('bad',!!refus);if(refus){n.textContent=refus;return}pxSnap();q.tr=[...q.tr||[],r.t];pxApply();refresh();done('Percer en travers');n.textContent='Trou percé.';holes(true);n.textContent='Trou percé.';return}
     const H=holePolys(q);paint($('pxfmh'),[shapePoly(q),...H],true);if(only)return;
     if(shLk())return;
@@ -289,10 +289,13 @@
     const fin=()=>{G=null};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin)}
   $('pxfmhx').onclick=()=>{const q=PX.ms.length===1?PX.ms[0]:null;if(!q||!q.tr||shLk())return;pxSnap();delete q.tr;pxApply();refresh();done('Reboucher les trous');holes(true)};
   /* sur le plan : un perçage en travers se voit (bande claire bordée de pointillés rouges, à l'endroit et à la largeur du trou) */
-  PXC.dessin.push(()=>{try{if(!PX.lv.sh)return;(S.rects||[]).forEach(q=>{if(q.base||!q.tr||!q.tr.length)return;const P=shapePoly(q),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),c=pxx;
-    q.tr.forEach(t=>{const x=t.ax==='x',m=(x?(z0+z1):(x0+x1))/2+t.d,A=x?[sx(x0),sz(m+t.w/2)]:[sx(m-t.w/2),sz(z1)],B=x?[sx(x1),sz(m-t.w/2)]:[sx(m+t.w/2),sz(z0)];
-      c.save();/* seulement sur la matière de la forme, pas sur le vide d'un L */c.beginPath();P.forEach((p,i)=>c[i?'lineTo':'moveTo'](sx(p[0]),sz(p[1])));c.closePath();c.clip();c.fillStyle='rgba(255,255,255,.85)';c.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.strokeStyle='#c0392b';c.lineWidth=1.5;c.setLineDash([5,3]);c.beginPath();
-      if(x){c.moveTo(A[0],A[1]);c.lineTo(B[0],A[1]);c.moveTo(A[0],B[1]);c.lineTo(B[0],B[1])}else{c.moveTo(A[0],A[1]);c.lineTo(A[0],B[1]);c.moveTo(B[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();c.restore()})})}catch(e){signale('trous sur le plan',e)}});
+  /* ce qu'un trou perce aujourd'hui dans la forme : des paires de faces, comme en 3D. Rétrécie ou tournée après coup, la forme peut ne plus être percée */
+  function percees(q,t){const P=shapePoly(q),r=facesPercees(t,P,P.map((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1e-6,d=[dx/len,dz/len];return {i,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],d,n:[-d[1],d[0]],len}})),L=[];
+    if(q.t!=='circle'&&r.hh>=.05)for(let k=0;k+1<r.faces.length;k+=2)L.push([r.faces[k].p,r.faces[k+1].p]);return {x:r.x,pos:r.pos,L}}
+  PXC.dessin.push(()=>{try{if(!PX.lv.sh||S.solid)return;(S.rects||[]).forEach(q=>{if(q.base||!q.tr||!q.tr.length)return;const c=pxx;
+    q.tr.forEach(t=>{const {x,pos,L}=percees(q,t),g=pos-t.w/2,d=pos+t.w/2;L.forEach(([p0,p1])=>{const A=x?[sx(p0),sz(d)]:[sx(g),sz(p1)],B=x?[sx(p1),sz(g)]:[sx(d),sz(p0)];
+      c.save();c.fillStyle='rgba(255,255,255,.85)';c.fillRect(A[0],A[1],B[0]-A[0],B[1]-A[1]);c.strokeStyle='#c0392b';c.lineWidth=1.5;c.setLineDash([5,3]);c.beginPath();
+      if(x){c.moveTo(A[0],A[1]);c.lineTo(B[0],A[1]);c.moveTo(A[0],B[1]);c.lineTo(B[0],B[1])}else{c.moveTo(A[0],A[1]);c.lineTo(A[0],B[1]);c.moveTo(B[0],A[1]);c.lineTo(B[0],B[1])}c.stroke();c.restore()})})})}catch(e){signale('trous sur le plan',e)}});
   $('pxfmgo').onclick=create;$('pxfmhgo').onclick=()=>holes(false);
   /* les touches tapées dans le panneau ne doivent pas agir sur le plan */
   fm.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')e.target.blur()});
