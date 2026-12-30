@@ -67,7 +67,7 @@ pxc.onpointermove=e=>{const X=e.offsetX,Y=e.offsetY;PX.mx=wx(X);PX.mz=wz(Y);PX.m
   else if(PX.mode==='ly'){S.layer.x=PX.st.x+wx(X)-PX.st.gx;S.layer.z=PX.st.z+wz(Y)-PX.st.gz;lyFill()}
   else if(PX.mode==='box'){st.X1=X;st.Y1=Y}
   else if(PX.mode==='move'){const [dx,dz]=snapMove(st.b,wx(X)-st.gx,wz(Y)-st.gz);st.o.forEach(({q,x,z})=>{q.x=rd2(x+dx);q.z=rd2(z+dz)});PX.dirty=1}
-  else if(PX.mode==='vtx'){const P=shapePoly(st.q);P[st.i]=[gx,gz];setPts(st.q,P);PX.dirty=1}
+  else if(PX.mode==='vtx'){const P=shapePoly(st.q);P[st.i]=snapDroit(P,st.i,PX.mx,PX.mz,gx,gz);setPts(st.q,P);PX.dirty=1}
   else if(PX.mode==='seg'){const P=st.P.map(p=>p.slice()),c=P.length,a=st.i,b=(st.i+1)%c;
     P[a]=[st.P[a][0]+wx(X)-st.gx,st.P[a][1]+wz(Y)-st.gz];P[b]=[st.P[b][0]+wx(X)-st.gx,st.P[b][1]+wz(Y)-st.gz];[a,b].forEach(k=>{P[k]=[PX.mag?Math.round(P[k][0]/.25)*.25:rd2(P[k][0]),PX.mag?Math.round(P[k][1]/.25)*.25:rd2(P[k][1])]});setPts(st.q,P);PX.dirty=1}
   else if(PX.mode==='size'){const o=st.o,h=st.h;let x0=o.x,x1=o.x+o.w,z0=o.z,z1=o.z+o.d;

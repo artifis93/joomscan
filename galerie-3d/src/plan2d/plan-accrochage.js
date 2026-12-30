@@ -4,6 +4,9 @@
 const pxPt=e=>{const r=pxc.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
 const snapV=(v,ax)=>{if(!PX.mag)return rd2(v);const tol=7/PX.v.ps;let b=null,bd=tol;
   if(PX.lv.gd)(S.guides||[]).forEach(g=>{if(g.o===(ax==='x'?'v':'h')){const d=Math.abs(g.v-v);if(d<bd){bd=d;b=g.v}}});return b!==null?b:Math.round(v/.25)*.25};
+/* aimant à angle droit : près de l’aplomb (ou du niveau) d’un point voisin, le point tiré s’y place et le côté devient vertical (ou horizontal) */
+function snapDroit(P,i,mx,mz,gx,gz){if(!PX.mag)return [gx,gz];const n=P.length,tol=10/PX.v.ps,voisins=[P[(i+n-1)%n],P[(i+1)%n]],
+  axe=(m,g,k)=>{let v=g,d=tol;for(const p of voisins)if(Math.abs(p[k]-m)<d){d=Math.abs(p[k]-m);v=p[k]}return v};return [axe(mx,gx,0),axe(mz,gz,1)]}
 const snapMove=(b,dx,dz)=>{const f=(ax,d)=>{const lo=ax==='x'?b.x0:b.z0,hi=ax==='x'?b.x1:b.z1,mid=(lo+hi)/2;if(!PX.mag)return d;const tol=7/PX.v.ps;let best=null,bd=tol;
     if(PX.lv.gd)(S.guides||[]).forEach(g=>{if(g.o!==(ax==='x'?'v':'h'))return;[lo,mid,hi].forEach(p=>{const e=g.v-(p+d);if(Math.abs(e)<bd){bd=Math.abs(e);best=d+e}})});
     return best!==null?best:Math.round((lo+d)/.25)*.25-lo};return [f('x',dx),f('z',dz)]};

@@ -42,6 +42,11 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
   /* sélection : poignées (flèche noire) ou points d'ancrage (flèche blanche / plume) */
   if(PX.tool==='sel'||PX.tool==='zoom'||PX.tool==='hand'){if(PX.sel&&PX.ms.length===1)pxHandles(PX.sel).forEach(q=>{c.fillStyle='#fff';c.strokeStyle='#2f4fd8';c.lineWidth=1;c.fillRect(q.X-4,q.Y-4,8,8);c.strokeRect(q.X-4,q.Y-4,8,8)})}
   else if(PX.tool==='dsel'||PX.tool==='pen')PX.ms.forEach(q=>{shapePoly(q).forEach(([x,z],i)=>{const hv=PX.hv&&PX.hv.q===q&&PX.hv.i===i,vs=PX.st&&PX.st.q===q&&PX.st.i===i;c.fillStyle=hv||vs?'#2f4fd8':'#fff';c.strokeStyle='#2f4fd8';c.lineWidth=1.3;c.fillRect(sx(x)-3.5,sz(z)-3.5,7,7);c.strokeRect(sx(x)-3.5,sz(z)-3.5,7,7)})});
+  /* pendant qu’on tire un point : les côtés d’aplomb ou de niveau passent en vert, et l’angle droit est marqué d’un petit carré */
+  if(PX.mode==='vtx'&&PX.st.q){const P=shapePoly(PX.st.q),n=P.length,i=PX.st.i,O=[sx(P[i][0]),sz(P[i][1])],V=[P[(i+n-1)%n],P[(i+1)%n]].map(p=>[sx(p[0]),sz(p[1])]);
+    c.save();c.strokeStyle='#14a44d';c.lineWidth=2.4;V.forEach(v=>{if(Math.abs(v[0]-O[0])<.5||Math.abs(v[1]-O[1])<.5){c.beginPath();c.moveTo(O[0],O[1]);c.lineTo(v[0],v[1]);c.stroke()}});
+    const [a,b]=V.map(v=>{const l=Math.hypot(v[0]-O[0],v[1]-O[1])||1;return [(v[0]-O[0])/l,(v[1]-O[1])/l]});
+    if(Math.abs(a[0]*b[0]+a[1]*b[1])<.002){const k=13;c.lineWidth=1.6;c.beginPath();c.moveTo(O[0]+a[0]*k,O[1]+a[1]*k);c.lineTo(O[0]+(a[0]+b[0])*k,O[1]+(a[1]+b[1])*k);c.lineTo(O[0]+b[0]*k,O[1]+b[1]*k);c.stroke()}c.restore()}
   if(PX.mode==='box'){const s=PX.st;c.save();c.setLineDash([4,3]);c.strokeStyle='#2f4fd8';c.fillStyle='rgba(47,79,216,.08)';c.lineWidth=1;c.fillRect(s.X0,s.Y0,s.X1-s.X0,s.Y1-s.Y0);c.strokeRect(s.X0+.5,s.Y0+.5,s.X1-s.X0,s.Y1-s.Y0);c.restore()}
   if(PX.rul)pxRulers(c,W,H)}
 let pxRaf=0;const pxRedraw=()=>{if(pxRaf)return;pxRaf=requestAnimationFrame(()=>{pxRaf=0;pxDraw()})};
