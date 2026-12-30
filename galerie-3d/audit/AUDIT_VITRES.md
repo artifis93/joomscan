@@ -10,11 +10,7 @@ Audit sans modification du code. Rien de ce qui suit n'est engagé avant accord.
 
 | Surface | Fichier | Matériau |
 |---|---|---|
-| Fenêtre, transparence 0 | `salle/fenetres.js` (`winGlassMat`) | `StandardMaterial`, opacité selon la luminosité |
-| Fenêtre transparente | `salle/fenetres.js` (`vitreMiroir`) | `StandardMaterial` + `MirrorTexture` (3 au plus) + éclat dessiné |
-| Repli (4e fenêtre, téléphone) | `salle/fenetres.js` (`vitreClaire`) | `PBRMaterial`, reflet fixe |
-| Vitrine (mobilier) | `mobilier/formes-importees.js` (`vglass`) | `PBRMaterial`, Fresnel sur l'opacité |
-| Verrières et toits | `rendu/scene.js` (`glass`), `toit/toit.js` | `StandardMaterial` |
+| Fenêtres (voilée, claire, à miroir, éclat), vitrine, verrières et lucarnes | `salle/verre.js` (étape 1 faite) | `StandardMaterial` ou `PBRMaterial` selon le verre |
 
 **Rendu déjà en place** : image de la salle pour les reflets (sonde 128 px, `rzEnv`), miroir du sol (`rzFloor`), occlusion SSAO2 en
 qualité haute, lissage, tons filmiques (`rzPipe`). Trois niveaux existent : `DEVQ()` donne `high` (ordinateur), `mid` (tablette),
@@ -25,7 +21,7 @@ qualité haute, lissage, tons filmiques (`rzPipe`). Trois niveaux existent : `DE
 1. La vitre « transparente » est presque opaque : le moteur ajoute l'opacité selon l'angle à celle du matériau. C'est l'aspect
    retenu pour l'instant.
 2. Derrière les fenêtres il n'y a qu'un fond clair uni : ni transparence ni réfraction ne peuvent se voir.
-3. Cinq matériaux de verre, réglés séparément.
+3. Les réglages de verre restent différents d’une surface à l’autre (un seul fichier depuis l’étape 1, pas encore de profils).
 4. La sonde de 128 px est trop floue pour des reflets nets.
 
 ## 2. Ce que le navigateur permet

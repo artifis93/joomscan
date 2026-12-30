@@ -92,7 +92,7 @@ function vtCaisse(r,c,gw,gd,gh,ajuste){(r._vtc||[]).forEach(m=>m.dispose());cons
   const bd=rzMat('desk'+v,()=>rzP(v==='noir'?'#1f1f21':'#efeeeb',v==='noir'?.4:.75,0)),bw=Math.max(n,gw+.02),bp=rond?bw:Math.max(n,gd+.02);
   const b=rond?BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:bw,height:ph,tessellation:72},scene):Box({width:bw,height:ph,depth:bp},'rzb');b.parent=r;b.position.y=ph/2;b.material=bd;b.metadata={chair:c};
   const g=rond?BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:gw,height:gh,tessellation:72},scene):Box({width:gw,height:gh,depth:gd},'rzb');g.parent=r;g.position.y=ph+.005+gh/2;g.metadata={chair:c};
-  g.material=rzMat('vglass',()=>{const q=rzP('#d8ecf2',.02,0);q.alpha=.17;q.transparencyMode=2;q.environmentIntensity=1.2;q.backFaceCulling=false;q.useAlphaFresnel=true;return q});
+  g.material=rzMat('vglass',verreVitrine);
   /* arêtes du verre : sans elles, la cloche disparaît devant un mur clair */
   g.enableEdgesRendering(.95);g.edgesWidth=rond?.9:.55;g.edgesColor=new BABYLON.Color4(.36,.45,.52,.75);r._vtc=[b,g];
   /* encombrement réel pour le plan et les collisions ; pas enregistré dans le fichier (recalculé à l'ouverture) */

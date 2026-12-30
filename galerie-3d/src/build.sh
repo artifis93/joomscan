@@ -11,7 +11,7 @@
 cd "$(dirname "$0")" && python3 - <<'P'
 import glob,sys,os,subprocess
 A='''
-commun/outils rendu/scene salle/geometrie oeuvres/audio toit/toit salle/fenetres salle/murs-sol mobilier/depart
+commun/outils salle/verre rendu/scene salle/geometrie oeuvres/audio toit/toit salle/fenetres salle/murs-sol mobilier/depart
 oeuvres/piles oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commun/souris-3d salle/reglages
 salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche oeuvres/superposer salle/formes
 toit/reglages projet/format projet/projet plan2d/pathfinder plan2d/plan plan2d/plan-accrochage plan2d/plan-emplacements plan2d/plan-dessin plan2d/panneaux plan2d/modele

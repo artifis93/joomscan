@@ -40,14 +40,14 @@ function ombresPlafond({P3,Pu,R,band,inP,pts,ub,y0}){/* v98 : dégradé très do
           quad([p[0],yA,p[1]],[q[0],yA,q[1]],[q[0]+nx*wA,yA,q[1]+nz*wA],[p[0]+nx*wA,yA,p[1]+nz*wA],mW1)}
         if(R.st!=='none')for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>[-1,1].forEach(s=>quad(P3(u+s*.12,a,yA),P3(u+s*.12,b,yA),P3(u+s*.55,b,yA),P3(u+s*.55,a,yA),mB1)))}
 /* v93 : lucarnes des plafonds plats : vitrage dépoli lumineux entre les poutres, encadré d'une gorge blanche */
-function lucarnesPlates({occupe,R,T,W,add,bay,frost,inP,matS,ub,umax,vc,vmax,vmin,y0}){const fm2=matS(R.c,1.2),sl=frost(new BABYLON.StandardMaterial('rsk',scene));sl.emissiveColor=new BABYLON.Color3(.3,.32,.35);sl.backFaceCulling=false;
+function lucarnesPlates({occupe,R,T,W,add,bay,frost,inP,matS,ub,umax,vc,vmax,vmin,y0}){const fm2=matS(R.c,1.2),sl=verreDepoli(frost);
         const rows=(vmax-vmin)>6?[vc-T*.5,vc+T*.5]:[vc],du=Math.min(1.3,bay*.5),dv=Math.min(2,T*.8),fr=.1;
         for(const u of ub){const um=u+bay/2;if(um>umax-.4)continue;rows.forEach(v=>{const w=W(um,v),sz=W(du,dv),ax=Math.abs(sz[0]),az=Math.abs(sz[1]);if(!inP(w[0],w[1])||!inP(w[0]-ax/2,w[1]-az/2)||!inP(w[0]+ax/2,w[1]+az/2))return;
           occupe.push([w[0]-ax/2-.2,w[0]+ax/2+.2,w[1]-az/2-.2,w[1]+az/2+.2]);const p=BABYLON.MeshBuilder.CreatePlane('rsk',{width:ax,height:az},scene);p.rotation.x=Math.PI/2;p.position.set(w[0],y0-.01,w[1]);p.material=sl;add(p);
           [[0,1],[0,-1]].forEach(([a,s])=>{const b=Box({width:ax+2*fr,height:.07,depth:fr});b.position.set(w[0],y0-.045,w[1]+s*(az/2+fr/2));b.material=fm2;add(b)});
           [[1,0],[-1,0]].forEach(([s])=>{const b=Box({width:fr,height:.07,depth:az});b.position.set(w[0]+s*(ax/2+fr/2),y0-.045,w[1]);b.material=fm2;add(b)})})}}
 /* plafond plat, plafond lumineux ou verrière plate */
-function toitPlat({arba,lignes,occupe,P3,Pu,Pv,R,T,W,add,along,band,bay,beam,frost,inP,mL,mPn,mS,matS,pts,ub,umax,umin,vc,vmax,vmin,y0}){roofPoly(pts,()=>y0,R.t==='glass'?(()=>{const g=new BABYLON.StandardMaterial('roofg',scene);g.diffuseColor=new BABYLON.Color3(.8,.9,1);g.specularColor=new BABYLON.Color3(1,1,1);g.alpha=.16;g.backFaceCulling=false;g.emissiveColor=new BABYLON.Color3(.7,.75,.8);return frost(g,true)})():mPn);
+function toitPlat({arba,lignes,occupe,P3,Pu,Pv,R,T,W,add,along,band,bay,beam,frost,inP,mL,mPn,mS,matS,pts,ub,umax,umin,vc,vmax,vmin,y0}){roofPoly(pts,()=>y0,R.t==='glass'?(()=>{const g=verreVerriere();return frost(g,true)})():mPn);
     if(R.t==='glass'){/* meneaux fins, répartis à intervalles égaux ; un cadre de rive longe les murs et reçoit leurs extrémités */
       const pas=(a,b,L,f)=>{const n=Math.max(1,Math.round((b-a)/1.2));for(let k=1;k<n;k++){const q=a+(b-a)*k/n;L.push(q);f(q)}};
       pas(umin,umax,lignes.u,u=>coupeP(Pu,u).forEach(([a,b])=>beam(P3(u,a,y0-.03),P3(u,b,y0-.03),.035,.05,mS)));pas(vmin,vmax,lignes.v,v=>coupeP(Pv,v).forEach(([a,b])=>beam(P3(a,v,y0-.028),P3(b,v,y0-.028),.035,.046,mS)));
@@ -69,7 +69,7 @@ function fermes({P3,Pu,Pv,T,Y,beam,bw,mS,rise,ub,vc,y0}){const yt=.42;for(const 
 /* toit à deux pentes (avec ou sans verrière au faîte), charpente à fermes, ou toit à une pente */
 function toitPentes({arba,lignes,P3,Pu,Pv,R,T,W,Yg,Ys,add,along,bay,beam,bw,cx,cz,frost,inP,isG,mL,mPn,mS,pts,rise,ub,umax,umin,vc,vmax,vmin,y0}){const Y=isG?Yg:Ys,gb=isG;
     if(gb){const f=p=>(along?p[1]:p[0])-(along?cz:cx),rg=Math.max(0,+R.rg||0)/2,YY=(x,z)=>Y(along?z:x);[clipHP(pts,p=>f(p)-rg),clipHP(pts,p=>-f(p)-rg)].forEach(q=>{if(q.length>=3)roofPoly(q,YY,mPn)});
-      if(rg>0){const gm=new BABYLON.StandardMaterial('rrg',scene);gm.diffuseColor=new BABYLON.Color3(.85,.93,1);gm.specularColor=new BABYLON.Color3(1,1,1);gm.alpha=.5;gm.backFaceCulling=false;gm.emissiveColor=new BABYLON.Color3(.8,.86,.95);frost(gm);
+      if(rg>0){const gm=verreLucarne();frost(gm);
         [clipHP(clipHP(pts,p=>f(p)+rg),p=>-f(p)),clipHP(clipHP(pts,p=>f(p)),p=>rg-f(p))].forEach(q=>{if(q.length>=3)roofPoly(q,YY,gm)});
         for(const o of [-rg,rg])coupeP(Pv,vc+o).forEach(([a,b])=>beam(P3(a,vc+o,Y(vc+o)-.03),P3(b,vc+o,Y(vc+o)-.03),bw*.6,bw*.9,mS));
         for(let u=umin+.4;u<umax;u+=.9)coupeP(Pu,u).forEach(([a,b])=>{const a2=Math.max(a,vc-rg),b2=Math.min(b,vc+rg);if(b2>a2){beam(P3(u,a2,Y(a2)-.02),P3(u,vc,Y(vc)-.02),.035,.05,mS);beam(P3(u,vc,Y(vc)-.02),P3(u,b2,Y(b2)-.02),.035,.05,mS)}})}}
@@ -155,7 +155,7 @@ function toitDeBase(){roofN.forEach(m=>m.dispose(false,!m._commun));roofN=[];con
     const tv=new BABYLON.Texture(GT[uni?'uni':'carreaux'],scene);tv.anisotropicFilteringLevel=8;
     /* le vitrage est lumineux par lui-même : éclairé par la salle, il virait au gris et se tachait de noir */
     m.disableLighting=true;m.emissiveTexture=tv;m.diffuseTexture=null;m.alpha=1;m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(.02,.02,.03);return m};
-  const mG=new BABYLON.StandardMaterial('rpg',scene);mG.diffuseColor=new BABYLON.Color3(.85,.93,1);mG.specularColor=new BABYLON.Color3(1,1,1);mG.alpha=.22;mG.backFaceCulling=false;mG.emissiveColor=new BABYLON.Color3(.72,.78,.84);frost(mG);const mPn=R.pm==='glass'?mG:mP;
+  const mG=verrePanneau();frost(mG);const mPn=R.pm==='glass'?mG:mP;
   const inP=(x,z)=>ptIn(x,z,pts);
   const beam=(A,B,w,hh,mat)=>{const a=V(A[0],A[1],A[2]),b=V(B[0],B[1],B[2]),len=BABYLON.Vector3.Distance(a,b);if(len<.05)return;const bx=Box({width:w,height:hh,depth:len});bx.position=a.add(b).scale(.5);bx.lookAt(b);bx.material=mat;add(bx)};
   /* poutre principale : profilé H en acier, pièce pleine en bois ou peinte */
