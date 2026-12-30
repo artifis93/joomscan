@@ -15,7 +15,7 @@
     return !wins().some(q=>{if(q===w||(q.e|0)!==(w.e|0))return false;const s=seg(q);return !!s&&a0<s.ac+s.ww/2&&a1>s.ac-s.ww/2})};
   const newO=nw=>{const ww=Math.min(1.5,nw.L-.3),lim=Math.max(0,nw.L/2-ww/2);return {e:nw.k,a:Math.round(Math.max(-lim,Math.min(lim,nw.t))*20)/20,w:Math.round(ww*100)/100,o:1}};
   const newW=nw=>{const s=model(),ww=Math.min(s?+s.w||1.2:1.2,Math.max(.3,nw.L-.3)),lim=Math.max(0,nw.L/2-ww/2),t=Math.max(-lim,Math.min(lim,nw.t));
-    const o={e:nw.k,a:Math.round(t*20)/20,w:ww,hh:1.4,y:.9,c:'#2a2c30',f:5,li:60};if(s)['hh','y','c','f','li','fr','gl'].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});return o};
+    const o={e:nw.k,a:Math.round(t*20)/20,w:ww,hh:1.4,y:.9,c:'#2a2c30',f:5,li:60,tr:0};if(s)['hh','y','c','f','li','tr','fr','gl'].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});return o};
   const lwOf=ps=>Math.max(2.5,Math.min(5,WALLT*ps*.6));
   PXC.dessin.push(()=>{try{if(!PX.lv.sh)return;const c=pxx,ps=PX.v.ps,lw=lwOf(ps);wins().forEach((w,i)=>{const g=seg(w);if(!g)return;const A=[sx(g.p0[0]),sz(g.p0[1])],B=[sx(g.p1[0]),sz(g.p1[1])],on=i===WS,col=w.o?OB:on?WS2:WB;
       c.save();c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=w.o?Math.max(8,2*WALLT*ps+3):lw+2;c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.strokeStyle=col;c.lineWidth=w.o?4:lw;if(w.o)c.setLineDash([9,5]);c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.setLineDash([]);

@@ -26,7 +26,7 @@ const nb=v=>Number.isFinite(v),pointsDe=(P,n)=>Array.isArray(P)&&P.length>=n&&P.
   formesSaines=L=>L.filter(q=>objet(q)&&(q.t!=='poly'||pointsDe(q.P,3))).map(formeSaine),
   reperesSains=L=>L.filter(g=>objet(g)&&(g.o==='v'||g.o==='h')&&nb(g.v)),
   emplacementsSains=L=>L.filter(c=>objet(c)&&numeroMur(c.wall)&&nb(c.a)&&(c.y==null||nb(c.y))),
-  FENETRE_NEUVE={a:0,w:1.2,hh:1.4,y:.9,f:5,li:60},fenetresSaines=L=>L.filter(w=>objet(w)&&numeroMur(w.e)).map(w=>reparer(w,{...FENETRE_NEUVE,c:'#2a2c30'},{a:[-1e3,1e3],w:[.05,500],hh:[.05,100],y:[0,100],f:[0,100],li:[0,100]})),
+  FENETRE_NEUVE={a:0,w:1.2,hh:1.4,y:.9,f:5,li:60,tr:0},fenetresSaines=L=>L.filter(w=>objet(w)&&numeroMur(w.e)).map(w=>reparer(w,{...FENETRE_NEUVE,c:'#2a2c30'},{a:[-1e3,1e3],w:[.05,500],hh:[.05,100],y:[0,100],f:[0,100],li:[0,100],tr:[0,100]})),
   calqueSain=l=>reparer(l,{op:.45,w:20,x:0,z:0,rot:0},{op:[0,1],w:[.01,1e4],x:[-1e4,1e4],z:[-1e4,1e4],rot:[-1e4,1e4]}),
   porteValable=d=>objet(d)&&numeroMur(d.e)&&nb(d.a)&&d.w>0&&d.w<=1e4,
   LISTE_SAINE={win:fenetresSaines,rects:formesSaines,guides:reperesSains,crosses:emplacementsSains,holes:L=>L.filter(P=>pointsDe(P,3)),
