@@ -996,3 +996,7 @@ dans cette copie : test express sur la copie figée de `a4095b7` (24 contrôles 
 20 minutes) et tests ciblés `percer-travers` 12 OK, `percer-glisser`, `ouvertures`, géométrie, menus, plan et mémoire 3D : 0 échec.
 Batterie complète non relancée sur `a4095b7`. Non testé : Firefox, WebKit, appareils réels. Le perçage en X ou Z de la forme
 de l'utilisateur n'a été vérifié que sur des formes reproduites, pas sur son projet.
+
+Puis correction « le plan ne montre que les trous vraiment percés » : essai au hasard (160 formes, 39 percées, aucun défaut en 3D),
+`percer-travers` 13 OK, `percer-glisser`, `ouvertures`, `selection-2d`, `menu-plan`, géométrie, commandes, marche : 0 échec,
+puis test express sur copie figée : tout est OK. Batterie complète non relancée après cette correction.
