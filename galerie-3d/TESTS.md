@@ -1038,5 +1038,5 @@ Non vérifié : fluidité avec trois vitres sur une vraie carte graphique, Safar
 Batterie complète du 30/12 (copie figée) : test complet 54/54 ; tests ciblés 1475 réussis, 2 en échec (`erreurs-muettes` et
 `performances`, corrigés et relancés ensuite avec succès), 2 non vérifiables ici.
 
-Correction : avec une transparence, la vitre restait presque opaque (le moteur ajoute l'opacité selon l'angle à celle du matériau).
-Le test `ecran/vitre-transparente` vérifie maintenant sur l'image qu'on voit à travers.
+À savoir : avec une transparence, la vitre reste presque opaque (elle montre surtout le reflet) ; c'est l'aspect choisi le 30/12,
+après comparaison avec une version réellement transparente. À reprendre avec l'audit `audit/AUDIT_VITRES.md`.

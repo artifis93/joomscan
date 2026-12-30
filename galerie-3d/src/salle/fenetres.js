@@ -10,26 +10,23 @@ const WVM={},vitreClaire=(k,t)=>{const q=Math.round(k*20)/20,u=Math.round(t*20)/
 const VMR=[],vitresLiberer=()=>{while(VMR.length){const m=VMR.pop();try{if(m.reflectionTexture)m.reflectionTexture.dispose();m.dispose()}catch(e){signale('libération de mémoire',e)}}},
   vitreMiroir=(k,t,point,dehors)=>{const base=vitreClaire(k,t);let oui=false;try{oui=RZ.on&&DEVQ()!=='low'}catch(_){/* normal : réglages d'image pas encore prêts au tout premier dessin */}
     if(!oui||VMR.length>=3)return base;
-    try{/* pas le matériau physique ici : la transparence y effaçait aussi le reflet. L'image du miroir est mêlée à ce qu'on voit derrière, comme sur du verre d'indice 1,6 :
-         environ 10 % de face (les deux faces), peu de changement jusqu'à 45°, puis de plus en plus fort jusqu'au rasant. Pleine définition en qualité haute */
-      const q=Math.round(k*20)/20,u=Math.round(t*20)/20,voile=(.25+.6*q)*(1-.93*u),face=voile+.1*(1-voile),m=new BABYLON.StandardMaterial('wglm',scene),mr=new BABYLON.MirrorTexture('wmir',{ratio:DEVQ()==='high'?1:.5},scene,true);if(eng.webGLVersion>=2)mr.samples=4;
-      m.disableLighting=true;m.diffuseColor=new BABYLON.Color3(0,0,0);/* teinte du verre : blanc laiteux à peine transparent, gris vert léger quand il est clair */m.emissiveColor=BABYLON.Color3.Lerp(new BABYLON.Color3(.22+.78*q,.27+.72*q,.33+.66*q),new BABYLON.Color3(.3,.42,.4),u).scale(voile*(1-.1)/face);m.alpha=.001;/* le moteur AJOUTE l'opacité selon l'angle à celle du matériau : à 1, la vitre était opaque */mr.level=.1/face;
-      const f=new BABYLON.FresnelParameters();f.leftColor=new BABYLON.Color3(.95,.95,.95);f.rightColor=new BABYLON.Color3(face,face,face);f.power=.25;/* petit exposant : la courbe reste basse aux angles courants, comme la loi de Fresnel */f.bias=0;m.opacityFresnelParameters=f;
+    try{/* pas le matériau physique ici : la transparence y effaçait aussi le reflet. L'image du miroir est mêlée à ce qu'on voit derrière : 16 % de face, 90 % en rasant */
+      const q=Math.round(k*20)/20,u=Math.round(t*20)/20,voile=(.25+.6*q)*(1-.93*u),face=voile+.16*(1-voile),m=new BABYLON.StandardMaterial('wglm',scene),mr=new BABYLON.MirrorTexture('wmir',{ratio:.5},scene,true);
+      m.disableLighting=true;m.diffuseColor=new BABYLON.Color3(0,0,0);m.emissiveColor=new BABYLON.Color3(.22+.78*q,.27+.72*q,.33+.66*q).scale(voile*(1-.16)/face);m.backFaceCulling=false;m.alpha=1;mr.level=.16/face;
+      const f=new BABYLON.FresnelParameters();f.leftColor=new BABYLON.Color3(.9,.9,.9);f.rightColor=new BABYLON.Color3(face,face,face);f.power=3;f.bias=0;m.opacityFresnelParameters=f;
       mr.mirrorPlane=BABYLON.Plane.FromPositionAndNormal(point,dehors);mr.clearColor=new BABYLON.Color4(1,1,1,1);
-      mr.renderListPredicate=x=>x.isEnabled()&&x.isVisible&&x.name!=='gnd'&&x.name!=='dome'&&!(x.material&&(x.material.alpha<.05||/^wgl/.test(x.material.name)))&&!(x.material&&x.material.name==='wext'&&BABYLON.Vector3.Dot(x.getAbsolutePosition().subtract(point),dehors)>0/* le décor de cette fenêtre, derrière le miroir : le programme de calcul ne sait pas le couper, il masquait la salle */)&&!/^(cs|ds|sel|gd|gl[0-9]|wpool|whalo)/.test(x.name);
+      mr.renderListPredicate=x=>x.isEnabled()&&x.isVisible&&x.name!=='gnd'&&x.name!=='dome'&&!(x.material&&(x.material.alpha<.05||/^wgl/.test(x.material.name)))&&!/^(cs|ds|sel|gd|gl[0-9]|wpool|whalo)/.test(x.name);
       const vus=[];mr.getCustomRenderList=(_,L,n)=>{const F=scene.frustumPlanes;vus.length=0;for(let i=0;i<n;i++){const x=L[i];if(x.alwaysSelectAsActiveMesh||x.isInFrustum(F))vus.push(x)}return vus};
       m.reflectionTexture=mr;VMR.push(m);return m}catch(e){signale('reflets',e);return base}};
-/* dehors, vu par une vitre claire : ciel, horizon, lointain boisé et sol, calculés d'après la direction du regard (donc infiniment loin, sans décor à
-   placer ni à charger). « part » : de blanc (vitre peu transparente) au paysage entier */
-const EXT={},paysage=t=>{const u=Math.round(t*20)/20;return EXT[u]||(EXT[u]=(()=>{const m=new BABYLON.ShaderMaterial('wext',scene,{
-  vertexSource:'precision highp float;attribute vec3 position;uniform mat4 world;uniform mat4 viewProjection;varying vec3 p;void main(){vec4 q=world*vec4(position,1.);p=q.xyz;gl_Position=viewProjection*q;}',
-  fragmentSource:['precision highp float;varying vec3 p;uniform vec3 cameraPosition;uniform float part;void main(){vec3 d=normalize(p-cameraPosition);float y=d.y,a=atan(d.x,d.z);',
-    'vec3 brume=vec3(.74,.78,.80),ciel=mix(brume,vec3(.33,.47,.68),smoothstep(0.,.45,y));',
-    'ciel=mix(ciel,vec3(.86,.88,.90),smoothstep(.2,.9,sin(a*5.+y*9.)*sin(a*11.-y*23.+2.))*smoothstep(.02,.2,y)*.55);',/* nuages légers */
-    'float cime=.045+.018*sin(a*7.)+.011*sin(a*23.+1.7)+.006*sin(a*61.)+.003*sin(a*149.);',
-    'vec3 bois=mix(vec3(.24,.31,.25),brume,.3+.08*sin(a*97.+y*260.)),sol=mix(brume,mix(vec3(.40,.41,.33),vec3(.34,.35,.29),.5+.5*sin(a*13.+y*40.)),smoothstep(.0,.16,-y));',
-    'vec3 c=y>cime?ciel:(y>-.004?bois:sol);gl_FragColor=vec4(mix(vec3(.93),c,part),1.);}'].join('')},
-  {attributes:['position'],uniforms:['world','viewProjection','cameraPosition','part']});m.setFloat('part',u);return m})())};
+/* éclat du verre sur une vitre claire : grand triangle de lumière dans l'angle haut gauche (bord à 45°), liseré blanc, ombre douce le long des bords.
+   Dessiné aux proportions du vantail (par quarts), gardé ensuite : le bord reste à 45° */
+const ECL={},EM={},eclatVerre=(t,ratio)=>{const u=Math.round(t*20)/20,r=Math.max(.25,Math.min(6,Math.round(ratio*4)/4)),cle=u+'/'+r;if(EM[cle])return EM[cle];
+  if(!ECL[r]){const W=r>=1?512:Math.round(512*r),H=r>=1?Math.round(512/r):512,c=cnv(W,H),g=c.getContext('2d'),s=(W+H)*.38,l=Math.max(2,Math.round(Math.min(W,H)/150)),bord=Math.min(W,H)*.09;
+    for(const [x0,y0,x1,y1,x,y,w,hh,a] of [[0,0,0,bord,0,0,W,bord,.3],[0,H,0,H-bord,0,H-bord,W,bord,.16],[0,0,bord,0,0,0,bord,H,.14],[W,0,W-bord,0,W-bord,0,bord,H,.14]]){const d=g.createLinearGradient(x0,y0,x1,y1);d.addColorStop(0,'rgba(25,35,38,'+a+')');d.addColorStop(1,'rgba(25,35,38,0)');g.fillStyle=d;g.fillRect(x,y,w,hh)}
+    const d=g.createLinearGradient(0,0,s/2,s/2);d.addColorStop(0,'rgba(245,252,255,.34)');d.addColorStop(1,'rgba(245,252,255,.24)');g.fillStyle=d;g.beginPath();g.moveTo(0,0);g.lineTo(s,0);g.lineTo(0,s);g.fill();
+    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=l;g.strokeRect(l/2,l/2,W-l,H-l);
+    const x=new BABYLON.Texture(c.toDataURL(),scene);x.hasAlpha=true;x.wrapU=x.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;ECL[r]=x}
+  const m=new BABYLON.StandardMaterial('wgle',scene);m.disableLighting=true;m.diffuseColor=new BABYLON.Color3(0,0,0);m.emissiveTexture=ECL[r];m.opacityTexture=ECL[r];m.alpha=.3+.7*u;m.disableDepthWrite=true;return EM[cle]=m};
 /* v102 : effets de lumière du jour des fenêtres : tache lumineuse sur le sol brillant devant la fenêtre (reflet), halo sur le mur autour, vitrage lumineux */
 let WFX=null;const WAM={},winFX=()=>{if(WFX)return WFX;const mk=(w,hh,draw)=>{const c=cnv(w,hh),g=c.getContext('2d');draw(g,w,hh);const t=new BABYLON.Texture(c.toDataURL(),scene);t.hasAlpha=true;t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;return t};
   const pool=mk(64,128,(g,w,hh)=>{const v=g.createLinearGradient(0,hh,0,0);v.addColorStop(0,'rgba(255,255,255,.95)');v.addColorStop(.35,'rgba(255,255,255,.42)');v.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=v;g.fillRect(0,0,w,hh);g.globalCompositeOperation='destination-in';const hz=g.createLinearGradient(0,0,w,0);hz.addColorStop(0,'rgba(0,0,0,0)');hz.addColorStop(.2,'rgba(0,0,0,1)');hz.addColorStop(.8,'rgba(0,0,0,1)');hz.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=hz;g.fillRect(0,0,w,hh)});
