@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`b51412b56c8cf2ae4f4609ddd9457d4f53659f71af585fe563dd02713b3467bc`.
+`35a886912188181e3dbaaa22f6eeb788f799db64c43dd67ed223c36db2fd30d2`.
 
 ## Contenu
 
@@ -14,7 +14,7 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
 | `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'écran de chargement (texte d'introduction et jauge). |
 | `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
-| `src/moteur/` | Les fichiers officiels de Babylon.js 6.49.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
+| `src/moteur/` | Les fichiers officiels de Babylon.js 9.40.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
 | `src/video/` | « Exporter en vidéo » : `montage.js` (chemin de la caméra et durées), `cartons.js` (génériques), `export.js` (images, son, fichier .mp4), `panneau.js` (la fenêtre). L’écriture du .mp4 vient de `src/moteur/mp4-muxer-5.2.2.js` (licence MIT, texte joint). |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci` dans ce dossier (`package.json`). |
 | `TESTS.md` | Le rapport du test complet. |

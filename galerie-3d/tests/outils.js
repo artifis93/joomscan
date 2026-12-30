@@ -23,7 +23,7 @@
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
 const BJS=fs.readFileSync(process.env.BABYLON_JS||require.resolve('babylonjs/babylon.js'));
 /* les tests n'ont de valeur qu'avec le moteur que charge la galerie */
-const VERSION='6.49.0';
+const VERSION='9.40.0';
 if(!BJS.includes('"'+VERSION+'"')){console.error('ÉCHEC version de Babylon.js : les tests exigent la '+VERSION+', celle de la galerie. Lancer : npm install babylonjs@'+VERSION);process.exit(1)}
 
 /* une ligne de bilan par contrôle ; un échec rend le code de sortie non nul */
@@ -66,7 +66,7 @@ const facade=p=>p.evaluate(([noms,alias])=>{const manque=[];for(const n of noms)
 const pret=async p=>{await p.waitForFunction(()=>{const l=document.getElementById('ldr');/* retiré de la page une fois « Entrer » cliqué */return l?l.classList.contains('out'):document.readyState==='complete'},null,{timeout:90000});return facade(p)};
 
 /* page telle que « Publier » l'écrit : le moteur 3D n'est plus dedans, il est dans un fichier à côté */
-const sansMoteur=page=>page.replace(/<script id="moteur3d">[\s\S]*?<\/script>/,()=>'<script id="moteur3d" src="moteur/babylon-6.49.0.js"></script>');
+const sansMoteur=page=>page.replace(/<script id="moteur3d">[\s\S]*?<\/script>/,()=>'<script id="moteur3d" src="moteur/babylon-9.40.0.js"></script>');
 
 /* le moteur est dans la page. Ses sites de secours (galerie publiée dont le dossier moteur/ manque) sont servis depuis le disque ; en-tête CORS : la galerie contrôle son empreinte */
 const servirBabylon=p=>p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}}));

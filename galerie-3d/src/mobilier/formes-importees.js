@@ -5,8 +5,8 @@ function m3Loaders(){if(BABYLON.SceneLoader&&BABYLON.SceneLoader.IsPluginForExte
   /* le lecteur est écrit dans la page, ou dans le dossier moteur/ d'une galerie publiée ; les deux sites ne servent que de secours */
   const ici=$('lecteur3d');if(ici&&ici.textContent){const s=document.createElement('script');s.textContent=ici.textContent;document.head.appendChild(s)}
   /* même principe que pour le moteur (page/fin.html) ; SCEAU : empreinte du fichier du paquet npm. cdnjs ne propose pas ce fichier */
-  const urls=[...(ici&&ici.dataset.src?[ici.dataset.src]:[]),'https://cdn.jsdelivr.net/npm/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js','https://unpkg.com/babylonjs-loaders@6.49.0/babylonjs.loaders.min.js'],
-    SCEAU='sha512-zuEkB53FRmoZLtx3koFLnaoPJ5Wks6cXpL+pmQ/Vq9OzKkaip64/REILGUy57uWM8yAHD7sfikEyFd4qVXCNCg==';
+  const urls=[...(ici&&ici.dataset.src?[ici.dataset.src]:[]),'https://cdn.jsdelivr.net/npm/babylonjs-loaders@9.40.0/babylonjs.loaders.min.js','https://unpkg.com/babylonjs-loaders@9.40.0/babylonjs.loaders.min.js'],
+    SCEAU='sha512-Llgh7AYDeBbMlNaLGGkIowj/DjNaKSA1HUu9+WmWOYdIBARkNtLDy21yY3DRX6fcWVP648lzfsxeaoTe2U11mw==';
   return M3L.p=new Promise((ok,ko)=>{let i=0;const nx=()=>{if(BABYLON.SceneLoader.IsPluginForExtensionAvailable('.glb'))return ok();if(i>=urls.length){M3L.p=null;return ko(new Error('chargeur glTF indisponible'))}const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=SCEAU;s.src=urls[i++];s.onload=nx;s.onerror=nx;document.head.appendChild(s)};nx()})}
 const m3B64=u=>{const b=atob(u.slice(u.indexOf(',')+1)),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer};
 function m3Parse(ext,buf){if(ext==='3ds'){const g=m3Parse3ds(buf);if(!g)throw new Error('fichier .3ds illisible');return g}
@@ -24,7 +24,7 @@ function m3Parse(ext,buf){if(ext==='3ds'){const g=m3Parse3ds(buf);if(!g)throw ne
     if(!I.length&&V2.length)V2.forEach(v=>{P.push(...v)});return {P,I,pts:!I.length,zup:1}}
   return null}
 function m3Load(c){const key=c.mx+':'+c.mdl.length+':'+c.mdl.slice(-80);if(M3[key])return M3[key];
-  const ext=c.mx;M3[key]=(async()=>{if(['glb','gltf','babylon'].includes(ext)){if(ext!=='babylon')await m3Loaders();const ct=await BABYLON.SceneLoader.LoadAssetContainerAsync('',c.mdl,scene,null,'.'+ext);
+  const ext=c.mx;M3[key]=(async()=>{if(['glb','gltf','babylon'].includes(ext)){if(ext!=='babylon')await m3Loaders();const ct=await BABYLON.LoadAssetContainerAsync(c.mdl,scene,{pluginExtension:'.'+ext});
       return p=>{const e=ct.instantiateModelsToScene(n=>n,false);e.rootNodes.forEach(n=>n.parent=p);return p.getChildMeshes(false)}}
     const g=m3Parse(ext,m3B64(c.mdl));if(!g||!g.P.length)throw new Error('fichier vide ou non reconnu');
     return p=>{const m=new BABYLON.Mesh('m3',scene),vd=new BABYLON.VertexData(),N=[];vd.positions=g.P.slice();if(g.I.length){vd.indices=g.I.slice();BABYLON.VertexData.ComputeNormals(vd.positions,vd.indices,N);vd.normals=N}if(g.C)vd.colors=g.C.slice();vd.applyToMesh(m);if(g.pts){m.material=new BABYLON.StandardMaterial('pt',scene);m.material.pointsCloud=true;m.material.pointSize=2}m.parent=p;m.material=m.material||rzMat('m3def',()=>{const q=rzP('#d8d4cc',.6,0);q.backFaceCulling=false;q.twoSidedLighting=true;return q});return [m]}})();
