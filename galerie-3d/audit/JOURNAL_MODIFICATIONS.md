@@ -2035,3 +2035,13 @@ Elles sont décrites dans TESTS.md.
 - Tests : `index.html` identique à l'octet près (`cmp`) ; `unitaires-geometrie` 13, `format-seul` 11, `erreurs-muettes` 4 :
   0 échec. Autres tests non relancés (page inchangée).
 - Annulation : git revert <commit>
+
+### 30/12/2026 — Réorganisation, lot 2 : calculs de géométrie en un seul endroit
+- Modifié : `commun/outils.js` (`ptIn`, `bboxOf`, `segDist`) ; doublons `dansPoly` et `inPoly` retirés ; une quinzaine de boîtes
+  de contour calculées à la main remplacées par `bboxOf`. `tests/ecran/objets-souris.js` : seul le nom appelé a changé.
+- Pourquoi : un calcul, une seule écriture.
+- Tests : scène 3D comparée avant et après sur 16 types de toit (1837 objets identiques) ; batterie complète sur copie figée :
+  test complet 54 OK, ciblés 1442 OK, 1 en échec (`moteur-verifie`, corrigé ensuite, voir ci-dessous), 2 non vérifiables ici.
+- L'échec : le compactage coupait l'empreinte du lecteur de formes 3D sur deux lignes (page fonctionnelle, test en échec).
+  Corrigé dans `build.sh` ; `moteur-verifie` relancé seul : 0 échec.
+- Annulation : git revert <commit>

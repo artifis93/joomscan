@@ -1012,3 +1012,8 @@ Batterie complète non relancée avec la vidéo.
 
 Correction trouvée au passage : depuis le découpage en fichiers, le compactage coupait l’empreinte du lecteur de formes 3D et
 `moteur-verifie` échouait (la page fonctionnait).
+
+## Réorganisation, lot 2 (30/12, Linux, Chromium à rendu logiciel)
+Batterie complète sur la copie figée du lot 2 (sans la vidéo) : test complet 54 OK ; tests ciblés 1442 contrôles OK, 1 en échec,
+2 non vérifiables ici (vidéos au mur : lecteur trop lent). L'échec est `moteur-verifie` (empreinte coupée par le compactage),
+corrigé depuis : relancé seul sur la version actuelle, 0 échec.
