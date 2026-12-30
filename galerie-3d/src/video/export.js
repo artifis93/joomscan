@@ -44,10 +44,10 @@ function videoVue(p){cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.ry
   eng.beginFrame();scene.render();eng.endFrame()}
 /* l'image complète à l'instant t, sur le canevas 2D c ; P : {M, images, legendes} */
 function videoImage(c,W,H,P,t){const I=videoInstant(P.M,t),p=I.plan;
-  if(p.type==='carton'){const carton=p.carton,img=carton.fond==='oeuvre'?P.images.get(carton.image):null;
+  if(p.type==='carton'){const carton=p.carton,img=carton.fond==='oeuvre'?P.images.get(carton.image):null,logo=carton.logo?P.images.get(carton.logo):null;
     if(carton.fond==='salle'||carton.fond==='oeuvre'&&!img){const q=P.depart;videoVue({...q,ry:q.ry+(I.k-.5)*.5});c.drawImage($('c'),0,0,W,H)}
-    videoCarton(c,W,H,carton,I.k,p.d,img)}
-  else{videoVue(I.pose);c.drawImage($('c'),0,0,W,H);if(p.type==='arret'&&P.legendes&&p.nom)videoLegende(c,W,H,p.nom.titre,p.nom.artiste,I.k,p.d)}
+    videoCarton(c,W,H,carton,I.k,p.d,{fond:img,logo},P.police)}
+  else{videoVue(I.pose);c.drawImage($('c'),0,0,W,H);if(p.type==='arret'&&P.legendes&&p.nom)videoLegende(c,W,H,p.nom.titre,p.nom.artiste,I.k,p.d,P.style,P.police)}
   /* fondu au noir au début, à la fin, et au passage entre un carton et la visite */
   let noir=Math.max(0,1-t/.5,1-(P.M.duree-t)/.8);
   const voisin=n=>P.M.plans[I.i+n];

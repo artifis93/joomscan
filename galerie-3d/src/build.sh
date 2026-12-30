@@ -28,7 +28,7 @@ visite/tactile projet/sauvegarde-auto projet/annuler plan2d/cotes plan2d/mobilie
 plan2d/orientation plan2d/onglets plan2d/outils-familles rendu/lissage
 mobilier/fauteuils-chaises-v188 mobilier/fiche projet/ouvrir toit/raccord rendu/grandes-photos oeuvres/fiches-excel oeuvres/liste-oeuvres interface/intro
 '''.split()
-D=['video/montage','video/cartons','video/export','video/panneau','plan2d/barre-menus']
+D=['video/montage','video/polices','video/cartons','video/export','video/panneau','plan2d/barre-menus']
 lire=lambda f:open(f,encoding='utf-8',newline='').read()
 liste=[n+'.js' for n in A+B+C+D];presents=[g for g in (f.replace('\\','/') for f in glob.glob('**/*.js',recursive=True)) if not g.startswith('moteur/')]
 ecarts=sorted(set(presents)^set(liste))
@@ -71,6 +71,10 @@ import base64
 img=re.findall(r'\{\{(images/[\w-]+\.(?:jpg|png))\}\}',s);ecarts=sorted(set(img)^{f.replace('\\','/') for f in glob.glob('images/*')})
 if ecarts or len(set(img))!=len(img):sys.exit("Assemblage arrêté : image absente, inutilisée, ou appelée deux fois : "+', '.join(ecarts or img))
 for f in img:s=s.replace('{{'+f+'}}','data:image/'+('png' if f.endswith('png') else 'jpeg')+';base64,'+base64.b64encode(open(f,'rb').read()).decode(),1)
+# polices de la vidéo : {{polices}} est remplacé par les fichiers de polices/ (nom.poids.alphabet.woff2), en base64
+import json
+if s.count('{{polices}}')!=1:sys.exit('Assemblage arrêté : {{polices}} doit être une fois dans la page')
+s=s.replace('{{polices}}',json.dumps({os.path.basename(f)[:-6]:base64.b64encode(open(f,'rb').read()).decode() for f in sorted(glob.glob('polices/*.woff2'))},separators=(',',':')),1)
 reste=re.search(r'\{\{(?!moteur/)[\w/.-]+\}\}',s)
 if reste:sys.exit('Assemblage arrêté : un {{…}} reste dans la page : '+reste.group(0))
 # moteur 3D : écrit en dernier, son code ne doit être ni lu ni modifié par les étapes précédentes

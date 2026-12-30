@@ -1017,3 +1017,11 @@ Correction trouvée au passage : depuis le découpage en fichiers, le compactage
 Batterie complète sur la copie figée du lot 2 (sans la vidéo) : test complet 54 OK ; tests ciblés 1442 contrôles OK, 1 en échec,
 2 non vérifiables ici (vidéos au mur : lecteur trop lent). L'échec est `moteur-verifie` (empreinte coupée par le compactage),
 corrigé depuis : relancé seul sur la version actuelle, 0 échec.
+
+## Polices, logos, aperçu, angle droit du plan 2D, bord des ouvertures (30/12, Linux, Chromium à rendu logiciel)
+Nouveaux tests `ecran/video-textes` (10 contrôles) et `plan2d/angle-droit` (5 contrôles) : tout est OK. Relancés sans échec :
+export-video, publication, moteur vérifié, format du projet, raccord des toits, raccord mur-toit, ouvertures.
+`format-projet` : le contrôle « page publiée = fichier de départ » admet une seconde différence voulue (outils vidéo vidés).
+Bord des ouvertures : défaut reproduit et revu en capture avant et après.
+**Non testé** : une police importée (Satoshi), un vrai fichier .ai d’Illustrator (essai avec un petit fichier compatible PDF),
+Safari, Firefox, téléphone réel. Batterie complète non relancée.

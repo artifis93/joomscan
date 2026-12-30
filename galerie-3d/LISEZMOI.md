@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`8f053a6d50e4e8d331a5bbc958b5ff50bd46dc9fb8654c8ee8fdbb80d968249f`.
+`fea773200359340d0c08d8bc03a70297554d472d4e20f07c0a325b56d15b4a41`.
 
 ## Contenu
 
@@ -26,6 +26,8 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 - **Faire une vidéo de l’exposition** : « Fichier › Exporter en vidéo… ». On choisit où elle sera publiée (l’image s’adapte :
   paysage, vertical ou carré), les génériques de début et de fin, le temps devant chaque tableau et la musique ; la durée est
   annoncée avant le calcul. L’encodage H.265 n’existe que sur certains appareils : ailleurs la vidéo est en H.264 (ou VP9).
+  Textes : 21 polices écrites dans la page (`src/polices/`, licence OFL) ou importées, avec taille, couleur, contour, fond et
+  place ; logos SVG, PNG ou AI (compatible PDF, lu par pdf.js) sur les cartons. La page publiée n’emporte pas ces outils.
   La musique n’est pas enregistrée avec le projet, et les œuvres vidéo ne sont pas synchronisées dans le film.
 - **Ouvrir la galerie sur votre ordinateur** : double-cliquez sur `index.html`
   (Chrome ou Edge conseillés). Aucun accès à Internet n'est nécessaire. Seule
