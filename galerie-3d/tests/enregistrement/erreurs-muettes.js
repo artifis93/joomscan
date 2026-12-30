@@ -8,6 +8,8 @@ const {ok,ouvrir}=require('../outils');const fs=require('fs'),path=require('path
 let lus=0;for(const f of fs.readdirSync(src,{recursive:true}).filter(f=>/\.(js|html|css)$/.test(f)&&!/^moteur/.test(f))){const s=fs.readFileSync(path.join(src,f),'utf8');lus+=s.length;for(const m of s.matchAll(/catch ?(\([\w$]*\))? ?\{\s*\}|\.catch\(\(?\w*\)?=>\{\s*\}\)/g))vides.push(f+':'+s.slice(0,m.index).split('\n').length)}
 /* images de src/images : écrites dans la page par build.sh (base64), elles comptent dans sa taille sans être du code */
 for(const f of fs.readdirSync(path.join(src,'images')).filter(f=>/\.(jpg|png)$/.test(f)))lus+=Math.ceil(fs.statSync(path.join(src,'images',f)).size/3)*4+23
+/* polices de la vidéo (src/polices) : écrites dans la page en base64, comme les images */
+for(const f of fs.readdirSync(path.join(src,'polices')).filter(f=>/\.woff2$/.test(f)))lus+=Math.ceil(fs.statSync(path.join(src,'polices',f)).size/3)*4
 /* src/moteur : fichiers officiels de Babylon.js, jamais modifiés ; ils comptent dans la taille de la page, leur code n'est pas le nôtre */
 for(const f of fs.readdirSync(path.join(src,'moteur')).filter(f=>!/\.md$/.test(f))){const n=fs.statSync(path.join(src,'moteur',f)).size;lus+=/\.js$/.test(f)?fs.readFileSync(path.join(src,'moteur',f),'utf8').length:Math.ceil(n/3)*4}
 /* lus : tout le code doit avoir été parcouru, sous-dossiers compris (la page assemblée sert de mesure) */
