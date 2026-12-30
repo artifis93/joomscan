@@ -58,6 +58,8 @@ code=js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'
 code=compacter(code,'js','--minify','--line-limit=400')
 # le compacteur peut couper une ligne au milieu d'un nom d'image (barre oblique inverse et retour à la ligne) : on le recolle, sinon l'image n'est plus reconnue
 code=re.sub(r'\{(?:\\\n)?\{(?:[\w./-]|\\\n){1,80}\}(?:\\\n)?\}',lambda m:m[0].replace('\\\n',''),code)
+# de même pour les empreintes « sha512-… » : coupées, elles ne sont plus retrouvables telles quelles dans la page
+code=re.sub(r'sha512-(?:[A-Za-z0-9+/=]|\\\n)+',lambda m:m[0].replace('\\\n',''),code)
 if not LISIBLE and re.search(r'</script',code,re.I):sys.exit('Assemblage arrêté : le code contient </script et couperait la page')
 s+=code+lire('page/fin.html')
 # styles : chaque {{styles/nom.css}} de page.html et d'overlay.html est remplacé par le fichier (l'ordre compte : à force égale, la dernière règle l'emporte)
