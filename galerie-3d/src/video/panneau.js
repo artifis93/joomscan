@@ -11,7 +11,8 @@ function videoReglages(){const n=videoNeuf(),v=S.video&&typeof S.video==='object
   for(const k in n)if(typeof r[k]!==typeof n[k]||Array.isArray(n[k])!==Array.isArray(r[k]))r[k]=n[k];
   if(!VID_DESTINATIONS[r.dest])r.dest='youtube';if(!VID_VITESSES[r.vitesse])r.vitesse='normale';r.duree=Math.max(1,Math.min(600,r.duree||6));
   for(const k of ['gen','fin'])r[k]=r[k].filter(c=>c&&typeof c==='object');
-  r.leg={...videoLegendeNeuve(),...(r.leg||{})};r.polices=r.polices.filter(p=>p&&typeof p.id==='string'&&typeof p.nom==='string'&&/^data:/.test(p.data));
+  /* complété sans le remplacer : les champs affichés écrivent dans cet objet */
+  if(!r.leg||typeof r.leg!=='object')r.leg={};const neuve=videoLegendeNeuve();for(const k in neuve)if(typeof r.leg[k]!==typeof neuve[k])r.leg[k]=neuve[k];r.polices=r.polices.filter(p=>p&&typeof p.id==='string'&&typeof p.nom==='string'&&/^data:/.test(p.data));
   for(const c of [...r.gen,...r.fin])if(c.logo&&!/^data:image\/png;base64,/.test(c.logo))delete c.logo;return r}
 /* les polices et les images dont les cartons et la légende ont besoin : la promesse se termine quand tout est prêt à dessiner */
 function videoAttendre(P){const r=videoReglages(),ids=new Set([r.police,r.leg.police,...[...r.gen,...r.fin].map(c=>c.police)].filter(Boolean));
@@ -70,7 +71,7 @@ function videoChoixPolice(r,valeur,quand,commun){const s=videoEl('select',{oncha
     r.polices.length?videoEl('optgroup',{label:'Mes polices'},...r.polices.map(x=>videoEl('option',{value:x.id},x.nom))):null);s.value=valeur||(commun?'':'georgia');return s}
 /* police, taille, couleur, contour et fond d’un texte ; o : le carton ou la légende ; d : ce qui s’affiche quand rien n’est réglé */
 function videoStyle(r,o,d){const garde=(k,v,revoir)=>{o[k]=v;videoChange(revoir)},
-    nombre=(k,min,max)=>videoEl('input',{type:'number',min,max,value:o[k]??d[k],onchange:e=>garde(k,videoBorne(e.target.value,min,max,d[k]),false)}),
+    nombre=(k,min,max)=>videoEl('input',{type:'number',min,max,value:o[k]??d[k],oninput:e=>{if(e.target.value!=='')garde(k,videoBorne(e.target.value,min,max,d[k]),false)}}),
     teinte=k=>videoEl('input',{type:'color',value:videoTeinte(o[k],d[k]),onchange:e=>garde(k,e.target.value,false)});
   return [videoEl('div',{className:'vlig'},videoChamp('Police',videoChoixPolice(r,o.police,v=>garde('police',v,false),true)),videoChamp('Taille (%)',nombre('taille',40,250)),videoChamp('Couleur du texte',teinte('couleur'))),
     videoEl('label',{className:'vcase'},videoEl('input',{type:'checkbox',checked:!!o.gras,onchange:e=>garde('gras',e.target.checked,false)}),' Titre en gras'),
@@ -103,7 +104,7 @@ const VID_PAGES={
       videoEl('h4',null,'Titre et artiste sous les tableaux'),
       videoEl('label',{className:'vcase'},videoEl('input',{type:'checkbox',checked:r.legendes,onchange:e=>{r.legendes=e.target.checked;videoChange(false)}}),' Les écrire pendant l’arrêt devant un tableau'),
       videoChamp('Place',videoChoix(VID_PLACES_LEGENDE,r.leg.place,v=>{r.leg.place=v;videoChange(false);videoVoirTableau()})),...videoStyle(r,r.leg,videoLegendeNeuve()),
-      videoEl('button',{type:'button',id:'vd_voir',onclick:videoVoirTableau},'Voir sur un tableau'))},
+      videoEl('button',{type:'button',id:'vd_voir',onclick:()=>videoVoirTableau(true)},'Voir sur un tableau (le suivant à chaque clic)'))},
   format(p,r){const d=VID_DESTINATIONS[r.dest],info=videoEl('p',{className:'vexp'},d.pourquoi),codec=videoEl('p',{className:'vexp',id:'vd_codec'},'Recherche des formats de cet appareil…');
     p.append(videoChamp('Où sera publiée la vidéo ?',videoChoix(Object.fromEntries(Object.entries(VID_DESTINATIONS).map(([k,v])=>[k,v.nom])),r.dest,v=>{r.dest=v;videoChange()})),info,
       videoChamp('Encodage',videoChoix({auto:'Automatique (conseillé)',h265:'H.265',h264:'H.264'},r.codec,v=>{r.codec=v;videoChange()})),codec);
@@ -143,8 +144,9 @@ const VID_PAGES={
       ...bloc('Instagram et TikTok','Choisissez d’abord « vertical 9:16 » dans l’onglet Format.','Envoyez le fichier sur le téléphone, puis « Nouveau » › « Reel » (Instagram) ou « + » › « Importer » (TikTok). La durée acceptée est limitée : vérifiez-la dans l’application.'))}};
 function videoPage(){if(!VID.fen)return;const p=$('vd_p'),haut=p.scrollTop,meme=p.dataset.o===VID.onglet,r=videoReglages();p.textContent='';p.dataset.o=VID.onglet;VID.fen.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.o===VID.onglet));
   VID_PAGES[VID.onglet](p,r);videoResume();if(meme)p.scrollTop=haut}
-/* montre dans l’aperçu le premier tableau filmé */
-function videoVoirTableau(){const p=videoPreparer().M.plans.find(q=>q.type==='arret');if(p){videoArretLecture();videoMontrer(p.t0+p.d/2)}}
+/* montre un tableau dans l’aperçu : celui qu’on regarde déjà, sinon le premier ; suivant : passe au tableau d’après (le bouton) */
+function videoVoirTableau(suivant){const L=videoPreparer().M.plans.filter(q=>q.type==='arret');if(!L.length)return notify('Aucun tableau n’est filmé : cochez-en un dans l’onglet Visite.');
+  const i=L.findIndex(q=>(VID.vu||0)>=q.t0&&(VID.vu||0)<q.t0+q.d),p=L[i<0?0:suivant===true?(i+1)%L.length:i];videoArretLecture();videoMontrer(p.t0+p.d/2)}
 /* « Automatique » : le meilleur disponible ; un choix précis indisponible : le suivant */
 const videoCodecChoisi=(L,voulu)=>L.find(c=>c.id===voulu)||L[0]||null;
 async function videoCreer(go,stop,barre,etat,garder){const r=videoReglages(),d=VID_DESTINATIONS[r.dest];videoArretLecture();

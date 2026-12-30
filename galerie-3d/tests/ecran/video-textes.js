@@ -10,6 +10,18 @@ const vus=[];p.on('request',r=>{if(/^https?:/.test(r.url()))vus.push(r.url())});
 const imgs=await p.evaluate(()=>['#b33','#36c'].map(c=>{const k=document.createElement('canvas');k.width=400;k.height=300;const x=k.getContext('2d');x.fillStyle=c;x.fillRect(0,0,400,300);return k.toDataURL().split(',')[1]}));
 await p.setInputFiles('#f',imgs.map((d,i)=>({name:'t'+(i+1)+'.png',mimeType:'image/png',buffer:Buffer.from(d,'base64')})));await p.waitForFunction(()=>works.length===2&&works.every(k=>k.wall>=0),null,{timeout:120000});
 await p.evaluate(()=>videoOuvrir());await p.waitForSelector('#vdm');await p.waitForTimeout(800);
+/* « Voir sur un tableau » puis les réglages de la légende, faits à la souris et au clavier */
+await p.click('#vdm nav [data-o="textes"]');await p.click('#vd_voir');await p.waitForTimeout(600);
+const ou=()=>p.evaluate(()=>{const P=videoPreparer(),I=videoInstant(P.M,VID.vu);return {type:I.plan.type,id:I.plan.id,image:$('vd_c').toDataURL()}});
+const v1=await ou();await p.click('#vd_voir');await p.waitForTimeout(600);const v2=await ou();
+ok('« Voir sur un tableau » montre un tableau, puis le suivant à chaque clic',v1.type==='arret'&&v2.type==='arret'&&v1.id!==v2.id&&v1.image!==v2.image,[v1.type,v1.id,v2.id]);
+const champ=nom=>p.locator('#vd_p label.vch:has(> span:text-is("'+nom+'")) > :is(input,select)').first();
+await champ('Opacité (%)').fill('100');await p.waitForTimeout(600);const o100=await ou();
+await champ('Opacité (%)').fill('10');await p.waitForTimeout(600);const o10=await ou();
+ok('opacité du fond : prise en compte dès la saisie, l’aperçu change',await p.evaluate(()=>S.video.leg.opacite===10)&&o100.image!==o10.image);
+await champ('Taille (%)').fill('180');await champ('Contour (0 à 10)').fill('5');await champ('Police').selectOption('anton');await p.waitForTimeout(800);
+ok('taille, contour et police de la légende pris en compte',await p.evaluate(()=>{const l=S.video.leg;return l.taille===180&&l.contour===5&&l.police==='anton'}),await p.evaluate(()=>S.video.leg));
+await p.evaluate(()=>{S.video.leg={police:'',gras:false,taille:100,couleur:'#ffffff',contour:0,contourCouleur:'#000000',cadre:'boite',cadreCouleur:'#0a0b0d',opacite:62,place:'bas-gauche'};videoPage()});
 /* polices */
 const pol=await p.evaluate(async()=>{const ids=[...VID_FAMILLES.keys()].filter(i=>i!=='georgia');await Promise.all(ids.map(videoChargerPolice));
   const c=document.createElement('canvas').getContext('2d'),large=f=>{c.font=f;return c.measureText('Exposition été 2026 — œuvres').width},defaut=large('400 40px monospace')/* pas system-ui : sur certaines machines c’est Inter */;
