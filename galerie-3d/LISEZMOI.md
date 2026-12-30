@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`d9fa344bebb37b8f491c783c8e7f1f1ed3ebe8711778cb2bfc817fa21f279ad6`.
+`6ed8b30e69159d3a907bdec9b145a15b0e47bfb86c14d9df9442e1409b7cd9fb`.
 
 ## Contenu
 
@@ -15,6 +15,7 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'écran de chargement (texte d'introduction et jauge). |
 | `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
 | `src/moteur/` | Les fichiers officiels de Babylon.js 6.49.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
+| `src/video/` | « Exporter en vidéo » : `montage.js` (chemin de la caméra et durées), `cartons.js` (génériques), `export.js` (images, son, fichier .mp4), `panneau.js` (la fenêtre). L’écriture du .mp4 vient de `src/moteur/mp4-muxer-5.2.2.js` (licence MIT, texte joint). |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci` dans ce dossier (`package.json`). |
 | `TESTS.md` | Le rapport du test complet. |
 | `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |
@@ -22,6 +23,10 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 
 ## Utilisation
 
+- **Faire une vidéo de l’exposition** : « Fichier › Exporter en vidéo… ». On choisit où elle sera publiée (l’image s’adapte :
+  paysage, vertical ou carré), les génériques de début et de fin, le temps devant chaque tableau et la musique ; la durée est
+  annoncée avant le calcul. L’encodage H.265 n’existe que sur certains appareils : ailleurs la vidéo est en H.264 (ou VP9).
+  La musique n’est pas enregistrée avec le projet, et les œuvres vidéo ne sont pas synchronisées dans le film.
 - **Ouvrir la galerie sur votre ordinateur** : double-cliquez sur `index.html`
   (Chrome ou Edge conseillés). Aucun accès à Internet n'est nécessaire. Seule
   exception : une forme 3D importée dont le fichier est compressé (Draco, KTX2)

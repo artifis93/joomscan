@@ -47,14 +47,19 @@ scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(goalYaw!==null){let d=goalYaw-cam.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;cam.rotation.y+=d*.08;if(Math.abs(d)<.01)goalYaw=null}});
 /* Cadrage : la caméra se place face au mur, à la distance où l'œuvre (ou le groupe d'œuvres voisines, à moins de 3 m sur le même mur, s'il tient) remplit ~94 % de l'écran ; le regard reste horizontal (image droite) et la hauteur des yeux s'ajuste au centre de l'œuvre */
 /* un autre tableau : l'étiquette et la fiche du précédent ne restent pas à l'écran, et une fiche sur le point de s'ouvrir (toucher) est annulée */
-function toWork(k,cl){clearTimeout(LT.ct);cacherEtiquette();$('card').hidden=true;TWs++;curW=focusW=k;SETTLE=1;updNav();const E=GE.E[k.wall%GE.E.length],n=E.n,asp=eng.getAspectRatio(cam)||1.6,T=1.0926,mg=cl?.985:(DEV==='phone'?.72:.94);
-  const ext=q=>{const sh=!!q.cont,hw=(sh?q.w:q.w+2*((q.m||0)+(q.f||0)))/200,hh=(sh?q.h:q.h+2*((q.m||0)+(q.f||0)))/200;return {a0:q.a-hw,a1:q.a+hw,y0:q.y-hh,y1:q.y+hh}};
-  const fit=L=>{const e=L.map(ext),A0=Math.min(...e.map(o=>o.a0)),A1=Math.max(...e.map(o=>o.a1)),Y0=Math.min(...e.map(o=>o.y0)),Y1=Math.max(...e.map(o=>o.y1));return {a:(A0+A1)/2,cy:(Y0+Y1)/2,W:A1-A0,H:Y1-Y0,d:Math.max((Y1-Y0)/(mg*T),(A1-A0)/(mg*T*asp))}};
-  const one=true;/* v73 : toujours un seul tableau, centré (plus de regroupement des œuvres voisines) */let f=(k.video||one)?fit([k]):fit(works.filter(q=>q.wall===k.wall&&Math.abs(q.a-k.a)<3));if(f.d>6)f=fit([k]);if(k.video){f.d*=1.18;f.cy=k.y-.1}
+/* où se placer devant le tableau k sur un écran de rapport asp ; large : élargir le champ de vision si la pièce empêche de reculer assez */
+function cadrage(k,asp,mg,large){const E=GE.E[k.wall%GE.E.length],n=E.n,T=1.0926;
+  const sh=!!k.cont,hw=(sh?k.w:k.w+2*((k.m||0)+(k.f||0)))/200,hh=(sh?k.h:k.h+2*((k.m||0)+(k.f||0)))/200,
+    f={a:k.a,cy:k.y,W:2*hw,H:2*hh,d:Math.max(2*hh/(mg*T),2*hw/(mg*T*asp))};/* v73 : toujours un seul tableau, centré */if(k.video){f.d*=1.18;f.cy=k.y-.1}
   let d=Math.max(.8,Math.min(7,f.d)),x,z;const [px,,pz]=pos(k.wall,f.a,1.5);do{x=px+n[0]*d;z=pz+n[1]*d;d-=.3}while(!inRoom(x,z)&&d>.5);
-  goal={x,z};curFrame={x,z};goalYaw=Math.atan2(-n[0],-n[1]);
   /* si la pièce empêche de reculer assez, on élargit le champ de vision pour que l'œuvre tienne entière à l'écran */
-  try{const du=d+.3,nt=Math.max(f.H/(2*mg*du),f.W/(2*mg*du*asp));FOVB=(DEV!=='desktop'&&isFinite(nt))?Math.max(1,Math.min(1.45,2*Math.atan(nt))):1;if(!PIN.on)FOVT=FOVB}catch(_){FOVB=1}const vy=isFinite(f.cy)?Math.max(1,Math.min(2.2,f.cy)):1.5,dd=Math.hypot(x-px,z-pz)||1;viewY=vy;viewPitch=isFinite(f.cy)?-Math.atan2(f.cy-vy,dd):0}
+  let fovb=1;try{const du=d+.3,nt=Math.max(f.H/(2*mg*du),f.W/(2*mg*du*asp));fovb=(large&&isFinite(nt))?Math.max(1,Math.min(1.45,2*Math.atan(nt))):1}catch(_){fovb=1}
+  const vy=isFinite(f.cy)?Math.max(1,Math.min(2.2,f.cy)):1.5,dd=Math.hypot(x-px,z-pz)||1;
+  return {x,z,vise:[px,pz],ry:Math.atan2(-n[0],-n[1]),fovb,vy,pitch:isFinite(f.cy)?-Math.atan2(f.cy-vy,dd):0}}
+/* un autre tableau : l'étiquette et la fiche du précédent ne restent pas à l'écran, et une fiche sur le point de s'ouvrir (toucher) est annulée */
+function toWork(k,cl){clearTimeout(LT.ct);cacherEtiquette();$('card').hidden=true;TWs++;curW=focusW=k;SETTLE=1;updNav();
+  const c=cadrage(k,eng.getAspectRatio(cam)||1.6,cl?.985:(DEV==='phone'?.72:.94),DEV!=='desktop');
+  goal={x:c.x,z:c.z};curFrame={x:c.x,z:c.z};goalYaw=c.ry;FOVB=c.fovb;if(!PIN.on)FOVT=FOVB;viewY=c.vy;viewPitch=c.pitch}
 /* v70 : la visite guidée attend que la caméra soit arrivée devant l'œuvre, puis laisse 4 s pour la regarder */
 function tour(on){visite(on);etapes('visite')}
 /* autre exposition ouverte : la visite guidée s'arrête et plus rien ne reste du tableau regardé dans l'ancienne */

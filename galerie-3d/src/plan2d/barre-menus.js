@@ -41,7 +41,7 @@
     {t:'Fichier',it:[{l:'Ouvrir…',k:'Ctrl+O',f:openFile},{l:'Dernier projet',f:()=>clk('opd')},{l:'Enregistrer',k:'Ctrl+S',f:save},{l:'Enregistrer sous…',k:'Maj+Ctrl+S',f:saveNew},'-',
       {l:'Importer',sub:()=>[{l:'Images d’œuvres…',f:()=>clk('add')},{l:'Vidéo…',f:()=>clk('addv')},'-',{l:'Image de fond du plan…',f:()=>{tab('fond');clk('lyim')}}]},
       {l:'Plan seul',sub:()=>[{l:'Ouvrir un plan…',f:()=>clk('pxop')},{l:'Enregistrer le plan…',f:()=>clk('pxsv')}]},'-',
-      {l:'Publier sur un site…',f:()=>go3D(()=>clk('pub'))},'-',{l:'Fermer le plan',k:'',f:()=>clk('pxok')}]},
+      {l:'Publier sur un site…',f:()=>go3D(()=>clk('pub'))},{l:'Exporter en vidéo…',f:()=>go3D(()=>videoOuvrir())},'-',{l:'Fermer le plan',k:'',f:()=>clk('pxok')}]},
     {t:'Édition',it:[{l:'Annuler',k:'Ctrl+Z',en:()=>on('pxhb'),f:()=>clk('pxun')},{l:'Rétablir',k:'Maj+Ctrl+Z',en:()=>on('pxhf'),f:()=>clk('pxre')},'-',
       {l:'Dupliquer',k:'Ctrl+D',en:()=>mine().length>0,f:()=>{pxDup();done('Dupliquer')}},{l:'Répéter (copies décalées)…',en:()=>mine().length>0,f:()=>{tab('prop');const e=$('pxrn');e&&e.focus()}},
       {l:'Supprimer',k:'Suppr',en:()=>mine().length>0,f:()=>{pxDelete();done('Supprimer')}},'-',

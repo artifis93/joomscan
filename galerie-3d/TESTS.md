@@ -1000,3 +1000,15 @@ de l'utilisateur n'a été vérifié que sur des formes reproduites, pas sur son
 Puis correction « le plan ne montre que les trous vraiment percés » : essai au hasard (160 formes, 39 percées, aucun défaut en 3D),
 `percer-travers` 13 OK, `percer-glisser`, `ouvertures`, `selection-2d`, `menu-plan`, géométrie, commandes, marche : 0 échec,
 puis test express sur copie figée : tout est OK. Batterie complète non relancée après cette correction.
+
+## Exporter en vidéo (30/12, Linux, Chromium à rendu logiciel)
+Nouveaux tests `calculs/video-montage` (9 contrôles) et `ecran/export-video` (9 contrôles) : tout est OK. Ils ont trouvé, avant
+correction, une caméra qui rasait le bout d’une cloison. Essai complet en 320 × 180 avec musique : fichier .mp4 en H.264,
+20 s, son présent, images relues. Relancés après la modification, sans échec : moteur vérifié, format du projet, erreurs muettes,
+vidéos au mur, commandes visibles, menu du haut, une seule fiche, publication, anglais, visite guidée.
+**Non testé** : le H.265 et le H.264 sur un vrai appareil (ce Chromium ne propose pas le H.265), le 1080p et le 4K en entier,
+la durée de calcul avec une carte graphique, Safari, Firefox, téléphone réel, la mise en ligne sur YouTube.
+Batterie complète non relancée avec la vidéo.
+
+Correction trouvée au passage : depuis le découpage en fichiers, le compactage coupait l’empreinte du lecteur de formes 3D et
+`moteur-verifie` échouait (la page fonctionnait).

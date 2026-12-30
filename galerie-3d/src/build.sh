@@ -28,7 +28,7 @@ visite/tactile projet/sauvegarde-auto projet/annuler plan2d/cotes plan2d/mobilie
 plan2d/orientation plan2d/onglets plan2d/outils-familles rendu/lissage
 mobilier/fauteuils-chaises-v188 mobilier/fiche projet/ouvrir toit/raccord rendu/grandes-photos oeuvres/fiches-excel oeuvres/liste-oeuvres interface/intro
 '''.split()
-D=['plan2d/barre-menus']
+D=['video/montage','video/cartons','video/export','video/panneau','plan2d/barre-menus']
 lire=lambda f:open(f,encoding='utf-8',newline='').read()
 liste=[n+'.js' for n in A+B+C+D];presents=[g for g in (f.replace('\\','/') for f in glob.glob('**/*.js',recursive=True)) if not g.startswith('moteur/')]
 ecarts=sorted(set(presents)^set(liste))
