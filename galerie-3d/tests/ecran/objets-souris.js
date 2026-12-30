@@ -6,7 +6,7 @@ await p.evaluate(()=>{if(mode!=='edit')$('mode').click();loadProject({S:{title:'
 /* un seul objet dans la salle, au même endroit, vu du même point */
 const seul=n=>p.evaluate(n=>{goal=null;selB=selC=null;const o={id:n,x:0,z:-1,...(n==='cube'?{w:80,h:80,d:80,c:'#cccccc'}:{ry:0,...(n==='fauteuil'?{k:'f'}:{})})};blocks=n==='cube'?[o]:[];chairs=n==='cube'?[]:[o];buildBlocks();buildChairs();syncPanel();
  cam.position=new BABYLON.Vector3(0,1.7,3);cam.setTarget(new BABYLON.Vector3(0,.9,-3));scene.render()},n);
-const O=n=>p.evaluate(n=>{const o=[...blocks,...chairs].find(q=>q.id===n);return o?{x:o.x,z:o.z,dans:dansPoly(GE.pts,o.x,o.z),choisi:(selB||selC||{}).id||null}:null},n);
+const O=n=>p.evaluate(n=>{const o=[...blocks,...chairs].find(q=>q.id===n);return o?{x:o.x,z:o.z,dans:ptIn(o.x,o.z,GE.pts),choisi:(selB||selC||{}).id||null}:null},n);
 /* point de l'écran où se trouve l'objet (ou un point du sol) */
 const ecran=v=>p.evaluate(v=>{let P=v;if(typeof v==='string'){const o=[...blocks,...chairs].find(q=>q.id===v);P=[o.x,.42,o.z]}const r=$('c').getBoundingClientRect(),k=eng.getRenderWidth()/r.width,q=BABYLON.Vector3.Project(new BABYLON.Vector3(...P),BABYLON.Matrix.Identity(),scene.getTransformMatrix(),cam.viewport.toGlobal(eng.getRenderWidth(),eng.getRenderHeight()));return [r.left+q.x/k,r.top+q.y/k]},v);
 const tirer=async(a,z)=>{await p.mouse.move(...a);await p.mouse.down();await p.mouse.move((a[0]+z[0])/2,(a[1]+z[1])/2);await p.mouse.move(...z);await p.mouse.up();await p.waitForTimeout(100)};

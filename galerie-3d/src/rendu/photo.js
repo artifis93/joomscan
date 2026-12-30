@@ -81,7 +81,7 @@ function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe)
     /* pendant la prise de vue, les matières lisent une image vide : une texture ne peut pas être lue et dessinée à la fois, les murs manquaient dans les reflets */
     const vide=new BABYLON.ReflectionProbe('rzv',128,scene,true,true,true).cubeTexture;vide.refreshRate=0;vide.renderList=[];let av=null;
     pr.cubeTexture.onBeforeBindObservable.add(()=>{av=scene.environmentTexture;if(av===pr.cubeTexture)scene.environmentTexture=vide});pr.cubeTexture.onAfterUnbindObservable.add(()=>{scene.environmentTexture=av})}
-  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]);RZ.probe.position.set((Math.min(...xs)+Math.max(...xs))/2,Math.min(1.7,h*.55),(Math.min(...zs)+Math.max(...zs))/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){signale('environnement',e)}}
+  const {x0,x1,z0,z1}=bboxOf(GE.pts);RZ.probe.position.set((x0+x1)/2,Math.min(1.7,h*.55),(z0+z1)/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){signale('environnement',e)}}
 
 /* -- 5. Gorges lumineuses : bandeau LED caché au plafond qui lave le haut des murs -- */
 function rzCove(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(e){signale('libération de mémoire',e)}});const n0=room.length;rzGorge();RZ.cv=room.slice(n0)}/* libère l'ancienne gorge lumineuse avant de la refaire */

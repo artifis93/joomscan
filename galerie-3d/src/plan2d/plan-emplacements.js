@@ -19,7 +19,7 @@ function pxSlots(c){if(!GE||!GE.E)return;const all=slotsNow(),used=new Set(),ln=
     if(st){c.fillStyle='#15803d';c.font='bold 10px system-ui';c.lineWidth=3;c.strokeStyle='#fff';const ly=Y-17;c.strokeText('DÉBUT',X,ly);c.fillText('DÉBUT',X,ly)}});
   works.forEach(w=>{if(w.wall<0||used.has(bloc(w)))return;const g=slotPts({wall:w.wall,a:w.a},w.w);if(g)ln(g,'#ff6a00',6)});
   texts.forEach(t=>{if(t.wall<0||all.some(s=>slotMatches(s).t.includes(t)))return;const g=slotPts({wall:t.wall,a:t.a},t.w);if(g)ln(g,'#12a37f',6)})}
-function slotHit(X,Y){let best=null,bd=14;slotsNow().forEach(s=>{const w=slotMatches(s).w[0],g=slotPts(s,w?w.w:100);if(!g)return;const a=[sx(g.p0[0]),sz(g.p0[1])],b=[sx(g.p1[0]),sz(g.p1[1])],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((X-a[0])*dx+(Y-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(X-a[0]-t*dx,Y-a[1]-t*dy),
+function slotHit(X,Y){let best=null,bd=14;slotsNow().forEach(s=>{const w=slotMatches(s).w[0],g=slotPts(s,w?w.w:100);if(!g)return;const a=[sx(g.p0[0]),sz(g.p0[1])],b=[sx(g.p1[0]),sz(g.p1[1])],d=segDist(X,Y,a,b).d,
       pc=[sx(g.c[0])+g.e.n[0]*17,sz(g.c[1])-g.e.n[1]*17],dd=Math.min(d,Math.hypot(X-pc[0],Y-pc[1])-5);if(dd<bd){bd=dd;best=s}});return best}
 function wallAt(X,Y,maxPx){if(!GE||!GE.E)return null;const gx=wx(X),gz=wz(Y);let best=null;GE.E.forEach((e,i)=>{const t=(gx-e.m[0])*e.d[0]+(gz-e.m[1])*e.d[1],tc=Math.max(-e.len/2,Math.min(e.len/2,t)),d=Math.hypot(gx-e.m[0]-e.d[0]*tc,gz-e.m[1]-e.d[1]*tc);if(d*PX.v.ps<(maxPx||26)&&(!best||d<best.d))best={wall:i,a:t,d}});return best}
 /* Anti-chevauchement : sur chaque mur, deux repères de même hauteur ne peuvent pas être plus proches que la largeur des tableaux + 15 cm.

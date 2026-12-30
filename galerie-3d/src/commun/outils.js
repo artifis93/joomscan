@@ -38,6 +38,10 @@ scene.clearColor=new BABYLON.Color4(1,1,1,1);scene.fogMode=BABYLON.Scene.FOGMODE
 const V=(x,y,z)=>new BABYLON.Vector3(x,y,z),col=h=>BABYLON.Color3.FromHexString(h).toLinearSpace();
 /* point (x,z) dans le polygone P = [[x,z],…] (parité des croisements) */
 const ptIn=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+/* boîte qui entoure le contour P = [[x,z],…] */
+const bboxOf=P=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});return {x0,x1,z0,z1}};
+/* distance du point (x,z) au segment a-b ; t : où tombe le point le plus proche (0 en a, 1 en b) */
+const segDist=(gx,gz,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((gx-a[0])*dx+(gz-a[1])*dz)/(dx*dx+dz*dz||1)));return {d:Math.hypot(gx-a[0]-t*dx,gz-a[1]-t*dz),t}};
 /* Géométrie du plan, commune à tout le logiciel : aire signée, point entre a et b, tranches d'un contour coupé par la droite x=val, contour décalé de o (angles en onglet) */
 const aireP=P=>{let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++)s+=P[j][0]*P[i][1]-P[i][0]*P[j][1];return s/2},
  mixP=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],

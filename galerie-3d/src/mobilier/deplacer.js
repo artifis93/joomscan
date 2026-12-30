@@ -4,7 +4,7 @@ function unSeulChoisi(garde){if(garde!=='sel'&&sel!=null){sel=null;buildWorks()}
   if(garde!=='selC'&&selC){selC=null;chairs.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))}}
 function selChair(c){unSeulChoisi('selC');selC=c;tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
 /* dans la salle et pas dans un pilier (sans la marge de passage devant les murs) */
-const auSol=(x,z,trous=HL())=>dansPoly(GE.pts,x,z)&&!trous.some(q=>dansPoly(q,x,z));
+const auSol=(x,z,trous=HL())=>ptIn(x,z,GE.pts)&&!trous.some(q=>ptIn(x,z,q));
 /* Plan 2D : déplace ensemble les objets L = [[objet, x, z]…]. Comme en 3D, un objet ne traverse pas les murs : visé trop loin, le groupe glisse le long du mur ou s'arrête. Déjà dehors, il reste libre, pour pouvoir rentrer. Rend faux si le déplacement est bloqué */
 function deplacerAuSol(L){const T=HL(),bon=(fx,fz)=>L.every(([o,x,z])=>{const nx=fx?x:o.x,nz=fz?z:o.z;return !auSol(o.x,o.z,T)||auSol(nx,nz,T)}),q=[[1,1],[1,0],[0,1]].find(([a,b])=>bon(a,b));if(!q)return false;
   L.forEach(([o,x,z])=>{if(q[0])o.x=x;if(q[1])o.z=z});return !!(q[0]&&q[1])}
@@ -16,7 +16,7 @@ function moveChair(){const g=groundPt();if(!g||!dragC)return;moved++;if(RZK&&RZK
   GE.E.forEach(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(dn>=-.1&&dn<.7&&Math.abs(da)<e.len/2&&(!best||dn<best.dn))best={e,dn,da}});
   let ry=dragC.ry;if(best&&!isB){const e=best.e;x=e.m[0]+e.d[0]*best.da+e.n[0]*.4;z=e.m[1]+e.d[1]*best.da+e.n[1]*.4;ry=Math.atan2(-e.n[0],-e.n[1])}
   /* un objet ne traverse pas les murs : visé trop loin, il glisse le long du mur ou s'arrête (avant : il partait à 15 m derrière, invisible). Déjà dehors, il reste libre, pour pouvoir rentrer */
-  const dans=(x,z)=>dansPoly(GE.pts,x,z);if(!dans(x,z)&&dans(dragC.x,dragC.z)){if(dans(x,dragC.z))z=dragC.z;else if(dans(dragC.x,z))x=dragC.x;else return}
+  const dans=(x,z)=>ptIn(x,z,GE.pts);if(!dans(x,z)&&dans(dragC.x,dragC.z)){if(dans(x,dragC.z))z=dragC.z;else if(dans(dragC.x,z))x=dragC.x;else return}
   if(isB){dragC.x=x;dragC.z=z;dragC._n.position.set(x,dragC.h/200,z);if(dragC._s)dragC._s.position.set(x,.004,z);$('eb_x').value=x;$('eb_z').value=z;return}
   dragC.ry=ry;dragC.x=x;dragC.z=z;placeChair(dragC)}
 function glisserMeuble(c,g){const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
@@ -47,7 +47,7 @@ function selBlock(b){unSeulChoisi('selB');selB=b;buildBlocks();syncPanel();fillB
 [['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=selB;if(!b)return;
   b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
 /* position tapée hors de la salle : le cube revient où il était (avant : « 500 » l'envoyait à 500 m, introuvable). Déjà dehors, il reste libre */
-{let av=null;const noter=()=>{av=selB&&{b:selB,x:selB.x,z:selB.z}};['eb_x','eb_z'].forEach(id=>{$(id).addEventListener('focus',noter);$(id).addEventListener('change',()=>{const b=selB,dans=q=>dansPoly(GE.pts,q.x,q.z);
+{let av=null;const noter=()=>{av=selB&&{b:selB,x:selB.x,z:selB.z}};['eb_x','eb_z'].forEach(id=>{$(id).addEventListener('focus',noter);$(id).addEventListener('change',()=>{const b=selB,dans=q=>ptIn(q.x,q.z,GE.pts);
   if(av&&av.b===b&&dans(av)&&!dans(b)){b.x=av.x;b.z=av.z;buildBlocks();fillBlock();notify('Cette position est hors de la salle : le cube reste où il était.')}noter()})})}
 $('eb_t').onchange=e=>{const b=selB;if(!b)return;b.t=e.target.value||undefined;buildBlocks();fillBlock();if(b.t==='img'&&!b.im)$('eb_if').click()};
 $('eb_s').onchange=e=>{const b=selB;if(!b)return;b.s=Math.max(.2,Math.min(40,+e.target.value||1));buildBlocks();fillBlock()};

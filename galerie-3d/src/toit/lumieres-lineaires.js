@@ -22,7 +22,7 @@ function lumiereLineaire(lt,P,y,poser,lc){const add=m=>{m._propre=1;m._lum=1;pos
       nappe(haut(a,y-.006),haut(b,y-.006),haut(qb,y-.006),haut(qa,y-.006));/* au fond de la fente */
       barre(qa,qb,.018,.022,bas+.062,trait)});return}
   /* lignes : rectangle en retrait des murs ; sur un plan qui n'est pas proche d'un rectangle, contour du plan en retrait */
-  const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),d=Math.max(.5,Math.min(1.1,Math.min(x1-x0,z1-z0)*.17));
+  const {x0,x1,z0,z1}=bboxOf(P),d=Math.max(.5,Math.min(1.1,Math.min(x1-x0,z1-z0)*.17));
   let Q=[[x0+d,z0+d],[x1-d,z0+d],[x1-d,z1-d],[x0+d,z1-d]];
   if(!Q.every((p,i)=>{const q=Q[(i+1)%4];return [0,.25,.5,.75].every(t=>inP(p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t))}))Q=ctOff(P,-d);
   Q.forEach((a,i)=>{const b=Q[(i+1)%Q.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.1)return;const [nx,nz]=[-(b[1]-a[1])/L,(b[0]-a[0])/L];

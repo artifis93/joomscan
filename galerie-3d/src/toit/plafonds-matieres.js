@@ -44,7 +44,7 @@ function ctVerrierePlate(q,top,add){const gm=(()=>{const c=cnv(256,256),x=c.getC
   q.P.forEach((p,i)=>pose(p,q.P[(i+1)%4],.09,.07,top-.04));
   const f=BABYLON.Mesh.MergeMeshes(barres,true,true);if(f){f.material=metal;f._propre=1;add(f)}}
 /* plan des puits de lumière (même règle que les images raytracées du catalogue) */
-function ctSkies(P,holes,mode){const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),Lx=x1-x0,Lz=z1-z0,o=[];
+function ctSkies(P,holes,mode){const {x0,x1,z0,z1}=bboxOf(P),Lx=x1-x0,Lz=z1-z0,o=[];
   if(mode==='puits'){/* un grand puits au milieu, deux dans une salle très longue ; s'il sort des murs, on revient aux petits puits */
     const lx=Lx>=Lz,L=lx?Lx:Lz,Rt=S.roof||{},n=+Rt.pn?Math.min(3,+Rt.pn):L>16?2:1,f=Math.max(.3,Math.min(.75,(+Rt.pl||56)/100)),w=(lx?L/n:Lx)*f,d=(lx?Lz:L/n)*f;
     for(let i=0;i<n;i++){const cx=lx?x0+Lx*(i+.5)/n:(x0+x1)/2,cz=lx?(z0+z1)/2:z0+Lz*(i+.5)/n,R=[[cx-w/2,cz-d/2],[cx+w/2,cz-d/2],[cx+w/2,cz+d/2],[cx-w/2,cz+d/2]];

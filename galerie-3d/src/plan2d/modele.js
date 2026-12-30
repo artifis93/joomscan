@@ -4,7 +4,7 @@ function colors3D(){let o=0;(S.rects||[]).forEach(q=>{const n=pxN(q);if(q.c3&&q.
 function pxPlan(){const R=S.rects||[],bi=R.findIndex(q=>q.base);if(bi>0)R.unshift(R.splice(bi,1)[0]);
   if(R.length&&R[0].base){const bp=shapePoly(R[0]),xs=bp.map(p=>p[0]);S.plan=bp;S.planW=Math.max(.5,Math.max(...xs)-Math.min(...xs));S.holes=R.slice(1).map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q));S.solid=false;S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'};S.door.e=Math.min(S.door.e|0,bp.length-1)}
   else if(!R.length){S.plan=null;S.holes=null;S.solid=false}
-  else{const H=R.map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q)),xs=H.flat().map(p=>p[0]),zs=H.flat().map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),mg=6;
+  else{const H=R.map(q=>window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q)),{x0,x1,z0,z1}=bboxOf(H.flat()),mg=6;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=H;S.solid=true;S.planW=x1-x0+2*mg}}
 /* fige : l'historique remet lui-même meubles et cubes à leur place */
 function pxApply(fige){const suivre=fige===true?null:meublesEtSalle();pxEtapes('avant');S.rects.forEach(q=>{if(!q.base)numeroterForme(q)});pxPlan();

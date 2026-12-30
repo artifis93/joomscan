@@ -65,7 +65,7 @@ function luminaires(P,poser,o){const lt=CTL.lt;if(!lt||lt==='none')return;const 
           if(S.solid)continue;const m=pt(t+u,.012),baie=(GE.WIN||[]).some(f=>{const E=GE.E[f.wall];return E&&Math.hypot(E.m[0]+E.d[0]*f.a-m[0],E.m[1]+E.d[1]*f.a-m[1])<f.hw+.3});if(baie)continue;/* pas de tache de lumière sur une vitre */
           const sh=Math.min(h-.05,2.9),pl=BABYLON.MeshBuilder.CreatePlane('lum',{width:1.5,height:sh},scene);pl.position.set(m[0],h-.05-sh/2,m[1]);pl.rotation.y=Math.atan2(-n[0],-n[1]);taches.push(pl)}
         /* un objet par rail : ceux qu'on ne regarde pas ne sont pas dessinés */corpsNoir();M(verre,ctLens())});fondu(taches,ctScallopM());})}
-  const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),lx=(x1-x0)>=(z1-z0);
+  const {x0,x1,z0,z1}=bboxOf(P),lx=(x1-x0)>=(z1-z0);
   if(lt==='spot'||lt==='galerie'){const sp=lt==='galerie'?2.8:2.2,nx=Math.max(1,Math.round((x1-x0)/sp)),nz=Math.max(1,Math.round((z1-z0)/sp)),r=o.encastre?.075:.012,faits=[],
       /* le point de support le plus proche de la place voulue, en tournant autour */
       cher=(x,z)=>{for(let R=0;R<=.95;R+=.03){const k=R?Math.max(8,Math.round(R*160)):1;for(let i=0;i<k;i++){const a=i/k*2*Math.PI,[X,Z]=axe(x+R*Math.cos(a),z+R*Math.sin(a));if(![[.35,0],[-.35,0],[0,.35],[0,-.35]].every(([p,q])=>dans(X+p,Z+q)))continue;

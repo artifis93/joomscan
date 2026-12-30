@@ -36,11 +36,10 @@ function applyLibelles(){if(!LBO.length)document.querySelectorAll('[title],[aria
 let langueVue='fr';
 function applyLang(){applyLibelles();/* titre et textes sur les murs : refaits seulement quand la langue change */if(langueVue!==LANG){langueVue=LANG;titre();buildTexts()}document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.classList.toggle('on',a.dataset.l===LANG)})}
-const solidHit=(x,z)=>GE.H.some(p=>{let c=false,m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c;const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz))}return c||m<.3});
-const dansPoly=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>z)!==(p[j][1]>z)&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
-const inRoom=(x,z)=>{if(!dansPoly(GE.pts,x,z))return false;if(S.solid)return !solidHit(x,z);
+const solidHit=(x,z)=>GE.H.some(p=>ptIn(x,z,p)||p.some((a,i)=>segDist(x,z,a,p[(i+1)%p.length]).d<.3));
+const inRoom=(x,z)=>{if(!ptIn(x,z,GE.pts))return false;if(S.solid)return !solidHit(x,z);
   /* v142 : à l'intérieur d'une colonne / d'un volume = hors salle ; la marge de 22 cm devant un mur ne vaut que près du mur (et non sur toute la bande derrière lui) */
-  const hl=GE.__hl||(GE.__hl=HL());for(const q of hl)if(dansPoly(q,x,z))return false;
+  const hl=GE.__hl||(GE.__hl=HL());for(const q of hl)if(ptIn(x,z,q))return false;
   return GE.E.every(e=>{if(e.len<1e-4)return true;/* mur sans longueur d'un ancien fichier : il n'a pas de direction, il ne barre rien */const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(inRoom(x,z))lastOK={x,z};else if(lastOK){cam.position.x=lastOK.x;cam.position.z=lastOK.z;cam.cameraDirection.scaleInPlace(0);goal=null}else spawn();
@@ -106,7 +105,7 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='q'||k==='e')KR[
 addEventListener('blur',()=>{KR.q=KR.e=0});
 applyLang();
 /* Retour au centre, plan de situation, caméra vers une surface */
-function centerPoint(){const p=GE.pts,xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),c1={x:(Math.min(...xs)+Math.max(...xs))/2,z:(Math.min(...zs)+Math.max(...zs))/2},c2={x:p.reduce((a,q)=>a+q[0],0)/p.length,z:p.reduce((a,q)=>a+q[1],0)/p.length};
+function centerPoint(){const p=GE.pts,{x0,x1,z0,z1}=bboxOf(p),c1={x:(x0+x1)/2,z:(z0+z1)/2},c2={x:p.reduce((a,q)=>a+q[0],0)/p.length,z:p.reduce((a,q)=>a+q[1],0)/p.length};
   return inRoom(c1.x,c1.z)?c1:inRoom(c2.x,c2.z)?c2:{x:cam.position.x,z:cam.position.z}}
 const freeNear=(x,z)=>{for(let r=0;r<=8;r+=.5)for(let k=0;k<(r?16:1);k++){const a=k/16*2*Math.PI,px=x+r*Math.cos(a),pz=z+r*Math.sin(a);if(inRoom(px,pz))return {x:px,z:pz}}return null};
 const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z};goal=null;goalYaw=null;viewY=1.7};
@@ -129,7 +128,7 @@ function ortho(p){const n=p.length,q=[p[0].slice()];for(let i=1;i<n;i++){const a
   const a=p[n-1],b=p[0];if(Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]))q[n-1][1]=q[0][1];else q[n-1][0]=q[0][0];
   const r=q.filter((c,i)=>{const pr=q[(i+n-1)%n],nx=q[(i+1)%n];return !((pr[0]===c[0]&&c[0]===nx[0])||(pr[1]===c[1]&&c[1]===nx[1]))&&(c[0]!==pr[0]||c[1]!==pr[1])});return r.length>=3?r:p}
 const mmc=$('mm').getContext('2d');let mmT=0;
-function mmMap(){const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),x0=Math.min(...xs),z0=Math.min(...zs),bw=Math.max(...xs)-x0||1,bh=Math.max(...zs)-z0||1,sc=Math.min(184/bw,134/bh),ox=8+(184-bw*sc)/2,oy=8+(134-bh*sc)/2;
+function mmMap(){const {x0,x1,z0,z1}=bboxOf(GE.pts),bw=x1-x0||1,bh=z1-z0||1,sc=Math.min(184/bw,134/bh),ox=8+(184-bw*sc)/2,oy=8+(134-bh*sc)/2;
   return {X:x=>ox+(x-x0)*sc,Z:z=>150-oy-(z-z0)*sc,sc,x0,z0,ox,oy}}
 scene.onAfterRenderObservable.add(()=>{const t=performance.now();if(t-mmT<100)return;mmT=t;const M=mmMap(),c=mmc;c.clearRect(0,0,200,150);c.fillStyle='rgba(255,255,255,.92)';c.fillRect(0,0,200,150);
   /* v132 : plan de navigation = toutes les structures 3D en plan simplifié (murs épais, ouverture, fenêtres, colonnes et volumes, socles, mobilier) */

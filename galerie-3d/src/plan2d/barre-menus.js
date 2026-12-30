@@ -232,7 +232,7 @@
   const sig=q=>JSON.stringify(shapePoly(q));
   /* aperçu dans le panneau */
   function paint(c,polys,hl){const g=c.getContext('2d'),W=c.width,Hh=c.height;g.clearRect(0,0,W,Hh);const all=polys.flat();if(!all.length)return;
-    const xs=all.map(p=>p[0]),zs=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),k=Math.min((W-30)/((x1-x0)||1),(Hh-30)/((z1-z0)||1));
+    const {x0,x1,z0,z1}=bboxOf(all),k=Math.min((W-30)/((x1-x0)||1),(Hh-30)/((z1-z0)||1));
     c.echelle=k;const X=x=>W/2+(x-(x0+x1)/2)*k,Z=z=>Hh/2-(z-(z0+z1)/2)*k;polys.forEach((P,i)=>{g.beginPath();P.forEach(([x,z],j)=>j?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.closePath();
       g.fillStyle=i&&hl?'#fff':'#c9d8f5';g.strokeStyle=i&&hl?'#c0392b':'#2f6fe0';g.lineWidth=2;g.fill();g.stroke()})}
   function draw(){if(fm.hidden)return;if(fmTab==='new')paint($('pxfmc'),[gen(ty,prm())]);else holes(true)}
@@ -242,7 +242,7 @@
   function create(){if(plx.hidden)return;const c=[rd2(PX.v.x),rd2(PX.v.z)];pxSnap();const q=newPoly(enPilier(at(gen(ty,prm()),c[0],c[1])));q.th=.3;S.rects.push(q);PX.ms=[q];PX.sel=q;pxApply();refresh();
     lastQ=q;lastSig=sig(q);lastC=c;done(TN[ty]);$('pxfmn').classList.remove('bad');$('pxfmn').textContent='« '+TN[ty]+' » créé. Modifiez les réglages : la forme suit tant qu’elle reste sélectionnée.'}
   /* percer : trous en grille, centrés sur la forme sélectionnée */
-  function holePolys(q){const P=shapePoly(q),xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),cx=(Math.min(...xs)+Math.max(...xs))/2+val('ox',0),cz=(Math.min(...zs)+Math.max(...zs))/2+val('oz',0);
+  function holePolys(q){const P=shapePoly(q),{x0,x1,z0,z1}=bboxOf(P),cx=(x0+x1)/2+val('ox',0),cz=(z0+z1)/2+val('oz',0);
     const t=F('ht').value,g=F('hg').checked,nc=g?Math.round(Math.max(1,Math.min(20,val('hc',1)))):1,nr=g?Math.round(Math.max(1,Math.min(20,val('hr',1)))):1,gx=val('hx',2),gz=val('hz',2),p={w:val('hw',.6),d:val('hd',.6),n:val('hn',6),s:32,rot:0},o=gen(t==='ell'?'ell':t==='poly'?'poly':'rect',p),L=[];
     for(let i=0;i<nc;i++)for(let j=0;j<nr;j++)L.push(at(o,cx+(i-(nc-1)/2)*gx,cz+(j-(nr-1)/2)*gz));return L}
   /* sens X ou Z : la forme vue de face (longueur de la face × hauteur des murs), avec les trous déjà faits et celui que l'on règle */

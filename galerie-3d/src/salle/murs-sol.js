@@ -71,7 +71,7 @@ function murArete({A,E,e,gapI,i,kh,winsFor}){const R=A(new BABYLON.TransformNode
     WALLP[i]=segs.filter(q=>q[1]-q[0]>.01).map(q=>{return morceauMur({E,L0,L1,P,R,e,ea,eb,gapI,i,kh,ne,pe,q})});WALLM[i]=WALLP[i][0];
     }
 /* ronds : cylindre lisse inscrit dans le polygone, plinthe en retrait de 5 cm et liseré sombre */
-function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,k=Math.cos(Math.PI/24),rx=(Math.max(...xs)-Math.min(...xs))/2*k,rz=(Math.max(...zs)-Math.min(...zs))/2*k;
+function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const {x0,x1,z0,z1}=bboxOf(p),cx=(x0+x1)/2,cz=(z0+z1)/2,k=Math.cos(Math.PI/24),rx=(x1-x0)/2*k,rz=(z1-z0)/2*k;
     const cy=(ax,az,hh,y,m)=>{const c=BABYLON.MeshBuilder.CreateCylinder('cyl',{diameter:1,height:hh,tessellation:Math.max(96,Math.min(256,Math.round(Math.max(ax,az)*48)))},scene);c.scaling.set(2*ax,1,2*az);c.position.set(cx,y,cz);c.material=m;c.isPickable=false;A(c);return c};
     const body=cy(rx,rz,h-kh,kh+(h-kh)/2,wmat(loopStart[li]));body.receiveShadows=true;body.metadata={wallsel:loopStart[li]};body.isPickable=true;cy(rx-.05,rz-.05,kh,kh/2,skirt);cy(rx-.045,rz-.045,.005,.0025,skD);
     E.forEach((e,j)=>{if(e.o===loopStart[li]&&WALLP[j])WALLP[j].push(body)})}
@@ -144,7 +144,7 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}
   room.forEach(n=>n.dispose());room=[];if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){signale('salle',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){signale('toit',e)}},0);
   const {pts,LP,E,circ,loopStart,gap,gapI}=aretes();
-  const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+  const {x0,x1,z0,z1}=bboxOf(pts);
   GE={pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap};const A=m=>{room.push(m);return m};
   GE.WIN=[];GE.VIT=[];GE.WLc=0;GE.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0,dec=0;if(gapI>=0){const di=gapI-1;if(k===di){/* mur de l'ouverture principale, coupé en deux : seules les ouvertures ajoutées s'y reportent */if(!w.o||i!==di&&i!==di+1)return;dec=(e.m[0]-gap.e.m[0])*e.d[0]+(e.m[1]-gap.e.m[1])*e.d[1];k=i}else if(k>di)k+=1}if(k!==i)return;
     if(w.o){const l=Math.max(.3,+w.w||1.5),a0=Math.max(-e.len/2,(+w.a||0)-dec-l/2),a1=Math.min(e.len/2,(+w.a||0)-dec+l/2);if(a1-a0>=.2)o.push({ix,o:1,a:(a0+a1)/2,w:a1-a0,y:0,hh:h});return}const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60})});return o};
@@ -162,7 +162,7 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   if(!kh)room.forEach(n=>[n,...(n.getDescendants?n.getDescendants(false):[])].forEach(m=>{if(m.material&&(m.material===skirt||m.material===skD))m.dispose()}));
   bakeFloor(pts,LP,A);fillSurf();applyAll()}
 /* Ombre de contact précuite : empreinte des murs vue de dessus, floutée en deux passes (large + serrée), plaquée sur le sol */
-function bakeFloor(pts,LP,A){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),mg=2,X0=Math.min(...xs)-mg,X1=Math.max(...xs)+mg,Z0=Math.min(...zs)-mg,Z1=Math.max(...zs)+mg,W=X1-X0,Dp=Z1-Z0,
+function bakeFloor(pts,LP,A){const B=bboxOf(pts),mg=2,X0=B.x0-mg,X1=B.x1+mg,Z0=B.z0-mg,Z1=B.z1+mg,W=X1-X0,Dp=Z1-Z0,
   ppm=Math.min(2048/W,2048/Dp,90),c=cnv(Math.max(8,Math.round(W*ppm)),Math.max(8,Math.round(Dp*ppm))),x=c.getContext('2d');
   const path=(q,o)=>{x.beginPath();q.forEach((p,i)=>{const X=(p[0]-X0)*ppm-o,Y=(Z1-p[1])*ppm;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath()};
   [[2.4,.18],[1.1,.16],[.4,.12]].forEach(([bl,al])=>{x.shadowColor='rgba(0,0,0,'+al+')';x.shadowBlur=bl*ppm;x.shadowOffsetX=4000;x.shadowOffsetY=0;x.fillStyle='#000';x.strokeStyle='#000';

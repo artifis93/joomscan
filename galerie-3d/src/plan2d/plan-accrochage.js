@@ -10,9 +10,7 @@ const snapMove=(b,dx,dz)=>{const f=(ax,d)=>{const lo=ax==='x'?b.x0:b.z0,hi=ax===
 const selBox=()=>{const L=PX.ms;if(!L.length)return null;return {x0:Math.min(...L.map(q=>q.x)),x1:Math.max(...L.map(q=>q.x+q.w)),z0:Math.min(...L.map(q=>q.z)),z1:Math.max(...L.map(q=>q.z+q.d))}};
 function pxHandles(r){const L=sx(r.x),R=sx(r.x+r.w),T=sz(r.z+r.d),B=sz(r.z),mx=(L+R)/2,my=(T+B)/2;
   return [['tl',L,T],['t',mx,T],['tr',R,T],['l',L,my],['r',R,my],['bl',L,B],['b',mx,B],['br',R,B]].map(([id,X,Y])=>({id,X,Y}))}
-const inPoly=(p,gx,gz)=>ptIn(gx,gz,p);
-const segDist=(gx,gz,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((gx-a[0])*dx+(gz-a[1])*dz)/(dx*dx+dz*dz||1)));return {d:Math.hypot(gx-a[0]-t*dx,gz-a[1]-t*dz),t}};
-function pxHit(X,Y){if(!PX.lv.sh||PX.lk.sh)return null;const gx=wx(X),gz=wz(Y),tol=6/PX.v.ps;return [...S.rects].reverse().find(q=>{const p=shapePoly(q);let m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++)m=Math.min(m,segDist(gx,gz,p[i],p[j]).d);return q.base?m<Math.max(tol,.25):(inPoly(p,gx,gz)||m<tol)})}
+function pxHit(X,Y){if(!PX.lv.sh||PX.lk.sh)return null;const gx=wx(X),gz=wz(Y),tol=6/PX.v.ps;return [...S.rects].reverse().find(q=>{const p=shapePoly(q);let m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++)m=Math.min(m,segDist(gx,gz,p[i],p[j]).d);return q.base?m<Math.max(tol,.25):(ptIn(gx,gz,p)||m<tol)})}
 function edgeHit(X,Y,tolPx){if(!PX.lv.sh||PX.lk.sh)return null;const gx=wx(X),gz=wz(Y),tol=tolPx/PX.v.ps;let best=null;
   [...S.rects].reverse().forEach(q=>{const p=shapePoly(q),c=p.length;for(let i=0;i<c;i++){const a=p[i],b=p[(i+1)%c],s=segDist(gx,gz,a,b);if(s.d<tol&&(!best||s.d<best.d))best={q,i,t:s.t,d:s.d,pt:[a[0]+(b[0]-a[0])*s.t,a[1]+(b[1]-a[1])*s.t]}}});return best}
 function vtxHit(X,Y){for(const q of [...PX.ms].reverse()){const p=shapePoly(q);for(let i=0;i<p.length;i++)if(Math.hypot(sx(p[i][0])-X,sz(p[i][1])-Y)<8)return {q,i}}return null}

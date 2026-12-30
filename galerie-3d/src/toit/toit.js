@@ -98,7 +98,7 @@ function toitCaissons({P3,Pu,Pv,R,W,add,beam,bw,inP,mP,mSky,pts,rise,umax,umin,v
 /* plafond à lanterne : partie centrale surélevée et vitrée */
 /* Ouverture du lanterneau : sur un plan presque rectangulaire (petits décrochements) c'est un rectangle net,
    sinon le plan réduit de moitié. */
-function ouvertureLanterne(pts){const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),cx=(x0+x1)/2,cz=(z0+z1)/2,f=.5;
+function ouvertureLanterne(pts){const {x0,x1,z0,z1}=bboxOf(pts),cx=(x0+x1)/2,cz=(z0+z1)/2,f=.5;
     const aire=Math.abs(pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p[0]*q[1]-q[0]*p[1]},0))/2,base=aire>(x1-x0)*(z1-z0)*.88?[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]:pts;
     return base.map(p=>[cx+(p[0]-cx)*f,cz+(p[1]-cz)*f])}
 /* surface horizontale percée d'une ouverture : triangles à plat, sans pli ni ombre parasite */
@@ -138,8 +138,8 @@ function toitDeBase(){roofN.forEach(m=>m.dispose(false,!m._commun));roofN=[];con
   /* v96 : le champ en cours de saisie n'est plus réécrit pendant qu'on tape (taper « 0, » effaçait la virgule avant le « 1 ») */
   if($('rft')){champsToit({R})}
   if(!GE||R.t==='none')return;
-  let pts=GE.pts;if(S.solid&&GE.H){const a=[].concat(...GE.H),xs=a.map(p=>p[0]),zs=a.map(p=>p[1]);pts=[[Math.min(...xs),Math.min(...zs)],[Math.max(...xs),Math.min(...zs)],[Math.max(...xs),Math.max(...zs)],[Math.min(...xs),Math.max(...zs)]]}
-  const xs=pts.map(p=>p[0]),zs=pts.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),cx=(x0+x1)/2,cz=(z0+z1)/2,rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=h+band;
+  let pts=GE.pts;if(S.solid&&GE.H){const a=[].concat(...GE.H),{x0,x1,z0,z1}=bboxOf(a);pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}
+  const {x0,x1,z0,z1}=bboxOf(pts),cx=(x0+x1)/2,cz=(z0+z1)/2,rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=h+band;
   const add=m=>{m.isPickable=false;/* v89 : seules les grandes surfaces reçoivent l'ombre (les poutres fines en « dents de scie » scintillaient) */m.receiveShadows=m.name==='roof';roofN.push(m);return m},C3=c=>BABYLON.Color3.FromHexString(c);
   /* v88 : matières de toit physiques (PBR) : le blanc est ramené à celui d'une vraie peinture (~84 %), le noir à un acier laqué gris anthracite ; très peu d'auto-éclairage, pour que poutres et panneaux prennent la lumière et l'ombre */
   const matS=(c,e)=>{const C=C3(c),L=.2126*C.r+.7152*C.g+.0722*C.b,k=L>.84?.84/L:1,f=v=>Math.min(1,Math.max(.15,v*k)),hx=new BABYLON.Color3(f(C.r),f(C.g),f(C.b)).toHexString(),q=pbr(hx,L<.3?.7:.8,0);

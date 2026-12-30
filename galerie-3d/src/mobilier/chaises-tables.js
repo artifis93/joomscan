@@ -102,7 +102,7 @@ function meublesNouvelleSalle(){if(!POSES||![...POSES].every(([id,t])=>chairs.so
 /* un meuble ou un cube qui était dans la salle et ne l'est plus revient à la place libre la plus proche ; renvoie leur nombre */
 const rayonAuSol=o=>{if(blocks.includes(o))return Math.hypot(o.w,o.d)/200;const [w,d]=o.k==='t'?[o.tw,o.sh==='round'?o.tw:o.td]:RZD(o);return o.sh==='round'?w/2:Math.hypot(w,d)/2};
 function ramenerDansLaSalle(etaientDedans){const perdus=etaientDedans.filter(o=>(chairs.includes(o)||blocks.includes(o))&&!inRoom(o.x,o.z));if(!perdus.length)return 0;
-  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),C=[];for(let x=Math.min(...xs)+.3;x<Math.max(...xs);x+=.3)for(let z=Math.min(...zs)+.3;z<Math.max(...zs);z+=.3)if(inRoom(x,z))C.push([x,z]);
+  const {x0,x1,z0,z1}=bboxOf(GE.pts),C=[];for(let x=x0+.3;x<x1;x+=.3)for(let z=z0+.3;z<z1;z+=.3)if(inRoom(x,z))C.push([x,z]);
   perdus.forEach(o=>{const r=rayonAuSol(o),autres=[...chairs,...blocks].filter(q=>q!==o&&(!perdus.includes(q)||q._ok)),L=C.map(([x,z])=>[Math.hypot(x-o.x,z-o.z),x,z]).sort((a,b)=>a[0]-b[0]),
       tient=([,x,z])=>[[r,0],[-r,0],[0,r],[0,-r]].every(([u,v])=>inRoom(x+u,z+v)),libre=([,x,z])=>autres.every(q=>Math.hypot(q.x-x,q.z-z)>=r+rayonAuSol(q)),
       q=L.find(c=>tient(c)&&libre(c))||L.find(tient)||L[0];if(q){o.x=q[1];o.z=q[2]}o._ok=1});

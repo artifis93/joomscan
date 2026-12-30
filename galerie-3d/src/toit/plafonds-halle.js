@@ -6,7 +6,7 @@ const HALW={tf:.32,f:.48,m:.7,l:1};
 function ctProfil(a,b,w,d,up){const dir=b.subtract(a),L=dir.length();if(L<.01)return [];dir.scaleInPlace(1/L);let sd=BABYLON.Vector3.Cross(dir,up);if(sd.length()<1e-4)sd=BABYLON.Vector3.Cross(dir,V(1,0,0));sd.normalize();
   const n=BABYLON.Vector3.Cross(dir,sd).normalize(),q=BABYLON.Quaternion.RotationQuaternionFromAxis(sd,n,dir),c=a.add(b).scale(.5),tf=Math.max(.009,d*.09),tw=Math.max(.007,w*.06);
   return [[w,tf,(d-tf)/2],[w,tf,-(d-tf)/2],[tw,d-2*tf,0]].map(([l,e,off])=>{const m=Box({width:l,height:e,depth:L},'ib');m.rotationQuaternion=q.clone();m.position=c.add(n.scale(off));return m})}
-function ctHalle(R,add){const P=GE.pts,xs=P.map(p=>p[0]),zs=P.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),
+function ctHalle(R,add){const P=GE.pts,{x0,x1,z0,z1}=bboxOf(P),
     k=HALW[R.hw||'f']||.48,CL=Math.max(0,Math.min(3,R.cl==null?1.2:+R.cl)),E=h+CL,sx=(x1-x0)>=(z1-z0),a0=sx?x0:z0,a1=sx?x1:z1,c0=sx?z0:x0,c1=sx?z1:x1,mid=(c0+c1)/2,RISE=(c1-c0)*Math.max(0,Math.min(.4,R.hr==null?.12:+R.hr)),
     P3=(al,ac,y)=>sx?V(al,y,ac):V(ac,y,al),rz=ac=>E+RISE*(1-Math.abs(ac-mid)/((c1-c0)/2)),sc=R.hc||HALC,Pc=P.map(p=>sx?p:[p[1],p[0]]),Pl=Pc.map(p=>[p[1],p[0]]),
     st=ctMat('steel'+sc,()=>{const lt=col(sc).r+col(sc).g+col(sc).b>1.6,m=pbr(sc,lt?.5:.55,lt?.1:.55);m.maxSimultaneousLights=12;const B=rzN(256,4,6);m.bumpTexture=TT(nrm(gry(256,B,0,255),.6),2,2);m.bumpTexture.level=.2;return m}),
