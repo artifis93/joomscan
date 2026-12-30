@@ -2024,3 +2024,14 @@ Elles sont décrites dans TESTS.md.
 - Tests : suite principale ../54, tests ciblés ../183, mémoire 3D (stable / écart), erreurs JS : 0
 - Annulation : git revert <commit>
 -->
+
+### 30/12/2026 — Réorganisation, lot 1 : deux gros fichiers découpés
+- Modifié : `plan2d/plan.js` → `plan.js` (état et formes), `plan-accrochage.js`, `plan-emplacements.js`, `plan-dessin.js`.
+  `toit/plafonds-detailles.js` → `earcut.js`, `plafonds-matieres.js`, `plafonds-luminaires.js`, `plafonds-puits.js`,
+  `plafonds-halle.js`, `plafonds-detailles.js` (branchement). Liste de `build.sh` mise à jour. Aucune ligne de code changée.
+- Non découpés : `plan2d/barre-menus.js` et `salle/choisir-espace.js` sont chacun un seul bloc `{ … }` à variables
+  partagées ; les couper demande de changer le code (à voir avec le lot 2).
+- Pourquoi : des fichiers plus courts, un sujet par fichier.
+- Tests : `index.html` identique à l'octet près (`cmp`) ; `unitaires-geometrie` 13, `format-seul` 11, `erreurs-muettes` 4 :
+  0 échec. Autres tests non relancés (page inchangée).
+- Annulation : git revert <commit>

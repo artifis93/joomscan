@@ -14,12 +14,12 @@ A='''
 commun/outils rendu/scene salle/geometrie oeuvres/audio toit/toit salle/fenetres salle/murs-sol mobilier/depart
 oeuvres/piles oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commun/souris-3d salle/reglages
 salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche oeuvres/superposer salle/formes
-toit/reglages projet/format projet/projet plan2d/pathfinder plan2d/plan plan2d/panneaux plan2d/modele
+toit/reglages projet/format projet/projet plan2d/pathfinder plan2d/plan plan2d/plan-accrochage plan2d/plan-emplacements plan2d/plan-dessin plan2d/panneaux plan2d/modele
 plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interface/onglets-couleurs interface/menu-haut
 mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/traduction projet/publier rendu/photo mobilier/objets
 rendu/ambiances mobilier/banc rendu/branchements
 '''.split()
-B=['toit/plafonds-detailles','mobilier/plantes-detaillees','page/chargement']
+B=['toit/earcut','toit/plafonds-matieres','toit/plafonds-luminaires','toit/plafonds-puits','toit/plafonds-halle','toit/plafonds-detailles','mobilier/plantes-detaillees','page/chargement']
 C='''
 mobilier/plantes mobilier/chaises-bois mobilier/canapes mobilier/formes-importees toit/halle
 visite/boutons interface/editeur-texte mobilier/canapes-design mobilier/familles interface/a-propos
