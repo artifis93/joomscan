@@ -1034,3 +1034,9 @@ ne comptait déjà pas le moteur 3D (accord du 30/12). Mesure : 1,29 Mo (9,16 Mo
 Réglage « Transparence (%) » des fenêtres (0 = vitre d'origine). Au-delà de 0 : reflet en direct de la salle (miroir, trois vitres
 au plus, aucun sur téléphone), plus fort en biais, réglé comme un verre d'indice 1,6. Nouveau test `ecran/vitre-transparente`.
 Non vérifié : fluidité avec trois vitres sur une vraie carte graphique, Safari, Firefox, téléphone.
+
+Batterie complète du 30/12 (copie figée) : test complet 54/54 ; tests ciblés 1475 réussis, 2 en échec (`erreurs-muettes` et
+`performances`, corrigés et relancés ensuite avec succès), 2 non vérifiables ici.
+
+Correction : avec une transparence, la vitre restait presque opaque (le moteur ajoute l'opacité selon l'angle à celle du matériau).
+Le test `ecran/vitre-transparente` vérifie maintenant sur l'image qu'on voit à travers.
