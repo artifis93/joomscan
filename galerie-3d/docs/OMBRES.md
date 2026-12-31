@@ -6,10 +6,9 @@ Valable avec « Réalisme renforcé ». Sans cette case, un projet garde ses omb
 
 | Ombre | Technique | Où |
 |---|---|---|
-| Meuble, socle, sculpture sur le sol | Image calculée d'après la forme et la lumière la plus forte à cet endroit | `lighting/shadow-contact.ts` |
-| Objet sur un autre objet ou sur un mur proche | Carte d'ombre du soleil (PCF) ; plafond fermé, le sol n'en reçoit pas | `lighting/shadow-manager.ts` |
-| Jour à travers une verrière | La même carte ; le sol la reçoit | `lighting/shadow-manager.ts` |
-| Cadre sur le mur | Image calculée d'après ses dimensions | `lighting/shadow-contact.ts` |
+| Meuble, socle, sculpture sur le sol | Image calculée d'après la forme et les lumières proches (trois au plus, la plus forte domine) | `lighting/shadow-contact.ts` |
+| Objet sur le sol, les murs et certains meubles ; jour à travers une verrière | Carte d'ombre du soleil (PCF) | `lighting/shadow-manager.ts` |
+| Cadre sur le mur | Image calculée d'après ses dimensions ; cartes d'ombre des trois premiers tableaux, sauf en Économique | `lighting/shadow-contact.ts` |
 | Pied des murs | Bande dégradée | `shadows/ombres.js` |
 | Creux et angles | Occlusion (SSAO), selon la qualité | `scene/photo.js` |
 
@@ -35,14 +34,11 @@ Réglage « Qualité » (Murs, Ambiance & rendu photo) : automatique ou choisi.
 
 | | Économique | Élevée | Ultra |
 |---|---|---|---|
-| Carte du soleil, plafond fermé | 512, filtre léger | 1024, filtre moyen | 1024, filtre fin |
-| Carte du soleil, verrière | 512 | 1024 | 2048 |
+| Carte du soleil | 512, filtre léger | 512, filtre fin | 512, filtre fin |
+| Cartes des tableaux | non | oui | oui |
 | Image de l'ombre au sol | 110 points | 170 points | 170 points |
 | Occlusion | non | 12 échantillons, sur ordinateur | 32 échantillons |
 | Choix automatique | téléphone ; tablette ancienne | tablette ; ordinateur à carte intégrée ancienne | ordinateur |
-
-Temps d'une image de la scène d'essai, calculée sans carte graphique (à comparer entre elles seulement) : 372 ms, 577 ms, 635 ms.
-La mesure « Élevée » date d'avant le retour au flou fin de l'occlusion.
 
 ## Quand les ombres sont recalculées
 
@@ -50,7 +46,8 @@ Quand un objet qui fait de l'ombre bouge, apparaît ou disparaît, ou quand le s
 
 ## Régler et vérifier
 
-- Contact au pied trop fort ou trop faible : `SOL.contact.force`. Dossier trop visible : `SOL.effacement.hauteur`. Longueur : `SOL.portee`.
+- Force générale : `SOL.force`. Longueur : `SOL.portee` et `SOL.chute`. Flou : `SOL.lumiere`. **Montrer des images avant tout changement** : le rendu
+  actuel a été choisi par l'utilisateur le 31/12/2026, contre une version à une seule direction et à contact plus sombre.
 - Images de contrôle : `node tests/scene-ombres.js index.html dossier`. Comparer deux versions avec les mêmes vues.
 - Tests : `shadow-contact.test.ts`, `shadow-quality.test.ts`, `tests/e2e/ombres.js`, `tests/e2e/ombres-niveaux.js`.
 

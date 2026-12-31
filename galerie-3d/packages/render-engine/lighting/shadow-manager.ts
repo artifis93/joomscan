@@ -61,7 +61,7 @@ export function soleilSimple(g: Generateur): void {
 export function soleilRenforce(g: Generateur, jour: boolean, profondeur: number, largeur: number, niveau: Niveau): number {
   const n = NIVEAUX[niveau], m = jour ? SOLEIL_RENFORCE.jour : SOLEIL_RENFORCE.ferme;
   g.setDarkness(m.clarte);
-  filtrer(g, true, jour ? n.jour : n.ferme, n.filtre);
+  filtrer(g, true, n.soleil, n.filtre);
   g.contactHardeningLightSizeUVRatio = (SOLEIL_RENFORCE.flou * profondeur) / largeur;
   g.bias = SOLEIL_RENFORCE.biais / profondeur;
   return m.intensite;

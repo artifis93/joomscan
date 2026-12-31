@@ -1114,3 +1114,11 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
   Il compare maintenant aux tailles d'avant l'export, et contrôle en plus qu'elles doublent pendant le calcul.
 - `images-reference` : non relancé, à refaire après validation des ombres.
 - Non couvert : test complet, batterie complète, Safari, Firefox, téléphone, tablette, carte graphique réelle.
+
+## Ombres : rendu d'avant remis (31/12, Linux, Chromium à rendu logiciel)
+
+- L'utilisateur préfère les ombres d'avant les lots 3 et 4. Contrôle du retour : 14 images d'ombre, réglages des cartes et du soleil identiques.
+- Contrôles retirés avec le rendu abandonné : dossier effacé, renfort au contact, une seule lumière, ombre entre meubles. Les autres sont gardés.
+- Sur cette version : 29 tests unitaires, ombres 17, ombres-niveaux 9, realisme 14, nouveaux-meubles 10, lumiere-verrieres 11,
+  vitre-transparente 14, rendu-repos 8, projets-anciens 16, export-video 10 : tout OK.
+- Non couvert : test complet, batterie complète, images-reference, Safari, Firefox, téléphone, carte graphique réelle.

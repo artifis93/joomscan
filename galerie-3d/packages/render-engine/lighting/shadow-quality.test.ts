@@ -22,8 +22,9 @@ describe('niveau automatique', () => {
 
 describe('réglages par niveau', () => {
   it('demandent de plus en plus à la carte graphique', () => {
-    expect(NIVEAUX.low.jour).toBeLessThan(NIVEAUX.mid.jour);
-    expect(NIVEAUX.mid.jour).toBeLessThan(NIVEAUX.high.jour);
+    expect(NIVEAUX.low.points).toBeLessThan(NIVEAUX.high.points);
+    expect(NIVEAUX.low.tableaux).toBe(false);
+    expect(NIVEAUX.mid).toEqual(NIVEAUX.high);
     expect(occlusion('low', true, 'desktop')).toBeNull();
     expect(occlusion('mid', true, 'desktop')?.echantillons).toBeLessThan(occlusion('high', true, 'desktop')?.echantillons ?? 0);
   });

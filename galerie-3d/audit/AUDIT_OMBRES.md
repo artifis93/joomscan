@@ -97,3 +97,6 @@ Chaque lot est enregistré à part et peut être annulé seul. Un projet sans «
   - *Élevé sur tablette* : pas d'occlusion, son coût n'a pas pu être mesuré sur une vraie tablette.
   - *Élevé* : le flou rapide de l'occlusion laissait des traînées au sol pour 9 % de temps gagné ; le flou fin est gardé, avec 12 échantillons au lieu de 32.
 - **Lot 6 fait** : mesures, images avant/après et documentation (`docs/OMBRES.md`). Artefact à mettre à jour après validation des images.
+- **Rendu des lots 3 et 4 retiré le 31/12/2026** : sur les images avant/après, l'utilisateur préfère les ombres d'avant. Le rendu est revenu au même :
+  14 images d'ombre, réglages des cartes et du soleil comparés, identiques. Restent : le module, le verre sans ombre, les niveaux
+  (Élevée et Ultra ont les mêmes ombres) et le recalcul seulement quand un objet ou une lumière change.

@@ -68,25 +68,6 @@ function sommet({ P, M }: Morceau, i: number, o: Point): void {
   o[2] = x * lire(M, 2) + y * lire(M, 6) + z * lire(M, 10) + lire(M, 14);
 }
 
-/** force de l'ombre d'une partie d'objet à la hauteur y : renforcée au contact du sol, puis effacée avec la hauteur.
-    plein : part de l'objet qui touche le sol, de 0 (chaise sur ses pieds) à 1 (socle) */
-export function poidsHauteur(y: number, plein: number): number {
-  const { hauteur, hauteurPlein, puissance } = SOL.effacement;
-  return (1 + SOL.contact.force * Math.exp(-y / SOL.contact.hauteur)) * Math.exp(-((y / (hauteur + (hauteurPlein - hauteur) * plein)) ** puissance));
-}
-
-/** part de la surface de l'objet, vu de dessus, qui repose sur le sol */
-function partPosee(empreinte: readonly (Float32Array | undefined)[], n: number): number {
-  const couches = empreinte.flatMap((c, l) => (c ? [{ c, posee: milieu(l) < SOL.ras }] : []));
-  let tout = 0, bas = 0;
-  for (let i = 0; i < n; i++) {
-    const ici = couches.filter(({ c }) => c[i]);
-    if (ici.length) tout++;
-    if (ici.some(({ posee }) => posee)) bas++;
-  }
-  return tout ? bas / tout : 0;
-}
-
 /** largeur du flou d'une source pour une partie d'objet à la hauteur y */
 function rayon(s: Source, y: number): number {
   if ('soleil' in s) return SOL.soleil.flou + y * SOL.soleil.parMetre;
@@ -179,15 +160,14 @@ export function ombreAuSol(morceaux: readonly Morceau[], sources: readonly Sourc
     const f = flou(couche, nx, nz, (serre.flou + y * serre.parMetre) / pas), g = flou(couche, nx, nz, (large.flou + y * large.parMetre) / pas);
     for (let i = 0; i < O.length; i++) O[i] = lire(O, i) * (1 - Math.min(1, serre.force * lire(f, i) + large.force * lire(g, i)));
   });
-  const plein = partPosee(empreinte, nx * nz);
   sources.forEach((s, q) => {
     const T = new Float32Array(nx * nz);
     projetees[q]?.forEach((couche, l) => {
       if (!couche) return;
-      const y = milieu(l), w = poidsHauteur(y, plein), f = flou(couche, nx, nz, rayon(s, y) / pas);
-      for (let i = 0; i < T.length; i++) T[i] = lire(T, i) + w * lire(f, i);
+      const f = flou(couche, nx, nz, rayon(s, milieu(l)) / pas);
+      for (let i = 0; i < T.length; i++) T[i] = lire(T, i) + lire(f, i);
     });
-    for (let i = 0; i < O.length; i++) O[i] = lire(O, i) * (1 - Math.min(0.95, s.f * Math.min(1 + SOL.contact.force, lire(T, i))));
+    for (let i = 0; i < O.length; i++) O[i] = lire(O, i) * (1 - s.f * Math.min(1, lire(T, i)));
   });
   /* rien au bord de l'image, sinon son contour se verrait ; rien de l'autre côté d'un mur */
   const bord = (i: number, m: number): number => {

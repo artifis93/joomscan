@@ -2,14 +2,9 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
-## 31/12/2026 — Ombres au sol plus proches de photos de studio
+## 31/12/2026 — Ombres : même rendu, moins de calculs, trois qualités
 
-- **Une seule direction** par meuble (avec « Réalisme renforcé ») : la lumière la plus forte donne l'ombre, les autres ne font que l'adoucir.
-- **Contact** : sombre juste au pied, puis l'ombre fond en quelques centimètres. Une chaise n'a plus la grande tache de son dossier ;
-  un socle ou une sculpture pleine garde une ombre plus longue.
-- **Plafond fermé** : le soleil ne dessine plus d'ombre à travers le toit. Sous une verrière, il en dessine toujours.
-- **Ombres entre objets** : une chaise engagée sous une table est assombrie par elle ; un objet fait de l'ombre à son voisin et au mur proche.
-- **Tableaux** : avec « Réalisme renforcé », leurs cartes d'ombre sont coupées. L'ombre du cadre est déjà peinte sur le mur, elles n'y ajoutaient rien de visible.
+- **Rendu inchangé** : une version plus discrète des ombres a été essayée et comparée sur images ; le rendu d'avant a été préféré et gardé.
 - **Verre** : la vitre d'une vitrine ne fait plus d'ombre opaque.
 - **Qualité** (Murs → Ambiance & rendu photo) : Automatique, Économique, Élevée ou Ultra. Le mode automatique tient compte de l'appareil, et
   maintenant de la carte graphique : un ordinateur à carte intégrée ancienne passe en Élevée au lieu d'Ultra.

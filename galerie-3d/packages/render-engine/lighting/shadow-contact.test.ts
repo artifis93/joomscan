@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SOL } from './shadow-config.ts';
-import { ombreAuSol, ombreDeCadre, poidsHauteur, type ImageOmbre, type Lampe, type Morceau } from './shadow-contact.ts';
+import { ombreAuSol, ombreDeCadre, type ImageOmbre, type Lampe, type Morceau } from './shadow-contact.ts';
 import { flou, lire } from './shadow-utils.ts';
 
 const IDENTITE = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
@@ -32,11 +31,6 @@ describe('ombre au sol', () => {
     const o = faire(pied), f = [0.04, 0.1, 0.2, 0.3].map((x) => force(o, x, 0));
     f.slice(1).forEach((v, i) => { expect(v).toBeLessThan(lire(f, i)); });
   });
-  it('n’a pas d’ombre distincte pour un dossier', () => {
-    const chaise = [...pied, boite(0.05, 0.3, 0.4, 0, 0.6)], sans = faire(pied), avec = faire(chaise);
-    /* là où tomberait l'ombre du dossier : presque rien de plus */
-    expect(force(avec, 1.2, 0) - force(sans, 1.2, 0)).toBeLessThan(0.05);
-  });
   it('reste longue pour un volume posé au sol', () => {
     const socle = faire([boite(0.4, 1, 0.4)]), plateau = faire([boite(0.4, 0.05, 0.4, 0, 0.95)]);
     expect(force(socle, 0.5, 0)).toBeGreaterThan(0.12);
@@ -55,11 +49,6 @@ describe('ombre au sol', () => {
   it('ignore un objet vide ou entièrement au-dessus de 2 m', () => {
     expect(ombreAuSol([], [GAUCHE], false, null, 170)).toBeNull();
     expect(ombreAuSol([boite(1, 0.1, 1, 0, 2.5)], [GAUCHE], false, null, 170)).toBeNull();
-  });
-  it('faiblit avec la hauteur, moins vite pour un volume plein', () => {
-    expect(poidsHauteur(0, 0)).toBeCloseTo(1 + SOL.contact.force);
-    expect(poidsHauteur(0.9, 0)).toBeLessThan(0.1);
-    expect(poidsHauteur(0.9, 1)).toBeGreaterThan(0.5);
   });
 });
 
