@@ -2,6 +2,9 @@
 
 Chaque étape donne une page livrable et se défait par un simple retour Git.
 
+Règle d'enchaînement (accord du 31/12/2026, étapes 4 à 10) : les étapes s'enchaînent ; à la fin de chacune, l'artefact est mis à jour si les tests sont bons, avec un
+compte rendu. On s'arrête pour demander si quelque chose change à l'écran (images d'abord) ou si un échec reste sans solution. L'étape 11 attend un Mac.
+
 | Étape | Contenu | Critère pour la valider | Prévu | État |
 |---|---|---|---|---|
 | **0. Référence** | Version figée, batterie complète, images de référence, collection de projets anciens | Batterie complète relue, chaque échec expliqué | 1 h – 1 h 40 | en cours |
