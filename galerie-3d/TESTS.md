@@ -1147,4 +1147,6 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Cube et hauteur des murs : 29 fichiers ciblés, 396 contrôles OK, 2 échecs :
   - `couleurs-barre` : la hauteur n'était pas grisée quand la pièce d'origine est verrouillée. Corrigé ; relancé avec `hauteur-murs` : 15 et 11 OK.
   - `images-reference`, vue du plan 2D : écart limité à la barre du haut (nouveau champ). Image de référence à refaire après accord.
-- Non couvert : test complet et batterie sur cette version, Safari, Firefox, vrai téléphone.
+- Limite basse des murs ajoutée, image de référence du plan 2D refaite avec accord (version de l'artefact) : test complet 54 OK, 12 fichiers ciblés,
+  226 contrôles OK, 0 échec, dont images-reference 9 ; murs-suivis 29 OK.
+- Non couvert : batterie complète sur cette version, Safari, Firefox, vrai téléphone.
