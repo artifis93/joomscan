@@ -63,7 +63,7 @@ function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1)*(rzRenf
 function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
 
 /* -- 3. Chaîne d'images « photo » : occlusion ambiante, tonalité filmique, halo des sources, grain et vignettage d'objectif -- */
-/* « Réalisme renforcé » (S.rr, décoché par défaut) : lumière plus dirigée, ombres de contact, contraste et reflets du sol plus marqués.
+/* « Réalisme renforcé » (S.rr, coché dans une exposition neuve ; un projet qui ne le précise pas reste sans) : lumière plus dirigée, ombres de contact, contraste et reflets du sol plus marqués.
    Sans effet si « Rendu photo » est décoché ; l'occlusion renforcée n'existe qu'en qualité haute */
 const rzRenforce=()=>!!(RZ.on&&S.rr);
 /* Profils de matières, avec « Réalisme renforcé » seulement : métaux et surfaces lisses renvoient davantage la salle. Bois, textiles, murs et

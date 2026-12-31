@@ -27,7 +27,7 @@ function rzUI(){const g=$;if(!g('rzon'))return;const ae=document.activeElement;
 /* Réinitialiser : retour à la version enregistrée (dernier fichier enregistré ou ouvert ; sinon l'exposition de départ).
    Les réglages de cette carte toujours ; sol, murs, toit et mobilier ajouté seulement si une ambiance les a changés depuis, pour ne rien effacer d'autre */
 let rzAmbDepuis=null;/* version enregistrée au moment où une ambiance a été appliquée */
-function rzReset(){const A=window._autoSave,v=(A&&A.enregistre())||JSON.parse(OUVRIR.depart),VS=v.S||{},decor=rzAmbDepuis!==null&&A&&rzAmbDepuis===A.version(),rendre=k=>{if(VS[k]===undefined)delete S[k];else S[k]=VS[k]};
+function rzReset(){const A=window._autoSave,v=(A&&A.enregistre())||(n=>({...n,S:{...n.S,...OUVRIR.neuve}}))(JSON.parse(OUVRIR.depart)),VS=v.S||{},decor=rzAmbDepuis!==null&&A&&rzAmbDepuis===A.version(),rendre=k=>{if(VS[k]===undefined)delete S[k];else S[k]=VS[k]};
   ['rz','rr','q','rf','ex','cove'].forEach(rendre);
   if(decor){rzAmbDepuis=null;rendre('roof');const plan=JSON.stringify(VS.plan??null)===JSON.stringify(S.plan??null);
     /* murs : seulement si le plan est le même, sinon leurs numéros ne correspondent plus */
