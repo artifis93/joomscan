@@ -2,6 +2,15 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 31/12/2026 — Salle saisie aussi par l'extérieur, fenêtres neuves transparentes
+
+- **Plan 2D** : la salle a maintenant des points sur le bord extérieur de ses murs, comme sur le bord intérieur. Flèche blanche : coin ou mur
+  entier ; flèche noire : poignées ; plume : ajouter ou retirer un point. L'épaisseur du mur reste de 20 cm : les deux bords bougent ensemble.
+  Vu de très loin, seuls les points intérieurs s'affichent. Le cadenas « Plan 3D d'origine » protège toujours la salle.
+- **Fenêtres** : une fenêtre neuve est transparente à 90 % (avant : 0 %, donc vitre blanche). Celles des projets enregistrés ne changent pas.
+- **Vitres** : reflet un peu moins fort de face (38 % au lieu de 50 %), pour mieux voir dehors.
+- `audit/AUDIT_OMBRES.md` : audit des ombres et plan proposé. Le code des ombres n'est pas modifié par cette version.
+
 ## 31/12/2026 — Ombres dirigées, reflets retrouvés, ouvertures transparentes dans le plan 2D
 
 - **Ombres des meubles** (avec « Réalisme renforcé ») : plus de rond sous les pieds. L'ombre part à l'opposé de la lumière (fenêtres,

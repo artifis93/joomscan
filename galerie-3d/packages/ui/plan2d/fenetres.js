@@ -15,7 +15,7 @@
     return !wins().some(q=>{if(q===w||(q.e|0)!==(w.e|0))return false;const s=seg(q);return !!s&&a0<s.ac+s.ww/2&&a1>s.ac-s.ww/2})};
   const newO=nw=>{const ww=Math.min(1.5,nw.L-.3),lim=Math.max(0,nw.L/2-ww/2);return {e:nw.k,a:Math.round(Math.max(-lim,Math.min(lim,nw.t))*20)/20,w:Math.round(ww*100)/100,o:1}};
   const newW=nw=>{const s=model(),ww=Math.min(s?+s.w||1.2:1.2,Math.max(.3,nw.L-.3)),lim=Math.max(0,nw.L/2-ww/2),t=Math.max(-lim,Math.min(lim,nw.t));
-    const o={e:nw.k,a:Math.round(t*20)/20,w:ww,hh:1.4,y:.9,c:'#2a2c30',f:5,li:60,tr:0};if(s)['hh','y','c','f','li','tr','fr','gl'].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});return o};
+    const o={e:nw.k,a:Math.round(t*20)/20,w:ww,hh:1.4,y:.9,c:'#2a2c30',f:5,li:60,tr:90};if(s)['hh','y','c','f','li','tr','fr','gl'].forEach(k=>{if(s[k]!==undefined)o[k]=s[k]});return o};
   const lwOf=ps=>Math.max(2.5,Math.min(5,WALLT*ps*.6));
   /* une ouverture coupe le mur avant le dessin du mobilier : un meuble posé dedans reste visible */
   PXC.murs.push(c=>{if(!PX.lv.sh)return;wins().forEach(w=>{const g=w.o&&seg(w);if(g)pxPercer(c,[sx(g.p0[0]),sz(g.p0[1])],[sx(g.p1[0]),sz(g.p1[1])],shapePoly(base()))})});

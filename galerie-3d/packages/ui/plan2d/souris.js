@@ -28,7 +28,7 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
       if(PX.ss.some(z=>skm(hs,z))){xmat();const cs=PX.ss.map(z=>S.crosses.find(c=>skm(z,c))).filter(Boolean);PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:cs.map(c=>({c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y})),solo:cs.length===1}}pxFill();pxDraw();return}
     const wa=wallAt(X,Y,30);if(wa){const c=slotAdd(wa.wall,wa.a);if(c){PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:[{c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y}],solo:true,fresh:1}}pxFill();pxDraw()}
     else{if(!e.shiftKey)PX.ss=[];pxFill();pxDraw()}return}
-  const onH=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).some(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8),onV=PX.tool==='dsel'&&vtxHit(X,Y);
+  const onH=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&poigneeSous(PX.sel,X,Y),onV=PX.tool==='dsel'&&vtxHit(X,Y);
   /* v177 : flèche noire — clic sur un emplacement de tableau = le choisir, glisser = le déplacer (Maj : sélection multiple, Suppr : retirer) */
   if(PX.tool==='sel'&&!onH&&PX.lv.sl&&!PX.lk.sl){const hs=slotHit(X,Y);if(hs){PX.ms=[];PX.sel=null;PX.sw=hs.wall;const was=PX.ss.some(z=>skm(hs,z));if(e.shiftKey){PX.ss=was?PX.ss.filter(z=>!skm(hs,z)):[...PX.ss,{wall:hs.wall,a:hs.a,y:hs.y}]}else if(!was)PX.ss=[{wall:hs.wall,a:hs.a,y:hs.y}];
       if(PX.ss.some(z=>skm(hs,z))){xmat();const cs=PX.ss.map(z=>S.crosses.find(c=>skm(z,c))).filter(Boolean);PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:cs.map(c=>({c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y})),solo:cs.length===1}}pxFill();pxDraw();return}
@@ -37,11 +37,11 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
   if(PX.tool==='pen'){const vh=vtxHit(X,Y),eh0=!vh&&edgeHit(X,Y,9);if((vh&&orLk([vh.q]))||(eh0&&orLk([eh0.q]))){orMsg();return}if(vh){if(delVertex(vh.q,vh.i)){PX.sel=vh.q;PX.ms=[vh.q];pxApply();pxFill();pxDraw()}return}
     const eh=edgeHit(X,Y,9);if(eh){const i=addVertex(eh);PX.mode='vtx';PX.st={q:eh.q,i,P:shapePoly(eh.q)};PX.dirty=1;pxFill();pxDraw();return}
     pxMsg('Plume : cliquez sur le contour d’une forme.');return}
-  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh&&orLk([vh.q])){orMsg();return}if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i,P:shapePoly(vh.q)};pxFill();pxDraw();return}
+  if(PX.tool==='dsel'){const vh=vtxHit(X,Y);if(vh&&orLk([vh.q])){orMsg();return}if(vh){toPoly(vh.q);PX.mode='vtx';PX.st={q:vh.q,i:vh.i,ext:vh.ext,P:shapePoly(vh.q)};pxFill();pxDraw();return}
     const eh=PX.ms.length&&edgeHit(X,Y,7);if(eh&&PX.ms.includes(eh.q)&&orLk([eh.q])){orMsg();return}if(eh&&PX.ms.includes(eh.q)){toPoly(eh.q);const P=shapePoly(eh.q);PX.mode='seg';PX.st={q:eh.q,i:eh.i,P,gx:wx(X),gz:wz(Y)};return}}
   if(PX.tool==='sel'||PX.tool==='dsel'){
-    const h=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).find(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8);
-    if(h){if(orLk([PX.sel])){orMsg();return}PX.mode='size';PX.st={h:h.id,o:{...PX.sel}};return}
+    const h=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&poigneeSous(PX.sel,X,Y);
+    if(h){if(orLk([PX.sel])){orMsg();return}PX.mode='size';PX.st={h:h.id,ext:h.ext,o:{...PX.sel}};return}
     const hit=pxHit(X,Y);
     if(hit){if(e.shiftKey){PX.ms=PX.ms.includes(hit)?PX.ms.filter(q=>q!==hit):[...PX.ms,hit];PX.sel=PX.ms.includes(hit)?hit:PX.ms[PX.ms.length-1]||null}else{if(!PX.ms.includes(hit))PX.ms=[hit];PX.sel=hit}
       if(PX.sel){if(orLk(PX.ms))orMsg();else{PX.mode='move';PX.st={gx:wx(X),gz:wz(Y),b:selBox(),o:PX.ms.map(q=>({q,x:q.x,z:q.z}))}}}}
@@ -52,7 +52,7 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
   const gx=snapV(wx(X),'x'),gz=snapV(wz(Y),'z');PX.mode='draw';PX.st={gx,gz,q:null,shift:0}};
 pxc.onpointermove=e=>{const X=e.offsetX,Y=e.offsetY;PX.mx=wx(X);PX.mz=wz(Y);PX.mi=true;const st=PX.st,gx=snapV(PX.mx,'x'),gz=snapV(PX.mz,'z');
   if(!PX.mode){let cur=null;if(PX.tool==='sel'||PX.tool==='dsel'){const g=guideHit(X,Y);if(g)cur=g.o==='v'?'ew-resize':'ns-resize'}
-    if(PX.tool==='dsel'||PX.tool==='pen'){const vh=vtxHit(X,Y),o=PX.hv;PX.hv=vh;if((vh&&vh.q)!==(o&&o.q)||(vh&&vh.i)!==(o&&o.i))pxRedraw();if(vh)cur='pointer'}
+    if(PX.tool==='dsel'||PX.tool==='pen'){const vh=vtxHit(X,Y),o=PX.hv;PX.hv=vh;if((vh&&vh.q)!==(o&&o.q)||(vh&&vh.i)!==(o&&o.i)||(vh&&vh.ext)!==(o&&o.ext))pxRedraw();if(vh)cur='pointer'}
     pxc.style.cursor=cur||(PX.space||PX.tool==='hand'?'grab':PX.tool==='zoom'?'zoom-in':PX.tool==='zoomout'?'zoom-out':PX.tool==='sel'||PX.tool==='dsel'?'default':PX.tool==='slot'||PX.tool==='start'?'pointer':'crosshair');$('pxco').textContent='X '+fmN(PX.mx)+' m   Z '+fmN(PX.mz)+' m';pxRedraw();return}
   const r=PX.sel;
   if(PX.mode==='pan'){PX.v.x=st.vx-(X-st.X)/PX.v.ps;PX.v.z=st.vz+(Y-st.Y)/PX.v.ps}
@@ -67,11 +67,12 @@ pxc.onpointermove=e=>{const X=e.offsetX,Y=e.offsetY;PX.mx=wx(X);PX.mz=wz(Y);PX.m
   else if(PX.mode==='ly'){S.layer.x=PX.st.x+wx(X)-PX.st.gx;S.layer.z=PX.st.z+wz(Y)-PX.st.gz;lyFill()}
   else if(PX.mode==='box'){st.X1=X;st.Y1=Y}
   else if(PX.mode==='move'){const [dx,dz]=snapMove(st.b,wx(X)-st.gx,wz(Y)-st.gz);st.o.forEach(({q,x,z})=>{q.x=rd2(x+dx);q.z=rd2(z+dz)});PX.dirty=1}
-  else if(PX.mode==='vtx'){const P=shapePoly(st.q);P[st.i]=snapDroit(P,st.i,PX.mx,PX.mz,gx,gz);setPts(st.q,P);PX.dirty=1}
+  else if(PX.mode==='vtx'){const P=shapePoly(st.q);const [mx,mz]=st.ext?coinDedans(P,st.i,PX.mx,PX.mz):[PX.mx,PX.mz];P[st.i]=snapDroit(P,st.i,mx,mz,snapV(mx,'x'),snapV(mz,'z'));setPts(st.q,P);PX.dirty=1}
   else if(PX.mode==='seg'){const P=st.P.map(p=>p.slice()),c=P.length,a=st.i,b=(st.i+1)%c;
     P[a]=[st.P[a][0]+wx(X)-st.gx,st.P[a][1]+wz(Y)-st.gz];P[b]=[st.P[b][0]+wx(X)-st.gx,st.P[b][1]+wz(Y)-st.gz];[a,b].forEach(k=>{P[k]=[PX.mag?Math.round(P[k][0]/.25)*.25:rd2(P[k][0]),PX.mag?Math.round(P[k][1]/.25)*.25:rd2(P[k][1])]});setPts(st.q,P);PX.dirty=1}
   else if(PX.mode==='size'){const o=st.o,h=st.h;let x0=o.x,x1=o.x+o.w,z0=o.z,z1=o.z+o.d;
-    if(h.includes('l'))x0=Math.min(gx,x1-.1);if(h.includes('r'))x1=Math.max(gx,x0+.1);if(h.includes('b'))z0=Math.min(gz,z1-.1);if(h.includes('t'))z1=Math.max(gz,z0+.1);
+    /* poignée du bord extérieur : on retire l'épaisseur du mur pour trouver le bord intérieur */const ex=st.ext||0;
+    if(h.includes('l'))x0=Math.min(snapV(PX.mx+ex,'x'),x1-.1);if(h.includes('r'))x1=Math.max(snapV(PX.mx-ex,'x'),x0+.1);if(h.includes('b'))z0=Math.min(snapV(PX.mz+ex,'z'),z1-.1);if(h.includes('t'))z1=Math.max(snapV(PX.mz-ex,'z'),z0+.1);
     if(r.t==='circle'&&$('pxlk').checked&&!e.altKey){const w=x1-x0,d=z1-z0,s=h.length===1&&'lr'.includes(h)?w:h.length===1?d:Math.max(w,d);
       if(h.includes('l'))x0=x1-s;else if(h.includes('r'))x1=x0+s;else{const cx=o.x+o.w/2;x0=cx-s/2;x1=cx+s/2}
       if(h.includes('b'))z0=z1-s;else if(h.includes('t'))z1=z0+s;else{const cz=o.z+o.d/2;z0=cz-s/2;z1=cz+s/2}}

@@ -69,7 +69,7 @@
   const moveMesh=b=>{try{if(b._n){b._n.position.x=b.x;b._n.position.z=b.z}if(b._s){b._s.position.x=b.x;b._s.position.z=b.z}}catch(e){signale('cubes',e)}};
   pxc.parentNode.addEventListener('pointerdown',e=>{if(e.target!==pxc||PX.tool!=='sel'||e.button>0||PX.space||plxH())return;const [X,Y]=XY(e);
     try{if(window._PXF&&window._PXF.drag)return}catch(e){signale('sélection',e)}
-    if(PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).some(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8))return;
+    if(PX.sel&&PX.ms.length===1&&poigneeSous(PX.sel,X,Y))return;
     const b=bhit(X,Y);if(!b){if(B.sel){B.sel=null;pxDraw()}return}
     e.stopPropagation();e.preventDefault();B.sel=b;try{window._PXF.ms=[]}catch(e){signale('sélection',e)}PX.sel=null;PX.ms=[];PX.ss=[];
     if(blk()){try{pxMsg('Calque « Mobilier » verrouillé : ouvrez son cadenas (Calques) pour déplacer les cubes.',true)}catch(e){signale('message du plan',e)}pxDraw();return}

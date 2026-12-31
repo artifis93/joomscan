@@ -35,7 +35,7 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
   if(PX.lv.sh)(S.rects||[]).forEach(q=>{const on=PX.ms.includes(q),p=!q.base&&window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q);
     if(q.base){c.save();pathP(c,p);c.fillStyle='rgba(255,255,255,.55)';c.fill();c.restore();
       c.save();c.beginPath();c.rect(0,0,W,H);p.forEach(([x,z],i)=>i?c.lineTo(sx(x),sz(z)):c.moveTo(sx(x),sz(z)));c.closePath();c.clip('evenodd');pathP(c,p);c.lineJoin='miter';c.miterLimit=8;c.lineWidth=Math.max(3,2*WALLT*ps);c.strokeStyle=q.fill||'#3b3f46';c.stroke();c.restore();
-      pathP(c,p);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#2f4fd8':'#111';c.stroke();pxDoorDraw(c,q);return}
+      pathP(c,p);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#2f4fd8':'#111';c.stroke();if(on&&pxDehorsVu(q)){pathP(c,pxDehors(p));c.lineWidth=1.6;c.stroke()}pxDoorDraw(c,q);return}
     pathP(c,p);c.fillStyle=q.fill||(on?'#dfe6ff':'#d6d6d6');c.fill();if(q.fill&&on){c.fillStyle='rgba(47,79,216,.12)';c.fill()}c.lineWidth=on?2.4:1.6;c.strokeStyle=on?'#2f4fd8':'#1d1d1d';c.lineJoin='miter';c.stroke();
     if(ps>=22&&(PX.ms.length<2||on)){c.fillStyle=lumOf(q.fill)<.5?'#fff':'#444';c.font='11px system-ui';c.textAlign='center';c.fillText(fmN(q.w)+' × '+fmN(q.d)+' m',sx(q.x+q.w/2),sz(q.z+q.d/2)+4)}});
   pxEtapes('murs',c);
@@ -45,7 +45,7 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
   if(PX.lv.gd){c.strokeStyle='#19b8f0';c.lineWidth=1;c.beginPath();(S.guides||[]).forEach(g=>{if(g.o==='v'){const X=Math.round(sx(g.v))+.5;c.moveTo(X,0);c.lineTo(X,H)}else{const Y=Math.round(sz(g.v))+.5;c.moveTo(0,Y);c.lineTo(W,Y)}});c.stroke()}
   /* sélection : poignées (flèche noire) ou points d'ancrage (flèche blanche / plume) */
   if(PX.tool==='sel'||PX.tool==='zoom'||PX.tool==='hand'){if(PX.sel&&PX.ms.length===1)pxHandles(PX.sel).forEach(q=>{c.fillStyle='#fff';c.strokeStyle='#2f4fd8';c.lineWidth=1;c.fillRect(q.X-4,q.Y-4,8,8);c.strokeRect(q.X-4,q.Y-4,8,8)})}
-  else if(PX.tool==='dsel'||PX.tool==='pen')PX.ms.forEach(q=>{shapePoly(q).forEach(([x,z],i)=>{const hv=PX.hv&&PX.hv.q===q&&PX.hv.i===i,vs=PX.st&&PX.st.q===q&&PX.st.i===i;c.fillStyle=hv||vs?'#2f4fd8':'#fff';c.strokeStyle='#2f4fd8';c.lineWidth=1.3;c.fillRect(sx(x)-3.5,sz(z)-3.5,7,7);c.strokeRect(sx(x)-3.5,sz(z)-3.5,7,7)})});
+  else if(PX.tool==='dsel'||PX.tool==='pen')PX.ms.forEach(q=>{const V=shapePoly(q),n=V.length;(pxDehorsVu(q)?[...V,...pxDehors(V)]:V).forEach(([x,z],k)=>{const i=k%n,ext=k>=n,hv=PX.hv&&PX.hv.q===q&&PX.hv.i===i&&!!PX.hv.ext===ext,vs=PX.st&&PX.st.q===q&&PX.st.i===i&&!!PX.st.ext===ext;c.fillStyle=hv||vs?'#2f4fd8':'#fff';c.strokeStyle='#2f4fd8';c.lineWidth=1.3;c.fillRect(sx(x)-3.5,sz(z)-3.5,7,7);c.strokeRect(sx(x)-3.5,sz(z)-3.5,7,7)})});
   /* pendant qu’on tire un point : les côtés d’aplomb ou de niveau passent en vert, et l’angle droit est marqué d’un petit carré */
   if(PX.mode==='vtx'&&PX.st.q){const P=shapePoly(PX.st.q),n=P.length,i=PX.st.i,O=[sx(P[i][0]),sz(P[i][1])],V=[P[(i+n-1)%n],P[(i+1)%n]].map(p=>[sx(p[0]),sz(p[1])]);
     c.save();c.strokeStyle='#14a44d';c.lineWidth=2.4;V.forEach(v=>{if(Math.abs(v[0]-O[0])<.5||Math.abs(v[1]-O[1])<.5){c.beginPath();c.moveTo(O[0],O[1]);c.lineTo(v[0],v[1]);c.stroke()}});

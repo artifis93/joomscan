@@ -1090,3 +1090,11 @@ empreintes attendues par la page. unpkg n'a pas été essayé.
   lot après étalement ; tout est fini en 3 s environ sur cette machine chargée.
 - Au moment de cet enregistrement, les tests ciblés et l'express sans le test complet sont encore en cours : bilan à ajouter.
 - Non couvert : test complet, batterie complète, Safari, Firefox, téléphone, carte graphique réelle.
+
+## Salle saisie par l'extérieur, vitres (31/12, Linux, Chromium à rendu logiciel)
+
+- Test ajouté : `e2e-plan2d/salle-dehors` (13 contrôles à la souris). Il a trouvé un défaut, corrigé : la flèche noire faisait tourner la
+  salle quand on tirait un coin extérieur.
+- `vitre-transparente` a échoué avec un reflet à 50 % : un panneau noir dehors n'assombrissait la vitre que de 42 niveaux sur 60 attendus.
+  Le reflet passe à 38 % (65 mesurés). Le seuil de 60 est gardé ; la fourchette du reflet de face passe à 0,3–0,5 pour suivre ce choix.
+- Le premier contrôle attendait une fenêtre neuve à 0 % ; il attend maintenant 90 %, changement voulu.

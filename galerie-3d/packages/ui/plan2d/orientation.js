@@ -47,7 +47,7 @@
   const KN={a:'arrondi',i:'inversé',c:'chanfrein'},NXT={a:'i',i:'c',c:'a'};
   /* ---------- rotation par les coins ---------- */
   const RT={d:null};
-  const rotZone=(X,Y)=>{if(PX.tool!=='sel'||!PX.ms.length||!PX.lv.sh||PX.mode)return null;const b=bboxOf(PX.ms.flatMap(q=>shapePoly(q))),L=sx(b.x0),R=sx(b.x1),T=sz(b.z1),B=sz(b.z0);
+  const rotZone=(X,Y)=>{if(PX.tool!=='sel'||!PX.ms.length||!PX.lv.sh||PX.mode)return null;const b=bboxOf(PX.ms.flatMap(q=>shapePoly(q))),/* salle : la zone commence après les poignées du bord extérieur des murs */m=PX.ms.length===1&&pxDehorsVu(PX.ms[0])?WALLT*PX.v.ps:0,L=sx(b.x0)-m,R=sx(b.x1)+m,T=sz(b.z1)-m,B=sz(b.z0)+m;
     if(X>=L-3&&X<=R+3&&Y>=T-3&&Y<=B+3)return null;for(const [cx,cy] of [[L,T],[R,T],[L,B],[R,B]]){const d=Math.hypot(X-cx,Y-cy);if(d>8&&d<26)return {b}}return null};
   const RCC={},rotCur=(X,Y,C)=>{let a=Math.round((Math.atan2(Y-sz(C[1]),X-sx(C[0]))*180/Math.PI+135)/15)*15;a=((a%360)+360)%360;return RCC[a]||(RCC[a]='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g transform="rotate('+a+' 12 12)"><path d="M5 14a8 8 0 0 1 9-9" fill="none" stroke="#fff" stroke-width="4"/><path d="M5 14a8 8 0 0 1 9-9" fill="none" stroke="#000" stroke-width="1.6"/><path d="M12 2l4 3-4 3z M2 12l3 4 3-4z" fill="#000" stroke="#fff" stroke-width=".8"/></g></svg>')+'") 12 12, alias')};
   window._pxRotCur=rotCur;

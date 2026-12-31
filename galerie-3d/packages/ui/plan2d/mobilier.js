@@ -86,7 +86,7 @@
     if(showRot()){const h=rotH(F.sel);if(Math.hypot(h.X-X,h.Y-Y)<=9){mode='rot';c=F.sel}}
     if(!mode){
       /* priorité aux poignées de la forme choisie et aux emplacements de tableaux */
-      if(PX.sel&&PX.ms.length===1&&pxHandles(PX.sel).some(q=>Math.abs(q.X-X)<8&&Math.abs(q.Y-Y)<8))return;
+      if(PX.sel&&PX.ms.length===1&&poigneeSous(PX.sel,X,Y))return;
       try{if(PX.lv.sl&&!PX.lk.sl&&slotHit(X,Y))return}catch(e){signale('emplacements',e)}
       c=hit(X,Y);if(!c)return;mode='move'}
     e.stopPropagation();e.preventDefault();hideTip();try{window._winDesel&&window._winDesel()}catch(e){signale('fenêtres',e)}
