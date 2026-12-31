@@ -1129,3 +1129,14 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - 38 tests unitaires ; 35 fichiers ciblés (integration, unit, audio, copies, vidéo, percer-travers, nouveaux-meubles, images-reference) : 34 OK, 339 contrôles.
 - `traduction` s'était arrêté : il appelait une fonction interne retirée. Test corrigé sans changer ses contrôles, relancé : 9 OK.
 - Non couvert : test complet sur cette version, Safari, Firefox, téléphone, carte graphique réelle.
+
+## Batterie complète du 31/12 (Linux, Chromium à rendu logiciel, commit ea25a6b) et étape 4, lots 1 et 2
+
+- Batterie sur ea25a6b, reprise après un redémarrage de la machine : 124 lignes, 1636 contrôles OK, test complet 54 OK. Trois lignes en échec :
+  - `introduction` : le test déclenchait lui-même l'image piégée qu'il écrivait dans la page. La galerie ne l'exécute jamais (vérifié cas par cas). Test corrigé, projet piégé ajouté : 16 OK.
+  - `fiche-meubles` : une fois, le cube n'a pas suivi la souris dans le plan 2D. Cause inconnue, non reproduit (5 relances du test et plus de 15 gestes répétés). Le test note maintenant ce que la page reçoit si cela revient.
+  - `scene-ombres` : ce n'est pas un test, lancé par erreur sans dossier d'images ; retiré de la liste.
+  - 2 contrôles vidéo non vérifiables ici (lecteur trop lent).
+- Lot 1, sélection (3c86f8e) : 36 fichiers ciblés, tout OK après correction du test `introduction`.
+- Lot 2, caméra et visite (951ad5b, version de l'artefact) : test complet 54 OK, 26 fichiers ciblés, 331 OK, dont images-reference ; `fiche-meubles` relancé deux fois : 16 OK.
+- Non couvert : batterie complète sur 951ad5b, Safari, Firefox, vrai téléphone, vraie carte graphique.
