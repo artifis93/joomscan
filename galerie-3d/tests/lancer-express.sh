@@ -3,6 +3,7 @@
 # sans carte graphique (dont 20 pour le test complet), moins sur un Mac ; 5 minutes avec SANS_SUITE=1.
 # La batterie complète (lancer-tout.sh, environ 2 h 30) reste à lancer une fois par jour sur une version figée.
 #   1. la page : index.html est bien ce que src/build.sh produit, et son empreinte est celle de LISEZMOI.md ;
+#      puis types, règles d'écriture et tests unitaires (npm run verifier) ;
 #   2. le test complet sur ordinateur, dans Chromium (suite.js, sans téléphone, tablette ni visiteur) ;
 #   3. les calculs sans navigateur et quelques tests rapides, au moins un par dossier.
 # Usage :   cd galerie-3d/tests && bash lancer-express.sh
@@ -34,6 +35,12 @@ fi
 H=$( (sha256sum ../index.html 2>/dev/null || shasum -a 256 ../index.html) | cut -d' ' -f1)
 if grep -q "$H" ../LISEZMOI.md; then ligne "empreinte LISEZMOI" 1 0
 else ligne "empreinte LISEZMOI" 0 1 "  ← mettre à jour l'empreinte de index.html dans LISEZMOI.md"; ECHEC=1; fi
+
+# Types, règles d'écriture, liens entre fichiers de l'ancien code, tests unitaires (outils installés par « npm ci » dans galerie-3d/)
+if [ -x ../node_modules/.bin/vitest ]; then
+  if (cd .. && npm run verifier) > "$OUT/express-verifier.txt" 2>&1; then ligne "types, règles, unitaires" 1 0
+  else ligne "types, règles, unitaires" 0 1 "  ← voir $OUT/express-verifier.txt"; ECHEC=1; fi
+else log "types, règles, unitaires  NON VÉRIFIÉ : lancer « npm ci » dans galerie-3d/"; fi
 
 # 2. Le test complet, sur ordinateur, dans Chromium
 if [ -z "$SANS_SUITE" ]; then

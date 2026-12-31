@@ -2,7 +2,7 @@
 
 Ce fichier est lu par chaque session de Claude Code qui travaille dans `galerie-3d/`.
 Il résume ce qu'il faut respecter pour ne rien casser. Le détail est dans `LISEZMOI.md`,
-`TESTS.md` et `audit/`.
+`TESTS.md`, `docs/` (refonte en cours : `docs/ROADMAP.md`) et `audit/`.
 
 ## Langue et comptes rendus
 
@@ -47,6 +47,7 @@ les tests ont toujours du retard, et l'artefact aussi.
 
 | Quand | Quoi | Durée |
 |---|---|---|
+| Après chaque modification, d'abord | `npm run verifier` (types, règles, liens entre fichiers, tests unitaires) | moins d'une minute |
 | Après chaque modification | `cd tests && bash lancer-express.sh` | environ 25 min ici, moins sur un Mac |
 | Pour un petit changement, entre deux | `cd tests && SANS_SUITE=1 bash lancer-express.sh` | environ 5 min |
 | Selon le dossier touché | `cd tests && SANS_SUITE=1 CIBLES="…" bash lancer-tout.sh` (liste ci-dessous) | quelques minutes |

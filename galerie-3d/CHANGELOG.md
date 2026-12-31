@@ -2,6 +2,21 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 31/12/2026 — Refonte, étape 1 : outils
+
+- Aucun changement dans la galerie : page identique à l'octet près.
+- TypeScript, ESLint et Vitest installés à versions fixes. Une commande, `npm run verifier`, lance tous leurs contrôles.
+- Les liens entre les fichiers de `src/` sont mesurés et ne peuvent plus augmenter (`outils/verifier-page.mts`).
+- Documentation de départ dans `docs/`.
+
+## 31/12/2026 — Ombres douces, reflets et tableaux nets
+
+- **Ombres** (avec « Réalisme renforcé ») plus claires et fondues : meubles, cadres, soleil, pied des murs.
+- **Défauts corrigés** : ombres déchirées au sol près des murs, pointillé au pied des plinthes, trait horizontal au sol.
+- **Vitres** : reflet à la résolution de l'écran, sans pixels visibles.
+- **Tableaux** : plus de voile blanc sur les tableaux éclairés ; cadres noirs vraiment noirs, même de loin.
+- **Mémoire** : l'ombre d'origine d'un cube modifié est libérée.
+
 ## 31/12/2026 — Ombres réalistes
 
 - **« Réalisme renforcé » coché par défaut** dans une exposition neuve. Un projet enregistré sans ce réglage garde son rendu.

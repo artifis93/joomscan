@@ -17,6 +17,8 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `src/moteur/` | Les fichiers officiels de Babylon.js 9.40.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
 | `src/video/` | « Exporter en vidéo » : `montage.js` (chemin de la caméra et durées), `cartons.js` (génériques), `export.js` (images, son, fichier .mp4), `panneau.js` (la fenêtre). L’écriture du .mp4 vient de `src/moteur/mp4-muxer-5.2.2.js` (licence MIT, texte joint). |
 | `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci` dans ce dossier (`package.json`). |
+| `docs/` | Documentation de développement : architecture, modules, décisions, feuille de route de la refonte. |
+| `outils/` | Contrôle des liens entre les fichiers de `src/` (`npm run lint`). |
 | `TESTS.md` | Le rapport du test complet. |
 | `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |
 | `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `calculs`, `ecran`, `plan2d`, `enregistrement` et `performances`) et ses images d'essai. `lancer-express.sh` : test express après chaque modification (environ 25 minutes, 5 avec `SANS_SUITE=1`) ; `lancer-tout.sh` : la batterie complète. Mode d'emploi dans `TESTS.md`. |

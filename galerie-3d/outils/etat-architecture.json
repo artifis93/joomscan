@@ -1,0 +1,273 @@
+{
+ "passerelles": [
+  "FICHES",
+  "SFS",
+  "SF_TILES",
+  "_PP",
+  "_PXB",
+  "_PXF",
+  "_PXH",
+  "_PXM",
+  "_RT",
+  "__ldrLang",
+  "_autoRestoring",
+  "_autoS",
+  "_autoSave",
+  "_g3dBoucle",
+  "_g3dMoving",
+  "_g3dRepos",
+  "_g3dReposT",
+  "_photos",
+  "_pxAct",
+  "_pxFC",
+  "_pxRotCur",
+  "_tw",
+  "_winAPI",
+  "_winDesel",
+  "_winMemo",
+  "addSofa",
+  "g3dAddFurn",
+  "g3dCenter",
+  "g3dFree",
+  "introCadreCss",
+  "introCadreLire",
+  "introEnregistree",
+  "introPerimee",
+  "introTexte",
+  "introTexteEn",
+  "pxFicheFill",
+  "pxFurn",
+  "pxFurnCol",
+  "pxFurnDraw",
+  "pxFurnFam",
+  "pxFurnFamOf",
+  "pxFurnName",
+  "pxFurnSetCol",
+  "pxFurnShade",
+  "pxMatieres",
+  "pxRoundPoly",
+  "pxSetOri",
+  "pxTSL",
+  "pxTab",
+  "pxToolFly",
+  "pxToolGroups",
+  "rfVis",
+  "rtOpenIntro",
+  "rtOpenText",
+  "rzSpaceApply",
+  "spOpen"
+ ],
+ "connus": [
+  "interface/editeur-texte — 'renderLines' is a function.",
+  "oeuvres/piles — 'B.wall' is assigned to itself.",
+  "oeuvres/piles — 'b.wall' is assigned to itself."
+ ],
+ "boucles": [
+  46,
+  2
+ ],
+ "modifiees": {
+  "commun/souris-3d : curW": [
+   "plan2d/onglets",
+   "visite/visite"
+  ],
+  "commun/souris-3d : goal": [
+   "plan2d/modele",
+   "plan2d/onglets",
+   "video/export",
+   "visite/appareils",
+   "visite/tactile",
+   "visite/visite"
+  ],
+  "mobilier/chaises-tables : POSES": [
+   "projet/projet"
+  ],
+  "mobilier/depart : blocks": [
+   "mobilier/deplacer",
+   "mobilier/fiche",
+   "plan2d/historique",
+   "projet/projet"
+  ],
+  "mobilier/depart : bN": [
+   "mobilier/deplacer"
+  ],
+  "mobilier/depart : bS": [
+   "mobilier/deplacer"
+  ],
+  "mobilier/depart : chairs": [
+   "mobilier/chaises-tables",
+   "mobilier/deplacer",
+   "plan2d/champs",
+   "projet/projet"
+  ],
+  "mobilier/depart : chN": [
+   "mobilier/chaises-tables"
+  ],
+  "mobilier/depart : crossN": [
+   "oeuvres/emplacements"
+  ],
+  "mobilier/depart : gens": [
+   "oeuvres/oeuvres"
+  ],
+  "mobilier/depart : lights": [
+   "oeuvres/oeuvres"
+  ],
+  "mobilier/depart : nodes": [
+   "oeuvres/oeuvres"
+  ],
+  "mobilier/depart : selB": [
+   "mobilier/deplacer",
+   "mobilier/fiche",
+   "plan2d/historique",
+   "plan2d/modele",
+   "salle/reglages",
+   "toit/reglages"
+  ],
+  "mobilier/depart : selC": [
+   "mobilier/deplacer",
+   "plan2d/champs",
+   "plan2d/mobilier",
+   "plan2d/modele",
+   "rendu/ambiances",
+   "salle/reglages",
+   "toit/reglages"
+  ],
+  "oeuvres/oeuvres : drag": [
+   "commun/souris-3d"
+  ],
+  "oeuvres/oeuvres : dragC": [
+   "commun/souris-3d"
+  ],
+  "oeuvres/oeuvres : mode": [
+   "toit/reglages"
+  ],
+  "oeuvres/oeuvres : moved": [
+   "commun/souris-3d",
+   "mobilier/deplacer",
+   "oeuvres/fiche"
+  ],
+  "oeuvres/oeuvres : pend": [
+   "commun/souris-3d",
+   "oeuvres/liste-oeuvres",
+   "oeuvres/videos",
+   "plan2d/panneaux",
+   "projet/projet",
+   "visite/visite"
+  ],
+  "oeuvres/oeuvres : sel": [
+   "mobilier/deplacer",
+   "oeuvres/fiche",
+   "oeuvres/textes",
+   "projet/projet",
+   "toit/reglages",
+   "visite/visite"
+  ],
+  "oeuvres/oeuvres : works": [
+   "oeuvres/emplacements",
+   "oeuvres/fiche",
+   "plan2d/champs",
+   "projet/projet"
+  ],
+  "oeuvres/textes : renderLines": [
+   "interface/editeur-texte"
+  ],
+  "oeuvres/textes : selT": [
+   "mobilier/deplacer",
+   "projet/projet",
+   "salle/reglages",
+   "toit/reglages"
+  ],
+  "oeuvres/textes : texts": [
+   "projet/projet"
+  ],
+  "oeuvres/videos : curFrame": [
+   "visite/visite"
+  ],
+  "oeuvres/videos : fd": [
+   "visite/appareils",
+   "visite/tactile"
+  ],
+  "oeuvres/videos : FOVB": [
+   "plan2d/onglets",
+   "video/export",
+   "visite/visite"
+  ],
+  "oeuvres/videos : SETTLE": [
+   "plan2d/onglets",
+   "visite/appareils",
+   "visite/tactile",
+   "visite/visite"
+  ],
+  "oeuvres/videos : viewPitch": [
+   "plan2d/onglets",
+   "video/export",
+   "visite/appareils",
+   "visite/visite"
+  ],
+  "oeuvres/videos : viewY": [
+   "plan2d/onglets",
+   "video/export",
+   "visite/appareils",
+   "visite/visite"
+  ],
+  "plan2d/panneaux : ordSig": [
+   "plan2d/champs"
+  ],
+  "projet/enregistrer-sous : lastSaveName": [
+   "projet/projet"
+  ],
+  "rendu/photo : PROFILS_VU": [
+   "salle/geometrie"
+  ],
+  "rendu/scene : h": [
+   "salle/murs-sol"
+  ],
+  "salle/geometrie : floor": [
+   "salle/murs-sol"
+  ],
+  "salle/geometrie : GE": [
+   "salle/murs-sol"
+  ],
+  "salle/geometrie : room": [
+   "salle/murs-sol",
+   "toit/raccord"
+  ],
+  "toit/plafonds-luminaires : CTL": [
+   "toit/plafonds-detailles",
+   "toit/toit"
+  ],
+  "toit/toit : roofN": [
+   "toit/plafonds-detailles"
+  ],
+  "toit/toit : TOIT": [
+   "toit/plafonds-detailles",
+   "toit/reglages"
+  ],
+  "visite/appareils : FOVT": [
+   "plan2d/onglets",
+   "video/export",
+   "visite/visite"
+  ],
+  "visite/appareils : hs": [
+   "rendu/lissage"
+  ],
+  "visite/visite : goalYaw": [
+   "plan2d/onglets",
+   "video/export",
+   "visite/appareils",
+   "visite/tactile"
+  ],
+  "visite/visite : LANG": [
+   "interface/intro"
+  ],
+  "visite/visite : lastOK": [
+   "plan2d/modele",
+   "plan2d/onglets",
+   "video/export"
+  ],
+  "visite/visite : mmT": [
+   "plan2d/mobilier",
+   "plan2d/onglets"
+  ]
+ }
+}

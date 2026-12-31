@@ -1,8 +1,26 @@
 {
   "name": "galerie-3d",
   "private": true,
-  "description": "Outil d'assemblage de la galerie : le compacteur de code, à version fixe (npm ci).",
+  "type": "commonjs",
+  "description": "Outils de la galerie : assemblage (esbuild), vérifications (TypeScript, ESLint) et tests unitaires (Vitest), à versions fixes (npm ci).",
+  "scripts": {
+    "assembler": "cd src && sh build.sh",
+    "types": "tsc --noEmit",
+    "lint": "eslint . && node outils/verifier-page.mts",
+    "unitaires": "vitest run",
+    "verifier": "npm run types && npm run lint && npm run unitaires",
+    "express": "cd tests && bash lancer-express.sh",
+    "batterie": "cd tests && bash lancer-tout.sh"
+  },
   "devDependencies": {
-    "esbuild": "0.25.12"
+    "@eslint/js": "10.0.1",
+    "@types/node": "22.20.8",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
   }
 }

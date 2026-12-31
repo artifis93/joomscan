@@ -1,0 +1,36 @@
+# Feuille de route de la refonte
+
+Chaque étape donne une page livrable et se défait par un simple retour Git.
+
+| Étape | Contenu | Critère pour la valider | Prévu | État |
+|---|---|---|---|---|
+| **0. Référence** | Version figée, batterie complète, images de référence, collection de projets anciens | Batterie complète relue, chaque échec expliqué | 1 h – 1 h 40 | en cours |
+| **1. Outils** | TypeScript, ESLint, Vitest ; documentation de départ | Page identique à l'octet près ; contrôles lancés par une seule commande | 45 min – 1 h | faite le 31/12/2026, en 10 min |
+| **2. Rangement** | Déplacement des fichiers dans `packages/`, tests reclassés | Page identique à l'octet près ; suite express sans échec | 1 h – 1 h 30 | à faire |
+| **3. Données** | `projects` et types communs en TypeScript strict ; les modules indépendants d'abord | Anciens projets ouverts puis réenregistrés avec le même contenu ; aucun `any` dans ces modules | 1 h 30 – 2 h 30 | à faire |
+| **4. État et événements** | État central, 46 réaffectations remplacées par des commandes, `commun` rendu indépendant | Boucle de 46 fichiers disparue ; tests d'enregistrement et d'annulation réussis | 4 – 8 h | à faire |
+| **5. Moteur 3D** | `render-engine` : création, scène, boucle, lumières, matières, destruction | Images comparées à la référence ; mémoire stable (`memoire-3d`) ; appels de dessin non augmentés | 3 – 5 h | à faire |
+| **6. Galerie** | Séparer les calculs de la construction 3D : murs, toits, œuvres, mobilier | Calculs testés sans navigateur ; images comparées ; tests du domaine réussis | 6 – 10 h | à faire |
+| **7. Interaction** | Navigation, sélection, déplacement | Tests souris, clavier et tactile simulé ; essai sur un vrai téléphone | 2 – 3 h | à faire |
+| **8. Interface** | Séparation des panneaux et de la 3D, puis React panneau par panneau, en commençant par « À propos » | Aucun accès de `ui` à Babylon.js ; scène conservée au changement de panneau | 6 – 12 h | à faire |
+| **9. Vite** | Assemblage final par Vite, retrait de `build.sh` | Page unique, sans Internet ; batterie complète réussie ; artefact et site publié vérifiés | 2 – 4 h | à faire |
+| **10. Matériel** | Niveaux de qualité, essai WebGPU | Mesures sur de vraies machines ; WebGL 2 toujours disponible | 2 – 3 h | à faire |
+| **11. Bureau** | Tauri 2 | Ouvrir, enregistrer et publier depuis l'application installée | 2 – 4 h | à faire |
+
+À partir de l'étape 3, la page ne peut plus être identique à l'octet près. La preuve devient : mêmes tests, mêmes projets, mêmes images.
+
+Un module n'est terminé que si ses tests passent, si sa documentation est à jour et si l'ancienne version du code est retirée.
+
+## Risques et parades
+
+| Risque | Niveau | Parade |
+|---|---|---|
+| Ordre d'exécution changé par les modules | Élevé | Ouvrir les boucles d'abord ; l'ancien code reste collé dans l'ordre actuel jusqu'à son remplacement |
+| Projets existants abîmés | Élevé par ses effets | Format traité en premier, collection de vrais fichiers anciens, aucun changement de format sans étape de migration |
+| Rendu modifié sans qu'on le voie | Moyen | Images de référence ; toute différence voulue est montrée avant |
+| Tests cassés par les noms internes | Moyen | Accès de test déclaré, conservé pendant la migration ; aucun test affaibli |
+| Deux architectures en même temps trop longtemps | Moyen | Un domaine à la fois, terminé avant le suivant |
+| Page unique perdue avec Vite | Moyen | Essai à part avant l'étape 9 ; `build.sh` reste jusqu'à la preuve |
+| Site publié ou artefact cassé | Moyen | Les contrôles visiteur font partie des critères |
+| Mémoire ou fluidité dégradées | Moyen | Mesure avant et après chaque étape touchant la 3D |
+| Safari, Firefox et téléphones non couverts ici | Élevé | Essais sur de vrais appareils aux étapes 0, 7 et 9 |
