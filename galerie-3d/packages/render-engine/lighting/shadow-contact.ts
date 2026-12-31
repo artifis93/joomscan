@@ -96,8 +96,8 @@ function rayon(s: Source, y: number): number {
 
 /** Ombre d'un objet au sol. Trois parts : une silhouette par lumière, projetée à l'opposé d'elle, plus floue avec la hauteur ;
     le soleil, pour ce qui est près du sol ; la lumière diffuse du plafond, sous les plateaux et les assises, jamais en rond autour d'un pied.
-    centre : image centrée sur l'objet ; dedans(x, z) : ce point est dans la salle ; null si l'objet est vide */
-export function ombreAuSol(morceaux: readonly Morceau[], sources: readonly Source[], centre: boolean, dedans: ((x: number, z: number) => boolean) | null): ImageOmbre | null {
+    centre : image centrée sur l'objet ; dedans(x, z) : ce point est dans la salle ; points : côté maximal de l'image ; null si l'objet est vide */
+export function ombreAuSol(morceaux: readonly Morceau[], sources: readonly Source[], centre: boolean, dedans: ((x: number, z: number) => boolean) | null, points: number): ImageOmbre | null {
   const n = morceaux.reduce((s, m) => s + m.I.length / 3, 0);
   if (!n) return null;
   const a: Point = [0, 0, 0], b: Point = [0, 0, 0], c: Point = [0, 0, 0], o: Point = [0, 0, 0], p: Point = [0, 0, 0];
@@ -120,7 +120,7 @@ export function ombreAuSol(morceaux: readonly Morceau[], sources: readonly Sourc
   if (x0 > x1) return null;
   x0 -= SOL.marge; x1 += SOL.marge; z0 -= SOL.marge; z1 += SOL.marge;
   if (centre) { x1 = Math.max(x1, -x0); x0 = -x1; z1 = Math.max(z1, -z0); z0 = -z1; }
-  const pas = Math.max(SOL.pas, Math.max(x1 - x0, z1 - z0) / SOL.points), nx = Math.ceil((x1 - x0) / pas), nz = Math.ceil((z1 - z0) / pas);
+  const pas = Math.max(SOL.pas, Math.max(x1 - x0, z1 - z0) / points), nx = Math.ceil((x1 - x0) / pas), nz = Math.ceil((z1 - z0) / pas);
 
   /* une couche par source et par hauteur ; la première, sans direction, est l'empreinte de l'objet vu de dessus */
   const empreinte: (Float32Array | undefined)[] = [], projetees = sources.map((): (Float32Array | undefined)[] => []);

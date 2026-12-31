@@ -15,7 +15,7 @@ function boite(l: number, h: number, p: number, x = 0, y = 0, z = 0): Morceau {
 const GAUCHE: Lampe = { x: -3, y: 2, z: 0, r: 0.6, f: 0.6 };
 const force = (o: ImageOmbre, x: number, z: number): number => lire(o.A, Math.floor(((z - o.cz + o.p / 2) / o.p) * o.nz) * o.nx + Math.floor(((x - o.cx + o.l / 2) / o.l) * o.nx));
 function faire(m: readonly Morceau[], sources: readonly Lampe[] = [GAUCHE], dedans: ((x: number, z: number) => boolean) | null = null): ImageOmbre {
-  const o = ombreAuSol(m, sources, false, dedans);
+  const o = ombreAuSol(m, sources, false, dedans, 170);
   if (!o) throw new Error('ombre vide');
   return o;
 }
@@ -53,8 +53,8 @@ describe('ombre au sol', () => {
     expect(lire(o.A, 0)).toBe(0);
   });
   it('ignore un objet vide ou entièrement au-dessus de 2 m', () => {
-    expect(ombreAuSol([], [GAUCHE], false, null)).toBeNull();
-    expect(ombreAuSol([boite(1, 0.1, 1, 0, 2.5)], [GAUCHE], false, null)).toBeNull();
+    expect(ombreAuSol([], [GAUCHE], false, null, 170)).toBeNull();
+    expect(ombreAuSol([boite(1, 0.1, 1, 0, 2.5)], [GAUCHE], false, null, 170)).toBeNull();
   });
   it('faiblit avec la hauteur, moins vite pour un volume plein', () => {
     expect(poidsHauteur(0, 0)).toBeCloseTo(1 + SOL.contact.force);

@@ -1,5 +1,5 @@
 /* Cartes d'ombre du moteur 3D : création et réglage. Le moteur est décrit ici par le strict nécessaire, sans dépendre de ses fichiers. */
-import { SOLEIL, SOLEIL_RENFORCE, TABLEAU, type CarteOmbre } from './shadow-config.ts';
+import { NIVEAUX, SOLEIL, SOLEIL_RENFORCE, TABLEAU, type CarteOmbre, type Niveau } from './shadow-config.ts';
 
 /** ce que ce module utilise d'un ShadowGenerator de Babylon.js */
 export interface Generateur {
@@ -27,26 +27,41 @@ function carte(fabrique: Fabrique, c: CarteOmbre): Generateur {
   g.normalBias = c.biaisNormal;
   return g;
 }
+/** ce qui change quand un objet qui fait de l'ombre bouge, apparaît ou disparaît. Le compteur d'une matrice du moteur augmente à chaque nouveau calcul */
+export interface Projeteur {
+  readonly uniqueId: number;
+  isEnabled(): boolean;
+  getWorldMatrix(): { readonly updateFlag: number };
+}
+export function etatDesOmbres(listes: readonly (readonly Projeteur[])[], lumieres: readonly number[]): string {
+  let somme = 0, nombre = 0;
+  for (const l of listes) for (const m of l) if (m.isEnabled()) {
+    nombre++;
+    somme = (somme * 31 + m.uniqueId + m.getWorldMatrix().updateFlag * 7) % 9007199254740;
+  }
+  return `${nombre} ${somme} ${lumieres.join(' ')}`;
+}
+
 export const carteSoleil = (fabrique: Fabrique): Generateur => carte(fabrique, SOLEIL);
 /** carte du premier projecteur du tableau de ce rang, ou null : les suivants n'ont que leur ombre peinte */
 export const carteTableau = (rang: number, fabrique: Fabrique): Generateur | null => (rang < TABLEAU.nombre ? carte(fabrique, TABLEAU) : null);
 
-function filtrer(g: Generateur, net: boolean): void {
-  const t = net ? SOLEIL_RENFORCE.taille : SOLEIL.taille;
-  if (g.mapSize !== t) g.mapSize = t;
+function filtrer(g: Generateur, net: boolean, taille: number, filtre: number): void {
+  if (g.mapSize !== taille) g.mapSize = taille;
+  if (g.filteringQuality !== filtre) g.filteringQuality = filtre;
   if (net === g.usePercentageCloserFiltering) return;
   if (net) g.usePercentageCloserFiltering = true;
   else g.useContactHardeningShadow = true;
 }
 export function soleilSimple(g: Generateur): void {
   g.bias = SOLEIL.biais;
-  filtrer(g, false);
+  filtrer(g, false, SOLEIL.taille, FILTRE_FIN);
 }
 /** jour : le toit laisse entrer le soleil ; profondeur et largeur : volume couvert, en mètres. Rend l'intensité du soleil */
-export function soleilRenforce(g: Generateur, jour: boolean, profondeur: number, largeur: number): number {
-  const m = jour ? SOLEIL_RENFORCE.jour : SOLEIL_RENFORCE.ferme;
+export function soleilRenforce(g: Generateur, jour: boolean, profondeur: number, largeur: number, niveau: Niveau): number {
+  const n = NIVEAUX[niveau], m = jour ? SOLEIL_RENFORCE.jour : SOLEIL_RENFORCE.ferme;
   g.setDarkness(m.clarte);
-  filtrer(g, true);
+  filtrer(g, true, jour ? n.jour : n.ferme, n.filtre);
   g.contactHardeningLightSizeUVRatio = (SOLEIL_RENFORCE.flou * profondeur) / largeur;
   g.bias = SOLEIL_RENFORCE.biais / profondeur;
   return m.intensite;

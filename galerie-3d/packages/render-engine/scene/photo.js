@@ -60,11 +60,12 @@ function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1)*(rzRenf
     mr.clearColor=new BABYLON.Color4(1,1,1,1);RZ.mir=mr;fm.reflectionTexture=mr}
   RZ.mir.adaptiveBlurKernel=Math.round(6+(1-Math.min(1,g))*30);RZ.mir.level=1;fm.environmentIntensity=1;fm.roughness=.18;
   const k=(.7+g*2.4)*(rzRenforce()?.7:1)/* un reflet trop clair voile les ombres du sol */;fm.reflectionColor=new BABYLON.Color3(k,k,k);fm.useRadianceOverAlpha=false}catch(e){signale('reflets',e)}}
-function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||(d==='phone'?'low':d==='tablet'?'mid':'high')}
+function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore créé au premier appel */}return S.q||MODULES.niveauAuto(d,CARTE3D)}/* économique, élevé ou ultra : render-engine/lighting/shadow-quality.ts */
+const CARTE3D=(()=>{try{return String(eng.getGlInfo().renderer||'')}catch(e){signale('carte graphique',e);return ''}})();
 
 /* -- 3. Chaîne d'images « photo » : occlusion ambiante, tonalité filmique, halo des sources, grain et vignettage d'objectif -- */
 /* « Réalisme renforcé » (S.rr, coché dans une exposition neuve ; un projet qui ne le précise pas reste sans) : lumière plus dirigée, ombres de contact, contraste et reflets du sol plus marqués.
-   Sans effet si « Rendu photo » est décoché ; l'occlusion renforcée n'existe qu'en qualité haute */
+   Sans effet si « Rendu photo » est décoché. Occlusion : selon la qualité, voir render-engine/lighting/shadow-config.ts */
 const rzRenforce=()=>!!(RZ.on&&S.rr);
 /* Profils de matières, avec « Réalisme renforcé » seulement : métaux et surfaces lisses renvoient davantage la salle. Bois, textiles, murs et
    verres ne changent pas. Les valeurs d'origine sont gardées sur la matière et rendues quand la case est décochée. */
@@ -79,7 +80,7 @@ function rzProfils(){const on=rzRenforce();for(const m of scene.materials){try{
 var PROFILS_VU=0;scene.onBeforeRenderObservable.add(()=>{if(!rzRenforce())return;const M=scene.materials,d=M.length?M[M.length-1].uniqueId:0;if(d!==PROFILS_VU){PROFILS_VU=d;rzProfils()}});
 function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.name==='pxpvCam');/* aussi la caméra de l'aperçu 3D du plan : sans ces effets, elle n'affichait rien en qualité haute */
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
-  if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;if(rzRenforce()){ao.radius=.8;ao.totalStrength=1.25;ao.base=.1;ao.samples=32}RZ.ao=ao}catch(e){signale('occlusion',e)}}
+  const oc=RZ.on&&MODULES.occlusion(q,rzRenforce(),DEV);if(oc){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=oc.rayon;ao.totalStrength=oc.force;ao.base=oc.base;ao.samples=oc.echantillons;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=oc.flouFin;RZ.ao=ao}catch(e){signale('occlusion',e)}}
   const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,cams);window._PP=p;/* lignes fines nettes : MSAA ×4 (WebGL 2) + FXAA ; pas de filtre de netteté, il accentuait les marches d'escalier */p.samples=eng.webGLVersion>=2?4:1;p.fxaaEnabled=true;p.sharpenEnabled=false;
   const ip=p.imageProcessing;
   if(RZ.on){ip.toneMappingEnabled=true;ip.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;ip.exposure=S.ex??1.35;ip.contrast=1.18;

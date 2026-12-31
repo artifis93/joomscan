@@ -1,10 +1,11 @@
-/* Ombres figées : recalculées seulement quand la scène change (interaction, ajout/suppression d'objets) */
-{let act=performance.now()+6000,sig='';const bump=ms=>{act=Math.max(act,performance.now()+ms)};
- ['pointerdown','pointerup','keydown','keyup','input','change','click','wheel','touchend'].forEach(ev=>addEventListener(ev,()=>bump(1500),true));
- addEventListener('pointermove',e=>{if(e.buttons)bump(400)},true);
+/* Ombres figées : recalculées seulement quand un objet qui en fait, ou une lumière, a bougé, est apparu ou a disparu. Marcher, cliquer ou taper ne
+   les recalcule plus. Le délai laisse finir le chargement des formes et des matières */
+{let act=performance.now()+6000,sig='',objets='';const bump=ms=>{act=Math.max(act,performance.now()+ms)};
  scene.onBeforeRenderObservable.add(()=>{
   const g0=[sunSG,...gens],k=scene.meshes.length+'|'+scene.materials.length+'|'+scene.lights.length+'|'+g0.length;
   if(k!==sig){sig=k;bump(2500)}
+  const o=MODULES.etatDesOmbres(g0.map(g=>g.getShadowMap().renderList||[]),[...sun.direction.asArray(),...sun.position.asArray(),sun.shadowFrustumSize||0,sunSG.mapSize]);
+  if(o!==objets){objets=o;bump(600)}
   const on=performance.now()<act;
   g0.forEach(g=>{const m=g&&g.getShadowMap&&g.getShadowMap();if(!m)return;
    if(on){if(m._g3d!==1){m.refreshRate=1;m._g3d=1}}else if(m._g3d!==0){m.refreshRate=0;m._g3d=0}})})}

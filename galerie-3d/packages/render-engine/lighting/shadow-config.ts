@@ -18,7 +18,6 @@ export const TABLEAU: CarteOmbre & { readonly nombre: number } = { taille: 1024,
 
 /** soleil, avec « Réalisme renforcé ». Le flou variable du moteur semait des points noirs sous une verrière : flou fixe */
 export const SOLEIL_RENFORCE = {
-  taille: 1024,
   /** le toit laisse entrer le jour */
   jour: { intensite: 1.7, clarte: 0.55 },
   /** plafond fermé : ce « soleil » tient lieu de lumière générale. Il fait l'ombre des objets les uns sur les autres et sur les murs, pas au sol
@@ -29,6 +28,33 @@ export const SOLEIL_RENFORCE = {
   /** flou par mètre entre l'objet et son ombre */
   flou: 0.13,
 } as const;
+
+/** les trois niveaux de qualité, tels qu'ils sont enregistrés dans un projet : économique, élevé, ultra */
+export type Niveau = 'low' | 'mid' | 'high';
+
+/** réglages qui dépendent du niveau, avec « Réalisme renforcé » seulement.
+    soleil : points de sa carte d'ombre, toit ouvert au jour ou plafond fermé (au-delà de 1024, l'ombre entre objets devient trop nette) ;
+    filtre : 0 fin, 1 moyen, 2 léger (ShadowGenerator.QUALITY_…) ; points : côté de l'image de l'ombre au sol */
+export const NIVEAUX: Readonly<Record<Niveau, { readonly jour: number; readonly ferme: number; readonly filtre: number; readonly points: number }>> = {
+  low: { jour: 512, ferme: 512, filtre: 2, points: 110 },
+  mid: { jour: 1024, ferme: 1024, filtre: 1, points: 170 },
+  high: { jour: 2048, ferme: 1024, filtre: 0, points: 170 },
+};
+
+/** assombrissement des creux (SSAO), le poste le plus coûteux de l'image */
+export interface Occlusion {
+  readonly rayon: number;
+  readonly force: number;
+  readonly base: number;
+  readonly echantillons: number;
+  readonly flouFin: boolean;
+}
+/* flou rapide (flouFin : false) essayé au niveau élevé le 31/12/2026 : 9 % de temps gagné, mais des traînées visibles sur un sol clair */
+export const OCCLUSION = {
+  simple: { rayon: 0.9, force: 1.15, base: 0.12, echantillons: 16, flouFin: true },
+  ultra: { rayon: 0.8, force: 1.25, base: 0.1, echantillons: 32, flouFin: true },
+  eleve: { rayon: 0.8, force: 1.25, base: 0.1, echantillons: 12, flouFin: true },
+} as const satisfies Record<string, Occlusion>;
 
 /** ombre d'un meuble au sol, calculée d'après sa forme */
 export const SOL = {
@@ -47,7 +73,6 @@ export const SOL = {
   dominante: 0.45,
   marge: 0.45,
   pas: 0.012,
-  points: 170,
   force: 0.8,
   triangles: 60_000,
   /** sous cette hauteur, la lumière diffuse ne laisse d'ombre que juste sous l'objet */

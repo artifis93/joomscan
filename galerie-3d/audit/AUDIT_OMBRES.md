@@ -92,3 +92,7 @@ Chaque lot est enregistré à part et peut être annulé seul. Un projet sans «
     coupées avec « Réalisme renforcé », au lieu d'être déplacées vers les tableaux les plus proches.
   - *Lumière des fenêtres arrêtée par les cloisons* : essayée avec une carte par fenêtre, sur une salle coupée en deux. Écart moyen 0,15 niveau,
     0,13 % des points changés de plus de 2 niveaux. Non retenue. L'ombre au sol, elle, ignore déjà une fenêtre cachée par un mur.
+- **Lot 5 fait** : trois niveaux (`shadow-config.ts`, `shadow-quality.ts`), contrôlés par `tests/e2e/ombres-niveaux.js`. Écarts au plan :
+  - *Ultra, plafond fermé* : carte de 1024 et non 2048, pour garder une ombre douce entre objets ; 2048 quand le jour entre par le toit.
+  - *Élevé sur tablette* : pas d'occlusion, son coût n'a pas pu être mesuré sur une vraie tablette.
+  - *Élevé* : le flou rapide de l'occlusion laissait des traînées au sol pour 9 % de temps gagné ; le flou fin est gardé, avec 12 échantillons au lieu de 32.

@@ -42,7 +42,7 @@ function rzSet(){RZ.on=S.rz!==0;rzShadows();rzPipe();rzFloor();rzProfils();rzCan
    '<div class="tiles rzamb">'+Object.entries(RZA).map(([k,a])=>`<button class="tile" data-rza="${k}" title="Appliquer l'ambiance ${a.n}"><span>${a.n}</span></button>`).join('')+'</div>'+
    '<label title="Reflets du sol, ombres de contact dans les angles, tonalité filmique, halo des lumières, grain d\'objectif">Rendu photo<input type="checkbox" id="rzon"></label>'+
    '<label title="Lumière plus contrastée, ombres dans les angles et reflets du sol plus marqués. Demande « Rendu photo »">Réalisme renforcé<input type="checkbox" id="rzrr"></label>'+
-   '<label title="Qualité du rendu : automatique selon l\'appareil">Qualité<select id="rzq"><option value="auto">Automatique</option><option value="high">Haute</option><option value="mid">Moyenne</option><option value="low">Économe</option></select></label>'+
+   '<label title="Ombres, reflets et effets : automatique selon l\'appareil et sa carte graphique. En mode Économique, la visite est plus fluide">Qualité<select id="rzq"><option value="auto">Automatique</option><option value="high">Ultra</option><option value="mid">Élevée</option><option value="low">Économique</option></select></label>'+
    '<label title="Intensité des reflets dans un sol poli (béton ciré, marbre, terrazzo…)">Reflets du sol<input type="range" id="rzrf" min="0" max="200" step="5"></label>'+
    '<label title="Luminosité générale de l\'image">Exposition<input type="range" id="rzex" min="70" max="200" step="2"></label>'+
    '<label title="Bandeau LED caché au plafond qui éclaire le haut des murs">Gorges lumineuses<input type="checkbox" id="rzcv"></label>'+
