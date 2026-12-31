@@ -2,10 +2,13 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
-## 31/12/2026 — Format des projets en TypeScript
+## 31/12/2026 — Cube et hauteur des murs dans le plan 2D
 
 - **Cube** : c'est un meuble comme un autre. Dans le plan 2D, un seul outil pour tous : nom, poignée de rotation, choix à plusieurs, dimensions et orientation dans la barre du haut, ligne « Cubes » dans l'onglet Mobilier. En 3D : tourner de 15° (boutons, touche R) et dupliquer. Projets enregistrés inchangés.
 - **Plan 2D** : hauteur des murs (extrusion) réglable dans la barre du haut ; Annuler et Rétablir la couvrent.
+
+## 31/12/2026 — Format des projets en TypeScript
+
 - Rien ne change à l'écran ni dans les fichiers : les projets s'ouvrent et s'enregistrent comme avant.
 - La lecture, la réparation et l'écriture des projets sont maintenant en TypeScript strict (`packages/projects/serialization/format.ts`), avec les types
   communs dans `packages/core/types/projet.ts`. L'ancien `format.js` est retiré.
