@@ -22,6 +22,10 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
   for(let i=0;i<n;i++){const a=i*2,b=((i+1)%n)*2;idx.push(a,a+1,b,b,a+1,b+1)}
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();BABYLON.VertexData.ComputeNormals(pos,idx,nm);vd.positions=pos;vd.indices=idx;vd.normals=nm;vd.applyToMesh(m);return m}
 
+/* murs que la lumière d'un tableau atteint (tableau en a sur le mur i, portée de chaque côté) : le sien, les pans voisins d'un mur courbe, et tout mur dans le même
+   plan, même au-delà d'une ouverture. Un pan oublié restait sombre à côté de son voisin éclairé, avec une limite nette */
+function mursEclaires(i,a,portee){const e=GE.E[i],J=new Set([i]);suiteMur(i).forEach(p=>{if(Math.abs(p.o-a)<GE.E[p.j].len/2+portee)J.add(p.j)});
+  GE.E.forEach((f,j)=>{if(memeLigne(e,f)&&Math.abs(surMur(e,f.m[0],f.m[1])-a)<f.len/2+portee)J.add(j)});return [...J]}
 function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
@@ -47,7 +51,8 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
     {const fw=sh?aw:aw+2*(m+f),fh=sh?ah:ah+2*(m+f),ds=BABYLON.MeshBuilder.CreatePlane('ds',{width:fw*2,height:fh*2},scene);ds.parent=root;ds.position.set(.02,-.04,.006);ds.isPickable=false;ds.material=pdSh;pastilleSon(k,root,fw,fh)}
     if(k.id===sel){fr.renderOutline=true;fr.outlineColor=new BABYLON.Color3(.16,.24,.61);fr.outlineWidth=.02}
     {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]],
-        /* le mur éclairé ; sur un mur courbe, aussi les pans voisins que la lumière atteint */pans=suiteMur(k.wall%GE.E.length).filter(p=>!p.o||Math.abs(p.o-k.a)<GE.E[p.j].len/2+lat+.5).flatMap(p=>WALLP[p.j]||[WALLM[p.j]]);
+        /* jusqu'où va, de côté, la lumière d'un projecteur (cône de 57°, penché vers le tableau) */loin=d0*1.42,portee=loin*Math.tan(Math.min(1.2,Math.atan(lat/loin)+.5))-lat,
+        pans=mursEclaires(k.wall%GE.E.length,k.a,portee).flatMap(j=>WALLP[j]||[WALLM[j]]);
       [-1,1].forEach((sg2,j)=>{const lp=V(px+n[0]*d0+dv[0]*sg2*lat,py+d0,pz+n[1]*d0+dv[1]*sg2*lat),sp=new BABYLON.SpotLight('s'+i+'_'+j,lp,V(px,py,pz).subtract(lp).normalize(),1,3,scene);
         sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...pans];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
         if(i<3&&j===0){const sg=new BABYLON.ShadowGenerator(1024,sp);sg.useContactHardeningShadow=true;sg.contactHardeningLightSizeUVRatio=.1;sg.bias=.0004;sg.normalBias=.01;sg.setDarkness(.6);sg.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;sg.addShadowCaster(fr);gens.push(sg)}})}

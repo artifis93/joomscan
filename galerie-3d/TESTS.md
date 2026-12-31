@@ -1067,3 +1067,16 @@ secours (moteur et chargeur glTF) correspondent aux paquets npm 9.40.0.
 
 Adresses de secours (31/12) : le moteur sur cdnjs et jsDelivr, et le chargeur glTF sur jsDelivr, répondent et ont les
 empreintes attendues par la page. unpkg n'a pas été essayé.
+
+## Mur coupé, vitres claires, pieds des meubles (31/12, Linux, Chromium à rendu logiciel)
+
+- Test ajouté : `e2e/mur-coupe` (8 contrôles) ; deux contrôles ajoutés à `e2e/vitre-transparente` (on voit à travers la vitre, lissage
+  gardé au changement de taille). Sur l'ancienne page, `mur-coupe` et « on voit à travers » échouent, comme attendu.
+  Le contrôle des pieds noirs, lui, passe aussi sur l'ancienne page : il ne prouve pas la correction, vérifiée sur image.
+- Express sans le test complet : tout OK. Ciblés sans échec : murs-courbes, murs-suivis, marche-murs, linteaux, plinthes,
+  unitaires-geometrie, fenetre-et-reperes, ombres, realisme, lumiere-verrieres, raccord-toit, images-reference, vitre-transparente (13),
+  percer-travers, percer-glisser, ouvertures, piles, tableaux-ecartes, emplacements-plan, import-images.
+- `une-fiche` : 3 échecs machine très chargée, 9 sur 9 relancé au calme.
+- Seuil changé : reflet en biais attendu au-dessus de 0,5 (avant 0,8), car il a été baissé volontairement ; de face, le seuil est plus
+  strict (12 % au lieu de 30 %).
+- Non couvert : test complet et batterie complète sur cette version, Safari, Firefox, téléphone, carte graphique réelle.

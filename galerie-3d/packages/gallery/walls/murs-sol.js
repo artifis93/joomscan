@@ -24,17 +24,18 @@ function lisserAngles({e,ne,pe,w}){const tA=Math.abs(e.d[0]*pe.n[0]+e.d[1]*pe.n[
 /* v99 : une fenêtre : allège, linteau, cadre, vitrage, lumière du jour et plinthe continue */
 function poserFenetre({A,P,R,c,e,ha,i,kh,wd}){
   /* perçage en travers d'une cloison (Formes › Percer, sens X ou Z) : sous le trou, au-dessus, et la plinthe qui continue ; les parois sont posées par percerParois */
-  if(wd.t){const bas=wd.y,haut=wd.y+wd.hh;GE.WIN.push({wall:i,a:wd.a,hw:ha,y:(bas+haut)/2,hh:wd.hh/2,t:1});/* texture à la même échelle et au même endroit que sur le reste du mur, sinon on voit la découpe */
-    let cum=0;for(let k=0;k<e.i;k++)cum+=GE.E[e.o+k].len;const u0=(cum+e.len/2-c-ha)/e.wl,u1=(cum+e.len/2-c+ha)/e.wl,
-      bloc=(y0,y1)=>{const v=y=>(y-kh)/Math.max(.5,h-kh),F=new BABYLON.Vector4(u0,v(y0),u1,v(y1)),N=new BABYLON.Vector4(u0,0,u0+.2/e.wl,1);P(wmat(i),wd.w,y1-y0,.2,c,(y0+y1)/2,.1,[F,F,N,N,F,F])};
+  /* mur sous et sur une ouverture : texture à la même échelle et au même endroit que sur le reste du mur, sinon on voit la découpe */
+  let cum=0;for(let k=0;k<e.i;k++)cum+=GE.E[e.o+k].len;/* même fabrication que les autres morceaux du mur, bouts droits : une boîte posait la texture à l'envers */const prisme=prismeMur({L0:NaN,L1:NaN,R,cum,e,kh,ne:e,pe:e}),
+    bloc=(y0,y1)=>{const m=prisme(wmat(i),c-ha,c+ha,y0,y1);m.receiveShadows=true;return m};
+  if(wd.t){const bas=wd.y,haut=wd.y+wd.hh;GE.WIN.push({wall:i,a:wd.a,hw:ha,y:(bas+haut)/2,hh:wd.hh/2,t:1});
     if(bas>kh)bloc(kh,bas);if(h-haut>.005)bloc(haut,h);
     if(kh){const b=Box({width:wd.w,height:kh,depth:.15});b.parent=R;b.position.set(c,kh/2,.125);b.material=skirt;P(skD,wd.w,.005,.15,c,.0025,.12)}return}
   /* ouverture ajoutée : le mur est coupé du sol au plafond ; avec un toit, 10 cm de linteau, comme l'ouverture principale */
-  if(wd.o){const top=h-(GE.rOn?.1:0),EC=edgeCol(i);GE.WIN.push({wall:i,a:wd.a,hw:ha,y:h/2,hh:h/2,o:1});if(h-top>.005)P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1);
+  if(wd.o){const top=h-(GE.rOn?.1:0),EC=edgeCol(i);GE.WIN.push({wall:i,a:wd.a,hw:ha,y:h/2,hh:h/2,o:1});if(h-top>.005)bloc(top,h);
     ombreOuverture(R,c+ha,-1,kh,top);ombreOuverture(R,c-ha,1,kh,top);if(EC)[c+ha+.003,c-ha-.003].forEach(x=>{P(edgeM(EC),.006,top,.2,x,top/2,.1).isPickable=false});
     const g=A(new BABYLON.TransformNode('gap'+wd.ix,scene));g.position.set(e.m[0]+e.d[0]*wd.a,0,e.m[1]+e.d[1]*wd.a);g.rotation.y=R.rotation.y;doorGlow(g,{a:0,w:wd.w});return}const sy=Math.max(kh,wd.y),top=Math.min(h-(GE.rOn?.1:.05),sy+wd.hh),gh=top-sy,gy=(sy+top)/2,fw=Math.min(wd.f,wd.w/3,gh/3),fm=winFrameMat(wd.c),md={wall:i,win:wd.ix},T2=b=>{b.metadata=md;return b},V2=b=>{GE.VIT.push(b);return b}/* ce que l'aperçu du plan 2D n'affiche pas */;if(gh<.1)return;
       GE.WIN.push({wall:i,a:wd.a,hw:ha,y:gy,hh:gh/2});
-      if(sy>kh)T2(P(wmat(i),wd.w,sy-kh,.2,c,kh+(sy-kh)/2,.1));if(h-top>.005)T2(P(wmat(i),wd.w,h-top,.2,c,top+(h-top)/2,.1));
+      if(sy>kh)T2(bloc(kh,sy));if(h-top>.005)T2(bloc(top,h));
       V2(T2(P(fm,wd.w,fw,.12,c,sy+fw/2,.1)));V2(T2(P(fm,wd.w,fw,.12,c,top-fw/2,.1)));V2(T2(P(fm,fw,gh,.12,c-ha+fw/2,gy,.1)));V2(T2(P(fm,fw,gh,.12,c+ha-fw/2,gy,.1)));if(wd.w>1.4)V2(T2(P(fm,Math.max(.03,fw*.8),gh-2*fw,.07,c,gy,.1)));
       const lk=Math.max(0,Math.min(100,+wd.li))/100;const vitre=V2(T2(P(+wd.tr>0?(()=>{const x=e.m[0]+e.d[0]*wd.a,z=e.m[1]+e.d[1]*wd.a,s=typeof inRoom==='function'&&!inRoom(x+e.n[0]*.4,z+e.n[1]*.4)?-1:1,nx=e.n[0]*s,nz=e.n[1]*s;/* (nx,nz) : vers la salle ; la vitre est 10 cm en retrait */
         return vitreMiroir(lk,Math.min(100,+wd.tr)/100,V(x-nx*.005,gy,z-nz*.005)/* miroir au ras du mur : le cadre et l'épaisseur du mur n'y apparaissent pas */,V(-nx,0,-nz))})():winGlassMat(lk),wd.w-2*fw,gh-2*fw,.01,c,gy,.1)));
@@ -71,6 +72,7 @@ function murArete({A,E,e,gapI,i,kh,winsFor}){const R=A(new BABYLON.TransformNode
     winsFor(i,e).forEach(wd=>{const c=-wd.a,ha=wd.w/2;segs=segs.flatMap(([s0,s1])=>{if(c+ha<=s0||c-ha>=s1)return[[s0,s1]];const o=[];if(c-ha-s0>.01)o.push([s0,c-ha]);if(s1-(c+ha)>.01)o.push([c+ha,s1]);return o});
       poserFenetre({A,P,R,c,e,ha,i,kh,wd})});
     WALLP[i]=segs.filter(q=>q[1]-q[0]>.01).map(q=>{return morceauMur({E,L0,L1,P,R,e,ea,eb,gapI,i,kh,ne,pe,q})});WALLM[i]=WALLP[i][0];
+    /* allèges et linteaux : éclairés comme le reste du mur (les projecteurs des tableaux n'éclairent que les morceaux de cette liste) */const mt=wmat(i);R.getChildMeshes(true).forEach(m=>{if(m.material===mt&&m.isVisible&&!WALLP[i].includes(m))WALLP[i].push(m)});
     }
 /* ronds : cylindre lisse inscrit dans le polygone, plinthe en retrait de 5 cm et liseré sombre */
 function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const {x0,x1,z0,z1}=bboxOf(p),cx=(x0+x1)/2,cz=(z0+z1)/2,k=Math.cos(Math.PI/24),rx=(x1-x0)/2*k,rz=(z1-z0)/2*k;

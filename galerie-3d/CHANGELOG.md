@@ -2,6 +2,15 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 31/12/2026 — Mur coupé, vitres claires, pieds des meubles
+
+- **Mur coupé par une fenêtre ou une ouverture** : plus de bande plus claire ou plus sombre entre les morceaux du mur. Les projecteurs
+  des tableaux éclairent maintenant tous les morceaux à leur portée, et la texture continue de l'un à l'autre (elle était posée en miroir).
+- **Vitres** (réglage « Transparence ») : on voit vraiment dehors. La vitre était un miroir presque opaque ; le triangle de lumière qui la
+  blanchissait est retiré, le reflet reste net mais discret. À 0 %, la vitre reste blanche, comme avant.
+- Le reflet garde son lissage quand la fenêtre du navigateur change de taille.
+- **Meubles près d'une ouverture** : le bas de leurs pieds ne devient plus blanc.
+
 ## 31/12/2026 — Refonte, étape 2 : rangement
 
 - Aucun changement dans la galerie : page identique à l'octet près.

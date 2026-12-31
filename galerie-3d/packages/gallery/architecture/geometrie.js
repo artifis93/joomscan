@@ -63,7 +63,7 @@ function loadSurf(){const k=$('sfs').value,s=sf(k==='f'||k==='d'?k:+k);$('wnm').
 function spawn(){if(S.start){cam.position.set(S.start.x,1.7,S.start.z);cam.rotation.set(0,S.start.ry,0);return}const L=[...GE.E].sort((a,b)=>b.len-a.len);let e=L[0];/* pas dans une cloison ni une colonne */if(S.solid||S.holes)e=L.find(q=>inRoom(q.m[0]+q.n[0]*1.6,q.m[1]+q.n[1]*1.6))||e;cam.position.set(e.m[0]+e.n[0]*1.6,1.7,e.m[1]+e.n[1]*1.6);cam.rotation.set(0,Math.atan2(e.n[0],e.n[1]),0)}
 const ish=(w,h)=>{const t=h*.14,x=w/2,y=h/2,b=w*.05;return [[-x,y],[x,y],[x,y-t],[b,y-t],[b,-y+t],[x,-y+t],[x,-y],[-x,-y],[-x,-y+t],[-b,-y+t],[-b,y-t],[-x,y-t]].map(q=>V(q[0],q[1],0))};
 const aoMat=(()=>{const m=new BABYLON.StandardMaterial('aom',scene);m.diffuseColor=m.specularColor=m.emissiveColor=BABYLON.Color3.Black();m.disableLighting=true;m.backFaceCulling=false;m.zOffset=-2;return m})();
-const glowMat=(()=>{const m=new BABYLON.StandardMaterial('glm',scene);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.backFaceCulling=false;m.zOffset=-4;return m})();
+const glowMat=(()=>{const m=new BABYLON.StandardMaterial('glm',scene);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.backFaceCulling=false;return m})();
 function vaMesh(R,P,C,I,mat){const m=new BABYLON.Mesh('va',scene),vd=new BABYLON.VertexData(),n=[];BABYLON.VertexData.ComputeNormals(P,I,n);vd.positions=P;vd.indices=I;vd.normals=n;vd.colors=C;vd.applyToMesh(m);m.hasVertexAlpha=true;m.material=mat;m.parent=R;m.isPickable=false;return m}
 /* Angle intérieur : bande verticale de 70 cm, très légèrement assombrie, qui s'estompe en s'éloignant du coin */
 function aoStrip(R,x,dir){const x2=x+dir*.7,z=-.006,a=.09;vaMesh(R,[x,.1,z,x,h,z,x2,h,z,x2,.1,z],[0,0,0,a,0,0,0,a,0,0,0,0,0,0,0,0],[0,1,2,0,2,3],aoMat)}
@@ -72,9 +72,10 @@ function aoStrip(R,x,dir){const x2=x+dir*.7,z=-.006,a=.09;vaMesh(R,[x,.1,z,x,h,z
 /* marque : { chantOuv } pour la part du haut, masquée quand un linteau est posé (voir gallery/ceilings/raccord.js) */
 function ombreOuverture(R,x,sens,y0,y1,marque){const X=x+sens*.002,m=vaMesh(R,[X,y0,0,X,y1,0,X,y1,.2,X,y0,.2],[0,0,0,0,0,0,0,0,0,0,0,.36,0,0,0,.36],[0,1,2,0,2,3],aoMat);
   if(m){m.isPickable=false;if(marque)m.metadata=marque}}
-/* Lumière extérieure : voile blanc au sol, plus fort au seuil de l'ouverture, qui s'estompe vers l'intérieur et vers l'extérieur */
+/* (pas de zOffset sur glowMat : il faisait passer ce voile devant le bas des meubles, dont les pieds devenaient blancs près d'une ouverture)
+   Lumière extérieure : voile blanc au sol, plus fort au seuil de l'ouverture, qui s'estompe vers l'intérieur et vers l'extérieur */
 function doorGlow(R,op){const oc=-op.a,Z=60,m0=1.5,hw=op.w/2+m0+Z*.8,nx=30,nz=20,P=[],C=[],I=[];
   for(let j=0;j<=nz;j++){const z=Z-(Z+3.5)*j/nz,az=z>=0?.8*(1-(z/Z)**3):.8*(1+z/3.5)**2,mz=m0+Math.max(0,z)*.8;
-    for(let i=0;i<=nx;i++){const x=oc-hw+2*hw*i/nx,ax=Math.min(1,Math.max(0,1-(Math.abs(x-oc)-op.w/2)/mz));P.push(x,.006,z);C.push(1,1,1,az*ax)}}
+    for(let i=0;i<=nx;i++){const x=oc-hw+2*hw*i/nx,ax=Math.min(1,Math.max(0,1-(Math.abs(x-oc)-op.w/2)/mz));P.push(x,.003,z);C.push(1,1,1,az*ax)}}
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;I.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
   vaMesh(R,P,C,I,glowMat)}
