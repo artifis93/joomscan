@@ -1122,3 +1122,10 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Sur cette version : 29 tests unitaires, ombres 17, ombres-niveaux 9, realisme 14, nouveaux-meubles 10, lumiere-verrieres 11,
   vitre-transparente 14, rendu-repos 8, projets-anciens 16, export-video 10 : tout OK.
 - Non couvert : test complet, batterie complète, images-reference, Safari, Firefox, téléphone, carte graphique réelle.
+
+## Étape 3, format des projets en TypeScript (31/12, Linux, Chromium à rendu logiciel, commit d86466d)
+
+- 60 000 projets (5 anciens et un complet, puis abîmés au hasard) : même texte ou même refus que l'ancien `format.js`, hors champs nommés « constructor » ou « toString », mal lus avant.
+- 38 tests unitaires ; 35 fichiers ciblés (integration, unit, audio, copies, vidéo, percer-travers, nouveaux-meubles, images-reference) : 34 OK, 339 contrôles.
+- `traduction` s'était arrêté : il appelait une fonction interne retirée. Test corrigé sans changer ses contrôles, relancé : 9 OK.
+- Non couvert : test complet sur cette version, Safari, Firefox, téléphone, carte graphique réelle.

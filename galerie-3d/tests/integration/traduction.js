@@ -7,7 +7,7 @@ await p.evaluate(()=>{const c=document.createElement('canvas');c.width=60;c.heig
   S.title='Du portrait';S.about='La présentation.';S.aboutH='<p>La <b>présentation</b>.</p>';texts=[{id:'t1',kind:'text',text:'Bienvenue\nEntrez',font:'Georgia',size:8,color:'#222222',w:120,h:40,wall:1,a:0,y:1.6}];buildWorks();buildTexts();
   window.__demandes=[];window.claude={use:async n=>n==='sample'?{json:async prompt=>{const L=JSON.parse(prompt.slice(prompt.indexOf('\n\n')+2));__demandes.push(...L);return L.map(t=>'EN '+t)}}:null}});
 const publier=()=>p.evaluate(async()=>{const bouton=document.createElement('button');bouton.textContent='x';await traduireAvantPublication(bouton);return {libelle:bouton.textContent,libre:!bouton.disabled,
-  k:sans(works[0],c=>c==="_r"),S:{t:S.titleEn,a:S.aboutEnH,i:S.introEn},m:texts[0].linesEn,demandes:__demandes.splice(0)}});
+  k:Object.fromEntries(Object.entries(works[0]).filter(([c])=>c!=="_r")),S:{t:S.titleEn,a:S.aboutEnH,i:S.introEn},m:texts[0].linesEn,demandes:__demandes.splice(0)}});
 const r=await publier();
 ok('traduits : titre de l’exposition, présentation, description, technique, prix écrit, texte mural',r.S.t==='EN Du portrait'&&/EN <p>La/.test(r.S.a)&&r.k.descEn==='EN Un **élan** vif.'&&r.k.mediumEn==='EN Encre sur papier'&&r.k.priceEn==='EN Offre en cours'&&(r.m||[]).join('|')==='EN Bienvenue|EN Entrez'&&r.libre&&r.libelle==='x',r);
 ok('le titre de l’œuvre n’est ni envoyé ni traduit',r.k.titleEn===undefined&&!r.demandes.includes('Envol'),r.demandes);
