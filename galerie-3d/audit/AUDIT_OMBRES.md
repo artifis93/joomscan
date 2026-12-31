@@ -82,3 +82,13 @@ Le réglage « Qualité » actuel (automatique, ou choix manuel) sert déjà de 
 6. **Mesures, captures avant/après, documentation.** Images montrées avant la mise à jour de l'artefact.
 
 Chaque lot est enregistré à part et peut être annulé seul. Un projet sans « Réalisme renforcé » garde son rendu.
+
+## Suivi
+
+- **Lots 1 et 2 faits** : `tests/scene-ombres.js`, module `packages/render-engine/lighting/`. 14 images et 4 cartes comparées : identiques avant et après.
+- **Lot 3 fait** : une direction, contact renforcé au pied, dossier effacé, ombre plus longue pour un volume posé au sol.
+- **Lot 4 fait, avec deux écarts au plan, décidés après mesure** (images de 900 × 640, niveaux de 0 à 255) :
+  - *Cartes d'ombre des tableaux* : avec et sans elles, l'image change de 0,006 niveau en moyenne. L'ombre peinte du cadre suffit : elles sont
+    coupées avec « Réalisme renforcé », au lieu d'être déplacées vers les tableaux les plus proches.
+  - *Lumière des fenêtres arrêtée par les cloisons* : essayée avec une carte par fenêtre, sur une salle coupée en deux. Écart moyen 0,15 niveau,
+    0,13 % des points changés de plus de 2 niveaux. Non retenue. L'ombre au sol, elle, ignore déjà une fenêtre cachée par un mur.

@@ -18,13 +18,14 @@ export const TABLEAU: CarteOmbre & { readonly nombre: number } = { taille: 1024,
 
 /** soleil, avec « Réalisme renforcé ». Le flou variable du moteur semait des points noirs sous une verrière : flou fixe */
 export const SOLEIL_RENFORCE = {
-  taille: 512,
+  taille: 1024,
   /** le toit laisse entrer le jour */
   jour: { intensite: 1.7, clarte: 0.55 },
-  /** plafond fermé : le soleil n'entre pas, il ne dessine donc aucune ombre (clarté 1). Celle des meubles vient des fenêtres et des projecteurs */
-  ferme: { intensite: 1.3, clarte: 1 },
+  /** plafond fermé : ce « soleil » tient lieu de lumière générale. Il fait l'ombre des objets les uns sur les autres et sur les murs, pas au sol
+      (le sol a l'ombre calculée d'après les fenêtres et les projecteurs) */
+  ferme: { intensite: 1.3, clarte: 0.3 },
   /** précision de profondeur, en mètres */
-  biais: 0.006,
+  biais: 0.012,
   /** flou par mètre entre l'objet et son ombre */
   flou: 0.13,
 } as const;

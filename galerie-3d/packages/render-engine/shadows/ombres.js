@@ -59,11 +59,22 @@ function ombresMaj(lot){const on=rzRenforce();if(ombresSuite){clearTimeout(ombre
   works.forEach(k=>{const m=!k.cont&&k._r&&!k._r.isDisposed()&&k._r.getChildMeshes(true).find(x=>x.name==='ds');if(!m)return;if(!on)return ombrePoser(m);
     const b=2*((k.f||0)+(k.m||0))/100,l=k.w/100+b,t=k.h/100+b,e=(k.t||((k.f>0||k.m>0)?2.5:2))/100;ombrePoser(m,prendre('c'+[l.toFixed(3),t.toFixed(3),e],()=>ombreCadre(l,t,e)),l*2,t*2,true)});
   O.forEach((o,k)=>{if(!sert.has(k)){if(o)o.mat.dispose(false,true);O.delete(k)}});if(!on)OMBRES=null;else if(reste)ombresSuite=setTimeout(()=>{ombresSuite=0;try{ombresMaj(true)}catch(e){signale('ombres',e)}},30)}
+/* Plafond fermé : le sol est éclairé par une copie du soleil, sans ombre. Ainsi la carte d'ombre du soleil sert aux objets et aux murs sans
+   ajouter au sol une seconde ombre, d'une autre direction que celle des fenêtres */
+const sunSol=new BABYLON.DirectionalLight('sunSol',V(0,-1,0),scene);sunSol.setEnabled(false);
+function ombreSolApart(on){const sols=on?scene.meshes.filter(m=>m.name==='floor'||m.name==='gnd'):[];sun.excludedMeshes=sols;sunSol.setEnabled(on);if(!on)return;
+  sunSol.includedOnlyMeshes=sols;sunSol.direction.copyFrom(sun.direction);sunSol.intensity=sun.intensity;sunSol.diffuse=sun.diffuse;sunSol.specular=sun.specular}
+/* les meubles reçoivent l'ombre des autres. Ceux qui n'en recevaient pas sans « Réalisme renforcé » sont notés, pour y revenir */
+const ombreRecus=new WeakSet();
+function ombreEntreObjets(on){[...chN,...bN].forEach(n=>[n,...n.getChildMeshes()].forEach(m=>{if(m.isAnInstance||!m.getTotalVertices||!m.getTotalVertices()||m.name==='cs'||m.name==='ds')return;
+    if(on&&!m.receiveShadows){m.receiveShadows=true;ombreRecus.add(m)}else if(!on&&ombreRecus.has(m)){m.receiveShadows=false;ombreRecus.delete(m)}}));
+  /* l'ombre du cadre est peinte sur le mur (ombreCadre) : la carte d'ombre du projecteur n'y ajoutait rien de visible, mesuré le 31/12/2026 */
+  gens.forEach(g=>{g.getLight().shadowEnabled=!on})}
 /* cadre de l'ombre portée : toute la salle, toit compris. Réglages : render-engine/lighting/shadow-config.ts */
-function ombreCadrer(){const on=rzRenforce();if(!on||!GE){if(sun.shadowFrustumSize){sun.shadowFrustumSize=0;sun.shadowMinZ=sun.shadowMaxZ=undefined;sun.position.set(0,9,0);MODULES.soleilSimple(sunSG)}return}
+function ombreCadrer(){const on=rzRenforce(),jour=laisseJour(S.roof||{});ombreEntreObjets(on);if(!on||!GE){ombreSolApart(false);if(sun.shadowFrustumSize){sun.shadowFrustumSize=0;sun.shadowMinZ=sun.shadowMaxZ=undefined;sun.position.set(0,9,0);MODULES.soleilSimple(sunSG)}return}
   const {x0,x1,z0,z1}=bboxOf(GE.pts),d=sun.direction.normalizeToNew(),haut=h+3.5,C=V((x0+x1)/2,haut/2,(z0+z1)/2),r=Math.hypot(x1-x0,z1-z0,haut)/2+.3;let p=0;
   [x0,x1].forEach(x=>[z0,z1].forEach(z=>[-.1,haut].forEach(y=>{p=Math.max(p,Math.abs(BABYLON.Vector3.Dot(V(x,y,z).subtract(C),d)))})));p+=.3;
-  /* sous une verrière, le soleil entre vraiment : la structure dessine son ombre au sol */sun.intensity=MODULES.soleilRenforce(sunSG,laisseJour(S.roof||{}),2*p,2*r);
+  /* sous une verrière, le soleil entre vraiment : la structure dessine son ombre au sol */sun.intensity=MODULES.soleilRenforce(sunSG,jour,2*p,2*r);ombreSolApart(!jour);
   sun.position=C.subtract(d.scale(p+1));sun.shadowMinZ=1;sun.shadowMaxZ=2*p+1;sun.shadowFrustumSize=2*r}
 /* pied des murs : ombre continue de quelques centimètres, fondue sur 30 cm. Elle remplace le liseré de 5 mm (skD), plus fin qu'un pixel
    dès qu'on s'éloigne : il n'apparaissait qu'en pointillé. Arrêtée aux ouvertures ; arrondie autour des angles saillants (cloisons, piliers) */

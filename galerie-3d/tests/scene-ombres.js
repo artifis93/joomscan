@@ -17,7 +17,7 @@ await p.evaluate(async()=>{const img=(a,z)=>{const c=document.createElement('can
     chairs:[{k:'c',x:-1.4,z:.4,ry:2.5},{k:'c',x:2.6,z:3.45,ry:0},{k:'tb',x:1.9,z:-.9,ry:.1},{k:'c',x:1.5,z:-1.35,ry:3.2},{k:'c',x:2.4,z:-.4,ry:.2},{k:'f',x:-4.1,z:-.9,ry:2.2,uc:'#ffffff',wc:'#101010'},{k:'f',x:4,z:-2,ry:.6},{k:'vt',x:-5,z:1.2,ry:0}],
     blocks:[{x:-3,z:1.5,w:45,h:95,d:45,ry:15,c:'#e8e6e1'},{x:-3,z:2.6,w:35,h:150,d:35,ry:40,c:'#6b4a33'}],texts:[]});
   if(mode==='edit')$('mode').click();await new Promise(z=>setTimeout(z,3500))});
-await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}canvas{visibility:hidden}#cv{visibility:visible!important}'});
+await p.addStyleTag({content:'body>*:not(canvas){visibility:hidden!important}canvas{visibility:hidden}#c{visibility:visible!important}'});
 for(const [n,[P,T,f]] of Object.entries(VUES)){if(choix&&!choix.split(',').includes(n))continue;
   await p.evaluate(async([P,T,f])=>{const pose=()=>{goal=null;goalYaw=null;cam.position.set(...P);cam.setTarget(V(...T));viewY=P[1];viewPitch=cam.rotation.x;cam.fov=FOVT=f};if(window._PP)_PP.grainEnabled=false;pose();await new Promise(z=>setTimeout(z,1600));pose();for(let i=0;i<3;i++)scene.render();await new Promise(z=>setTimeout(z,200))},[P,T,f]);
   await p.screenshot({path:path.join(dossier,n+'.png')})}

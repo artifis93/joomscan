@@ -9,6 +9,9 @@ const etat=()=>p.evaluate(()=>({cs:chairs.map(c=>{const m=c._n.getChildMeshes(tr
   ds:works.map(k=>{const m=k._r.getChildMeshes(true).find(x=>x.name==='ds');return [m.material.uniqueId,...m.scaling.asArray(),...m.position.asArray()]}),
   soleil:[sun.intensity,sunSG.darkness,sunSG.bias,sun.shadowFrustumSize,sun.shadowMaxZ??null,...sun.position.asArray()],ambiante:[hemi.intensity,hemi.diffuse.r],taches:roofN.filter(m=>m.material&&m.material._tache).map(m=>m.material._tache)}));
 const a=await etat();ok('décochée : cadre de l’ombre portée non modifié',a.soleil[3]===0&&a.soleil[2]===.0006,a.soleil);
+const entre=()=>p.evaluate(()=>{const M=chN.flatMap(n=>n.getChildMeshes()).filter(m=>!m.isAnInstance&&m.getTotalVertices()&&!['cs','ds'].includes(m.name));return {recoivent:M.filter(m=>m.receiveShadows).length,tous:M.length,copie:sunSol.isEnabled(),
+  sol:[sun.canAffectMesh(floor),sunSol.canAffectMesh(floor),sun.canAffectMesh(M[0]),sunSol.canAffectMesh(M[0])],memeForce:sun.intensity===sunSol.intensity,cartes:gens.map(g=>g.getLight().shadowEnabled)}});
+const en0=await entre();
 await cocher(true);const c=await etat();
 ok('cochée : la profondeur de l’ombre portée est celle de la salle',c.soleil[4]>3&&c.soleil[4]<60,c.soleil);
 ok('cochée : chaque meuble a l’ombre de sa place et de sa forme',new Set(c.cs.map(q=>q[0])).size===3);
@@ -28,8 +31,13 @@ const dir=await p.evaluate(async()=>{const m=BABYLON.MeshBuilder.CreateBox('piqu
 ok('l’ombre d’un pied part à l’opposé de la lumière, sans rond autour',dir.every(r=>r.oppose>70&&r.vers<=3&&r.cotes<=3),dir);
 const lampes=await p.evaluate(()=>{const e=GE.gap.e,at=n=>[e.m[0]+e.d[0]*GE.gap.a+e.n[0]*n,e.m[1]+e.d[1]*GE.gap.a+e.n[1]*n],L=lumieresSol(...at(2));return {n:L.length,porte:L.some(q=>Math.hypot(q.x-at(0)[0],q.z-at(0)[1])<.01),max:Math.max(...L.map(q=>q.f))}});
 ok('l’ouverture de la salle compte parmi les lumières, une seule est gardée',lampes.porte&&lampes.n===1&&lampes.max<=.7,lampes);
+/* plafond fermé : les meubles se font de l'ombre entre eux, le sol n'en reçoit pas une seconde ; la carte du projecteur, sans effet visible, est coupée */
+const en=await entre();ok('cochée : chaque meuble reçoit l’ombre des autres',en.tous>5&&en.recoivent===en.tous,en);
+ok('cochée, plafond fermé : le sol a la même lumière, sans seconde ombre',en.copie&&en.memeForce&&JSON.stringify(en.sol)==='[false,true,true,false]',en.sol);
+ok('cochée : la carte d’ombre du projecteur, remplacée par l’ombre peinte, est coupée',en.cartes.length===1&&!en.cartes[0],en.cartes);
 await p.evaluate(()=>{S.roof={t:'glass',lt:'rail'};buildRoof();sunList()});await p.waitForTimeout(300);
 const v=await p.evaluate(()=>[sun.intensity,sunSG.getShadowMap().renderList.some(m=>roofN.includes(m))]);ok('sous une verrière : soleil plus fort, la structure fait de l’ombre',v[0]>c.soleil[0]&&v[1],v);
+{const w=await entre();ok('sous une verrière : le soleil fait de l’ombre au sol',!w.copie&&w.sol[0],w.sol)}
 await p.evaluate(()=>{S.roof={t:'flat',lt:'rail',lc:'#fff0d6'};buildRoof();sunList()});
 ok('cochée : un tableau accroché ne jette pas sa silhouette au sol',await p.evaluate(()=>!sunSG.getShadowMap().renderList.some(m=>works.some(k=>k._r&&(m===k._r||m.isDescendantOf(k._r))))));
 /* le sol extérieur, 1 cm plus bas, ne doit pas passer devant les ombres du pied des murs : même image avec et sans lui, là où le sol de la salle le couvre */
@@ -46,5 +54,6 @@ ok('sol extérieur : triangles courts sous la salle, et toujours jusqu’à l’
 const n0=await p.evaluate(()=>OMBRES.size);await p.evaluate(()=>{chairs.push({k:'bk',x:3,z:0,ry:0});buildChairs();sunList()});const n1=await p.evaluate(()=>OMBRES.size);
 await p.evaluate(()=>{chairs.pop();buildChairs();sunList()});const n2=await p.evaluate(()=>OMBRES.size);ok('meuble ajouté puis retiré : son ombre est créée puis libérée',n1===n0+1&&n2===n0,[n0,n1,n2]);
 await cocher(false);const e=await etat();const nu=x=>JSON.stringify({...x,cs:x.cs.map(q=>q.map(z=>+z.toFixed(5)))});ok('décochée : retour exact',nu(e)===nu(a),[e,a]);
+{const w=await entre();ok('décochée : meubles, sol et projecteur comme avant',w.recoivent===en0.recoivent&&!w.copie&&w.sol[0]&&w.cartes[0],w)}
 ok('décochée : images d’ombre libérées',await p.evaluate(()=>OMBRES===null&&piedMurs===null&&!scene.meshes.some(m=>m.name==='ds-pied')&&!scene.materials.some(m=>m.name==='ombre-contact')));
 ok('aucune erreur',!errs.length,errs.slice(0,3));await b.close()})();
