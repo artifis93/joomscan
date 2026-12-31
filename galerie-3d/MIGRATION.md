@@ -26,6 +26,6 @@ de tests qui le suivent, et reconstruire la page (`cd src && sh build.sh`).
 
 ## Non vérifié
 
-Safari, Firefox, téléphone réel, carte graphique réelle, WebGPU, export vidéo H.265, disponibilité de la 9.40.0
-sur cdnjs (les deux autres adresses de secours, jsDelivr et unpkg, servent les paquets npm).
+Safari, Firefox, téléphone réel, carte graphique réelle, WebGPU, export vidéo H.265, adresse de secours unpkg
+(cdnjs et jsDelivr ont été vérifiées le 31/12 : mêmes empreintes que dans la page).
 WebGPU n'est pas activé : voir `audit/AUDIT_MIGRATION.md`, section 5.

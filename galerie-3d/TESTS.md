@@ -1064,3 +1064,6 @@ Contrôle de fin de nuit (31/12, commit 5307307 moins la documentation) : suite 
 ciblés (dossiers `performances` et `salle`, réalisme, vitres) sans échec. La batterie complète n'a pas été relancée depuis le
 commit 53fa5c1. Téléphone simulé (tactile, 390 × 760) : même affichage en 6.49 et 9.40.0. Les empreintes des deux fichiers de
 secours (moteur et chargeur glTF) correspondent aux paquets npm 9.40.0.
+
+Adresses de secours (31/12) : le moteur sur cdnjs et jsDelivr, et le chargeur glTF sur jsDelivr, répondent et ont les
+empreintes attendues par la page. unpkg n'a pas été essayé.
