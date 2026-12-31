@@ -94,6 +94,20 @@ Les lots 3 à 5 de la refactorisation restent en attente d'accord ; ne pas les m
 Test complet 54/54 ; 1622 contrôles réussis, 4 en échec (tests calés sur la 6.49 : `diagnostic`, `tableau-immobile` ;
 corrigés et relancés avec succès), 2 non vérifiables ici (vidéo). Détail dans `TESTS.md`.
 
+## 8 bis. Performances mesurées (31/12)
+
+Salle d'exemple, 1366 × 820, Chromium **sans carte graphique**, 5 mesures par version, alternées, valeurs médianes :
+
+| | 6.49 | 9.40.0 |
+|---|---|---|
+| Ouverture de la page jusqu'à la galerie prête | 23,2 s | 21,1 s |
+| Temps d'une image | 917 ms | 842 ms |
+| Mémoire JavaScript | 54 Mo | 78 Mo |
+| Maillages / matières | 73 / 28 | 73 / 28 |
+
+Limites : les temps absolus n'ont pas de sens sur une vraie machine (rendu logiciel) ; seul l'écart entre les deux versions
+est à regarder. La mémoire graphique n'est pas mesurée. À refaire sur le Mac.
+
 ## 9. Non couvert
 
 Safari, Firefox, téléphone, carte graphique réelle, WebGPU, export vidéo H.265.
