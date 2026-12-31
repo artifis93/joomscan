@@ -47,9 +47,11 @@ const px=await p.evaluate(()=>{const b=blocks[0],r=pxc.getBoundingClientRect(),X
 ok('cube dessiné dans le plan 2D (dans sa couleur)',Math.abs(px.rgb[0]-224)<25&&Math.abs(px.rgb[1]-184)<25&&px.rgb[2]<110,px);
 /* le clic ne vaut que si le plan est ouvert, l'outil flèche choisi et rien ne couvre le cube (message, fenêtre) : l'attendre, et dire ce qui couvrait sinon (échec intermittent du 26/12 : clic sans effet) */
 const pt=[px.L+px.X,px.T+px.Y],pret=await attendre(p,a=>{const e=document.elementFromPoint(a[0],a[1]),x=document.getElementById('plx');return e===pxc&&PX.tool==='sel'&&!!x&&!x.hidden},pt),dessus=pret?undefined:await p.evaluate(a=>{const e=document.elementFromPoint(a[0],a[1]);return e?e.tagName+'#'+e.id+'.'+e.className:null},pt);
+/* mouchard : ce que la page reçoit pendant le geste, affiché seulement s'il rate (échecs intermittents du 26/12 et du 31/12, jamais reproduits à la demande) */
+await p.evaluate(()=>{window.__cube=blocks[0];window.__recu=[];for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])addEventListener(t,e=>__recu.push([t.slice(7),e.target.id||e.target.tagName,Math.round(e.clientX),Math.round(e.clientY),PX.tool,!!PX.space,!!window._PXF.drag]),true)});
 await p.mouse.move(px.L+px.X,px.T+px.Y);await p.mouse.down();await p.mouse.move(px.L+px.X+40,px.T+px.Y,{steps:4});await p.mouse.move(px.L+px.X+80,px.T+px.Y,{steps:4});await p.mouse.up();await p.waitForTimeout(500);
-const mv=await p.evaluate(()=>({x:blocks[0].x,mx:blocks[0]._n.position.x,ps:PX.v.ps,sel:window._PXB.sel===blocks[0]}));const x0=await p.evaluate(()=>rzCenter().cx-2);
-ok('cube déplacé à la souris dans le plan (3D suit)',mv.sel&&Math.abs(mv.x-(x0+80/mv.ps))<.15&&Math.abs(mv.mx-mv.x)<.01,{...mv,att:x0+80/mv.ps,pret,dessus});
+const mv=await p.evaluate(()=>({x:blocks[0].x,mx:blocks[0]._n.position.x,ps:PX.v.ps,sel:window._PXB.sel===blocks[0],memeCube:blocks[0]===__cube,choisi:!!window._PXB.sel,recu:__recu}));const x0=await p.evaluate(()=>rzCenter().cx-2);
+ok('cube déplacé à la souris dans le plan (3D suit)',mv.sel&&Math.abs(mv.x-(x0+80/mv.ps))<.15&&Math.abs(mv.mx-mv.x)<.01,mv.sel?{x:mv.x,mx:mv.mx,ps:mv.ps,att:x0+80/mv.ps}:{...mv,att:x0+80/mv.ps,pret,dessus});
 if(SHOT)await p.screenshot({path:SHOT+'_plan.png'});
 await p.keyboard.press('Delete');await attendre(p,()=>blocks.length===0);ok('Suppr retire le cube choisi',await p.evaluate(()=>blocks.length===0));
 if(SHOT){await p.evaluate(()=>$('pxok')&&$('pxok').click());await p.evaluate(()=>{const x=$('plx');if(x&&!x.hidden)$('plb').click()});await p.waitForTimeout(1500);
