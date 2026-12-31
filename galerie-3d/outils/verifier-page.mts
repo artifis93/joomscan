@@ -16,7 +16,7 @@ interface Etat {
 
 const RACINE = join(import.meta.dirname, '..'), NOTE = join(import.meta.dirname, 'etat-architecture.json');
 /* noms donnés par les fichiers officiels de vendor/ et par l'artefact */
-const EXTERIEURS = ['BABYLON', 'Mp4Muxer', 'pdfjsLib', 'earcut'];
+const EXTERIEURS = ['BABYLON', 'Mp4Muxer', 'pdfjsLib', 'earcut', 'MODULES'];
 /* code officiel : son contenu n'est pas à nous */
 const OFFICIELS = ['vendor/earcut'];
 /* noms de la liste : relatifs à packages/, sauf les bibliothèques officielles */
@@ -31,7 +31,10 @@ const etat: Etat = {
   boucles: boucles(a.dependances).map((g) => g.length),
   modifiees: Object.fromEntries([...a.modifiees].map(([v, m]) => [`${m.chez} : ${v}`, m.par] as const).sort(([x], [y]) => x.localeCompare(y))),
 };
-const problemes = signale.filter((e) => !avant?.connus.includes(e.cle)).map((e) => e.texte);
+/* ce que l'ancien code demande au nouveau (MODULES.nom) doit être écrit dans apps/web/modules.ts */
+const donnes = new Set([...readFileSync(join(RACINE, 'apps/web/modules.ts'), 'utf8').matchAll(/export \{([^}]*)\}/g)].flatMap((m) => (m[1] ?? '').split(',').map((n) => n.trim())));
+const inconnus = fichiers.flatMap(({ nom, texte }) => [...texte.matchAll(/\bMODULES\.([\w$]+)/g)].filter((m) => !donnes.has(m[1] ?? '')).map((m) => `${chemin(nom)} — MODULES.${m[1] ?? ''} n'est pas dans apps/web/modules.ts`));
+const problemes = signale.filter((e) => !avant?.connus.includes(e.cle)).map((e) => e.texte).concat(inconnus);
 
 if (process.argv.includes('--noter')) {
   problemes.length = 0;

@@ -144,7 +144,14 @@ def compacter(t,genre,*options):
   if r.returncode or r.stderr:sys.exit('Assemblage arrêté : compactage refusé : '+r.stderr.decode('utf-8','replace')[:800])
   return r.stdout.decode('utf-8')
 s=lire('apps/web/page.html').replace('<body>','<body>'+lire('apps/web/overlay.html'),1)
-code=js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'
+# nouveau code (TypeScript) : apps/web/modules.ts et tout ce qu'il appelle, réunis en tête sous un seul nom. L'ancien code écrit MODULES.nom
+def modules():
+  if not os.path.exists('apps/web/modules.ts'):return ''
+  if not os.path.exists(ESBUILD):sys.exit('Assemblage arrêté : esbuild absent. Lancer une fois « npm ci » dans galerie-3d/ (ou indiquer son chemin : ESBUILD=…)')
+  r=subprocess.run([ESBUILD,'apps/web/modules.ts','--bundle','--format=iife','--global-name=MODULES','--target=es2022','--charset=utf8','--log-level=warning'],capture_output=True)
+  if r.returncode or r.stderr:sys.exit('Assemblage arrêté : modules refusés : '+r.stderr.decode('utf-8','replace')[:800])
+  return r.stdout.decode('utf-8')+'\n'
+code=modules()+js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'
 # des lignes courtes (400) : le numéro de ligne d'un message d'erreur reste utilisable
 code=compacter(code,'js','--minify','--line-limit=400')
 # le compacteur peut couper une ligne au milieu d'un nom d'image (barre oblique inverse et retour à la ligne) : on le recolle, sinon l'image n'est plus reconnue

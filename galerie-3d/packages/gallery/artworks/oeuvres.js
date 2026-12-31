@@ -55,7 +55,7 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
         pans=mursEclaires(k.wall%GE.E.length,k.a,portee).flatMap(j=>WALLP[j]||[WALLM[j]]);
       [-1,1].forEach((sg2,j)=>{const lp=V(px+n[0]*d0+dv[0]*sg2*lat,py+d0,pz+n[1]*d0+dv[1]*sg2*lat),sp=new BABYLON.SpotLight('s'+i+'_'+j,lp,V(px,py,pz).subtract(lp).normalize(),1,3,scene);
         sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...pans];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
-        if(i<3&&j===0){const sg=new BABYLON.ShadowGenerator(1024,sp);sg.useContactHardeningShadow=true;sg.contactHardeningLightSizeUVRatio=.1;sg.bias=.0004;sg.normalBias=.01;sg.setDarkness(.6);sg.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;sg.addShadowCaster(fr);gens.push(sg)}})}
+        const sg=j===0&&MODULES.carteTableau(i,t=>new BABYLON.ShadowGenerator(t,sp));if(sg){sg.addShadowCaster(fr);gens.push(sg)}})}
   });buildCrosses();buildWallLabels();buildGuides();buildSelGuides();buildStartMarker();sunList();fillCat();updNav();LKey='';updLights(1)}
 buildWorks();
 /* v70 : seuls les projecteurs des œuvres proches et dans le champ de vision restent allumés (moins de calcul, et plus de dépassement de la limite de lumières par mur) */

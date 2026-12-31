@@ -24,7 +24,7 @@ const REFLETS=(async()=>{const e=$('reflets3d'),avantVisite=()=>{const l=documen
 
 /* Salle : polygone (rectangle 12 × 8 m ou plan SVG), surfaces indépendantes, porte, chaises, cubes */
 const sun=new BABYLON.DirectionalLight('sun',V(.5,-1,.3),scene);sun.position=V(0,9,0);sun.intensity=.22;
-const sunSG=new BABYLON.ShadowGenerator(2048,sun);sunSG.useContactHardeningShadow=true;sunSG.contactHardeningLightSizeUVRatio=.2;sunSG.filteringQuality=BABYLON.ShadowGenerator.QUALITY_HIGH;sunSG.setDarkness(.65);sunSG.bias=.0006;sunSG.normalBias=.02;
+const sunSG=MODULES.carteSoleil(t=>new BABYLON.ShadowGenerator(t,sun));/* réglages : render-engine/lighting/shadow-config.ts */
 const S={fc:'#141414',door:{e:1,a:0,c:'#d2d5da',w:3.5},chW:'#8a5a45',chM:'#16171a',plan:null,planW:12},SF={};
 const sf=k=>SF[k]||(SF[k]=k==='f'?{c:'#f0f0f0',t:'none',z:4}:k==='d'?{c:'#d2d5da',t:'none',z:1}:{c:'#e2e2e2',t:'murblanc',z:2});
 const cp=c=>{const o=cnv(c.width,c.height);o.getContext('2d').drawImage(c,0,0);return o},PC={},WM=[];
