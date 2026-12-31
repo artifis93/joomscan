@@ -50,7 +50,7 @@ const regle=(id,v)=>p.evaluate(([i,v])=>{const x=$(i);x.value=v;x.dispatchEvent(
 await regle('m3h','1.2');await pose();await p.waitForTimeout(800);e=await etat();
 ok('hauteur changée à 1,2 m : la forme mesure 1,2 m',Math.abs(e.h-1.2)<.02,e.h);
 await regle('m3m','bronze');await pose();await p.waitForTimeout(800);e=await etat();
-ok('matière « Bronze patiné » appliquée',e.mm==='bronze'&&e.met===1&&Math.abs(e.rough-.32)<1e-6,e);
+ok('matière « Bronze patiné » appliquée',e.mm==='bronze'&&e.met===1&&Math.abs(e.rough-.32*(await p.evaluate(()=>rzRenforce())?.85:1))<1e-6/* métal plus lisse avec « Réalisme renforcé » */,e);
 await p.evaluate(()=>$('m3r').click());await pose();await p.waitForTimeout(500);e=await etat();
 ok('« Redresser » pivote d’un quart de tour',e.mrx===1,e.mrx);
 // réouverture de l'exposition : la forme est dans le fichier

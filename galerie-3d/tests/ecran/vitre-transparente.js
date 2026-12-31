@@ -10,6 +10,7 @@ await regler(90);await p.waitForTimeout(1500);const ap=await vitre();
 ok('transparence 90 % : vitre claire à miroir',ap&&ap.nom==='wglm',ap);
 const f=await p.evaluate(()=>{const m=scene.meshes.find(x=>x.material&&x.material.name==='wglm').material,o=m.opacityFresnelParameters;return {face:o.rightColor.r,rasant:o.leftColor.r,refl:!!m.reflectionTexture}});
 ok('reflet : faible de face (voile et reflet sous 30 %), fort en biais',f.refl&&f.face<.3&&f.rasant>.8,f);
+let info;ok('reflet net : image du miroir à la résolution de l’écran, contours lissés',await p.evaluate(()=>{const t=scene.textures.find(t=>t.name==='wmir');return {miroir:t.getSize().width,ecran:eng.getRenderWidth(),lissage:t.samples,q:DEVQ()}}).then(r=>{info=r;return Math.abs(r.miroir-r.ecran)<=1&&r.lissage===4}),info);
 const miroirs=()=>p.evaluate(()=>scene.textures.filter(t=>t.name==='wmir').length);
 ok('transparence : un miroir en direct pour cette vitre',await miroirs()===1,await miroirs());
 await p.evaluate(()=>{for(let i=0;i<4;i++)buildRoom()});await p.waitForTimeout(800);ok('salle reconstruite quatre fois : toujours un seul miroir',await miroirs()===1,await miroirs());

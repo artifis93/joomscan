@@ -86,7 +86,7 @@ function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.nam
     p.bloomEnabled=q!=='low';p.bloomThreshold=1.6;p.bloomWeight=.35;p.bloomKernel=72;p.bloomScale=.5;
     ip.vignetteEnabled=true;ip.vignetteWeight=1.6;ip.vignetteStretch=.6;ip.vignetteColor=new BABYLON.Color4(0,0,0,0);ip.vignetteBlendMode=BABYLON.ImageProcessingConfiguration.VIGNETTEMODE_MULTIPLY;
     p.grainEnabled=q!=='low';p.grain.intensity=5;p.grain.animated=true;
-    if(rzRenforce()){ip.contrast=1.34;ip.vignetteWeight=2.2;p.bloomThreshold=1.25;p.bloomWeight=.45}}
+    if(rzRenforce()){ip.contrast=1.34;ip.vignetteWeight=2.2;/* halo réservé aux sources de lumière : plus large, il voilait de blanc les tableaux sur un mur éclairé (cadre noir devenu gris), qui semblaient flous de loin */p.bloomThreshold=2.6;p.bloomWeight=.14;p.bloomKernel=40}}
   else{ip.toneMappingEnabled=false;ip.exposure=1;ip.contrast=1.05;p.bloomEnabled=false}
  }catch(e){signale('effets',e)}}
 

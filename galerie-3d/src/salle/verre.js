@@ -9,19 +9,24 @@ const WGMs={},winGlassMat=k=>{const q=Math.round(k*20)/20;return WGMs[q]||(WGMs[
 const WVM={},vitreClaire=(k,t)=>{const q=Math.round(k*20)/20,u=Math.round(t*20)/20,cle=q+'/'+u;return WVM[cle]||(WVM[cle]=(()=>{const m=new BABYLON.PBRMaterial('wglt',scene);
   m.albedoColor=new BABYLON.Color3(.02,.025,.03);m.metallic=0;m.roughness=.02;m.indexOfRefraction=1.9;m.environmentIntensity=1.7;
   m.emissiveColor=new BABYLON.Color3(.22+.78*q,.27+.72*q,.33+.66*q).scale((1-u)*(1-u));m.alpha=(.25+.6*q)*(1-.93*u);m.backFaceCulling=false;return m})())};
-/* vrais reflets : un miroir en direct par vitre claire, dans son plan (tableaux, meubles et sol s'y voient). Chaque miroir redessine la salle :
-   trois au plus, les vitres suivantes gardent le reflet fixe ; aucun sur téléphone ni sans les effets d'image */
+/* vrais reflets : un miroir en direct par mur vitré, dans le plan des vitres (tableaux, meubles et sol s'y voient). Chaque miroir redessine la salle :
+   trois au plus, les vitres des autres murs gardent le reflet fixe ; aucun sur téléphone ni sans les effets d'image */
 const VMR=[],vitresLiberer=()=>{while(VMR.length){const m=VMR.pop();try{if(m.reflectionTexture)m.reflectionTexture.dispose();m.dispose()}catch(e){signale('libération de mémoire',e)}}},
   vitreMiroir=(k,t,point,dehors)=>{const base=vitreClaire(k,t);let oui=false;try{oui=RZ.on&&DEVQ()!=='low'}catch(_){/* normal : réglages d'image pas encore prêts au tout premier dessin */}
-    if(!oui||VMR.length>=3)return base;
+    if(!oui)return base;
+    /* même mur, même verre : une seule image réfléchie pour toutes les vitres (elles sont dans le même plan) */const cle=[k,t,...[dehors.x,dehors.z,BABYLON.Vector3.Dot(point,dehors)].map(v=>v.toFixed(3))].join('/'),deja=VMR.find(m=>m._plan===cle);if(deja)return deja;
+    if(VMR.length>=3)return base;
     try{/* pas le matériau physique ici : la transparence y effaçait aussi le reflet. L'image du miroir est mêlée à ce qu'on voit derrière : 16 % de face, 90 % en rasant */
-      const q=Math.round(k*20)/20,u=Math.round(t*20)/20,voile=(.25+.6*q)*(1-.93*u),face=voile+.16*(1-voile),m=new BABYLON.StandardMaterial('wglm',scene),mr=new BABYLON.MirrorTexture('wmir',{ratio:.5},scene,true);
+      const q=Math.round(k*20)/20,u=Math.round(t*20)/20,voile=(.25+.6*q)*(1-.93*u),face=voile+.16*(1-voile),m=new BABYLON.StandardMaterial('wglm',scene),part=DEVQ()==='high'?1:.75,taille=()=>({width:Math.max(64,Math.round(eng.getRenderWidth()*part)),height:Math.max(64,Math.round(eng.getRenderHeight()*part))}),mr=new BABYLON.MirrorTexture('wmir',taille(),scene,true);
+      /* reflet net : résolution de l'écran et contours lissés (avant : moitié de la résolution, sans lissage, les pixels se voyaient). Taille donnée en
+         points : une proportion est arrondie par le moteur à 256, 512, 1024… Elle suit l'écran, sauf pour un petit écart */if(eng.webGLVersion>=2)mr.samples=4;
+      const suivre=eng.onResizeObservable.add(()=>{const t=taille();if(Math.abs(t.width/mr.getSize().width-1)>.1||Math.abs(t.height/mr.getSize().height-1)>.1)mr.resize(t)});mr.onDisposeObservable.addOnce(()=>eng.onResizeObservable.remove(suivre));
       m.disableLighting=true;m.diffuseColor=new BABYLON.Color3(0,0,0);m.emissiveColor=new BABYLON.Color3(.22+.78*q,.27+.72*q,.33+.66*q).scale(voile*(1-.16)/face);m.backFaceCulling=false;m.alpha=1;mr.level=.16/face;
       const f=new BABYLON.FresnelParameters();f.leftColor=new BABYLON.Color3(.9,.9,.9);f.rightColor=new BABYLON.Color3(face,face,face);f.power=3;f.bias=0;m.opacityFresnelParameters=f;
       mr.mirrorPlane=BABYLON.Plane.FromPositionAndNormal(point,dehors);mr.clearColor=new BABYLON.Color4(1,1,1,1);
       mr.renderListPredicate=x=>x.isEnabled()&&x.isVisible&&x.name!=='gnd'&&x.name!=='dome'&&!(x.material&&(x.material.alpha<.05||/^wgl/.test(x.material.name)))&&!/^(cs|ds|sel|gd|gl[0-9]|wpool|whalo)/.test(x.name);
       const vus=[];mr.getCustomRenderList=(_,L,n)=>{const F=scene.frustumPlanes;vus.length=0;for(let i=0;i<n;i++){const x=L[i];if(x.alwaysSelectAsActiveMesh||x.isInFrustum(F))vus.push(x)}return vus};
-      m.reflectionTexture=mr;VMR.push(m);return m}catch(e){signale('reflets',e);return base}};
+      m.reflectionTexture=mr;m._plan=cle;VMR.push(m);return m}catch(e){signale('reflets',e);return base}};
 /* éclat du verre sur une vitre claire : grand triangle de lumière dans l'angle haut gauche (bord à 45°), liseré blanc, ombre douce le long des bords.
    Dessiné aux proportions du vantail (par quarts), gardé ensuite : le bord reste à 45° */
 const ECL={},EM={},eclatVerre=(t,ratio)=>{const u=Math.round(t*20)/20,r=Math.max(.25,Math.min(6,Math.round(ratio*4)/4)),cle=u+'/'+r;if(EM[cle])return EM[cle];

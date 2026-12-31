@@ -35,20 +35,20 @@ function ombreContact(meshes,repere){const {L,n}=ombreTriangles(meshes,repere);i
       let l=0;while(y>OMBRE_NIV[l])l++;(N[l]||(N[l]=new Float32Array(nx*nz)))[Math.min(nz-1,Math.max(0,(z-z0)/pas|0))*nx+Math.min(nx-1,Math.max(0,(x-x0)/pas|0))]=1}}}});
   /* O : part de lumière qui reste cachée ; les étages se cumulent (pied + assise). Ce qui touche presque le sol (moins de 18 cm) reçoit en plus
      un liseré sombre qui déborde de quelques centimètres : sans lui, l'ombre d'un pied fin reste cachée dessous et le meuble semble flotter */
-  const O=new Float32Array(nx*nz).fill(1);N.forEach((c0,l)=>{if(!c0)return;const y=((l?OMBRE_NIV[l-1]:0)+OMBRE_NIV[l])/2,f=ombreFlou(c0,nx,nz,y*.5/pas),g=ombreFlou(c0,nx,nz,y*1.15/pas),
-      bas=Math.max(0,1-y/.18),p=bas>0?ombreFlou(c0,nx,nz,(.009+y*.3)/pas):null,q=bas>0?ombreFlou(c0,nx,nz,(.03+y*.5)/pas):null;
-    for(let i=0;i<O.length;i++){let o=.62*f[i]+.38*g[i];if(p)o=Math.max(o,bas*Math.min(.78,p[i]*1.8),bas*Math.min(.3,q[i]*1.15));O[i]*=1-Math.min(1,o)}});
-  /* le sol est très clair : il faut cacher beaucoup de lumière pour que l'œil voie l'ombre */for(let i=0;i<O.length;i++)O[i]=1-Math.pow(O[i],1.5);
+  const O=new Float32Array(nx*nz).fill(1);N.forEach((c0,l)=>{if(!c0)return;const y=((l?OMBRE_NIV[l-1]:0)+OMBRE_NIV[l])/2,f=ombreFlou(c0,nx,nz,(.02+y*.6)/pas),g=ombreFlou(c0,nx,nz,(.05+y*1.3)/pas),
+      bas=Math.max(0,1-y/.18),p=bas>0?ombreFlou(c0,nx,nz,(.014+y*.4)/pas):null,q=bas>0?ombreFlou(c0,nx,nz,(.05+y*.6)/pas):null;
+    for(let i=0;i<O.length;i++){let o=.45*f[i]+.55*g[i];if(p)o=Math.max(o,bas*Math.min(.6,p[i]*1.6),bas*Math.min(.22,q[i]));O[i]*=1-Math.min(1,o)}});
+  for(let i=0;i<O.length;i++)O[i]=1-O[i];
   /* rien au bord de l'image, sinon son contour se verrait */const bord=(i,n)=>{const t=Math.min(1,Math.min(i,n-1-i)*pas/(marge*.6));return t*t*(3-2*t)};
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++)O[j*nx+i]*=bord(i,nx)*bord(j,nz);
-  return {mat:ombreMatiere(O,nx,nz,.9),l:nx*pas,p:nz*pas,cx:x0+nx*pas/2,cz:z0+nz*pas/2}}
+  return {mat:ombreMatiere(O,nx,nz,.8),l:nx*pas,p:nz*pas,cx:x0+nx*pas/2,cz:z0+nz*pas/2}}
 /* cadre de l × t m, épais de e, posé sur le mur : ombre des deux projecteurs (placés comme dans oeuvres.js) et de la lumière de la salle.
    Un bord flou est une courbe en S (tanh) : pas de flou à calculer */
 function ombreCadre(l,t,e){const g=.42,L=l+2*g,T=t+2*g,nx=Math.min(256,Math.ceil(L/.008)),nz=Math.min(256,Math.ceil(T/.008)),A=new Float32Array(nx*nz),
     rect=(x,y,cx,cy,w,h2,f)=>{const s=(u,d)=>.5*(Math.tanh((d+u)/f)+Math.tanh((d-u)/f));return s(x-cx,w/2)*s(y-cy,h2/2)},lat=Math.max(.35,l/2+.25);
   for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=(i+.5)/nx*L-L/2,y=(j+.5)/nz*T-T/2,dx=e*lat*1.1;
-    A[j*nx+i]=Math.min(1,.3*rect(x,y,dx,-e*1.6,l,t,.018)+.3*rect(x,y,-dx,-e*1.6,l,t,.018)+.5*rect(x,y,0,-.045-e*.6,l,t,.05)+.42*rect(x,y,0,-.09,l,t,.13))*Math.min(1,Math.min(i,nx-1-i)/8,Math.min(j,nz-1-j)/8)}
-  return {mat:ombreMatiere(A,nx,nz,.88),l:L,p:T,cx:0,cz:0}}
+    A[j*nx+i]=Math.min(1,.22*rect(x,y,dx,-e*1.6,l,t,.035)+.22*rect(x,y,-dx,-e*1.6,l,t,.035)+.42*rect(x,y,0,-.03-e*.6,l,t,.06)+.36*rect(x,y,0,-.06,l,t,.15))*Math.min(1,Math.min(i,nx-1-i)/8,Math.min(j,nz-1-j)/8)}
+  return {mat:ombreMatiere(A,nx,nz,.55),l:L,p:T,cx:0,cz:0}}
 /* pose l'ombre calculée sur le plan d'ombre m (dimensions d'origine l0 × p0), ou lui rend la sienne */
 function ombrePoser(m,o,l0,p0,mur){if(!m._av)m._av={mat:m.material,s:m.scaling.clone(),p:m.position.clone()};const v=m._av;
   if(!o){m.material=v.mat;m.scaling.copyFrom(v.s);if(m.parent)m.position.copyFrom(v.p);return}
@@ -64,15 +64,29 @@ function ombresMaj(){const on=rzRenforce();if(!on&&!OMBRES)return;const O=OMBRES
   works.forEach(k=>{const m=!k.cont&&k._r&&!k._r.isDisposed()&&k._r.getChildMeshes(true).find(x=>x.name==='ds');if(!m)return;if(!on)return ombrePoser(m);
     const b=2*((k.f||0)+(k.m||0))/100,l=k.w/100+b,t=k.h/100+b,e=(k.t||((k.f>0||k.m>0)?2.5:2))/100;ombrePoser(m,prendre('c'+[l.toFixed(3),t.toFixed(3),e],()=>ombreCadre(l,t,e)),l*2,t*2,true)});
   O.forEach((o,k)=>{if(!sert.has(k)){if(o)o.mat.dispose(false,true);O.delete(k)}});if(!on)OMBRES=null}
-const ombreFiltre=net=>{if(net!==sunSG.usePercentageCloserFiltering){if(net)sunSG.usePercentageCloserFiltering=true;else sunSG.useContactHardeningShadow=true}};
+const ombreFiltre=net=>{const t=net?512:2048;if(sunSG.mapSize!==t)sunSG.mapSize=t;if(net!==sunSG.usePercentageCloserFiltering){if(net)sunSG.usePercentageCloserFiltering=true;else sunSG.useContactHardeningShadow=true}};
 /* cadre de l'ombre portée : toute la salle, toit compris. Flou : 13 cm par mètre entre l'objet et son ombre; sous une verrière, bords nets d'un vrai soleil (le flou variable y semait des points noirs) */
 function ombreCadrer(){const on=rzRenforce();if(!on||!GE){if(sun.shadowFrustumSize){sun.shadowFrustumSize=0;sun.shadowMinZ=sun.shadowMaxZ=undefined;sun.position.set(0,9,0);sunSG.bias=.0006;ombreFiltre(false)}return}
   const {x0,x1,z0,z1}=bboxOf(GE.pts),d=sun.direction.normalizeToNew(),haut=h+3.5,C=V((x0+x1)/2,haut/2,(z0+z1)/2),r=Math.hypot(x1-x0,z1-z0,haut)/2+.3;let p=0;
   [x0,x1].forEach(x=>[z0,z1].forEach(z=>[-.1,haut].forEach(y=>{p=Math.max(p,Math.abs(BABYLON.Vector3.Dot(V(x,y,z).subtract(C),d)))})));p+=.3;
-  /* sous une verrière, le soleil entre vraiment : la structure dessine son ombre au sol */const jour=laisseJour(S.roof||{});sun.intensity=jour?1.7:1.3;sunSG.setDarkness(jour?.05:.2);ombreFiltre(jour);
+  /* sous une verrière, le soleil entre vraiment : la structure dessine son ombre au sol */const jour=laisseJour(S.roof||{});sun.intensity=jour?1.7:1.3;sunSG.setDarkness(jour?.55:.5);ombreFiltre(true);
   sun.position=C.subtract(d.scale(p+1));sun.shadowMinZ=1;sun.shadowMaxZ=2*p+1;sun.shadowFrustumSize=2*r;sunSG.contactHardeningLightSizeUVRatio=.13*2*p/(2*r);sunSG.bias=.006/(2*p)}
+/* pied des murs : ombre continue de quelques centimètres, fondue sur 30 cm. Elle remplace le liseré de 5 mm (skD), plus fin qu'un pixel
+   dès qu'on s'éloigne : il n'apparaissait qu'en pointillé. Arrêtée aux ouvertures ; arrondie autour des angles saillants (cloisons, piliers) */
+const PIED=[[0,.3],[.012,.24],[.035,.13],[.09,.07],[.18,.03],[.3,0]];let piedMurs=null;/* {ge, m} : la salle pour laquelle l'ombre a été faite */
+function ombrePied(){const on=rzRenforce()&&!!GE;if(piedMurs&&on&&piedMurs.ge===GE)return;
+  skD.getBindedMeshes().forEach(m=>{m.isVisible=!on});if(piedMurs){piedMurs.m.dispose();piedMurs=null}if(!on)return;
+  const P=[],C=[],I=[],n=PIED.length,bande=(a,b)=>{const o=P.length/3;PIED.forEach(([r,f])=>{P.push(...a(r),...b(r));C.push(0,0,0,f,0,0,0,f)});for(let k=0;k<n-1;k++){const q=o+2*k;I.push(q,q+1,q+3,q,q+3,q+2)}},
+    r0=SKH()&&!S.solid?.05:0/* la plinthe est en retrait du mur */;
+  GE.E.forEach((e,i)=>{const pt=(t,r)=>[e.m[0]+e.d[0]*t+e.n[0]*(r-r0),.0055,e.m[1]+e.d[1]*t+e.n[1]*(r-r0)];let L=[[-e.len/2,e.len/2]];
+    (GE.WIN||[]).forEach(w=>{if(w.wall===i&&w.o)L=L.flatMap(([u,v])=>w.a+w.hw<=u||w.a-w.hw>=v?[[u,v]]:[[u,w.a-w.hw],[w.a+w.hw,v]].filter(q=>q[1]-q[0]>.01))});
+    L.forEach(([u,v])=>bande(r=>pt(u,r),r=>pt(v,r)));
+    /* angle saillant : l'ombre tourne autour (quart de rond) */
+    [-1,1].forEach(s=>{const x=e.m[0]+e.d[0]*s*e.len/2,z=e.m[1]+e.d[1]*s*e.len/2;if(!inRoom(x+(e.d[0]*s-e.n[0])*.04,z+(e.d[1]*s-e.n[1])*.04))return;
+      const ray=k=>r=>{const t=k/6*Math.PI/4,c=Math.max(0,r-r0);return [x+(e.n[0]*Math.cos(t)+e.d[0]*s*Math.sin(t))*c,.0055,z+(e.n[1]*Math.cos(t)+e.d[1]*s*Math.sin(t))*c]};for(let k=0;k<6;k++)bande(ray(k),ray(k+1))})});
+  const m=vaMesh(null,P,C,I,aoMat);m.name='ds-pied';piedMurs={ge:GE,m}}
 /* appelée chaque fois que la liste des objets qui font de l'ombre est refaite, et quand le rendu change */
 var OMBRES_PRET=1;/* avant cette ligne, la page se charge encore : rien à faire */
 function ombresJour(){if(!OMBRES_PRET)return;try{ombreCadrer();
   /* taches des projecteurs sur les murs : bords fondus avec « Réalisme renforcé » */const on=rzRenforce();roofN.forEach(m=>{const t=m.material&&m.material._tache;if(t&&t!==(on?2:1))m.material=ctScallopM(on)});
-  ombresMaj()}catch(e){signale('ombres',e)}}
+  ombrePied();ombresMaj()}catch(e){signale('ombres',e)}}

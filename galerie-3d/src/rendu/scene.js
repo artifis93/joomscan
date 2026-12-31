@@ -11,7 +11,7 @@ cam.keysUp=[90,87,38];cam.keysDown=[83,40];cam.keysLeft=[65,37];cam.keysRight=[6
 const hemi=new BABYLON.HemisphericLight('h',V(0,1,0),scene);hemi.intensity=.8;hemi.diffuse=new BABYLON.Color3(1,1,1);hemi.groundColor=new BABYLON.Color3(1,1,1);
 /* Lumière des verrières (S.roof.lj, 0 à 1, 0 = éteinte) : la lumière ambiante, égale partout, vient d'en haut ; dessus plus clairs, côtés et dessous plus sombres. Aucune lampe en plus */
 const laisseJour=R=>/^(cat|catoct|catpuits|cathall|glass|gablegl|vault|coffer|lantern)$/.test(R.t)||(!!R.t&&R.t!=='none'&&(!!R.sk||+R.rg>0||+R.bd>0||R.pm==='glass'));
-function lumiereJour(){const R=S.roof||{},v=laisseJour(R)?Math.max(0,Math.min(1,+R.lj||0)):0,g=1-.8*v;const rr=rzRenforce(),d=rr?(laisseJour(R)?.36:.56):1;hemi.intensity=(rr?.64:RZ.on?.62:.8)*(1+.35*v);hemi.groundColor.set(g,g,g);
+function lumiereJour(){const R=S.roof||{},v=laisseJour(R)?Math.max(0,Math.min(1,+R.lj||0)):0,g=1-.8*v;const rr=rzRenforce(),d=rr?(laisseJour(R)?.36:.56):1;hemi.intensity=(rr?.74:RZ.on?.62:.8)*(1+.35*v);hemi.groundColor.set(g,g,g);
  /* « Réalisme renforcé » : moins d'ambiance sur ce qui regarde le ciel (le sol surtout), où elle effaçait l'ombre des meubles ; les murs gardent la lumière renvoyée par le sol */hemi.diffuse.set(d,d,d)}
 
 /* Reflets : image écrite dans la page (moteur/reflets.env), posée quand elle est entièrement prête et seulement tant que l'écran de
@@ -61,7 +61,11 @@ const glass=new BABYLON.StandardMaterial('g',scene);glass.diffuseColor=new BABYL
 const sky=new BABYLON.StandardMaterial('sk',scene);sky.emissiveColor=new BABYLON.Color3(1,1,1);sky.disableLighting=true;sky.backFaceCulling=false;
 const gm=new BABYLON.StandardMaterial('gm',scene);gm.emissiveColor=new BABYLON.Color3(.1,.8,.3);gm.disableLighting=true;
 const mull=Box({width:.08,height:B,depth:.08},'mu');mull.material=dk;mull.isVisible=false;
-const gnd=poly([[-1500,-1500],[1500,-1500],[1500,1500],[-1500,1500]],-.01,fm,'gnd');gnd.isPickable=false;gnd.receiveShadows=true;
+/* sol extérieur, 1 cm sous celui de la salle. En carrés emboîtés : avec deux triangles de 3 km, la profondeur calculée était si imprécise qu'il passait
+   devant le sol de la salle près du visiteur, et y cachait les ombres douces */
+const gnd=(()=>{const P=[],I=[],U=[],R=[12,40,150,500,1500];R.forEach(r=>[[-r,-r],[r,-r],[r,r],[-r,r]].forEach(([x,z])=>{P.push(x,-.01,z);U.push(x,z)}));I.push(0,1,2,0,2,3);
+  for(let k=0;k<R.length-1;k++)for(let c=0;c<4;c++){const a=4*k+c,b=4*k+(c+1)%4;I.push(a,b+4,b,a,a+4,b+4)}
+  const m=new BABYLON.Mesh('gnd',scene),d=new BABYLON.VertexData();d.positions=P;d.indices=I;d.uvs=U;d.normals=P.map((_,i)=>i%3===1?1:0);d.applyToMesh(m);m.material=fm;return m})();gnd.isPickable=false;gnd.receiveShadows=true;
 /* Ciel : dôme dont la couleur dépend de la hauteur du regard (couleurs par sommet, sans texture) : blanc à l'horizon, gris clair de plus en plus soutenu vers le haut de l'écran */
 {const dome=BABYLON.MeshBuilder.CreateSphere('dome',{diameter:1600,segments:64,sideOrientation:BABYLON.Mesh.BACKSIDE},scene),dm=new BABYLON.StandardMaterial('dm',scene),
    pos=dome.getVerticesData(BABYLON.VertexBuffer.PositionKind),col=[],st=[[0,255,255,255],[8,241,241,243],[18,225,226,229],[28,210,212,217],[90,190,193,200]];
