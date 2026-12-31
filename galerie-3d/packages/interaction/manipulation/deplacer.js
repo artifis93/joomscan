@@ -22,15 +22,15 @@ function moveChair(){const g=groundPt();if(!g||!dragC)return;moved++;if(RZK&&RZK
 function glisserMeuble(c,g){const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
   const D=RZD(c),hw=D[0]/2,hd=D[1]/2,cs=Math.cos(c.ry),sn=Math.sin(c.ry),ok=[[0,0],[hw,hd],[-hw,hd],[hw,-hd],[-hw,-hd]].every(([u,v])=>{try{return inRoom(x+u*cs+v*sn,z-u*sn+v*cs)}catch(_){return true}});
   if(!ok)return;c.x=x;c.z=z;placeChair(c)}
-const rot=d=>{if(CHOIX.meuble){CHOIX.meuble.ry+=d;placeChair(CHOIX.meuble)}};
-$('rl').onclick=()=>rot(-Math.PI/12);$('rr').onclick=()=>rot(Math.PI/12);
+const rot=d=>{if(CHOIX.meuble){CHOIX.meuble.ry+=d;placeChair(CHOIX.meuble)}else if(CHOIX.cube){CHOIX.cube.ry=(+CHOIX.cube.ry||0)+d;buildBlocks();fillBlock()}};
+$('rl').onclick=$('eb_rl').onclick=()=>rot(-Math.PI/12);$('rr').onclick=$('eb_rr').onclick=()=>rot(Math.PI/12);
 $('cd').onclick=()=>{chairs=chairs.filter(c=>c!==CHOIX.meuble);CHOIX.oublier('meuble');buildChairs();syncPanel()};
 $('ac').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;
   poserMeuble({id:'c'+Date.now(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])})};
 $('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;poserMeuble({id:'c'+Date.now(),k:'f',x:e.m[0]+e.d[0]*a+e.n[0]*.5,z:e.m[1]+e.d[1]*a+e.n[1]*.5,ry:Math.atan2(-e.n[0],-e.n[1])})};
 /* Suppr efface aussi un meuble ou un cube, comme un tableau ou un texte (le plan 2D a sa propre touche Suppr) */
 addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&mode==='edit'&&(CHOIX.meuble||CHOIX.cube)&&$('plx').hidden&&!inField(e)){e.preventDefault();$(CHOIX.meuble?'cd':'eb_del').click()}});
-addEventListener('keydown',e=>{if(mode==='edit'&&CHOIX.meuble&&!inField(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
+addEventListener('keydown',e=>{if(mode==='edit'&&(CHOIX.meuble||CHOIX.cube)&&!inField(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
 /* motif à l'échelle : un mètre de cube = une fois le motif (× répétition), sans étirement, lu à l'endroit sur chaque face */
 function uvMetres(m,b){const P=m.getVerticesData('position'),N=m.getVerticesData('normal'),U=[],k=b.s||1,W=b.w/200,H=b.h/200,D=b.d/200;
   for(let i=0;i<P.length;i+=3){const [x,y,z]=[P[i],P[i+1],P[i+2]],[nx,ny,nz]=[N[i],N[i+1],N[i+2]];U.push(k*(Math.abs(nx)>.5?D+z*nx:W+(Math.abs(ny)>.5?x:-x*nz)),k*(Math.abs(ny)>.5?D+z:H+y))}m.setVerticesData('uv',U)}
@@ -53,5 +53,6 @@ $('eb_t').onchange=e=>{const b=CHOIX.cube;if(!b)return;b.t=e.target.value||undef
 $('eb_s').onchange=e=>{const b=CHOIX.cube;if(!b)return;b.s=Math.max(.2,Math.min(40,+e.target.value||1));buildBlocks();fillBlock()};
 $('eb_i').onclick=()=>$('eb_if').click();
 $('eb_if').onchange=e=>{const f=e.target.files[0],b=CHOIX.cube;e.target.value='';if(b)fileImg(f,768,.88,src=>{b.im=src;b.t='img';b.c='#ffffff';buildBlocks();fillBlock()})};
+$('eb_dup').onclick=()=>{if(CHOIX.cube)dupliquerCube(CHOIX.cube,.6)};
 $('eb_del').onclick=()=>{blocks=blocks.filter(b=>b!==CHOIX.cube);CHOIX.oublier('cube');buildBlocks();syncPanel()};
 $('ab').onclick=()=>{const f=cam.getForwardRay(1).direction,b={...MODULES.CUBE_NEUF,id:'b'+Date.now(),x:Math.round((cam.position.x+f.x*2.5)*10)/10,z:Math.round((cam.position.z+f.z*2.5)*10)/10};poserCube(b)};

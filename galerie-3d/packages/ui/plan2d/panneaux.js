@@ -7,7 +7,7 @@ function pxLayers(){const row=(id,name,o={})=>'<div class="lr'+(PX.la===id?' on'
     (o.lk===undefined?'<i class="ey off"></i>':'<button class="lkb'+(o.lk?' on':'')+'" data-lk="'+id+'" title="'+(o.lk?'Déverrouiller':'Verrouiller')+'">'+(o.lk?IC.lock:IC.lockO)+'</button>')+
     (o.tw?'<button class="tw'+(PX.open?' on':'')+'" data-tw="1">'+IC.open+'</button>':'<span class="tw0"></span>')+(o.th||'<span class="th"></span>')+'<b>'+name+'</b></div>';
   const L=S.layer,sh=[...S.rects].reverse().map(q=>'<div class="lr sub'+(PX.ms.includes(q)?' on':'')+'" data-s="'+S.rects.indexOf(q)+'"><i class="ey off"></i><i class="ey off"></i><span class="tw0"></span><span class="th">'+thumb(q)+'</span><b>'+shName(q)+'</b></div>').join('');
-  $('pxlist').innerHTML=row('gd','Repères',{ey:PX.lv.gd,lk:PX.lk.gd})+row('sl','Emplacements des tableaux',{ey:PX.lv.sl})+row('mb','Mobilier ('+(typeof chairs!=='undefined'&&chairs?chairs.length:0)+')',{ey:PX.lv.mb,lk:PX.lk.mb})+
+  $('pxlist').innerHTML=row('gd','Repères',{ey:PX.lv.gd,lk:PX.lk.gd})+row('sl','Emplacements des tableaux',{ey:PX.lv.sl})+row('mb','Mobilier ('+(chairs.length+blocks.length)+')',{ey:PX.lv.mb,lk:PX.lk.mb})+
     row('sh','Formes du plan ('+S.rects.length+')',{ey:PX.lv.sh,lk:PX.lk.sh,tw:1})+(PX.open?sh||'<div class="lr sub emp">Aucune forme : utilisez les outils à gauche</div>':'')+
     row('im',L&&L.src?'Image de fond':'Image de fond (aucune)',{ey:L&&L.src?L.vis!==false:undefined,lk:L&&L.src?PX.lk.im:undefined})+
     row('or',S.orig?'Plan 3D d’origine':'Plan 3D d’origine (aucun)',{ey:S.orig?PX.lv.or:undefined,lk:S.orig?PX.lk.or:undefined});

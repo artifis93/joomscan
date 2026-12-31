@@ -22,7 +22,7 @@ const back=await p.evaluate(()=>{const c=chairs[0],t=pxx.getImageData(Math.round
 ok('dossier de la chaise dessiné plus foncé que l\'assise (on reconnaît une chaise)',back[0]<back[1]-30,back);
 await p.evaluate(()=>pxTab('mob'));await p.waitForTimeout(200);
 const rows=await p.evaluate(()=>[...document.querySelectorAll('#pxmobl .mr')].map(r=>r.dataset.f+':'+r.querySelector('i').textContent));
-ok('onglet Mobilier : 6 familles avec le nombre de meubles',rows.join()==='ch:2,tb:1,sf:1,pt:1,so:0,po:0',rows);
+ok('onglet Mobilier : 6 familles et les cubes, avec leur nombre',rows.join()==='ch:2,tb:1,sf:1,pt:1,so:0,po:0,cu:0',rows);
 await p.click('#pxmobl .mr[data-f="ch"] .msw');await p.waitForTimeout(300);
 await p.evaluate(()=>{const x=document.getElementById('tslX');x.focus();x.select()});await p.keyboard.type('#1c7ed6');await p.keyboard.press('Enter');await p.waitForTimeout(150);await p.evaluate(()=>{const o=document.getElementById('tslok');if(o)o.click()});await p.waitForTimeout(400);
 c1=await px(-3,1,0,4);const st=await p.evaluate(()=>JSON.parse(localStorage.getItem('g3dFurnCol')||'{}'));

@@ -23,11 +23,12 @@
     p.innerHTML='<div class="lbl">Couleurs du mobilier dans le plan</div><div id="pxmobl"></div><div class="lbl small">Clic sur une couleur : la changer. « Choisir » sélectionne tous les meubles de la famille. Les mêmes couleurs sont reprises dans le petit plan d’orientation de la vue 3D.</div><div class="gr"><button type="button" id="pxmobr">Couleurs d’origine</button></div>';
     const L=p.querySelector('#pxmobl');
     const all=()=>typeof chairs!=='undefined'&&chairs?chairs:[];
-    p.fill=()=>{const FA=window.pxFurnFam||[];L.innerHTML=FA.map(f=>{const n=all().filter(c=>window.pxFurnFamOf(c)===f).length;return '<div class="mr" data-f="'+f.id+'"><button type="button" class="msw" title="Changer la couleur : '+f.n+'" style="background:'+window.pxFurnCol(f.id)+'"></button><span>'+f.n+'</span><i>'+n+'</i><button type="button" class="mch"'+(n?'':' disabled')+' title="Sélectionner les '+f.n.toLowerCase()+' dans le plan">Choisir</button></div>'}).join('')};
-    L.addEventListener('click',e=>{const r=e.target.closest('.mr');if(!r)return;const id=r.dataset.f,f=(window.pxFurnFam||[]).find(x=>x.id===id);if(!f)return;
+    p.fill=()=>{const FA=window.pxFurnFam||[];L.innerHTML=FA.map(f=>{const n=all().filter(c=>window.pxFurnFamOf(c)===f).length;return '<div class="mr" data-f="'+f.id+'"><button type="button" class="msw" title="Changer la couleur : '+f.n+'" style="background:'+window.pxFurnCol(f.id)+'"></button><span>'+f.n+'</span><i>'+n+'</i><button type="button" class="mch"'+(n?'':' disabled')+' title="Sélectionner les '+f.n.toLowerCase()+' dans le plan">Choisir</button></div>'}).join('')+
+      /* les cubes ont chacun leur couleur, réglée dans leur fiche : pas de couleur de famille */'<div class="mr" data-f="cu"><span>Cubes</span><i>'+blocks.length+'</i><button type="button" class="mch"'+(blocks.length?'':' disabled')+' title="Sélectionner les cubes dans le plan">Choisir</button></div>'};
+    L.addEventListener('click',e=>{const r=e.target.closest('.mr');if(!r)return;const id=r.dataset.f,f=(window.pxFurnFam||[]).find(x=>x.id===id);if(!f&&id!=='cu')return;
       if(e.target.closest('.msw')){const sw=e.target.closest('.msw'),old=window.pxFurnCol(id);
         window.pxTSL(old,{at:sw,title:'Couleur — '+f.n,def:f.c,live:h=>{sw.style.background=h;window.pxFurnSetCol(id,h)},ok:h=>{window.pxFurnSetCol(id,h&&h.toLowerCase()!==f.c?h:null);p.fill()},cancel:()=>{window.pxFurnSetCol(id,old===f.c?null:old);p.fill()}});return}
-      if(e.target.closest('.mch')){const F=window._PXF;if(!F)return;F.ms=all().filter(c=>window.pxFurnFamOf(c)===f);PX.ms=[];PX.sel=null;PX.ss=[];try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()}});
+      if(e.target.closest('.mch')){const F=window._PXF;if(!F)return;F.ms=f?all().filter(c=>window.pxFurnFamOf(c)===f):[...blocks];PX.ms=[];PX.sel=null;PX.ss=[];try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()}});
     p.querySelector('#pxmobr').onclick=()=>{(window.pxFurnFam||[]).forEach(f=>window.pxFurnSetCol(f.id,null));p.fill()};
     p.fill();return p}
   const oldTabs=al&&al.querySelector('.tabs');

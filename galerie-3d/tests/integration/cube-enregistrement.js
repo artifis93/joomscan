@@ -36,14 +36,14 @@ await p.keyboard.press('Control+z');await p.waitForTimeout(800);const p2=await p
 ok('Ctrl+Z remet le cube en place',p2&&p2[0]===p0[0]&&p2[1]===p0[1],p2);
 await p.keyboard.press('Control+y');await p.waitForTimeout(800);const p3=await pos();
 ok('Ctrl+Y le redéplace',p3&&p3[0]===p1[0]&&p3[1]===p1[1],p3);
-await p.evaluate(id=>{const c=blocks.find(x=>x.id===id);window._PXB.sel=c;pxDraw()},cb.id);await p.keyboard.press('Delete');await p.waitForFunction(()=>/^Supprimer/.test(_PXH.L[_PXH.cur].l),null,{timeout:15000}).catch(()=>{});
+await p.evaluate(id=>{const c=blocks.find(x=>x.id===id);window._PXF.sel=c;pxDraw()},cb.id);await p.keyboard.press('Delete');await p.waitForFunction(()=>/^Supprimer/.test(_PXH.L[_PXH.cur].l),null,{timeout:15000}).catch(()=>{});
 const del=await p.evaluate(id=>({la:blocks.some(x=>x.id===id),l:_PXH.L[_PXH.cur].l}),cb.id);
 ok('Suppr retire le cube (historique « Supprimer : cube »)',!del.la&&/^Supprimer/.test(del.l),del);
 await p.keyboard.press('Control+z');await p.waitForTimeout(800);
 const back=await p.evaluate(id=>{const c=blocks.find(x=>x.id===id);return c?{x:c.x,z:c.z,mesh:!!c._n&&!c._n.isDisposed()}:null},cb.id);
 ok('Ctrl+Z remet le cube supprimé (2D + 3D)',back&&back.x===p1[0]&&back.z===p1[1]&&back.mesh,back);
 // Suppr puis Ctrl+Z tout de suite (avant l'enregistrement différé de l'historique) : Annuler ne doit reculer que d'une étape
-await p.evaluate(id=>{window._PXB.sel=blocks.find(x=>x.id===id);pxDraw()},cb.id);await p.keyboard.press('Delete');await p.keyboard.press('Control+z');
+await p.evaluate(id=>{window._PXF.sel=blocks.find(x=>x.id===id);pxDraw()},cb.id);await p.keyboard.press('Delete');await p.keyboard.press('Control+z');
 await p.waitForFunction(id=>blocks.some(x=>x.id===id),cb.id,{timeout:15000}).catch(()=>{});await p.waitForTimeout(500);
 const vite=await p.evaluate(id=>{const c=blocks.find(x=>x.id===id);return c?[c.x,c.z]:null},cb.id);
 ok('Suppr + Ctrl+Z immédiat : une seule étape annulée',vite&&vite[0]===p1[0]&&vite[1]===p1[1],vite);

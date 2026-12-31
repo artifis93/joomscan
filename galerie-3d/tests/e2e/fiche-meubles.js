@@ -50,7 +50,7 @@ const pt=[px.L+px.X,px.T+px.Y],pret=await attendre(p,a=>{const e=document.elemen
 /* mouchard : ce que la page reçoit pendant le geste, affiché seulement s'il rate (échecs intermittents du 26/12 et du 31/12, jamais reproduits à la demande) */
 await p.evaluate(()=>{window.__cube=blocks[0];window.__recu=[];for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])addEventListener(t,e=>__recu.push([t.slice(7),e.target.id||e.target.tagName,Math.round(e.clientX),Math.round(e.clientY),PX.tool,!!PX.space,!!window._PXF.drag]),true)});
 await p.mouse.move(px.L+px.X,px.T+px.Y);await p.mouse.down();await p.mouse.move(px.L+px.X+40,px.T+px.Y,{steps:4});await p.mouse.move(px.L+px.X+80,px.T+px.Y,{steps:4});await p.mouse.up();await p.waitForTimeout(500);
-const mv=await p.evaluate(()=>({x:blocks[0].x,mx:blocks[0]._n.position.x,ps:PX.v.ps,sel:window._PXB.sel===blocks[0],memeCube:blocks[0]===__cube,choisi:!!window._PXB.sel,recu:__recu}));const x0=await p.evaluate(()=>rzCenter().cx-2);
+const mv=await p.evaluate(()=>({x:blocks[0].x,mx:blocks[0]._n.position.x,ps:PX.v.ps,sel:window._PXF.sel===blocks[0],memeCube:blocks[0]===__cube,choisi:!!window._PXF.sel,recu:__recu}));const x0=await p.evaluate(()=>rzCenter().cx-2);
 ok('cube déplacé à la souris dans le plan (3D suit)',mv.sel&&Math.abs(mv.x-(x0+80/mv.ps))<.15&&Math.abs(mv.mx-mv.x)<.01,mv.sel?{x:mv.x,mx:mv.mx,ps:mv.ps,att:x0+80/mv.ps}:{...mv,att:x0+80/mv.ps,pret,dessus});
 if(SHOT)await p.screenshot({path:SHOT+'_plan.png'});
 await p.keyboard.press('Delete');await attendre(p,()=>blocks.length===0);ok('Suppr retire le cube choisi',await p.evaluate(()=>blocks.length===0));
