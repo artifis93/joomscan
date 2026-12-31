@@ -1055,3 +1055,7 @@ Les 4 échecs venaient des tests, restés calés sur l'ancienne version, et ont 
 Ajouté ensuite : réglage des métaux et surfaces lisses avec « Réalisme renforcé » (`ecran/realisme`, 9/9).
 
 Non couvert : Safari, Firefox, téléphone, carte graphique réelle, WebGPU, export vidéo H.265.
+
+Manipulations au hasard (nuit du 31/12) : 19 séries de 220 actions (clics sur les boutons visibles, listes, cases, quelques
+touches), aux tailles 1400 × 900, 900 × 650 et 390 × 760 : aucune erreur JavaScript, mémoire stable. Ce n'est pas un test sur
+un vrai téléphone : la petite taille est une fenêtre étroite, sans tactile.
