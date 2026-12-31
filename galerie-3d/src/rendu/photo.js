@@ -76,7 +76,7 @@ function rzProfils(){const on=rzRenforce();for(const m of scene.materials){try{
     const r0=m.roughness,e0=m.environmentIntensity,r1=r0*(metal?.85:.9),e1=e0*(metal?1.35:1.2);m.roughness=r1;m.environmentIntensity=e1;m._profil={r0,r1,e0,e1}}
  }catch(e){signale('matières',e)}}}
 /* une matière créée après coup (meuble ajouté, toit changé) reçoit son profil à l'image suivante, une fois ses réglages écrits */
-let PROFILS_VU=0;scene.onBeforeRenderObservable.add(()=>{if(!rzRenforce())return;const M=scene.materials,d=M.length?M[M.length-1].uniqueId:0;if(d!==PROFILS_VU){PROFILS_VU=d;rzProfils()}});
+var PROFILS_VU=0;scene.onBeforeRenderObservable.add(()=>{if(!rzRenforce())return;const M=scene.materials,d=M.length?M[M.length-1].uniqueId:0;if(d!==PROFILS_VU){PROFILS_VU=d;rzProfils()}});
 function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.name==='pxpvCam');/* aussi la caméra de l'aperçu 3D du plan : sans ces effets, elle n'affichait rien en qualité haute */
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
   if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;if(rzRenforce()){ao.radius=.8;ao.totalStrength=1.25;ao.base=.1;ao.samples=32}RZ.ao=ao}catch(e){signale('occlusion',e)}}
