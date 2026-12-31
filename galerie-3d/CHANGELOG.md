@@ -2,9 +2,7 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
-## Non mis à jour dans l'artefact (en cours)
-
-L'artefact utilise encore Babylon.js 6.49.0 : il n'est mis à jour qu'après validation des images.
+## 31/12/2026 — Babylon.js 9.40.0 dans l'artefact
 
 - **Nouveau** : case « Réalisme renforcé » (avec « Rendu photo »), décochée par défaut. Ombres de contact
   plus marquées dans les angles, soleil plus franc, lumière d’ambiance plus faible, reflet du sol plus visible,
