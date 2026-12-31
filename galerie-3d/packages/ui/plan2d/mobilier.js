@@ -154,13 +154,13 @@
   /* même bouton que dans l'onglet Emplacements : sur téléphone, les onglets ne sont pas affichés */
   const egal=()=>({l:'⇤ Même espace ⇥',t:$('pxsev').title,f:slotEntre});
   /* hauteur d'extrusion : une seule pour toute la salle (murs, formes et piliers), la même que dans Salle › Forme de la salle, qui la contrôle et l'applique */
-  const hauteur=()=>({l:'Hauteur des murs',v:v2(S.wh||3),u:'m',pre:[2.4,2.7,3,3.5,4,5,6,8].map(v=>v2(v)),t:'Hauteur d’extrusion : tous les murs et toutes les formes du plan montent à cette hauteur en 3D (2,4 à 12 m)',set:v=>fire('pwh',v)});
+  const hauteur=d=>({l:'Hauteur des murs',v:v2(S.wh||3),u:'m',dis:d,pre:[2.4,2.7,3,3.5,4,5,6,8].map(v=>v2(v)),t:'Hauteur d’extrusion : tous les murs et toutes les formes du plan montent à cette hauteur en 3D (2,4 à 12 m)',set:v=>fire('pwh',v)});
   const topInfo=()=>{const S1=document.getElementById('pxsel'),I1=document.getElementById('pxinfo');if(!S1||!I1)return;F.ms=F.ms.filter(live);
     const nF=F.ms.length,nS=PX.ms.length,nT=PX.ss.length,A=window._winAPI,w=A&&A.WS>=0?A.wins()[A.WS]:null;let s=null,key='',parts=null;
     if(nF===1&&!nS&&!nT){const c=F.ms[0];s=nameOf(c);key='f'+c.id;parts=furnParts(c)}
     else if((nF&&(nS||nT||nF>1))||(nT&&nS)){const p=[];if(nS)p.push(nS+' forme'+(nS>1?'s':''));if(nF)p.push(nF+' meuble'+(nF>1?'s':''));if(nT)p.push(nT+' emplacement'+(nT>1?'s':''));s=(nF+nS+nT)+' objets choisis';key='m';parts=[p.join(' · ')]}
     else if(nS===1){const q=PX.ms[0],P=shapePoly(q),d=!!(PX.lk.sh||(PX.lk.or&&q.base));s=shName(q);key='s'+S.rects.indexOf(q);
-      parts=[{l:'L',v:v2(q.w),u:'m',dis:d,t:'Largeur',set:v=>fire('pxw',v)},{l:'P',v:v2(q.d),u:'m',dis:d,t:'Profondeur',set:v=>fire('pxd',v)},hauteur(),
+      parts=[{l:'L',v:v2(q.w),u:'m',dis:d,t:'Largeur',set:v=>fire('pxw',v)},{l:'P',v:v2(q.d),u:'m',dis:d,t:'Profondeur',set:v=>fire('pxd',v)},hauteur(d),
         {l:'Orientation',v:String(Math.round(pxOri(q)*10)/10).replace('.',','),u:'°',dis:d||q.t==='circle'&&Math.abs(q.w-q.d)<1e-6,pre:ORP,t:'Orientation en degrés, sens des aiguilles d’une montre (saisie libre ou réglage prédéfini)',set:v=>window.pxSetOri(q,v)},
         {l:'X',v:v2(q.x),u:'m',dis:d,t:'X du coin bas-gauche',set:v=>fire('pxx',v)},{l:'Z',v:v2(q.z),u:'m',dis:d,t:'Z du coin bas-gauche',set:v=>fire('pxz',v)},
         fmN(polyArea(P))+' m² · '+P.length+' points'+(d?' · verrouillée':'')]}
@@ -168,7 +168,7 @@
     else if(w&&!nS){const g=A.seg(w),P=A.poly(),d=!!PX.lk.sh;let o=0;if(g&&P){const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];o=deg(Math.atan2(n[0],n[1]))}
       s=(w.o?'Ouverture ':'Fenêtre ')+(A.WS+1);key='w'+A.WS;parts=[{l:'Largeur',v:v2(g?g.ww:+w.w||1.2),u:'m',dis:d,set:v=>fire('pxww',v)},{l:'Position',v:v2(g?g.ac:+w.a||0),u:'m',dis:d,t:'Décalage depuis le milieu du mur',set:v=>fire('pxwa',v)},
         ...(w.o?[]:[{l:'Hauteur',v:v2(+w.hh||1.4),u:'m',dis:d,set:v=>fire('pxwh',v)},{l:'Allège',v:v2(+w.y||.9),u:'m',dis:d,set:v=>fire('pxwy',v)}]),'mur '+((w.e|0)+1)+' · orientation '+o+'°'+(d?' · verrouillée':'')]}
-    if(s===null){if(nS)return;s='Aucune sélection';key='0';parts=[hauteur()]}
+    if(s===null){if(nS)return;s='Aucune sélection';key='0';parts=[hauteur(false)]}
     if(S1.textContent!==s)S1.textContent=s;render(I1,key,parts)};
   {const I1=document.getElementById('pxinfo');if(I1){
     I1.addEventListener('change',e=>{const el=e.target.closest('[data-i]');if(!el)return;const p=(I1._parts||[])[+el.dataset.i];if(el.classList.contains('pre')&&el.value==='')return;const v=parseFloat(String(el.value).replace(',','.'));

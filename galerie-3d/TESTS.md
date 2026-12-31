@@ -1140,3 +1140,11 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Lot 1, sélection (3c86f8e) : 36 fichiers ciblés, tout OK après correction du test `introduction`.
 - Lot 2, caméra et visite (951ad5b, version de l'artefact) : test complet 54 OK, 26 fichiers ciblés, 331 OK, dont images-reference ; `fiche-meubles` relancé deux fois : 16 OK.
 - Non couvert : batterie complète sur 951ad5b, Safari, Firefox, vrai téléphone, vraie carte graphique.
+
+## Cube et hauteur des murs (31/12, Linux, Chromium à rendu logiciel)
+
+- Version 951ad5b (artefact) : les 95 fichiers restants, 1239 contrôles OK, 0 échec, 2 vidéos non vérifiables ici.
+- Cube et hauteur des murs : 29 fichiers ciblés, 396 contrôles OK, 2 échecs :
+  - `couleurs-barre` : la hauteur n'était pas grisée quand la pièce d'origine est verrouillée. Corrigé ; relancé avec `hauteur-murs` : 15 et 11 OK.
+  - `images-reference`, vue du plan 2D : écart limité à la barre du haut (nouveau champ). Image de référence à refaire après accord.
+- Non couvert : test complet et batterie sur cette version, Safari, Firefox, vrai téléphone.
