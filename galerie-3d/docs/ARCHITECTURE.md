@@ -13,6 +13,9 @@ Les liens entre ces fichiers sont mesurés par `outils/verifier-page.mts` et not
 | Variables modifiées depuis un autre fichier que le leur | 46 | 0, à l'étape 4 |
 | Noms posés sur `window` pour relier des fichiers | 56 | 0, à l'étape 9 |
 
+L'état commun passe morceau par morceau dans `packages/core/` (étape 4). Fait : la sélection. Tous la lisent dans `CHOIX` (`CHOIX.meuble`) et ne la
+changent que par `CHOIX.choisir`, `oublier` et `oublierSi`.
+
 Le contrôle échoue si l'une de ces mesures se dégrade.
 
 ## Cible

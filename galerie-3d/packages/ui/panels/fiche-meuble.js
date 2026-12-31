@@ -27,7 +27,7 @@
       [TC,TBM].forEach(M=>M.forEach((mt,k)=>{if(used.has(mt))return;M.delete(k);try{if(!mt.isDisposed?.())mt.dispose(false,true)}catch(e){signale('libération de mémoire',e)}}))};
     const plusTard=()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){signale('purge matières',e)}},1500)};APRES.meubles.push(plusTard);APRES.cubes.push(plusTard)}
   /* -- d. la fiche -- */
-  const cur=()=>{try{return mode==='edit'&&selC&&selC.k!=='t'&&selC.k!=='f'?selC:null}catch(_){return null}};
+  const cur=()=>{try{return mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k!=='t'&&CHOIX.meuble.k!=='f'?CHOIX.meuble:null}catch(_){return null}};
   const tabs=()=>[...document.querySelectorAll('#erz>.ptabs>button')];
   const fill=()=>{const c=cur(),P=$e('erz');if(!P)return;P.hidden=!c;if(!c)return;mvOp();
     try{$e('erzt').lastChild.nodeValue=(window.pxFurnName?window.pxFurnName(c):'Meuble')}catch(e){signale('fiche du mobilier',e)}
@@ -58,7 +58,7 @@
   const bhit=(X,Y)=>{if(!bvis()||typeof blocks==='undefined')return null;const gx=wx(X),gz=wz(Y),tol=3/PX.v.ps;for(let i=blocks.length-1;i>=0;i--){const b=blocks[i],r=+b.ry||0,co=Math.cos(r),si=Math.sin(r),dx=gx-b.x,dz=gz-b.z,lx=dx*co-dz*si,lz=dx*si+dz*co;if(Math.abs(lx)<=b.w/200+tol&&Math.abs(lz)<=b.d/200+tol)return b}return null};
   const _pf=window.pxFurn;window.pxFurn=function(cx){const r=_pf?_pf.apply(this,arguments):undefined;try{if(typeof blocks==='undefined'||!blocks.length||!bvis())return r;if(!blocks.includes(B.sel))B.sel=null;
     const sh=window.pxFurnShade||{mix:(a)=>a,lum:()=>.5};cx.save();cx.setLineDash([]);cx.lineJoin='round';
-    blocks.forEach(b=>{const P=bpoly(b).map(p=>[sx(p[0]),sz(p[1])]),F=b.c||'#d9d9d6',on=b===B.sel||b===selB,hv=b===B.hov;cx.beginPath();P.forEach((p,i)=>cx[i?'lineTo':'moveTo'](p[0],p[1]));cx.closePath();
+    blocks.forEach(b=>{const P=bpoly(b).map(p=>[sx(p[0]),sz(p[1])]),F=b.c||'#d9d9d6',on=b===B.sel||b===CHOIX.cube,hv=b===B.hov;cx.beginPath();P.forEach((p,i)=>cx[i?'lineTo':'moveTo'](p[0],p[1]));cx.closePath();
       cx.fillStyle=F;cx.fill();cx.strokeStyle=sh.lum(F)>.78?'#5c636a':sh.mix(F,'#000',.45);cx.lineWidth=2;cx.stroke();
       /* diagonales légères : on lit « volume » et non « tapis » */cx.beginPath();cx.moveTo(P[0][0],P[0][1]);cx.lineTo(P[2][0],P[2][1]);cx.moveTo(P[1][0],P[1][1]);cx.lineTo(P[3][0],P[3][1]);cx.strokeStyle=sh.lum(F)>.5?'rgba(0,0,0,.18)':'rgba(255,255,255,.3)';cx.lineWidth=1;cx.stroke();
       if(on||hv){cx.beginPath();P.forEach((p,i)=>cx[i?'lineTo':'moveTo'](p[0],p[1]));cx.closePath();if(on){cx.fillStyle='rgba(25,113,194,.12)';cx.fill()}cx.setLineDash(on?[]:[4,3]);cx.strokeStyle='#1971c2';cx.lineWidth=on?2.4:1.8;cx.stroke();cx.setLineDash([])}
@@ -75,11 +75,11 @@
     if(blk()){try{pxMsg('Calque « Mobilier » verrouillé : ouvrez son cadenas (Calques) pour déplacer les cubes.',true)}catch(e){signale('message du plan',e)}pxDraw();return}
     B.drag={b,gx:wx(X),gz:wz(Y),x:b.x,z:b.z,moved:0};pxAct('Déplacer : cube');try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()},true);
   addEventListener('pointermove',e=>{const D=B.drag;if(!D)return;e.stopPropagation();const [X,Y]=XY(e),r2=rd2;deplacerAuSol([[D.b,r2(D.x+wx(X)-D.gx),r2(D.z+wz(Y)-D.gz)]]);D.moved=1;moveMesh(D.b);pxc.style.cursor='move';pxDraw()},true);
-  addEventListener('pointerup',()=>{const D=B.drag;if(!D)return;B.drag=null;if(D.moved){try{buildBlocks()}catch(e){signale('cubes',e)}try{if(selB===D.b)fillBlock()}catch(e){signale('fiche du cube',e)}}pxDraw()},true);
+  addEventListener('pointerup',()=>{const D=B.drag;if(!D)return;B.drag=null;if(D.moved){try{buildBlocks()}catch(e){signale('cubes',e)}try{if(CHOIX.cube===D.b)fillBlock()}catch(e){signale('fiche du cube',e)}}pxDraw()},true);
   pxc.addEventListener('pointermove',e=>{if(B.drag||PX.mode)return;const b=bhit(e.offsetX,e.offsetY);let ch=null;try{ch=window._PXF&&window._PXF.hov}catch(e){signale('sélection',e)}
     const nb=ch?null:b;if(nb!==B.hov){B.hov=nb;pxDraw()}if(nb){const t=$e('pxftip');if(t){t.textContent='Cube '+nb.w+' × '+nb.d+' cm'+(blk()?' — verrouillé':'');t.style.left=(e.clientX+14)+'px';t.style.top=(e.clientY+16)+'px';t.style.display='block'}if(PX.tool==='sel')pxc.style.cursor=blk()?'not-allowed':'move'}});
   addEventListener('keydown',e=>{if(!B.sel||plxH()||inField(e)||e.ctrlKey||e.metaKey)return;const k=e.key,b=B.sel;
-    if(k==='Delete'||k==='Backspace'){if(blk())return;pxAct('Supprimer : cube');blocks=blocks.filter(z=>z!==b);if(selB===b)selB=null;B.sel=null;buildBlocks();try{syncPanel()}catch(e){signale('panneau',e)}}
+    if(k==='Delete'||k==='Backspace'){if(blk())return;pxAct('Supprimer : cube');blocks=blocks.filter(z=>z!==b);CHOIX.oublierSi('cube',b);B.sel=null;buildBlocks();try{syncPanel()}catch(e){signale('panneau',e)}}
     else if(k.startsWith('Arrow')){if(blk())return;const s=e.shiftKey?.25:.05,r2=rd2;deplacerAuSol([[b,r2(b.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0)),r2(b.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0))]]);buildBlocks()}
     else if(k==='Escape')B.sel=null;else return;e.preventDefault();e.stopPropagation();pxDraw()},true);
   /* -- f. fauteuil lounge : coussins aux arêtes arrondies (boîte « gonflée » : arrondi de 3,5 cm) -- */

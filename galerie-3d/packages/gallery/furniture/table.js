@@ -1,5 +1,5 @@
 /* ===== v35 : table (mobilier) ===== */
-const tbF=()=>selC&&selC.k==='t'?selC:null;
+const tbF=()=>CHOIX.meuble&&CHOIX.meuble.k==='t'?CHOIX.meuble:null;
 function tbLoad(){const c=tbF();if(!c)return;$('tb_s').value=c.sh;$('tb_w').value=Math.round(c.tw*100);$('tb_d').value=Math.round(c.td*100);$('tb_h').value=Math.round(c.th*100);$('tb_b').value=c.bs;
   $('tb_tc').value=c.tc;$('tb_tt').value=c.tt;$('tb_bc').value=c.bc;$('tb_bt').value=c.bt;[['tb_ts','trs','tt'],['tb_bs','brs','bt']].forEach(([id,k,t])=>{const m=c[t];$(id).value=c[k]||REPET(m);$(id).parentNode.hidden=m==='none'});$('tb_wl').firstChild.textContent=c.sh==='round'?'Diamètre (cm)':'Largeur (cm)';$('tb_dl').hidden=c.sh==='round'}
 function tbApply(fn){const c=tbF();if(!c)return;fn(c);buildChairs();selChair(c)}

@@ -121,7 +121,7 @@
   /* clavier : flèches, Suppr, Échap sur les meubles choisis (les formes choisies en même temps sont traitées par le plan) */
   addEventListener('keydown',e=>{F.ms=F.ms.filter(live);if(!F.ms.length||plx().hidden||inField(e)||e.ctrlKey||e.metaKey)return;const k=e.key;
     if(k.startsWith('Arrow')){if(F.fait)F.fait=false;else if(lk()){lkMsg()}else{const s=e.shiftKey?.25:.05;const L=F.ms.map(c=>[c,rnd(c.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0)),rnd(c.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0))]);deplacerAuSol(L);F.ms.forEach(move)}}
-    else if(k==='Delete'||k==='Backspace'){if(lk()){lkMsg()}else{F.ms.forEach(c=>{const i=chairs.indexOf(c);if(i>=0)chairs.splice(i,1);try{if(typeof selC!=='undefined'&&selC===c)selC=null}catch(e){signale('sélection',e)}});F.ms=[];buildChairs();try{syncPanel()}catch(e){signale('panneau',e)}}}
+    else if(k==='Delete'||k==='Backspace'){if(lk()){lkMsg()}else{F.ms.forEach(c=>{const i=chairs.indexOf(c);if(i>=0)chairs.splice(i,1);CHOIX.oublierSi('meuble',c)});F.ms=[];buildChairs();try{syncPanel()}catch(e){signale('panneau',e)}}}
     else if(k==='Escape'){F.ms=[]}
     else return;
     if(!PX.ms.length){e.preventDefault();e.stopPropagation()}try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()},true);

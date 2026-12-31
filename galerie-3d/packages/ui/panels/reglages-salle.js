@@ -43,16 +43,16 @@ $('fcg').oninput=e=>{S.fc=e.target.value;works.forEach(w=>delete w.fc);buildWork
 $('ccw').oninput=e=>{S.chW=e.target.value;chW.albedoColor=col(S.chW);faTint()};
 $('ccm').oninput=e=>{S.chM=e.target.value;chM.albedoColor=col(S.chM)};
 const planChanged=()=>{const dedans=[...chairs,...blocks].filter(o=>ptIn(o.x,o.z,GE.pts));buildRoom();tenirSurMurs();meublesNouvelleSalle();const n=ramenerDansLaSalle(dedans);if(n)notify(n>1?n+' meubles étaient hors des nouveaux murs : ils ont été ramenés dans la salle.':'Un meuble était hors des nouveaux murs : il a été ramené dans la salle.');
-  if(S.start&&!inRoom(S.start.x,S.start.z))S.start=null;/* point de départ hors des nouveaux murs : celui par défaut */buildChairs();selC=null;buildBlocks();buildTexts();/* murs raccourcis : deux tableaux ramenés au même endroit sont séparés */blocs().forEach(k=>{if(k.wall>=0&&hits(k,k.wall,k.a,k.y||1.5))placeFree(k)});buildWorks();spawn();fillUI();syncPanel()};
+  if(S.start&&!inRoom(S.start.x,S.start.z))S.start=null;/* point de départ hors des nouveaux murs : celui par défaut */buildChairs();CHOIX.oublier('meuble');buildBlocks();buildTexts();/* murs raccourcis : deux tableaux ramenés au même endroit sont séparés */blocs().forEach(k=>{if(k.wall>=0&&hits(k,k.wall,k.a,k.y||1.5))placeFree(k)});buildWorks();spawn();fillUI();syncPanel()};
 /* nouvelle forme de salle (null = salle rectangulaire de départ) : une œuvre d'un mur disparu passe sur le premier mur, ou ailleurs s'il est pris (planChanged) ; les textes : reposerTexte */
 const poserPlan=pl=>{S.plan=pl;S.holes=null;S.solid=false;S.rm=false;works.forEach(w=>{if(w.wall>=(pl?pl.length:4))w.wall=0});planChanged()};
-const rebuildAll=tenir=>{buildRoom();if(tenir===true)tenirSurMurs();buildChairs();selC=null;selB=null;buildBlocks();buildTexts();buildWorks();fillUI()};
+const rebuildAll=tenir=>{buildRoom();if(tenir===true)tenirSurMurs();buildChairs();CHOIX.oublier('meuble','cube');buildBlocks();buildTexts();buildWorks();fillUI()};
 $('svb').onclick=()=>$('svf').click();
 $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let pts=null;try{pts=svgPlan(await f.text())}catch(_){signale('salle',_)}
   if(!pts){notify('Aucune forme fermée trouvée dans ce SVG.');return}
   const oc=p=>$('ortho').checked?ortho(p):p,q2=oc(pts.outer);S.plan=q2;if($('solid').checked){const sl=pts.solids.map(oc),{x0,x1,z0,z1}=bboxOf(sl.flat()),mg=.06*Math.max(x1-x0,z1-z0),sp=x1-x0||1;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=sl;S.solid=true;S.rm=false;S.planW=(+$('pw').value||12)*(sp+2*mg)/sp}
-  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);selT=null;planChanged()};
+  else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}works.forEach(w=>w.wall=-1);CHOIX.oublier('texte');planChanged()};
 $('pbc').oninput=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.c=e.target.value;applyPlinth()};
 $('pbt').onchange=e=>{if(e.target.value===''){/* « Image perso » : comme pour les murs, on choisit l'image ; si l'on renonce, rien ne change */e.target.value=S.pb&&!S.pb.img?S.pb.t||'none':S.pb?'':'none';$('pbf').click();return}
   S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};

@@ -11,7 +11,7 @@
      if(im)x.drawImage(im,z[0]+b,z[1]+b,z[2]-2*b,z[3]-2*b);if(w===k){x.strokeStyle='#1a5fd6';x.lineWidth=5;x.strokeRect(z[0]-3,z[1]-3,z[2]+6,z[3]+6)}
      x.fillStyle='#1a5fd6';x.beginPath();x.arc(z[0]-20,z[1]+z[3]/2,14,0,7);x.fill();x.fillStyle='#fff';x.font='600 17px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,z[0]-20,z[1]+z[3]/2+1);return [w,...z]})}
  $('sup_c').onclick=e=>{const c=$('sup_c'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height,z=zones.find(z=>x>=z[1]&&x<=z[1]+z[3]&&y>=z[2]&&y<=z[2]+z[4]);if(z)select(z[0])};
- const vignette=(w,t,bt)=>'<div class="ci'+(w.id===sel?' on':'')+'" data-id="'+esc(w.id)+'"><img src="'+esc(w.img)+'" alt=""><div><b>'+esc(w.title||'Sans titre')+'</b><br><small>'+t+'</small></div><span>'+bt+'</span></div>';
+ const vignette=(w,t,bt)=>'<div class="ci'+(w.id===CHOIX.tableau?' on':'')+'" data-id="'+esc(w.id)+'"><img src="'+esc(w.img)+'" alt=""><div><b>'+esc(w.title||'Sans titre')+'</b><br><small>'+t+'</small></div><span>'+bt+'</span></div>';
  function remplir(){const k=cur();if(!k||mode!=='edit'||$('p3').hidden)return;const seul=k.wall<0,B=bloc(k),m=membres(k),pile=m.length>1;
    $('sup_n').hidden=!seul;$('sup_o').hidden=seul;$('e_y').disabled=!!k.pile;if(seul)return;
    $('sup_l').innerHTML=m.map((w,i)=>vignette(w,'Centre à '+Math.round(w.y*100)+' cm du sol',pile?'<button data-s="-1" title="Monter" aria-label="Monter"'+(i?'':' disabled')+'>▲</button><button data-s="1" title="Descendre" aria-label="Descendre"'+(i<m.length-1?'':' disabled')+'>▼</button><button data-s="0" title="Sortir de la pile" aria-label="Sortir de la pile">✕</button>':'')).join('');

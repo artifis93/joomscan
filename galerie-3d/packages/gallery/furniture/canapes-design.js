@@ -54,7 +54,7 @@
   RZT.sf=c=>{const d=SFD[c.st]||SFD.box;return [c.st==='angle'?Math.max(2,sL(c)):sL(c),d[0],d[1]]};
   /* réglage « Style » dans la barre de l'objet */
   {const s=document.getElementById('rzop');if(s&&!document.getElementById('sfstl')){const w=document.createElement('label');w.id='sfstl';w.hidden=true;w.innerHTML='Style<select id="sfst">'+Object.entries(SFS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')+'</select>';s.insertBefore(w,s.firstChild);
-    document.getElementById('sfst').onchange=e=>{if(selC&&selC.k==='sf'){selC.st=e.target.value;buildChairs();try{selChair(selC)}catch(e){signale('fiche du meuble',e)}}}}}
+    document.getElementById('sfst').onchange=e=>{if(CHOIX.meuble&&CHOIX.meuble.k==='sf'){CHOIX.meuble.st=e.target.value;buildChairs();try{selChair(CHOIX.meuble)}catch(e){signale('fiche du meuble',e)}}}}}
   RZF.push(c=>{const g=$('sfstl'),t=c&&c.k==='sf';if(g){g.hidden=!t;if(t)$('sfst').value=c.st||'box'}});
   /* une tuile par style */
   window.SF_TILES=[['box','noir','chrome','<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v6H3zM5 17v2M19 17v2"/>'],['lounge','beige','noir','<path d="M3 15h18v3H3zM5 15v-4h14v4M3 18v-5h2M21 18v-5h-2M7 13l2-1"/>'],['scandi','gris','chene','<path d="M4 9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6H4zM6 12h12M6 15l-1 4M18 15l1 4"/>'],

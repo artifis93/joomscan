@@ -32,5 +32,5 @@ function applyRoofState(o,enDirect){S.roof=Object.assign({},S.roof||{t:'none'},o
   $('rtf').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const c=fitCv(l.im,1024);
     const d=c.toDataURL('image/jpeg',.88),o=cur();applyRoofState({t:o.t&&o.t!=='none'?o.t:'flat',...(tgt==='ti'?{ti:d,tx:'img'}:{si:d,sx:'img',sc:o.sc||'#ffffff'})})}}
 /* en édition, la visite guidée ne déplace plus la vue */
-$('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';if(tourT&&mode==='edit')tour(0);$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){sel=null;selC=null;selB=null;buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&selT){selT=null;buildTexts()}
+$('mode').onclick=()=>{mode=mode==='edit'?'visit':'edit';if(tourT&&mode==='edit')tour(0);$('mode').textContent=mode==='edit'?'Mode visite':'Mode édition';if(mode==='visit'){CHOIX.oublier('tableau','meuble','cube');buildBlocks()}document.body.classList.toggle('edit',mode==='edit');if(mode!=='edit'&&CHOIX.texte){CHOIX.oublier('texte');buildTexts()}
   $('hint').textContent=mode==='edit'?'Cliquez un tableau pour le sélectionner · glissez-le pour le déplacer · Suppr pour l’effacer':HINT0;buildWorks();syncPanel()};

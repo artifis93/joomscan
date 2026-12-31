@@ -1,5 +1,5 @@
 /* ===== v38 : fauteuil tapissé paramétrable ===== */
-const efF=()=>selC&&selC.k==='f'?selC:null;
+const efF=()=>CHOIX.meuble&&CHOIX.meuble.k==='f'?CHOIX.meuble:null;
 function efLoad(){const c=efF();if(!c)return;const F=FD(c);$('ef_uc').value=F.uc;$('ef_ut').value=F.ut;$('ef_us').value=F.us;$('ef_wc').value=F.wc;$('ef_wt').value=F.wt;$('ef_ws').value=F.ws}
 function efApply(fn){const c=efF();if(!c)return;fn(c);buildChairs();selChair(c)}
 /* v109 : chaque sélecteur ne modifie que sa propre partie (assise = uc, cadre = wc), quel que soit l'élément qui déclenche l'événement */

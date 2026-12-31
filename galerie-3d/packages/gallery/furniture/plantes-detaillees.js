@@ -125,8 +125,8 @@ RZT.tr=c=>{const P=PGS[c.v]||PGS.olivier,sz=c.sz||P.sz,w=Math.max(.6,P.w*sz*(c.v
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('pgpot')){const w=document.createElement('span');w.id='pgop';w.style.cssText='display:contents';
   w.innerHTML='<label id="pgpl">Pot<select id="pgpot">'+Object.entries(PGP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="pgsl">Hauteur (m)<input id="pgsz" type="range" min="0.5" max="4" step="0.05" style="width:7em"><output id="pgso" style="min-width:3em"></output></label>';s.appendChild(w);
   const g=$,rb=buildChairs;
-  g('pgpot').onchange=e=>{if(selC&&selC.k==='tr'){selC.pot=e.target.value;rb()}};g('pgsz').oninput=e=>{g('pgso').textContent=(+e.target.value).toFixed(2).replace('.',',')+' m'};g('pgsz').onchange=e=>{if(selC&&selC.k==='tr'){selC.sz=+e.target.value;rb()}};
-  g('rzv').addEventListener('change',()=>{if(selC&&selC.k==='tr'){const P=PGS[selC.v];if(P){selC.sz=P.sz;selC.pot=P.pot;rb();rzSel()}}})}}
+  g('pgpot').onchange=e=>{if(CHOIX.meuble&&CHOIX.meuble.k==='tr'){CHOIX.meuble.pot=e.target.value;rb()}};g('pgsz').oninput=e=>{g('pgso').textContent=(+e.target.value).toFixed(2).replace('.',',')+' m'};g('pgsz').onchange=e=>{if(CHOIX.meuble&&CHOIX.meuble.k==='tr'){CHOIX.meuble.sz=+e.target.value;rb()}};
+  g('rzv').addEventListener('change',()=>{if(CHOIX.meuble&&CHOIX.meuble.k==='tr'){const P=PGS[CHOIX.meuble.v];if(P){CHOIX.meuble.sz=P.sz;CHOIX.meuble.pot=P.pot;rb();rzSel()}}})}}
 RZF.push(c=>{const t=c&&c.k==='tr',g=$;if(!g('pgpl'))return;g('pgpl').hidden=!t;g('pgsl').hidden=!t;if(t){const P=PGS[c.v]||PGS.olivier;g('pgpot').value=c.pot||P.pot;g('pgsz').value=c.sz||P.sz;g('pgso').textContent=(+(c.sz||P.sz)).toFixed(2).replace('.',',')+' m';
   [...g('pgpot').options].forEach(o=>o.hidden=false);const b=g('pgpot').querySelector('option[value="beton0"]');if(!b&&PGS[c.v]&&PGS[c.v].pot==='beton0'){const o=document.createElement('option');o.value='beton0';o.textContent='Pot béton d\'origine';g('pgpot').prepend(o);g('pgpot').value=c.pot||'beton0'}}});
 /* onglet Mobilier : une tuile par plante */

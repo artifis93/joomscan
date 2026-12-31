@@ -99,14 +99,6 @@
    "ui/panels/liste-oeuvres",
    "ui/plan2d/panneaux"
   ],
-  "gallery/artworks/oeuvres : sel": [
-   "gallery/artworks/textes",
-   "interaction/manipulation/deplacer",
-   "interaction/navigation/visite",
-   "projects/serialization/projet",
-   "ui/panels/fiche-oeuvre",
-   "ui/panels/reglages-toit"
-  ],
   "gallery/artworks/oeuvres : works": [
    "gallery/artworks/emplacements",
    "projects/serialization/projet",
@@ -115,12 +107,6 @@
   ],
   "gallery/artworks/textes : renderLines": [
    "ui/components/editeur-texte"
-  ],
-  "gallery/artworks/textes : selT": [
-   "interaction/manipulation/deplacer",
-   "projects/serialization/projet",
-   "ui/panels/reglages-salle",
-   "ui/panels/reglages-toit"
   ],
   "gallery/artworks/textes : texts": [
    "projects/serialization/projet"
@@ -197,23 +183,6 @@
   ],
   "gallery/furniture/depart : nodes": [
    "gallery/artworks/oeuvres"
-  ],
-  "gallery/furniture/depart : selB": [
-   "gallery/layout/modele",
-   "interaction/manipulation/deplacer",
-   "ui/panels/fiche-meuble",
-   "ui/panels/reglages-salle",
-   "ui/panels/reglages-toit",
-   "ui/plan2d/historique"
-  ],
-  "gallery/furniture/depart : selC": [
-   "gallery/layout/modele",
-   "interaction/manipulation/deplacer",
-   "render-engine/lighting/ambiances",
-   "ui/panels/reglages-salle",
-   "ui/panels/reglages-toit",
-   "ui/plan2d/champs",
-   "ui/plan2d/mobilier"
   ],
   "interaction/navigation/visite : goalYaw": [
    "export/video/export",

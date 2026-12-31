@@ -55,7 +55,7 @@ RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('bkt')){const w=document.createElement('span');w.id='bkop';w.style.cssText='display:contents';
   w.innerHTML='<label id="bkdl">Profondeur (m)<input id="bkd" type="number" min="0.3" max="0.8" step="0.01" style="width:4.5em"></label><label id="bkhl">Hauteur d\'assise (m)<input id="bkh" type="number" min="0.35" max="0.65" step="0.01" style="width:4.5em"></label><label id="bkel">Épaisseur du coussin (cm)<input id="bke" type="number" min="3" max="15" step="1" style="width:4em"></label>'+
    '<label id="bktl">Revêtement<select id="bkt">'+Object.entries(BK_T).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')+'</select></label><label id="bkcl">Couleur libre<input id="bkc" type="color"><code id="bkcx" style="font-size:11px"></code></label><label id="bkwl">Liseré chêne<input id="bkw" type="checkbox"></label>';
-  s.appendChild(w);const g=$,rb=buildChairs,K=()=>selC&&selC.k==='bk'?selC:null,num=(v,a,b,d)=>{const x=+String(v).replace(',','.');return isFinite(x)&&x>0?Math.max(a,Math.min(b,x)):d};
+  s.appendChild(w);const g=$,rb=buildChairs,K=()=>CHOIX.meuble&&CHOIX.meuble.k==='bk'?CHOIX.meuble:null,num=(v,a,b,d)=>{const x=+String(v).replace(',','.');return isFinite(x)&&x>0?Math.max(a,Math.min(b,x)):d};
   g('bkd').onchange=e=>{const c=K();if(c){c.D=num(e.target.value,.3,.8,BKD.D);rb()}};
   g('bkh').onchange=e=>{const c=K();if(c){c.H=num(e.target.value,.35,.65,BKD.H);rb()}};
   g('bke').onchange=e=>{const c=K();if(c){c.T=num(e.target.value,3,15,9)/100;rb()}};
@@ -63,7 +63,7 @@ RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
   g('bkc').oninput=e=>{g('bkcx').textContent=e.target.value};g('bkc').onchange=e=>{const c=K();if(c){c.cc=e.target.value;rb()}};
   g('bkw').onchange=e=>{const c=K();if(c){c.w=e.target.checked?1:0;rb()}};
   const _v=g('rzv').onchange;g('rzv').onchange=e=>{const c=K();if(c)delete c.cc;_v&&_v(e);bkSel()}}}
-function bkSel(){const c=selC,on=!!(c&&c.k==='bk'),g=$;if(!g('bkop'))return;['bkdl','bkhl','bkel','bktl','bkcl','bkwl'].forEach(id=>g(id).hidden=!on);if(!on)return;
+function bkSel(){const c=CHOIX.meuble,on=!!(c&&c.k==='bk'),g=$;if(!g('bkop'))return;['bkdl','bkhl','bkel','bktl','bkcl','bkwl'].forEach(id=>g(id).hidden=!on);if(!on)return;
   g('rzll').hidden=false;g('rzl').value=c.L||RZC.bk.L;g('bkd').value=c.D||BKD.D;g('bkh').value=c.H||BKD.H;g('bke').value=Math.round((c.T||BKD.T)*100);g('bkt').value=c.t||'grain';const hx=bkHex(c);g('bkc').value=hx;g('bkcx').textContent=hx;g('bkw').checked=c.w!==0;if(!c.f)g('rzf').value='noir'}
 RZF.push(bkSel);
 /* tuile d'ajout */

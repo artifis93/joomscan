@@ -21,7 +21,7 @@ scene.onPointerObservable.add(pi=>{
     if(c){const g=groundPt();dragOff=g?{x:c.x-g.x,z:c.z-g.z}:{x:0,z:0};dragC=c;moved=0;cam.detachControl($('c'));if(blocks.includes(c))selBlock(c);else selChair(c)}}
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&TR){ajusterTexte(TR.t,true);TR=null;cam.attachControl($('c'),true);buildTexts();fillText();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&dragC){dragC=null;cam.attachControl($('c'),true)}
-  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&drag){if(DX.w)dxDrop();drag=null;cam.attachControl($('c'),true);if(moved){buildWorks();syncPanel();if(selT)fillText()}}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&drag){if(DX.w)dxDrop();drag=null;cam.attachControl($('c'),true);if(moved){buildWorks();syncPanel();if(CHOIX.texte)fillText()}}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&dragC){moveChair();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&TR){trMove();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&drag){/* un clic où la souris ou le doigt tremble ne déplace pas le tableau : il faut un vrai glissement */if(moved||Math.hypot(pi.event.clientX-prise.x,pi.event.clientY-prise.y)>(pi.event.pointerType==='touch'?10:5))dragMove();return}
