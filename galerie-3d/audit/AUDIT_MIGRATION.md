@@ -108,6 +108,12 @@ Salle d'exemple, 1366 × 820, Chromium **sans carte graphique**, 5 mesures par v
 Limites : les temps absolus n'ont pas de sens sur une vraie machine (rendu logiciel) ; seul l'écart entre les deux versions
 est à regarder. La mémoire graphique n'est pas mesurée. À refaire sur le Mac.
 
+## 8 ter. Comparaison visuelle 6.49 / 9.40.0 (31/12)
+
+Les 17 meubles et plantes de base et les 20 types de toit photographiés dans les deux versions (rendu logiciel) : aucune
+différence visible. L'olivier paraît différent sur une ouverture ordinaire parce que sa forme est tirée au hasard ; avec la
+même graine, les deux sont identiques. Non comparés : canapés au-delà du modèle par défaut, images sur les matières, téléphone.
+
 ## 9. Non couvert
 
 Safari, Firefox, téléphone, carte graphique réelle, WebGPU, export vidéo H.265.
