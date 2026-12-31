@@ -1098,3 +1098,19 @@ empreintes attendues par la page. unpkg n'a pas été essayé.
 - `vitre-transparente` a échoué avec un reflet à 50 % : un panneau noir dehors n'assombrissait la vitre que de 42 niveaux sur 60 attendus.
   Le reflet passe à 38 % (65 mesurés). Le seuil de 60 est gardé ; la fourchette du reflet de face passe à 0,3–0,5 pour suivre ce choix.
 - Le premier contrôle attendait une fenêtre neuve à 0 % ; il attend maintenant 90 %, changement voulu.
+
+Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ; la série a été arrêtée avant la fin, car la page a changé ensuite.
+
+## Ombres, lots 1 à 6 (31/12, Linux, Chromium à rendu logiciel)
+
+- Tests ajoutés : `shadow-contact.test.ts` et `shadow-quality.test.ts` (31 tests unitaires avec les anciens), `e2e/ombres-niveaux` (9). `e2e/ombres` passe de 16 à 22.
+- Version finale : ombres 22, ombres-niveaux 9, realisme 14, nouveaux-meubles 10, fiche-meubles 16, lumiere-verrieres 11,
+  projets-anciens 16, export-video 10 : tout OK.
+- Juste avant la correction du verre, sans échec : memoire-3d 15, rendu-repos 8, performances 5, ressources 5, reflets-salle 6, miroir-sol 10,
+  lissage-3d 6, grandes-photos 19, reinitialiser-rendu 5, vitre-transparente 14, matieres-objets 16, formes-3d 21, mobilier-outils 21,
+  objets-souris 11, glisser-3d 4, format-seul 11, unitaires-geometrie 13, menu-haut 25, commandes-visibles 7, visiteur-langues 5,
+  toits-plan 20, apercu-3d 25, raccord-toit 39.
+- `export-video` avait échoué : il attendait la taille 2048 écrite en dur, or la carte du soleil est maintenant de 1024 sous un plafond fermé.
+  Il compare maintenant aux tailles d'avant l'export, et contrôle en plus qu'elles doublent pendant le calcul.
+- `images-reference` : non relancé, à refaire après validation des ombres.
+- Non couvert : test complet, batterie complète, Safari, Firefox, téléphone, tablette, carte graphique réelle.

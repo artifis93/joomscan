@@ -96,3 +96,4 @@ Chaque lot est enregistré à part et peut être annulé seul. Un projet sans «
   - *Ultra, plafond fermé* : carte de 1024 et non 2048, pour garder une ombre douce entre objets ; 2048 quand le jour entre par le toit.
   - *Élevé sur tablette* : pas d'occlusion, son coût n'a pas pu être mesuré sur une vraie tablette.
   - *Élevé* : le flou rapide de l'occlusion laissait des traînées au sol pour 9 % de temps gagné ; le flou fin est gardé, avec 12 échantillons au lieu de 32.
+- **Lot 6 fait** : mesures, images avant/après et documentation (`docs/OMBRES.md`). Artefact à mettre à jour après validation des images.
