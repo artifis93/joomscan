@@ -1059,3 +1059,8 @@ Non couvert : Safari, Firefox, téléphone, carte graphique réelle, WebGPU, exp
 Manipulations au hasard (nuit du 31/12) : 19 séries de 220 actions (clics sur les boutons visibles, listes, cases, quelques
 touches), aux tailles 1400 × 900, 900 × 650 et 390 × 760 : aucune erreur JavaScript, mémoire stable. Ce n'est pas un test sur
 un vrai téléphone : la petite taille est une fenêtre étroite, sans tactile.
+
+Contrôle de fin de nuit (31/12, commit 5307307 moins la documentation) : suite express entièrement réussie, puis 189 contrôles
+ciblés (dossiers `performances` et `salle`, réalisme, vitres) sans échec. La batterie complète n'a pas été relancée depuis le
+commit 53fa5c1. Téléphone simulé (tactile, 390 × 760) : même affichage en 6.49 et 9.40.0. Les empreintes des deux fichiers de
+secours (moteur et chargeur glTF) correspondent aux paquets npm 9.40.0.
