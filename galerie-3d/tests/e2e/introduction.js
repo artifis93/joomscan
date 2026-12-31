@@ -8,10 +8,16 @@ const o=await p.evaluate(()=>({t:document.querySelector('#ldrin h3')?.textConten
 ok('sans texte écrit : le texte d’origine, titre et paragraphes justifiés',o.t==='Du portrait à la Métamorphose'&&o.n===4&&o.j==='justify',o);
 await p.click('#ldr button');await pret(p);await p.waitForTimeout(1500);
 const r=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));window.rtOpenIntro();await z(100);const ed=document.querySelector('#rte .ed');
-  ed.innerHTML='<h3 style="text-align:center">Mon exposition</h3><p style="text-align:justify">Un <b>long</b> texte <img src=x onerror="window.__x=1"> de présentation.</p>';document.querySelector('#rte [data-c=save]').click();await z(200);
+  ed.innerHTML='<h3 style="text-align:center">Mon exposition</h3><p style="text-align:justify">Un <b>long</b> texte <img src=x onerror="window.__x=1"> de présentation.</p>';
+  /* le navigateur exécute l'image piégée que ce test vient d'écrire lui-même dans la page : attendre ce déclenchement, puis repartir de zéro. Tout ce qui suit vient de la galerie */
+  for(let i=0;i<50&&!window.__x;i++)await z(100);const amorce=window.__x||0;window.__x=0;document.querySelector('#rte [data-c=save]').click();await z(200);
   const j=JSON.parse(projectText());document.getElementById('intro_vu').click();const o=document.getElementById('ldr'),v={justifie:getComputedStyle(o.querySelector('#ldrin p')).textAlign,jauge:!!o.querySelector('.br i'),titre:o.querySelector('h3').textContent};o.querySelector('button').click();
-  return {intro:S.intro,fichier:j.S.intro,copie:localStorage.getItem('g3dintro'),v,ferme:!document.getElementById('ldr'),x:window.__x||0}});
+  /* fichier de projet piégé (français et anglais) : ouvert, montré en aperçu, relu dans l'éditeur */
+  const bon=projectText(),k=JSON.parse(bon);k.S.intro=k.S.introEn='<p>Piège<img src=y onerror="window.__x=2"></p>';loadProject(k);document.getElementById('intro_vu').click();await z(300);document.querySelector('#ldr button').click();window.rtOpenIntro();await z(1200);
+  const piege=window.__x;document.getElementById('rte').hidden=true;loadProject(JSON.parse(bon));await z(300);
+  return {amorce,piege,intro:S.intro,fichier:j.S.intro,copie:localStorage.getItem('g3dintro'),v,ferme:!document.getElementById('ldr'),x:window.__x||0}});
 ok('texte enregistré, nettoyé, dans le fichier et copié',r.intro&&!/img|onerror/.test(r.intro)&&r.fichier===r.intro&&r.copie===r.intro&&!r.x,r);
+ok('code caché dans une image : jamais exécuté par la galerie, même venant d’un fichier de projet',r.amorce===1&&r.piege===0,{amorce:r.amorce,piege:r.piege});
 ok('aperçu : titre, texte justifié, jauge, puis fermé',r.v.titre==='Mon exposition'&&r.v.justifie==='justify'&&r.v.jauge&&r.ferme,r.v);
 await p.reload();await p.waitForSelector('#ldr button',{timeout:90000});
 const d=await p.evaluate(()=>({texte:document.querySelector('#ldrin')?.textContent||'',b:document.querySelector('#ldr button').textContent,jauge:document.getElementById('ldrb').style.width}));
