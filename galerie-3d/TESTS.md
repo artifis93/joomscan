@@ -1040,3 +1040,18 @@ Batterie complète du 30/12 (copie figée) : test complet 54/54 ; tests ciblés 
 
 À savoir : avec une transparence, la vitre reste presque opaque (elle montre surtout le reflet) ; c'est l'aspect choisi le 30/12,
 après comparaison avec une version réellement transparente. À reprendre avec l'audit `audit/AUDIT_VITRES.md`.
+
+## Migration vers Babylon.js 9.40.0 (30 et 31/12)
+
+Batterie complète sur une copie figée de la migration (commit 53fa5c1), Linux, Chromium sans carte graphique, en deux fois
+(la première arrêtée par la limite de temps, les 30 séries restantes relancées) : test complet 54/54, **1622 contrôles réussis,
+4 en échec, 2 non vérifiables** (vidéo : lecteur trop lent ici).
+
+Les 4 échecs venaient des tests, restés calés sur l'ancienne version, et ont été corrigés puis relancés avec succès :
+- `diagnostic` (1) : il attendait la mention « moteur 6.49 » ;
+- `tableau-immobile` (3) : le test figeait l'animation et tremblait toujours de 2 px. La 9.40 amortit la caméra selon le temps
+  réel ; rotation et trajet totaux mesurés identiques à la 6.49. Le tremblement est maintenant vérifié à part.
+
+Ajouté ensuite : réglage des métaux et surfaces lisses avec « Réalisme renforcé » (`ecran/realisme`, 9/9).
+
+Non couvert : Safari, Firefox, téléphone, carte graphique réelle, WebGPU, export vidéo H.265.

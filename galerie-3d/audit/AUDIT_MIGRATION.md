@@ -91,7 +91,8 @@ Les lots 3 à 5 de la refactorisation restent en attente d'accord ; ne pas les m
 
 ## 8. Résultats de la batterie sur la copie 9.40.0
 
-(à compléter à la fin des tests)
+Test complet 54/54 ; 1622 contrôles réussis, 4 en échec (tests calés sur la 6.49 : `diagnostic`, `tableau-immobile` ;
+corrigés et relancés avec succès), 2 non vérifiables ici (vidéo). Détail dans `TESTS.md`.
 
 ## 9. Non couvert
 
