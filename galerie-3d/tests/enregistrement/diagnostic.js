@@ -9,7 +9,7 @@ const r=await p.evaluate(async()=>{S.title='Titre secret';works=[{id:'z',title:'
  document.querySelector('#mh .mt0').click();const v=$('cdg').getBoundingClientRect().height>20;$('cdg').click();await new Promise(z=>setTimeout(z,100));return {lu,v,note:document.getElementById('g3dnote').textContent,banniere:(document.getElementById('errb')||{}).textContent}});
 ok('menu Fichier : « Copier le diagnostic » visible, copie confirmée',r.v&&/Diagnostic copié/.test(r.note),r.note);
 ok('journal : problème répété compté, erreurs non rattrapées notées',/reflets \(×5\)/.test(r.lu)&&/essai non rattrapé/.test(r.lu)&&/promesse perdue/.test(r.lu)&&/fichier illisible/.test(r.lu),r.lu.split('\n').slice(-5));
-ok('appareil et scène décrits',/Babylon|moteur 6\.49/.test(r.lu)&&/Carte graphique : .+/.test(r.lu)&&/1 œuvres/.test(r.lu),r.lu.split('\n').slice(0,7));
+ok('appareil et scène décrits',/moteur 9\.40\.0/.test(r.lu)&&/Carte graphique : .+/.test(r.lu)&&/1 œuvres/.test(r.lu),r.lu.split('\n').slice(0,7));
 ok('aucun contenu de l’exposition dans le diagnostic',!/secret/i.test(r.lu));ok('éditeur : l’erreur est annoncée avec la marche à suivre',/Copier le diagnostic/.test(r.banniere||''),r.banniere);
 await p.screenshot({path:process.env.IMG||'/dev/null',type:'png'}).catch(()=>{});
 const v=path.join(require('os').tmpdir(),'g3d-diag-'+process.pid+'.html');fs.writeFileSync(v,fs.readFileSync(f,'utf8').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="g3d-visiteur" content="1">'));
