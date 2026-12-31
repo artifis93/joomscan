@@ -15,3 +15,5 @@ Une ligne par choix, avec sa raison. Une décision remplacée reste ici, avec la
 | 9 | esbuild 0.28.2 au lieu de 0.25.12 | Demandé par Vite 8 ; page identique à l'octet près avec les deux versions |
 | 10 | Vite sert d'abord aux tests unitaires, puis devient l'assembleur à l'étape 9 | Deux assembleurs en même temps feraient deux pages à vérifier |
 | 11 | React décidé à l'étape 8, après un essai sur « À propos » | Son poids et son intérêt se mesurent sur un vrai panneau |
+| 12 | Le format des projets (`projects/serialization/format.ts`) est le premier ancien fichier remplacé ; l'ancien code l'appelle par `MODULES` | Il ne touche ni à la page ni à la 3D. Preuve du remplacement : 60 000 projets, dont les anciens et des versions abîmées au hasard, donnent le même texte ou le même refus |
+| 13 | Les types gardent les champs inconnus d'un objet (`unknown`) | Un réglage que les types ne décrivent pas encore ne doit jamais disparaître d'un projet |

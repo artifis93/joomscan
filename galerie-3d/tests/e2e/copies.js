@@ -12,7 +12,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(z=>setTimeout(z,ms));
  o.texte=[lib()===t0,t.lines.map(l=>l.size)];$('et_del').click();$('et_del').click();texts=[];buildTexts();
  /* objets ajoutés ou dupliqués au bord de la salle */o.dehors=[];const dehors=(nom,x)=>{if(!x||!inRoom(x.x,x.z))o.dehors.push(nom+(x?' '+x.x.toFixed(1)+','+x.z.toFixed(1):' rien'))};
  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),cx=Math.max(...xs)-.45,cz=Math.max(...zs)-.45;
- for(const [k,b] of [['f','ef_dup'],['t','tb_dup'],['bn','erz_dup']]){chairs=[{id:'c0',k,x:cx,z:cz,ry:0,...(k==='t'?TABLE_NEUVE:{}),mo:{s:{t:'none'}}}];buildChairs();selChair(chairs[0]);$(b).click();const n=chairs[1];dehors(b,n);if(n&&n.mo===chairs[0].mo)o.dehors.push(b+' partage ses matières')}
+ for(const [k,b] of [['f','ef_dup'],['t','tb_dup'],['bn','erz_dup']]){chairs=[{id:'c0',k,x:cx,z:cz,ry:0,...(k==='t'?MODULES.TABLE_NEUVE:{}),mo:{s:{t:'none'}}}];buildChairs();selChair(chairs[0]);$(b).click();const n=chairs[1];dehors(b,n);if(n&&n.mo===chairs[0].mo)o.dehors.push(b+' partage ses matières')}
  cam.position.set(cx-.3,1.7,cz-.3);cam.setTarget(V(cx+3,1.7,cz+3));cam.getViewMatrix(true);blocks=[];$('ab').click();dehors('cube',blocks[0]);
  /* salle étroite : chaque bouton d'ajout */const e=$('shp');S.plan=[[-1,-4],[1,-4],[1,4],[-1,4]];S.planW=2;rebuildAll();cam.position.set(0,1.7,0);cam.setTarget(V(3,1.7,0));cam.getViewMatrix(true);scene.updateTransformMatrix(true);
  const L=[...document.querySelectorAll('section.tp[data-t="mobilier"] .tile')].filter(b=>b.id!=='ab');let nb=0;for(const q of L){chairs=[];blocks=[];buildChairs();q.click();const n=chairs[0]||blocks[0];if(!n)continue;nb++;dehors((q.title||q.textContent).trim(),n)}o.nb=nb;return o});

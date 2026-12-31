@@ -34,7 +34,6 @@ ui/panels/fiche-oeuvre
 ui/panels/superposer
 gallery/rooms/formes
 ui/panels/reglages-toit
-projects/serialization/format
 projects/serialization/projet
 gallery/layout/pathfinder
 ui/plan2d/plan

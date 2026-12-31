@@ -2,6 +2,13 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 31/12/2026 — Format des projets en TypeScript
+
+- Rien ne change à l'écran ni dans les fichiers : les projets s'ouvrent et s'enregistrent comme avant.
+- La lecture, la réparation et l'écriture des projets sont maintenant en TypeScript strict (`packages/projects/serialization/format.ts`), avec les types
+  communs dans `packages/core/types/projet.ts`. L'ancien `format.js` est retiré.
+- Corrigé au passage : un champ nommé « constructor » ou « toString » dans un fichier était traité comme un nombre ou perdu.
+
 ## 31/12/2026 — Ombres : même rendu, moins de calculs, trois qualités
 
 - **Rendu inchangé** : une version plus discrète des ombres a été essayée et comparée sur images ; le rendu d'avant a été préféré et gardé.

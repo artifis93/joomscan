@@ -1,7 +1,8 @@
 // Usage : node unit/format-seul.js
-// Format des projets (packages/projects/serialization/format.js) essayé seul, sans navigateur : migration, refus, réparation, aller-retour
+// Format des projets (packages/projects/serialization/format.ts) essayé seul, sans navigateur : migration, refus, réparation, aller-retour
 const vm=require('vm'),fs=require('fs'),path=require('path');let ko=0;const ok=(n,c,x)=>{if(!c)ko++;console.log((c?'OK  ':'ÉCHEC ')+n+(c?'':' → '+JSON.stringify(x)))};
-const F=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../packages/projects/serialization/format.js'),'utf8')+';({FORMAT,MIGRATIONS,migrer,versionDe,verifierFormat,lireFormat,ecrireFormat})');
+const code=require('esbuild').buildSync({entryPoints:[path.join(__dirname,'../../packages/projects/serialization/format.ts')],bundle:true,write:false,format:'iife',globalName:'F',target:'es2022'}).outputFiles[0].text;
+const F=vm.runInNewContext(code+';F');
 const J=x=>JSON.parse(JSON.stringify(x)),T=JSON.stringify,D={S:{fc:'#141414',chW:'#ffffff',win:[],title:'',rects:[1]},SF:{f:{t:'wood',c:'#aaaaaa'}},chairs:[]},vide={S:{},SF:{},chairs:[],blocks:[],texts:[],works:[]};
 const sain={v:F.FORMAT,S:{title:'Expo',fc:'#101010',chW:'#222222',win:[],planW:9,plan:null,door:{e:0,a:1,c:'#ffffff',w:2}},SF:{f:{t:'none',c:'#ffffff'}},chairs:[{id:'m',k:'bn',x:1,z:2,ry:0}],blocks:[{id:'c',x:0,z:0,w:80,h:80,d:80,ry:0,c:'#d9d9d6'}],texts:[{id:'t',text:'Bonjour',font:'Georgia',size:8,color:'#222222',bg:'#ffffff',w:120,h:80,wall:1,a:0,y:1.6}],works:[{id:'a',title:'A',img:'data:x',w:60,h:40,f:2,m:4,wall:0,a:0,y:1.5}]};
 const ouvrir=j=>{j=F.migrer(J(j));F.verifierFormat(j);return F.lireFormat(j,J(D))};
@@ -16,5 +17,5 @@ r=ouvrir({...vide,works:[{},{},{id:'a',title:'1'},{id:'a',title:'2'},{id:7}],blo
 r=F.lireFormat([{id:'a'}],J({...D,chairs:[{id:'m'}]}));ok('simple liste d’œuvres : la salle et le mobilier ouverts restent',r.S.fc==='#141414'&&r.chairs[0].id==='m'&&r.works.length===1,r);
 r=ouvrir({...vide,S:{planW:'abc',wh:-3,door:{e:-1,a:0,w:3},win:[null,{e:0,a:'b',w:2,hh:1,y:1}],holes:[[]],rects:[{t:'poly'},{x:1,z:2,w:3,d:4,t:'??'}],guides:[null,{o:'v',v:1}],crosses:[{wall:0,a:1}],weW:{0:5,1:'#aa0000'},start:{x:'a'}}}).S;
 ok('salle abîmée : chaque réglage illisible est écarté, le reste gardé tel quel',r.planW===12&&!('wh' in r)&&r.door.e===1&&T(r.win)==='[{"e":0,"w":2,"hh":1,"y":1,"a":0}]'&&T(r.holes)==='[]'&&T(r.rects)==='[{"x":1,"z":2,"w":3,"d":4}]'&&T(r.guides)==='[{"o":"v","v":1}]'&&r.crosses.length===1&&T(r.weW)==='{"1":"#aa0000"}'&&!('start' in r),r);
-const LP=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../../packages/projects/serialization/format.js'),'utf8')+';lirePlan');r=[null,5,{},{rects:[null]},{rects:[{t:'poly'}]}].map(j=>{try{LP(j);return 'lu'}catch(_){return 'refusé'}});ok('plan 2D : refusé s’il n’est pas lisible',r.every(x=>x==='refusé'),r);
+const LP=F.lirePlan;r=[null,5,{},{rects:[null]},{rects:[{t:'poly'}]}].map(j=>{try{LP(j);return 'lu'}catch(_){return 'refusé'}});ok('plan 2D : refusé s’il n’est pas lisible',r.every(x=>x==='refusé'),r);
 process.exit(ko?1:0);

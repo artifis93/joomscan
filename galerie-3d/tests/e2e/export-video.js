@@ -12,7 +12,7 @@ const d1=await p.evaluate(()=>videoPreparer().M.duree);
 await p.click('#vdm nav [data-o="visite"]');await p.fill('#vd_p table input[type=number]','20');await p.press('#vd_p table input[type=number]','Tab');await p.waitForTimeout(500);
 const d2=await p.evaluate(()=>videoPreparer().M.duree);
 ok('menu Fichier › Exporter en vidéo : la fenêtre donne la durée prévue',avant.menu&&d1>10&&/Durée prévue : \d+ min \d\d s/.test(await p.textContent('#vd_total')),d1);
-ok('temps d’un tableau réglé dans le tableau : la durée suit, et il est enregistré et relu',Math.abs(d2-d1-14)<.01&&await p.evaluate(()=>works[0].tps===20&&lireFormat(JSON.parse(projectText()),{S,SF,chairs}).works[0].tps===20&&!!lireFormat(JSON.parse(projectText()),{S,SF,chairs}).S.video),d2-d1);
+ok('temps d’un tableau réglé dans le tableau : la durée suit, et il est enregistré et relu',Math.abs(d2-d1-14)<.01&&await p.evaluate(()=>works[0].tps===20&&MODULES.lireFormat(JSON.parse(projectText()),{S,SF,chairs}).works[0].tps===20&&!!MODULES.lireFormat(JSON.parse(projectText()),{S,SF,chairs}).S.video),d2-d1);
 await p.click('#vdm nav [data-o="format"]');await p.selectOption('#vd_p select','vertical');await p.waitForTimeout(500);
 const v=await p.evaluate(()=>({w:$('vd_c').width,h:$('vd_c').height,texte:$('vd_p').textContent}));
 ok('format vertical choisi : l’aperçu passe en hauteur, avec une explication',v.h>v.w&&/en hauteur/.test(v.texte),[v.w,v.h]);

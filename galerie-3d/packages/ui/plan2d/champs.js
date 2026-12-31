@@ -61,7 +61,7 @@ function pxRestore(j,cl){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.string
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
 $('pxop').onclick=()=>$('pxjf').click();
 $('pxjf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let avant=null,fond;try{const n=lirePlan(JSON.parse(await f.text()));avant=pxState();fond=S.layer;pxSnap();
+  let avant=null,fond;try{const n=MODULES.lirePlan(JSON.parse(await f.text()));avant=pxState();fond=S.layer;pxSnap();
     if(n.layer)PX.lyS=null;Object.assign(S,n);S.rects.forEach(q=>{q.t=q.t||'rect';q.th=q.th||.3;q.r=(q.r|0)%4});
     if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();if(redresserPlan())pxApply();pxFill();pxFit()}
   catch(e){signale('ouvrir un plan',e);/* arrêté en cours de route : le plan d'avant revient */if(avant){S.layer=fond;pxRestore(avant)}notify('Fichier de plan invalide.')}};

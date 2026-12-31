@@ -33,7 +33,7 @@ const [f1,f2]=await p.evaluate(()=>{const pas=a=>{cam.rotation.y+=a;cam.getViewM
 /* puis à l'horloge réelle : on se détourne et on attend */
 await p.evaluate(()=>{cam.rotation.y+=Math.PI});await p.waitForTimeout(4000);const f3=await son();await p.evaluate(()=>{cam.rotation.y-=Math.PI});
 ok('tableau hors champ : le son baisse, remonte si on revient, sinon s’arrête',f0.joue&&f0.niveau===1&&f1.niveau<1&&f2.joue&&f2.niveau===1&&!f3.joue,{f0,f1,f2,f3});
-const s=await p.evaluate(async()=>{const t=projectText(),sp=splitImgs(t),j=JSON.parse(sp.json),nom=j.works[0].audio;const lu=lireFormat(JSON.parse(sp.json),{S,SF,chairs}).works[0].audio,mauvais=lireFormat({works:[{...works[0],_r:undefined,audio:'https://ailleurs/x.mp3'}]},{S,SF,chairs}).works[0].audio;
+const s=await p.evaluate(async()=>{const t=projectText(),sp=splitImgs(t),j=JSON.parse(sp.json),nom=j.works[0].audio;const lu=MODULES.lireFormat(JSON.parse(sp.json),{S,SF,chairs}).works[0].audio,mauvais=MODULES.lireFormat({works:[{...works[0],_r:undefined,audio:'https://ailleurs/x.mp3'}]},{S,SF,chairs}).works[0].audio;
   return {nom,lu,mauvais,octets:(sp.files.find(f=>f.name===nom)||{data:[]}).data.length,projet:JSON.parse(t).works[0].audioNom}});
 ok('projet : le son est enregistré ; publication : fichier .mp3 à part, relu ; adresse étrangère refusée',/^img\/\w+\.mp3$/.test(s.nom)&&s.lu===s.nom&&s.octets===6000&&s.mauvais===undefined&&s.projet==='visite 1.mp3',s);
 const r=await p.evaluate(()=>{$('mode').click();select(works[0]);$('e_aus').click();return {a:works[0].audio,cache:$('e_au').hidden}});

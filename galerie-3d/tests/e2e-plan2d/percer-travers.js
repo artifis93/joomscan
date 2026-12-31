@@ -13,7 +13,7 @@ const r=await p.evaluate(async()=>{eng.stopRenderLoop();const W=ms=>new Promise(
   /* forme pleine : un dessus au-dessus de la cloison ; le trou se voit sur le plan (pointillés rouges) */
   res.dessus=scene.meshes.filter(m=>m.name==='dessus'&&!m.isDisposed()).length;/* surface couverte : toute la forme (3 m × 0,25 m), pas seulement un triangle */{const d=scene.meshes.find(m=>m.name==='dessus'&&!m.isDisposed()),P=d.getVerticesData('position'),I=d.getIndices();let A=0;for(let i=0;i<I.length;i+=3){const [a,b,c]=[I[i],I[i+1],I[i+2]].map(k=>[P[k*3],P[k*3+2]]);A+=Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/2}res.aire=Math.round(A*100)/100}pxDraw();{const k=pxx.getImageData(0,0,pxx.canvas.width,pxx.canvas.height).data;let n=0;for(let i=0;i<k.length;i+=4)if(k[i]===192&&k[i+1]===57&&k[i+2]===43)n++;res.rouge=n}
   $('pxfmhgo').click();res.double=q.tr.length;
-  const j=JSON.parse(projectText());res.garde=JSON.stringify(j).includes('"tr":[{"ax":"z"');const lu=lireFormat(JSON.parse(projectText()),{S,SF,chairs});res.relu=JSON.stringify(lu).includes('"ax":"z"');
+  const j=JSON.parse(projectText());res.garde=JSON.stringify(j).includes('"tr":[{"ax":"z"');const lu=MODULES.lireFormat(JSON.parse(projectText()),{S,SF,chairs});res.relu=JSON.stringify(lu).includes('"ax":"z"');
   $('pxfm').querySelector('[data-ft=hole]').click();$('pxfmhx').click();await W(1500);res.rebouche={n:(S.rects[S.rects.length-1].tr||[]).length,centre:rayon(0,1.5),parois:scene.meshes.filter(m=>m.name==='trou'&&!m.isDisposed()).length};return res});
 ok('cloison pleine avant de percer',r.avant>0,r.avant);
 ok('sens X sur une face de 25 cm : refusé avec une explication',r.mauvaisSens.n===0&&/20 cm/.test(r.mauvaisSens.msg),r.mauvaisSens);

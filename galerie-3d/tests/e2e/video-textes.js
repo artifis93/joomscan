@@ -47,7 +47,7 @@ const png=await poser('logo.png','image/png',Buffer.from(imgs[1],'base64'));
 ok('logo PNG ajouté',png.w===400&&png.h===300&&png.px[2]>150,png);
 const ai=await poser('logo.ai','application/postscript',fichierAI());
 ok('logo AI (compatible PDF) ajouté, marges transparentes retirées',Math.abs(ai.w-ai.h)<=2&&ai.w>350&&ai.w<460&&ai.px[0]>200&&ai.px[1]<40&&ai.px[3]>240,ai);
-ok('le logo est gardé dans le projet enregistré',await p.evaluate(()=>/data:image\/png/.test(lireFormat(JSON.parse(projectText()),{S,SF,chairs}).S.video.gen[0].logo)));
+ok('le logo est gardé dans le projet enregistré',await p.evaluate(()=>/data:image\/png/.test(MODULES.lireFormat(JSON.parse(projectText()),{S,SF,chairs}).S.video.gen[0].logo)));
 /* aperçu et fil */
 const vue=await p.evaluate(()=>{const r=$('vd_c').getBoundingClientRect();return {w:r.width,fil:document.querySelectorAll('#vd_frise .v_arret img').length,cartons:[...document.querySelectorAll('#vd_frise .v_carton')].map(e=>e.textContent)}});
 ok('aperçu large, tableaux en vignettes et titres des cartons dans le fil',vue.w>800&&vue.fil===2&&vue.cartons.length===3,vue);

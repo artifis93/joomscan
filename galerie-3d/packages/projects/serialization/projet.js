@@ -1,5 +1,5 @@
 /* l'exposition telle qu'elle est enregistrée (projet : objet, projectText : texte du fichier) */
-const projet=()=>ecrireFormat({S,SF,chairs,blocks,texts,works}),projectText=()=>JSON.stringify(projet());
+const projet=()=>MODULES.ecrireFormat({S,SF,chairs,blocks,texts,works}),projectText=()=>JSON.stringify(projet());
 /* texte à enregistrer ; trop lourd pour le navigateur : on dit quelles images alléger, et rien n'est perdu */
 function texteAEnregistrer(faire=projectText){try{return faire()}catch(e){signale('enregistrement',e);const L=works.map(k=>[(k.title||'Sans titre'),((k.img||'').length*.75/1048576)]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=.1).map(([t,m])=>'« '+t+' » ('+m.toFixed(m<10?1:0)+' Mo)');
   notify('Exposition trop lourde pour être enregistrée dans un seul fichier. '+(L.length?'Remplacez les images les plus lourdes par des versions réduites : '+L.join(', ')+'.':'Réduisez le nombre d’images.')+' Rien n’est perdu : l’exposition reste ouverte.');return null}}
@@ -16,16 +16,16 @@ async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du proje
   /* « Enregistrer » propose le nom du fichier ouvert (avant : celui du projet précédent, qu'on risquait d'écraser) */
   lastSaveName=f.name.replace(/\.json$/i,'');if(window._autoSave)_autoSave.noterDernier(t);return true}
 $('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return ouvrirFichier(f)};
-/* Ouvrir un projet : une seule fonction, tout ou rien. Le format est dans format.js. OUVRIR.depart : réglages d'une exposition neuve (ouvrir.js) ;
+/* Ouvrir un projet : une seule fonction, tout ou rien. Le format est dans format.ts. OUVRIR.depart : réglages d'une exposition neuve (ouvrir.js) ;
    OUVRIR.apres : ce qui suit une ouverture réussie. */
 var OUVRIR={apres:[]};
-function loadProject(j){if(objet(j)&&versionDe(j)>FORMAT&&!PUB)notify('Ce projet vient d’une version plus récente de la galerie : certains réglages peuvent manquer. Gardez le fichier d’origine avant d’enregistrer.');j=migrer(j);verifierFormat(j);const avant={S:JSON.stringify(S),SF:JSON.stringify(SF),works,chairs,blocks,texts};
+function loadProject(j){if(j&&typeof j==='object'&&MODULES.versionDe(j)>MODULES.FORMAT&&!PUB)notify('Ce projet vient d’une version plus récente de la galerie : certains réglages peuvent manquer. Gardez le fichier d’origine avant d’enregistrer.');j=MODULES.migrer(j);MODULES.verifierFormat(j);const avant={S:JSON.stringify(S),SF:JSON.stringify(SF),works,chairs,blocks,texts};
   try{chargerProjet(j)}catch(e){remettre(avant);throw e}
   OUVRIR.apres.forEach(f=>{try{f()}catch(e){signale('après ouverture',e)}})}
 const remplacer=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n)};
 /* chargement échoué en cours de route : l'exposition qui était ouverte revient comme avant */
 function remettre(a){try{remplacer(S,JSON.parse(a.S));remplacer(SF,JSON.parse(a.SF));works=a.works;chairs=a.chairs;blocks=a.blocks;texts=a.texts;sel=null;rebuildAll();syncPanel()}catch(e){signale('retour à l’exposition précédente',e)}}
-function chargerProjet(j){const lu=lireFormat(j,Array.isArray(j)?{S,SF,chairs}:JSON.parse(OUVRIR.depart));remplacer(S,lu.S);remplacer(SF,lu.SF);try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){signale('projet',e)}
+function chargerProjet(j){const lu=MODULES.lireFormat(j,Array.isArray(j)?{S,SF,chairs}:JSON.parse(OUVRIR.depart));remplacer(S,lu.S);remplacer(SF,lu.SF);try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){signale('projet',e)}
   POSES=null;works=lu.works;texts=lu.texts;blocks=lu.blocks;chairs=lu.chairs;verifierPiles();try{redresserPlan()}catch(e){signale('sens du plan',e)}Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */sel=null;selT=null;oublierTableau();rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
