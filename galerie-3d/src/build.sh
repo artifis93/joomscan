@@ -16,7 +16,7 @@ oeuvres/piles oeuvres/emplacements mobilier/chaises-tables oeuvres/oeuvres commu
 salle/choisir-espace mobilier/deplacer visite/visite oeuvres/textes oeuvres/fiche oeuvres/superposer salle/formes
 toit/reglages projet/format projet/projet plan2d/pathfinder plan2d/plan plan2d/plan-accrochage plan2d/plan-emplacements plan2d/plan-dessin plan2d/panneaux plan2d/modele
 plan2d/souris plan2d/champs oeuvres/videos visite/appareils rendu/repos interface/onglets-couleurs interface/menu-haut
-mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/traduction projet/publier rendu/photo mobilier/objets
+mobilier/table projet/enregistrer-sous mobilier/fauteuil projet/traduction projet/publier rendu/photo rendu/ombres mobilier/objets
 rendu/ambiances mobilier/banc rendu/branchements
 '''.split()
 B=['toit/earcut','toit/plafonds-matieres','toit/plafonds-luminaires','toit/plafonds-puits','toit/plafonds-halle','toit/plafonds-detailles','mobilier/plantes-detaillees','page/chargement']
