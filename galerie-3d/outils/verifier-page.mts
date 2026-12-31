@@ -1,10 +1,10 @@
-/* Contrôle de l'ancien code (src/*.js) : erreurs certaines, et liens entre fichiers qui ne doivent plus augmenter.
+/* Contrôle de l'ancien code (fichiers .js de packages/) : erreurs certaines, et liens entre fichiers qui ne doivent plus augmenter.
    Usage : node outils/verifier-page.mts            compare à outils/etat-architecture.json ; code de sortie 1 si c'est moins bien
            node outils/verifier-page.mts --noter    note l'état actuel, à faire quand il s'est amélioré */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import globals from 'globals';
-import { analyser, boucles, listeDeBuild } from './portee.mts';
+import { analyser, boucles, listeDAssemblage } from './portee.mts';
 
 interface Etat {
   readonly passerelles: readonly string[];
@@ -15,14 +15,16 @@ interface Etat {
 }
 
 const RACINE = join(import.meta.dirname, '..'), NOTE = join(import.meta.dirname, 'etat-architecture.json');
-/* noms donnés par les fichiers officiels de src/moteur/ et par l'artefact */
+/* noms donnés par les fichiers officiels de vendor/ et par l'artefact */
 const EXTERIEURS = ['BABYLON', 'Mp4Muxer', 'pdfjsLib', 'earcut'];
-/* code officiel rangé dans src/ : son contenu n'est pas à nous */
-const OFFICIELS = ['toit/earcut'];
-const fichiers = listeDeBuild(readFileSync(join(RACINE, 'src/build.sh'), 'utf8')).map((nom) => ({ nom, texte: readFileSync(join(RACINE, 'src', `${nom}.js`), 'utf8') }));
+/* code officiel : son contenu n'est pas à nous */
+const OFFICIELS = ['vendor/earcut'];
+/* noms de la liste : relatifs à packages/, sauf les bibliothèques officielles */
+const chemin = (nom: string): string => (nom.startsWith('vendor/') ? `${nom}.js` : `packages/${nom}.js`);
+const fichiers = listeDAssemblage(readFileSync(join(RACINE, 'scripts/assembler.sh'), 'utf8')).map((nom) => ({ nom, texte: readFileSync(join(RACINE, chemin(nom)), 'utf8') }));
 const a = analyser(fichiers, [...Object.keys(globals.browser), ...EXTERIEURS]);
 const avant = existsSync(NOTE) ? (JSON.parse(readFileSync(NOTE, 'utf8')) as Etat) : undefined;
-const signale = a.erreurs.filter((e) => !OFFICIELS.includes(e.fichier)).map((e) => ({ cle: `${e.fichier} — ${e.message}`, texte: `src/${e.fichier}.js:${e.ligne} — ${e.message}` }));
+const signale = a.erreurs.filter((e) => !OFFICIELS.includes(e.fichier)).map((e) => ({ cle: `${e.fichier} — ${e.message}`, texte: `${chemin(e.fichier)}:${e.ligne} — ${e.message}` }));
 const etat: Etat = {
   passerelles: a.passerelles,
   connus: [...new Set(signale.map((e) => e.cle))].sort(),

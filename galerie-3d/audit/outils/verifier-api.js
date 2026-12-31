@@ -4,7 +4,7 @@
 // et les propriétés posées sur un objet créé (mat.alpha=…) ne sont contrôlées que par les tests.
 const fs=require('fs'),path=require('path');
 const [A,B]=process.argv.slice(2);if(!B){console.error('usage : node verifier-api.js <actuel> <cible>');process.exit(2)}
-const SRC=path.join(__dirname,'..','..','src');
+const SRC=path.join(__dirname,'..','..');
 const fichiers=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?(e.name==='moteur'?[]:fichiers(path.join(d,e.name))):/\.(js|html)$/.test(e.name)?[path.join(d,e.name)]:[]);
 const noms=new Map(),internes=new Map();
 for(const f of fichiers(SRC)){const s=fs.readFileSync(f,'utf8'),r=path.relative(SRC,f);

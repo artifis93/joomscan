@@ -8,7 +8,7 @@ Node.js 22.18 ou plus récent, puis dans `galerie-3d/` : `npm ci`. Python 3 est 
 
 | Commande | Rôle | Durée |
 |---|---|---|
-| `npm run assembler` | Produit `index.html` à partir de `src/` | quelques secondes |
+| `npm run assembler` | Produit `index.html` à partir de `packages/`, `apps/web/` et `vendor/` | quelques secondes |
 | `npm run verifier` | Types, règles d'écriture, contrôle de l'ancien code, tests unitaires | moins d'une minute |
 | `npm run express` | Contrôle après chaque modification (navigateur) | environ 25 min |
 | `npm run batterie` | Batterie complète, sur une copie figée | environ 2 h 30 |
@@ -17,7 +17,7 @@ Après l'assemblage, mettre à jour l'empreinte de `index.html` dans `LISEZMOI.m
 
 ## Règles
 
-- Ancien code (`src/*.js`) : une variable se modifie dans le fichier qui la possède. Ailleurs, on appelle une fonction de ce fichier.
+- Ancien code (fichiers `.js`) : une variable se modifie dans le fichier qui la possède. Ailleurs, on appelle une fonction de ce fichier.
   `npm run lint` refuse toute nouvelle modification à distance et tout nouveau nom posé sur `window`.
 - Quand une mesure s'améliore : `node outils/verifier-page.mts --noter`, et enregistrer `outils/etat-architecture.json` avec la modification.
 - Nouveau code : TypeScript strict, sans `any`, avec ses tests unitaires à côté (`nom.test.ts`).

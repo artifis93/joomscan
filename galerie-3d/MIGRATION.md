@@ -1,5 +1,6 @@
 # Passage de Babylon.js 6.49.0 à 9.40.0
 
+Les chemins cités (`src/…`) sont ceux d'avant le rangement dans `packages/` et `vendor/`.
 Le diagnostic complet et le plan sont dans `audit/AUDIT_MIGRATION.md`, l'essai préalable dans `audit/AUDIT_BABYLON_9.md`.
 
 ## Ce qui a changé
@@ -22,7 +23,7 @@ Le diagnostic complet et le plan sont dans `audit/AUDIT_MIGRATION.md`, l'essai p
 ## Revenir en arrière
 
 Annuler le commit « Galerie : passage au moteur 3D Babylon.js 9.40.0 » (`git revert`), puis les commits
-de tests qui le suivent, et reconstruire la page (`cd src && sh build.sh`).
+de tests qui le suivent, et reconstruire la page (`npm run assembler`).
 
 ## Non vérifié
 

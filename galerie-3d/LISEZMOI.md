@@ -12,23 +12,24 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 |---|---|
 | `index.html` | La galerie complète, prête à l'emploi : éditeur, visite, plan 2D et publication. Un seul fichier d'environ 7 Mo, moteur 3D compris : il fonctionne sans Internet. |
 | `sp/*.jpg` | Les 28 vignettes de la fenêtre « Choisir un espace ». Elles doivent rester dans un dossier `sp/` à côté d'`index.html`. |
-| `src/` | Les morceaux de code, rangés par thème : `page` (HTML et styles), `commun`, `rendu`, `salle`, `toit`, `oeuvres`, `mobilier`, `visite`, `plan2d`, `projet` (enregistrer, ouvrir, publier), `interface`. `overlay.html` est l'écran de chargement (texte d'introduction et jauge). |
-| `src/images/` | Les textures (tissu, relief du tissu, mur blanc). `build.sh` les écrit dans `index.html`, qui reste un fichier unique. |
-| `src/moteur/` | Les fichiers officiels de Babylon.js 9.40.0, jamais modifiés : moteur 3D et lecteur de formes 3D (licence Apache 2.0, texte joint), et l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0). `build.sh` les écrit dans `index.html` ; « Publier » les met à part, dans le dossier `moteur/` du site. |
-| `src/video/` | « Exporter en vidéo » : `montage.js` (chemin de la caméra et durées), `cartons.js` (génériques), `export.js` (images, son, fichier .mp4), `panneau.js` (la fenêtre). L’écriture du .mp4 vient de `src/moteur/mp4-muxer-5.2.2.js` (licence MIT, texte joint). |
-| `src/build.sh` | Script qui recolle les morceaux de `src/` en un `index.html`. Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci` dans ce dossier (`package.json`). |
+| `apps/web/` | La page : `page.html`, `fin.html`, et `overlay.html`, l'écran de chargement (texte d'introduction et jauge). |
+| `packages/` | Le code, rangé par domaine : `core`, `render-engine`, `gallery` (salle, murs, plafonds, œuvres, mobilier), `interaction`, `ui` (menus, fenêtres, plan 2D, styles), `assets`, `projects`, `export` (site, vidéo), `platform`. Détail dans `docs/MODULES.md`. |
+| `packages/assets/textures/`, `fonts/` | Les textures (tissu, relief du tissu, mur blanc) et les polices de la vidéo (licence OFL). L'assemblage les écrit dans `index.html`, qui reste un fichier unique. |
+| `vendor/` | Les fichiers officiels, jamais modifiés : Babylon.js 9.40.0 et son lecteur de formes 3D (licence Apache 2.0), l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0), mp4-muxer (MIT), pdf.js (Apache 2.0), earcut (ISC). L'assemblage les écrit dans `index.html` ; « Publier » met le moteur 3D à part, dans le dossier `moteur/` du site. |
+| `packages/export/video/` | « Exporter en vidéo » : `montage.js` (chemin de la caméra et durées), `cartons.js` (génériques), `export.js` (images, son, fichier .mp4), `panneau.js` (la fenêtre). |
+| `scripts/assembler.sh` | Recolle les morceaux en un `index.html` (`npm run assembler`). Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci`. |
 | `docs/` | Documentation de développement : architecture, modules, décisions, feuille de route de la refonte. |
-| `outils/` | Contrôle des liens entre les fichiers de `src/` (`npm run lint`). |
+| `outils/` | Contrôle des liens entre les fichiers de `packages/` (`npm run lint`). |
 | `TESTS.md` | Le rapport du test complet. |
 | `CLAUDE.md` | Les règles de travail lues par chaque session de Claude Code : construire la page, quels tests lancer, comment sauvegarder. |
-| `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `calculs`, `ecran`, `plan2d`, `enregistrement` et `performances`) et ses images d'essai. `lancer-express.sh` : test express après chaque modification (environ 25 minutes, 5 avec `SANS_SUITE=1`) ; `lancer-tout.sh` : la batterie complète. Mode d'emploi dans `TESTS.md`. |
+| `tests/` | La batterie de tests automatiques (`suite.js`, puis les tests ciblés rangés dans `unit`, `e2e`, `e2e-plan2d`, `integration` et `performance`) et ses images d'essai. `lancer-express.sh` : test express après chaque modification (environ 25 minutes, 5 avec `SANS_SUITE=1`) ; `lancer-tout.sh` : la batterie complète. Mode d'emploi dans `TESTS.md`. |
 
 ## Utilisation
 
 - **Faire une vidéo de l’exposition** : « Fichier › Exporter en vidéo… ». On choisit où elle sera publiée (l’image s’adapte :
   paysage, vertical ou carré), les génériques de début et de fin, le temps devant chaque tableau et la musique ; la durée est
   annoncée avant le calcul. L’encodage H.265 n’existe que sur certains appareils : ailleurs la vidéo est en H.264 (ou VP9).
-  Textes : 21 polices écrites dans la page (`src/polices/`, licence OFL) ou importées, avec taille, couleur, contour, fond et
+  Textes : 21 polices écrites dans la page (`packages/assets/fonts/`, licence OFL) ou importées, avec taille, couleur, contour, fond et
   place ; logos SVG, PNG ou AI (compatible PDF, lu par pdf.js) sur les cartons. La page publiée n’emporte pas ces outils.
   La musique n’est pas enregistrée avec le projet, et les œuvres vidéo ne sont pas synchronisées dans le film.
 - **Ouvrir la galerie sur votre ordinateur** : double-cliquez sur `index.html`

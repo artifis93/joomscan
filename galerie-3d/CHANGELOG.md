@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 31/12/2026 — Refonte, étape 2 : rangement
+
+- Aucun changement dans la galerie : page identique à l'octet près.
+- Le code quitte `src/` pour `packages/`, un dossier par domaine ; les bibliothèques officielles vont dans `vendor/`, la page dans `apps/web/`.
+- Assemblage : `npm run assembler`. Tests rangés en `unit`, `integration`, `e2e`, `e2e-plan2d` et `performance`.
+
 ## 31/12/2026 — Refonte, étape 1 : outils
 
 - Aucun changement dans la galerie : page identique à l'octet près.

@@ -1,4 +1,4 @@
-/* Analyse de l'ancien code. Les fichiers de src/ sont collés dans une seule portée : un fichier peut lire et modifier les variables d'un autre
+/* Analyse de l'ancien code. Les fichiers de packages/ (.js) sont collés dans une seule portée : un fichier peut lire et modifier les variables d'un autre
    sans que rien ne le dise. Cet outil le mesure : noms inconnus, variables modifiées depuis un autre fichier, fichiers qui dépendent en boucle.
    Il ne modifie rien. */
 import { Linter, type Rule, type Scope } from 'eslint';
@@ -15,14 +15,12 @@ export interface Analyse {
   readonly passerelles: readonly string[];
 }
 
-/** Liste des fichiers dans leur ordre d'exécution, telle qu'elle est écrite dans build.sh */
-export function listeDeBuild(script: string): string[] {
+/** Liste des fichiers dans leur ordre d'exécution, telle qu'elle est écrite dans scripts/assembler.sh */
+export function listeDAssemblage(script: string): string[] {
   const bloc = (nom: string): string[] => {
-    const longue = new RegExp(`^${nom}='''([\\s\\S]*?)'''`, 'm').exec(script)?.[1];
-    if (longue !== undefined) return longue.split(/\s+/).filter(Boolean);
-    const courte = new RegExp(`^${nom}=\\[(.*)\\]$`, 'm').exec(script)?.[1];
-    if (courte === undefined) throw new Error(`liste ${nom} introuvable dans build.sh`);
-    return [...courte.matchAll(/'([^']+)'/g)].map((m) => m[1] ?? '');
+    const liste = new RegExp(`^${nom}='''([\\s\\S]*?)'''`, 'm').exec(script)?.[1];
+    if (liste === undefined) throw new Error(`liste ${nom} introuvable dans scripts/assembler.sh`);
+    return liste.split(/\s+/).filter(Boolean);
   };
   return ['A', 'B', 'C', 'D'].flatMap(bloc);
 }

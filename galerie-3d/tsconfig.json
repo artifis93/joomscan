@@ -1,5 +1,5 @@
 {
-  // Règles strictes pour tout le code TypeScript, dès le premier fichier. L'ancien code (src/*.js) n'est pas concerné : il est converti module par module.
+  // Règles strictes pour tout le code TypeScript, dès le premier fichier. L'ancien code (packages/**/*.js) n'est pas concerné : il est converti module par module.
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",

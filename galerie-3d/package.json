@@ -4,7 +4,7 @@
   "type": "commonjs",
   "description": "Outils de la galerie : assemblage (esbuild), vérifications (TypeScript, ESLint) et tests unitaires (Vitest), à versions fixes (npm ci).",
   "scripts": {
-    "assembler": "cd src && sh build.sh",
+    "assembler": "sh scripts/assembler.sh",
     "types": "tsc --noEmit",
     "lint": "eslint . && node outils/verifier-page.mts",
     "unitaires": "vitest run",

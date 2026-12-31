@@ -45,7 +45,7 @@ fi
 # Tests ciblés (rangés par dossier, liste dans cibles.sh), dans Chromium, l'un après l'autre.
 # Chaque ligne du rapport commence par [cible:nom] ; sortie brute : resultats/cible-<nom>.txt.
 # SANS_CIBLES=1 : les sauter (lancer-tout.sh le fait, car il les lance lui-même avec son propre bilan).
-# CIBLES="plan2d fiche-meubles" : n'en lancer que certains (un dossier ou un nom).
+# CIBLES="e2e-plan2d fiche-meubles" : n'en lancer que certains (un dossier ou un nom).
 if [ -z "$SANS_CIBLES" ]; then
   for T in $(cibles); do
     N="$(basename "$T" .js)"; F="$OUT/cible-$N.txt"

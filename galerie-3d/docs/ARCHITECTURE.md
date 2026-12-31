@@ -2,7 +2,7 @@
 
 ## Aujourd'hui
 
-99 fichiers JavaScript dans `src/`, rangés par thème et collés par `src/build.sh` dans une seule portée. L'ordre de la liste est
+99 fichiers JavaScript rangés par domaine dans `packages/` et collés par `scripts/assembler.sh` dans une seule portée. L'ordre de la liste est
 l'ordre d'exécution. La page livrée est un seul fichier `index.html`, moteur 3D compris, qui ne demande rien à Internet.
 
 Les liens entre ces fichiers sont mesurés par `outils/verifier-page.mts` et notés dans `outils/etat-architecture.json` :

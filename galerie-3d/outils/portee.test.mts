@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { analyser, boucles, listeDeBuild } from './portee.mts';
+import { analyser, boucles, listeDAssemblage } from './portee.mts';
 
-describe('listeDeBuild', () => {
+describe('listeDAssemblage', () => {
   it('lit les quatre listes dans l’ordre', () => {
-    expect(listeDeBuild("A='''\na/un a/deux\nb/trois\n'''.split()\nB=['c/quatre']\nC='''\nd/cinq\n'''.split()\nD=['e/six','e/sept']\n"))
+    expect(listeDAssemblage("A='''\na/un a/deux\nb/trois\n'''.split()\nB='''\nc/quatre\n'''.split()\nC='''\nd/cinq\n'''.split()\nD='''\ne/six\ne/sept\n'''.split()\n"))
       .toEqual(['a/un', 'a/deux', 'b/trois', 'c/quatre', 'd/cinq', 'e/six', 'e/sept']);
   });
-  it('refuse un script dont une liste manque', () => { expect(() => listeDeBuild("A=['x']")).toThrow('liste B'); });
+  it('refuse un script dont une liste manque', () => { expect(() => listeDAssemblage("A='''\nx\n'''")).toThrow('liste B'); });
 });
 
 describe('analyser', () => {

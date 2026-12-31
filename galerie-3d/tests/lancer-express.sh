@@ -2,7 +2,7 @@
 # Test express de la Galerie 3D, à lancer après chaque modification : environ 25 minutes sous rendu 3D
 # sans carte graphique (dont 20 pour le test complet), moins sur un Mac ; 5 minutes avec SANS_SUITE=1.
 # La batterie complète (lancer-tout.sh, environ 2 h 30) reste à lancer une fois par jour sur une version figée.
-#   1. la page : index.html est bien ce que src/build.sh produit, et son empreinte est celle de LISEZMOI.md ;
+#   1. la page : index.html est bien ce que scripts/assembler.sh produit, et son empreinte est celle de LISEZMOI.md ;
 #      puis types, règles d'écriture et tests unitaires (npm run verifier) ;
 #   2. le test complet sur ordinateur, dans Chromium (suite.js, sans téléphone, tablette ni visiteur) ;
 #   3. les calculs sans navigateur et quelques tests rapides, au moins un par dossier.
@@ -22,15 +22,15 @@ ECHEC=0; DEBUT=$(date +%s)
 #    (compacteur : celui de ../node_modules, installé par « npm ci » dans galerie-3d/)
 export ESBUILD="${ESBUILD:-$(cd .. && pwd)/node_modules/.bin/esbuild}"
 if command -v python3 >/dev/null; then
-  T=$(mktemp -d); cp -R ../src "$T/src"
-  if (cd "$T/src" && sh build.sh >/dev/null 2>"$T/erreur.txt") && cmp -s "$T/index.html" ../index.html; then
-    ligne "page = build.sh" 1 0
+  T=$(mktemp -d)
+  if G3D_SORTIE="$T/index.html" sh ../scripts/assembler.sh >/dev/null 2>"$T/erreur.txt" && cmp -s "$T/index.html" ../index.html; then
+    ligne "page = assemblage" 1 0
   else
-    ligne "page = build.sh" 0 1 "  ← index.html n'est pas ce que build.sh produit : relancer « cd src && sh build.sh » $(head -c 200 "$T/erreur.txt")"; ECHEC=1
+    ligne "page = assemblage" 0 1 "  ← index.html n'est pas ce que l'assemblage produit : relancer « npm run assembler » $(head -c 200 "$T/erreur.txt")"; ECHEC=1
   fi
   rm -rf "$T"
 else
-  log "page = build.sh            NON VÉRIFIÉ : python3 absent"
+  log "page = assemblage            NON VÉRIFIÉ : python3 absent"
 fi
 H=$( (sha256sum ../index.html 2>/dev/null || shasum -a 256 ../index.html) | cut -d' ' -f1)
 if grep -q "$H" ../LISEZMOI.md; then ligne "empreinte LISEZMOI" 1 0

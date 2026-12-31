@@ -262,10 +262,10 @@ rendu 3D logiciel, moins sur le Mac. `SANS_SUITE=1 bash lancer-tout.sh`
 lance seulement les tests ciblés. Un test ciblé ajouté dans un dossier est
 pris en compte tout seul.
 
-**Rangement.** Les tests ciblés sont dans cinq dossiers : `calculs` (sans
-navigateur, quelques secondes), `ecran`, `plan2d`, `enregistrement` et
+**Rangement.** Les tests ciblés sont dans cinq dossiers : `unit` (sans
+navigateur, quelques secondes), `e2e`, `e2e-plan2d`, `integration` et
 `performances`. Pour n'en lancer qu'une partie, par dossier ou par nom :
-`CIBLES="plan2d fiche-meubles" SANS_SUITE=1 bash lancer-tout.sh`.
+`CIBLES="e2e-plan2d fiche-meubles" SANS_SUITE=1 bash lancer-tout.sh`.
 `exemple.json` est l'exposition d'essai (six tableaux) ouverte par trois d'entre eux.
 
 **Noms internes (façade de test).** Les tests utilisent environ 60 noms
@@ -698,7 +698,7 @@ Après le test complet (ordinateur, téléphone, tablette, visiteur),
 
 Options :
 - `SANS_CIBLES=1` : les sauter ;
-- `CIBLES="plan2d fiche-meubles"` : n'en lancer que certains (un dossier ou un nom).
+- `CIBLES="e2e-plan2d fiche-meubles"` : n'en lancer que certains (un dossier ou un nom).
 
 `lancer-tout.sh` appelle `lancer-tests.sh` avec `SANS_CIBLES=1`, puisqu'il lance
 lui-même les tests ciblés : rien n'est lancé deux fois.
