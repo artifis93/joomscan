@@ -137,6 +137,11 @@ function ajusterTexte(t,lettres){if(t.wall<0||!GE.E[t.wall])return false;const a
 /* texte construit plus haut que le mur (lettres énormes, ou trop de lignes) : ses lettres rétrécissent jusqu'à ce qu'il tienne ; avant, il traversait le sol et le plafond */
 function tenirLettres(t){if(t.wall<0||t.kind==='poster'||t.img)return;let n=0;while(t.h>100*h+.1&&n<40){const k=Math.min(.95,Math.max(.1,100*h/t.h)),r=v=>Math.max(.5,Math.floor(v*k*10)/10);t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)});n++;buildTexts()}
   if(n){tenirTexte(t);buildTexts();notify('Lettres réduites : le texte était plus haut que le mur.')}}
+/* hauteur la plus basse possible pour les murs : 2,4 m, et jamais moins que l'objet le plus haut, qui traverserait le plafond.
+   Un tableau ou un texte compte pour sa taille, pas pour sa place : accroché trop haut, il descend avec le mur (tenirSurMurs). m : hauteur, quoi : l'objet qui l'impose */
+function hauteurMini(){const L=[[2.4,'']];blocs().forEach(w=>{if(w.wall>=0)L.push([2*hx(w).h,w instanceof Bloc?'une pile de tableaux':'un tableau'])});texts.forEach(t=>{if(t.wall>=0)L.push([(t.h||0)/100,t.kind==='poster'?'une affiche':'un texte'])});blocks.forEach(b=>L.push([b.h/100,'un cube']));
+  chairs.forEach(c=>{if(c._n&&!c._n.isDisposed())L.push([c._n.getHierarchyBoundingVectors().max.y,'un meuble'])});
+  const [v,quoi]=L.reduce((a,b)=>b[0]>a[0]+1e-6?b:a);return {m:Math.ceil(v*100-1e-6)/100,quoi}}
 /* mur devenu trop étroit pour un tableau : il va sur un autre mur */
 function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
   const orphelins=texts.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});

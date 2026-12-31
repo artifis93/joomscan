@@ -14,5 +14,12 @@ await p.click('#pxun',{timeout:60000});await attendre(p,()=>h===4.5);e=await lir
 await p.click('#pxun',{timeout:60000});await attendre(p,()=>h===3);e=await lire();ok('Annuler encore : 3 m',e.h===3&&e.mur3d===3,e);
 await p.click('#pxre',{timeout:60000});await attendre(p,()=>h===4.5);e=await lire();ok('Rétablir : 4,5 m',e.h===4.5&&e.mur3d===4.5,e);
 await p.evaluate(()=>{pxCreate('rect',-2,-1,1,1);pxApply();const q=S.rects[S.rects.length-1];PX.ms=[q];PX.sel=q;pxFill();pxDraw()});e=await lire();ok('forme choisie : la hauteur est aussi dans la barre',e.barre==='4,5',e);if(process.argv[3])await p.screenshot({path:process.argv[3]});
+/* murs trop bas : refusés sous 2,4 m et sous l'objet le plus haut */
+const msg=()=>p.evaluate(()=>$('g3dnote')?.textContent||''),essai=(v,prep)=>p.evaluate(([v,prep])=>{new Function(prep)();$('pwh').value=String(v);$('pwh').dispatchEvent(new Event('change'))},[v,prep]);
+await essai(1,'');e=await lire();ok('1 m refusé : au moins 2,4 m',e.h===4.5&&e.mur3d===4.5&&/entre 2,4 et 12/.test(await msg()),[e,await msg()]);
+await essai(3,'blocks[0].h=350;buildBlocks()');e=await lire();ok('cube de 3,5 m : murs de 3 m refusés, avec la raison',e.h===4.5&&/un cube monte à 3,5 m/.test(await msg()),[e,await msg()]);
+await essai('3,5','');e=await lire();ok('juste à la hauteur du cube : accepté',e.h===3.5&&e.mur3d===3.5,e);
+await essai('2,5',"blocks[0].h=80;buildBlocks();works.push({id:'g',wall:0,a:0,y:1.6,w:100,h:300,f:0,m:0,title:'Grand',dim:'300 x 100 cm',img:''});buildWorks()");e=await lire();ok('tableau de 3 m : murs de 2,5 m refusés, avec la raison',e.h===3.5&&/un tableau monte à 3 m/.test(await msg()),[e,await msg()]);
+await essai('2,4','works=[];buildWorks()');e=await lire();ok('plus rien de haut : 2,4 m accepté',e.h===2.4&&e.mur3d===2.4,[e,await msg()]);await essai('4,5','');
 const j=await p.evaluate(()=>JSON.parse(projectText()).S.wh);ok('enregistrée dans le projet',j===4.5,j);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();

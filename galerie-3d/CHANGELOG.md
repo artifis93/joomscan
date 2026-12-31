@@ -5,7 +5,7 @@ Du plus récent au plus ancien. Le détail technique de la migration est dans `M
 ## 31/12/2026 — Cube et hauteur des murs dans le plan 2D
 
 - **Cube** : c'est un meuble comme un autre. Dans le plan 2D, un seul outil pour tous : nom, poignée de rotation, choix à plusieurs, dimensions et orientation dans la barre du haut, ligne « Cubes » dans l'onglet Mobilier. En 3D : tourner de 15° (boutons, touche R) et dupliquer. Projets enregistrés inchangés.
-- **Plan 2D** : hauteur des murs (extrusion) réglable dans la barre du haut ; Annuler et Rétablir la couvrent.
+- **Plan 2D** : hauteur des murs (extrusion) réglable dans la barre du haut ; Annuler et Rétablir la couvrent. Les murs ne descendent pas sous 2,4 m, ni sous l’objet le plus haut.
 
 ## 31/12/2026 — Format des projets en TypeScript
 

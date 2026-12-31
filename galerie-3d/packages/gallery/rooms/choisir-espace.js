@@ -221,5 +221,5 @@ function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .t
   APRES.espace.push((s2,ix)=>{if(window.rzSpaceApply)window.rzSpaceApply(s2,ix)});
   cards.forEach(c=>{c.d.ondblclick=()=>{sp3Pick(c.s);sp3Apply()}})}
 /* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
-{const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));if(!(v>=2.4&&v<=12)){ph.value=String(S.wh||3).replace('.',',');if(typeof notify==='function')notify('Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll(true);syncPanel()}catch(e){signale('salle',e)}})}}
+{const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));const fr=x=>String(x).replace('.',','),min=hauteurMini();if(!(v>=Math.min(min.m,S.wh||3)&&v<=12)){ph.value=fr(S.wh||3);notify(min.quoi&&v>=2.4&&v<min.m?'Murs trop bas : '+min.quoi+' monte à '+fr(min.m)+' m. La hauteur reste à '+fr(S.wh||3)+' m.':'Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll(true);syncPanel()}catch(e){signale('salle',e)}})}}
 }
