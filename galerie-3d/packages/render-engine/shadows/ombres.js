@@ -17,8 +17,8 @@ const ombreMatiere=(A,nx,nz,force)=>{const d=new Uint8Array(nx*nz*4);
 function ombreTriangles(meshes,repere){const inv=BABYLON.Matrix.Invert(repere),L=[];
   meshes.forEach(m=>{const P=m.getVerticesData('position'),I=m.getIndices();if(!P||!I||!I.length)return;const W=m.computeWorldMatrix(true),M=m.thinInstanceCount>0?m.thinInstanceGetWorldMatrices():[null];
     M.forEach(t=>L.push({P,I,M:(t?t.multiply(W):W).multiply(inv).m}))});return L}
-/* lumières qui donnent une direction aux ombres du sol, vues du point (x, z) : fenêtres, ouvertures, projecteurs des tableaux (trois au plus, les
-   plus fortes). {x, y, z : position ; r : demi-largeur, qui fait la largeur du flou ; f : part de l'éclairage du sol qui vient d'elle}.
+/* lumières qui donnent une direction aux ombres du sol, vues du point (x, z) : fenêtres, ouvertures, projecteurs des tableaux (une seule
+   est gardée, la plus forte). {x, y, z : position ; r : demi-largeur, qui fait la largeur du flou ; f : part de l'éclairage du sol qui vient d'elle}.
    Une lumière cachée par un mur ou une cloison ne compte pas */
 function lumieresSol(x,z){const L=[],voit=(X,Z,mur)=>!GE.E.some((e,i)=>{if(i===mur)return false;const a=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],b=(X-e.m[0])*e.n[0]+(Z-e.m[1])*e.n[1];if(a*b>=0)return false;
       const k=a/(a-b),t=surMur(e,x+(X-x)*k,z+(Z-z)*k);return Math.abs(t)<e.len/2&&!(GE.WIN||[]).some(w=>w.wall===i&&w.o&&Math.abs(t-w.a)<w.hw)}),
@@ -27,15 +27,15 @@ function lumieresSol(x,z){const L=[],voit=(X,Z,mur)=>!GE.E.some((e,i)=>{if(i===m
   const g=GE.gap;if(g&&!S.solid)pose(g.e.m[0]+g.e.d[0]*g.a,1.8,g.e.m[1]+g.e.d[1]*g.a,Math.min(1,g.W/2),5*g.W,-1);
   /* les deux projecteurs d'un tableau, vus du sol, comptent pour un (placés comme dans oeuvres.js) */
   works.forEach(k=>{const e=k.wall>=0&&!k.cont&&GE.E[k.wall%GE.E.length];if(!e)return;const d=Math.max(.6,Math.min(1.5,h-.1-k.y));pose(e.m[0]+e.d[0]*k.a+e.n[0]*d,k.y+d,e.m[1]+e.d[1]*k.a+e.n[1]*d,.12,4,k.wall)});
-  /* une direction domine, comme en photo de studio : les autres lumières ne laissent qu'une ombre discrète */
-  return L.sort((a,b)=>b.f-a.f).slice(0,3).map((q,i)=>i?{...q,f:q.f*.3}:q).filter((q,i)=>!i||q.f>.06)}
+  /* une seule direction, comme en photo de studio : les autres lumières ne font qu'adoucir (part diffuse de l'ombre) */
+  return L.sort((a,b)=>b.f-a.f).slice(0,1).map(q=>({...q,f:Math.max(q.f,MODULES.SOL.dominante)}))}
 /* images calculées par le module des ombres (render-engine/lighting/) → matière et dimensions */
 const ombreImage=(i,force)=>i&&{mat:ombreMatiere(i.A,i.nx,i.nz,force),l:i.l,p:i.p,cx:i.cx,cz:i.cz};
 const ombreContact=(meshes,repere,lum,centre,dedans)=>ombreImage(MODULES.ombreAuSol(ombreTriangles(meshes,repere),lum,centre,dedans),MODULES.SOL.force);
 /* tout ce dont dépend l'ombre d'un objet posé en (x, z), repère W : lumières dans son repère (arrondies : deux meubles voisins et identiques peuvent
    partager leur image), limite de la salle si un mur est assez près pour couper l'ombre ; cle : à ajouter à celle de sa forme */
 function ombreScene(x,z,W){const inv=BABYLON.Matrix.Invert(W),a=(v,p)=>Math.round(v/p)*p,lum=lumieresSol(x,z).map(q=>{const p=BABYLON.Vector3.TransformCoordinates(V(q.x,q.y,q.z),inv);return {x:a(p.x,.1),y:a(p.y,.05),z:a(p.z,.1),r:a(q.r,.05),f:a(q.f,.02)}}),
-    d=sun.direction,s=BABYLON.Vector3.TransformNormal(V(d.x/-d.y,0,d.z/-d.y),inv);lum.push({soleil:1,x:a(s.x,.02),z:a(s.z,.02),f:lum.length?.12:.4});
+    d=sun.direction,s=BABYLON.Vector3.TransformNormal(V(d.x/-d.y,0,d.z/-d.y),inv);/* le soleil ne compte que s'il entre par le toit, ou s'il n'y a aucune autre lumière : sinon l'objet aurait deux ombres */if(!lum.length||laisseJour(S.roof||{}))lum.push({soleil:1,x:a(s.x,.02),z:a(s.z,.02),f:lum.length?.4:MODULES.SOL.dominante});
   let pres=false;if(inRoom(x,z))for(let k=0;k<16&&!pres;k++)for(const r of [.9,1.8,2.7])if(!inRoom(x+r*Math.cos(k*Math.PI/8),z+r*Math.sin(k*Math.PI/8)))pres=true;
   const m=W.m;return {lum,dedans:pres?(u,w)=>inRoom(u*m[0]+w*m[8]+m[12],u*m[2]+w*m[10]+m[14]):null,cle:JSON.stringify([lum,pres?[x.toFixed(2),z.toFixed(2),GE.pts,S.rects||0]:0])}}
 const ombreCadre=(l,t,e)=>ombreImage(MODULES.ombreDeCadre(l,t,e),MODULES.CADRE.force);

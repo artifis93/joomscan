@@ -27,7 +27,7 @@ const dir=await p.evaluate(async()=>{const m=BABYLON.MeshBuilder.CreateBox('piqu
     R.push({oppose:lire(-x/n*s,-z/n*s),vers:lire(x/n*s,z/n*s),cotes:Math.max(lire(z/n*s,-x/n*s),lire(-z/n*s,x/n*s))});o.mat.dispose(false,true)}m.dispose();return R});
 ok('l’ombre d’un pied part à l’opposé de la lumière, sans rond autour',dir.every(r=>r.oppose>70&&r.vers<=3&&r.cotes<=3),dir);
 const lampes=await p.evaluate(()=>{const e=GE.gap.e,at=n=>[e.m[0]+e.d[0]*GE.gap.a+e.n[0]*n,e.m[1]+e.d[1]*GE.gap.a+e.n[1]*n],L=lumieresSol(...at(2));return {n:L.length,porte:L.some(q=>Math.hypot(q.x-at(0)[0],q.z-at(0)[1])<.01),max:Math.max(...L.map(q=>q.f))}});
-ok('l’ouverture de la salle compte parmi les lumières, trois au plus',lampes.porte&&lampes.n<=3&&lampes.max<=.7,lampes);
+ok('l’ouverture de la salle compte parmi les lumières, une seule est gardée',lampes.porte&&lampes.n===1&&lampes.max<=.7,lampes);
 await p.evaluate(()=>{S.roof={t:'glass',lt:'rail'};buildRoof();sunList()});await p.waitForTimeout(300);
 const v=await p.evaluate(()=>[sun.intensity,sunSG.getShadowMap().renderList.some(m=>roofN.includes(m))]);ok('sous une verrière : soleil plus fort, la structure fait de l’ombre',v[0]>c.soleil[0]&&v[1],v);
 await p.evaluate(()=>{S.roof={t:'flat',lt:'rail',lc:'#fff0d6'};buildRoof();sunList()});

@@ -2,6 +2,14 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 31/12/2026 — Ombres au sol plus proches de photos de studio
+
+- **Une seule direction** par meuble (avec « Réalisme renforcé ») : la lumière la plus forte donne l'ombre, les autres ne font que l'adoucir.
+- **Contact** : sombre juste au pied, puis l'ombre fond en quelques centimètres. Une chaise n'a plus la grande tache de son dossier ;
+  un socle ou une sculpture pleine garde une ombre plus longue.
+- **Plafond fermé** : le soleil ne dessine plus d'ombre à travers le toit. Sous une verrière, il en dessine toujours.
+- Les réglages et les calculs sont réunis dans `packages/render-engine/lighting/` (TypeScript), avec leurs tests. Scène d'essai : `tests/scene-ombres.js`.
+
 ## 31/12/2026 — Salle saisie aussi par l'extérieur, fenêtres neuves transparentes
 
 - **Plan 2D** : la salle a maintenant des points sur le bord extérieur de ses murs, comme sur le bord intérieur. Flèche blanche : coin ou mur
