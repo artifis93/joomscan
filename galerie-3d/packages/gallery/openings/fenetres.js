@@ -13,7 +13,7 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
   /* v100 : déplacer une fenêtre à la souris, comme un tableau (sur son mur ou sur un autre mur) */
   let WD=null,WDt=0;const PT=BABYLON.PointerEventTypes,ewall=wi=>{const e=GE.E[wi];if(!e||!e.ol||e.circ||S.solid)return -1;if(GE.gapI>=0){if(wi===GE.gapI-1||wi===GE.gapI)return -1;if(wi>GE.gapI)return wi-1}return wi},eidx=k=>GE.gapI>=0&&k>=GE.gapI-1?k+1:k;
   scene.onPointerObservable.add(pi=>{
-    if(pi.type===PT.POINTERDOWN&&mode==='edit'){const p=scene.pick(scene.pointerX,scene.pointerY),md=p.hit&&p.pickedMesh.metadata;if(md&&md.win!==undefined&&S.win[md.win]){WD={ix:md.win,n:0};cur=md.win;fill();cam.detachControl($('c'))}}
+    if(pi.type===PT.POINTERDOWN&&EDITION.mode==='edit'){const p=scene.pick(scene.pointerX,scene.pointerY),md=p.hit&&p.pickedMesh.metadata;if(md&&md.win!==undefined&&S.win[md.win]){WD={ix:md.win,n:0};cur=md.win;fill();cam.detachControl($('c'))}}
     else if(pi.type===PT.POINTERMOVE&&WD){const w=S.win[WD.ix];if(!w)return;let wi=-1,pt=null;const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined&&m.metadata.win===undefined);
       if(p.hit&&ewall(p.pickedMesh.metadata.wall)>=0){wi=p.pickedMesh.metadata.wall;pt=p.pickedPoint}
       else{wi=eidx(w.e|0);const e=GE.E[wi];if(!e)return;const r=scene.createPickingRay(scene.pointerX,scene.pointerY,BABYLON.Matrix.Identity(),cam),nn=V(e.n[0],0,e.n[1]),dn=BABYLON.Vector3.Dot(r.direction,nn);if(Math.abs(dn)<1e-4)return;const t=BABYLON.Vector3.Dot(V(e.m[0],0,e.m[1]).subtract(r.origin),nn)/dn;if(t<=0)return;pt=r.origin.add(r.direction.scale(t))}
@@ -36,6 +36,6 @@ function winUI(){const sel=$('fwi');if(!sel)return;if(!Array.isArray(S.win))S.wi
   winUI.fill=fill;fill()}
 setTimeout(()=>{try{winUI()}catch(e){signale('salle',e)}},0);
 /* v100 : un tableau qui chevauche une fenêtre ou un autre tableau est déplacé automatiquement vers la place libre la plus proche */
-function winRelocate(){if(typeof works==='undefined'||!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;/* son repère le suit */if(S.crosses)dxBind(k);const lim=bordMur(k.wall,hx(k).w),fa=lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);if(S.crosses){if(k.wall>=0)dxDrop();else DX.w=DX.c=null}mv++});if(!mv)return;
+function winRelocate(){if(!GE||!GE.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;/* son repère le suit */if(S.crosses)dxBind(k);const lim=bordMur(k.wall,hx(k).w),fa=lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);if(S.crosses){if(k.wall>=0)dxDrop();else DX.w=DX.c=null}mv++});if(!mv)return;
   /* plan ouvert : le tableau décalé y garde un emplacement numéroté (le repère n'était refait qu'à la modification suivante) */
   const plan=!$('plx').hidden;if(plan)slotAdopt();buildWorks();if(plan){pxFill();pxDraw()}}

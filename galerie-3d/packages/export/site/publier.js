@@ -75,7 +75,7 @@ async function telechargerDossier({$$,folder,hr,url}){const en=new TextEncoder()
     const spl=splitImgs(expo);const blob=makeZip([{name:d+'/index.html',data:en.encode(idx)},{name:d+'/expo.json',data:en.encode(spl.json)},...FICHIERS_MOTEUR.map(([id,,nom])=>({name:d+'/'+nom,data:en.encode($(id).textContent)})),...spl.files.map(f=>({name:d+'/'+f.name,data:f.data})),{name:d+'/integration-wordpress.html',data:en.encode(wpCode(url()+'index.html',hr.value,ttl))},{name:d+'/integration-joomla.html',data:en.encode(joCode(url()+'index.html',hr.value,ttl))},{name:d+'/LISEZMOI.txt',data:en.encode(readme)}]);
     await enregistrerFichier(d,'.zip',blob,'Archive ZIP','application/zip')}
 $('pub').onclick=()=>{
-  const json=texteAEnregistrer();if(!json)return;const nv=works.filter(k=>k.video&&k.wall>=0).length,mb=(json.length/1048576),sv0=(()=>{try{return JSON.parse(localStorage.getItem('g3dpub')||'{}')}catch(_){return{}}})();
+  const json=texteAEnregistrer();if(!json)return;const nv=EXPO.tableaux.filter(k=>k.video&&k.wall>=0).length,mb=(json.length/1048576),sv0=(()=>{try{return JSON.parse(localStorage.getItem('g3dpub')||'{}')}catch(_){return{}}})();
   const o=document.createElement('div');o.className='pbd';
   o.innerHTML=htmlPublier({mb,nv});
   document.body.appendChild(o);

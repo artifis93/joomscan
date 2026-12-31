@@ -20,14 +20,14 @@
     ROLES.forEach(x=>{const o=c.mo[x]||(x==='s'&&c.k==='bm'?c.mo.p/* banc d'un seul bloc : les pieds suivent l'assise tant qu'ils n'ont pas leur réglage */:null);if(!o)return;ms.filter(m=>roleOf(m,c)===x).forEach(m=>{const om=m.metadata.origMat;
       if(!o.t||o.t==='orig'){if(o.c)m.material=tint(om,o.c)}else m.material=fmMat(o.c||hexOf(om),o.t,false,o.i,o.s,om.useAlphaFromAlbedoTexture?om:null)})})};
   window.pxMatieres=c=>{applyMo(c);if(c===cur())fill()};
-  APRES.meubles.push(()=>chairs.forEach(c=>{try{applyMo(c)}catch(e){signale('matières meuble',e)}}));
+  APRES.meubles.push(()=>EXPO.meubles.forEach(c=>{try{applyMo(c)}catch(e){signale('matières meuble',e)}}));
   /* chaque couleur essayée (glisser le sélecteur) créait une matière et ses textures, gardées pour toujours en cache : après une pause, libérer celles qu'aucun objet n'utilise plus */
   {let pg=0;const purge=()=>{const used=new Set();scene.meshes.forEach(m=>{if(m.material){used.add(m.material);(m.material.subMaterials||[]).forEach(x=>used.add(x))}const o=m.metadata&&m.metadata.origMat;if(o)used.add(o)});
       try{Object.values(RZM).forEach(x=>used.add(x))}catch(e){signale('matières',e)}
       [TC,TBM].forEach(M=>M.forEach((mt,k)=>{if(used.has(mt))return;M.delete(k);try{if(!mt.isDisposed?.())mt.dispose(false,true)}catch(e){signale('libération de mémoire',e)}}))};
     const plusTard=()=>{clearTimeout(pg);pg=setTimeout(()=>{try{purge()}catch(e){signale('purge matières',e)}},1500)};APRES.meubles.push(plusTard);APRES.cubes.push(plusTard)}
   /* -- d. la fiche -- */
-  const cur=()=>{try{return mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k!=='t'&&CHOIX.meuble.k!=='f'?CHOIX.meuble:null}catch(_){return null}};
+  const cur=()=>{try{return EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k!=='t'&&CHOIX.meuble.k!=='f'?CHOIX.meuble:null}catch(_){return null}};
   const tabs=()=>[...document.querySelectorAll('#erz>.ptabs>button')];
   const fill=()=>{const c=cur(),P=$e('erz');if(!P)return;P.hidden=!c;if(!c)return;mvOp();
     try{$e('erzt').lastChild.nodeValue=(window.pxFurnName?window.pxFurnName(c):'Meuble')}catch(e){signale('fiche du mobilier',e)}

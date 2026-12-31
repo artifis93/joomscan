@@ -17,14 +17,14 @@ function videoReglages(){const n=videoNeuf(),v=S.video&&typeof S.video==='object
 /* les polices et les images dont les cartons et la légende ont besoin : la promesse se termine quand tout est prêt à dessiner */
 function videoAttendre(P){const r=videoReglages(),ids=new Set([r.police,r.leg.police,...[...r.gen,...r.fin].map(c=>c.police)].filter(Boolean));
   return Promise.all([...[...ids].map(videoChargerPolice),...[...P.images.values()].map(i=>i.pret)])}
-const videoOeuvres=()=>works.filter(k=>k.wall>=0);
+const videoOeuvres=()=>EXPO.tableaux.filter(k=>k.wall>=0);
 /* tout ce qu'il faut pour dessiner : montage, images des cartons. voix : Map id → son décodé (allonge l'arrêt), vide pour une estimation */
 function videoPreparer(voix){const r=videoReglages(),d=VID_DESTINATIONS[r.dest],asp=d.w/d.h;
   const arrets=videoOeuvres().filter(k=>!r.exclus.includes(k.id)).map(k=>{const q=cadrage(k,asp,asp<1?.9:.82,true),son=voix&&voix.get(k.id);
     return {id:k.id,pose:{x:q.x,z:q.z,vise:q.vise,y:q.vy,ry:q.ry,pitch:q.pitch,fov:q.fovb},duree:Math.max(+k.tps||r.duree,son?son.duration+.8:0),nom:{titre:selonLangue(k,'title')||'',artiste:k.artist||''}}});
   const centre=centerPoint(),vers=arrets[0]?Math.atan2(arrets[0].pose.x-centre.x,arrets[0].pose.z-centre.z):0,depart={x:centre.x,z:centre.z,y:1.7,ry:vers,pitch:0,fov:FOV0};
   const fin=r.fin.map((c,i)=>i===r.fin.length-1&&r.lien?{...c,sous:(c.sous?c.sous+'\n':'')+r.lien}:c);
-  const images=new Map;[...r.gen,...r.fin].forEach(c=>{if(c.logo)images.set(c.logo,videoImageDe(c.logo));if(c.fond!=='oeuvre')return;const k=works.find(w=>w.id===c.image)||videoOeuvres()[0];if(!k)return;c.image=k.id;images.set(k.id,videoImageDe(k.img))});
+  const images=new Map;[...r.gen,...r.fin].forEach(c=>{if(c.logo)images.set(c.logo,videoImageDe(c.logo));if(c.fond!=='oeuvre')return;const k=EXPO.tableaux.find(w=>w.id===c.image)||videoOeuvres()[0];if(!k)return;c.image=k.id;images.set(k.id,videoImageDe(k.img))});
   return {M:videoMontage({gen:r.gen,fin,depart,arrets,libre:inRoom,vitesse:r.vitesse}),depart,images,legendes:r.legendes,style:r.leg,police:r.police,arrets}}
 const videoPoids=(duree,d)=>Math.max(1,Math.round(duree*(d.debit+160e3)/8/1e6));
 /* texte prêt à coller sous la vidéo : titre, lien, et les chapitres (YouTube : le premier à 0:00, au moins 10 s entre deux) */
@@ -43,10 +43,10 @@ function videoOuvrir(){if(PUB)return;if(VID.fen)return;if(!videoOeuvres().length
   videoPage();videoMontrer(1)}
 /* un réglage a changé : gardé avec l'exposition, estimation et aperçu refaits */
 function videoChange(revoir){etatModifie();VID.resultat=null;if(revoir!==false)videoPage();else videoResume();if(!VID.occupe)videoMontrer(Math.min(VID.vu||1,videoPreparer().M.duree))}
-function videoResume(){const P=videoPreparer(),d=VID_DESTINATIONS[videoReglages().dest],avecSons=videoReglages().sons&&P.M.plans.some(p=>p.type==='arret'&&(works.find(k=>k.id===p.id)||{}).audio);
+function videoResume(){const P=videoPreparer(),d=VID_DESTINATIONS[videoReglages().dest],avecSons=videoReglages().sons&&P.M.plans.some(p=>p.type==='arret'&&(EXPO.tableaux.find(k=>k.id===p.id)||{}).audio);
   $('vd_total').textContent='Durée prévue : '+(avecSons?'au moins ':'')+videoDuree(P.M.duree)+' · environ '+videoPoids(P.M.duree,d)+' Mo';
   $('vd_frise').innerHTML='';P.M.plans.forEach(p=>{const i=document.createElement('i');i.className='v_'+p.type;i.style.flexGrow=p.d;
-    const k=p.type==='arret'&&works.find(w=>w.id===p.id);if(k){const im=document.createElement('img');im.src=k.img;im.alt=p.nom.titre||'Tableau';i.append(im)}else if(p.type==='carton')i.textContent=p.carton.titre||'Carton';
+    const k=p.type==='arret'&&EXPO.tableaux.find(w=>w.id===p.id);if(k){const im=document.createElement('img');im.src=k.img;im.alt=p.nom.titre||'Tableau';i.append(im)}else if(p.type==='carton')i.textContent=p.carton.titre||'Carton';
     i.title=(p.type==='carton'?'Carton : '+(p.carton.titre||''):p.type==='arret'?p.nom.titre||'Tableau':'Déplacement')+' — '+Math.round(p.d)+' s';
     i.onclick=()=>{videoArretLecture();videoMontrer(p.t0+p.d/2)};$('vd_frise').append(i)});return P}
 /* dessine l’aperçu à l’instant t, réduit à 960 points au plus */

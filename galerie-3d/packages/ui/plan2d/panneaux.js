@@ -7,7 +7,7 @@ function pxLayers(){const row=(id,name,o={})=>'<div class="lr'+(PX.la===id?' on'
     (o.lk===undefined?'<i class="ey off"></i>':'<button class="lkb'+(o.lk?' on':'')+'" data-lk="'+id+'" title="'+(o.lk?'Déverrouiller':'Verrouiller')+'">'+(o.lk?IC.lock:IC.lockO)+'</button>')+
     (o.tw?'<button class="tw'+(PX.open?' on':'')+'" data-tw="1">'+IC.open+'</button>':'<span class="tw0"></span>')+(o.th||'<span class="th"></span>')+'<b>'+name+'</b></div>';
   const L=S.layer,sh=[...S.rects].reverse().map(q=>'<div class="lr sub'+(PX.ms.includes(q)?' on':'')+'" data-s="'+S.rects.indexOf(q)+'"><i class="ey off"></i><i class="ey off"></i><span class="tw0"></span><span class="th">'+thumb(q)+'</span><b>'+shName(q)+'</b></div>').join('');
-  $('pxlist').innerHTML=row('gd','Repères',{ey:PX.lv.gd,lk:PX.lk.gd})+row('sl','Emplacements des tableaux',{ey:PX.lv.sl})+row('mb','Mobilier ('+(chairs.length+blocks.length)+')',{ey:PX.lv.mb,lk:PX.lk.mb})+
+  $('pxlist').innerHTML=row('gd','Repères',{ey:PX.lv.gd,lk:PX.lk.gd})+row('sl','Emplacements des tableaux',{ey:PX.lv.sl})+row('mb','Mobilier ('+(EXPO.meubles.length+EXPO.cubes.length)+')',{ey:PX.lv.mb,lk:PX.lk.mb})+
     row('sh','Formes du plan ('+S.rects.length+')',{ey:PX.lv.sh,lk:PX.lk.sh,tw:1})+(PX.open?sh||'<div class="lr sub emp">Aucune forme : utilisez les outils à gauche</div>':'')+
     row('im',L&&L.src?'Image de fond':'Image de fond (aucune)',{ey:L&&L.src?L.vis!==false:undefined,lk:L&&L.src?PX.lk.im:undefined})+
     row('or',S.orig?'Plan 3D d’origine':'Plan 3D d’origine (aucun)',{ey:S.orig?PX.lv.or:undefined,lk:S.orig?PX.lk.or:undefined});
@@ -23,10 +23,10 @@ function colFill(){const q=PX.sel,c=q&&q.fill||'';const on=PX.ms.length>0,h=hexO
   $('pxhex').value=c?h:'';$('pxhex').disabled=!on;$('pxcol').value=h;$('pxcol').disabled=!on;['pxcr','pxcg2','pxcb'].forEach((id,i)=>{$(id).value=c?rgb[i]:'';$(id).disabled=!on});
   $('pxc3').checked=!!(q&&q.c3);$('pxc3').disabled=!on||!c;document.querySelectorAll('#pxsw i').forEach(i=>i.classList.toggle('on',(i.dataset.c||'')===c&&!!c))}
 let ordSig='';
-function ordFill(force){const L=$('pxord');if(!L)return;const sl=slotsNow(),hung=works.filter(k=>k.wall>=0),sig=hung.map(k=>k.id+':'+k.wall+':'+k.a).join('|')+'#'+PX.ss.map(s=>s.wall+':'+s.a).join('|');if(!force&&sig===ordSig)return;ordSig=sig;
+function ordFill(force){const L=$('pxord');if(!L)return;const sl=slotsNow(),hung=EXPO.tableaux.filter(k=>k.wall>=0),sig=hung.map(k=>k.id+':'+k.wall+':'+k.a).join('|')+'#'+PX.ss.map(s=>s.wall+':'+s.a).join('|');if(!force&&sig===ordSig)return;ordSig=sig;
   L.innerHTML=hung.map((k,i)=>{const q=sl.find(z=>slotMatch(z,k)),on=q&&PX.ss.some(s=>skm(s,q));return '<div class="or'+(on?' on':'')+'" draggable="true" data-id="'+esc(k.id)+'"><span class="rk">'+(i+1)+'</span><img src="'+esc(k.img)+'" alt=""><div class="ot"><b>'+esc(k.title||'Sans titre')+'</b><small>'+esc(k.h)+' × '+esc(k.w)+' cm · '+(q?'repère n° '+q.n:'hors repère')+'</small></div><button data-d="up" title="Monter dans la liste"'+(i?'':' disabled')+'>▲</button><button data-d="dn" title="Descendre dans la liste"'+(i<hung.length-1?'':' disabled')+'>▼</button><button data-d="go" class="gob" title="Repérer sur le plan">'+IC.target+'</button></div>'}).join('')||'<div class="lbl small">Aucune œuvre accrochée.</div>';
   $('pxordc').textContent=hung.length+' œuvre'+(hung.length>1?'s':'')+' · ordre = liste des visiteurs et visite guidée'}
-function ordMove(id,toId,before){S.ordAuto=false;const a=works.findIndex(k=>k.id===id);if(a<0)return;const k=works.splice(a,1)[0];let b=toId?works.findIndex(z=>z.id===toId):works.length;if(b<0)b=works.length;works.splice(before===false?b+1:b,0,k);ordAfter()}
+function ordMove(id,toId,before){S.ordAuto=false;const a=EXPO.tableaux.findIndex(k=>k.id===id);if(a<0)return;const k=EXPO.tableaux.splice(a,1)[0];let b=toId?EXPO.tableaux.findIndex(z=>z.id===toId):EXPO.tableaux.length;if(b<0)b=EXPO.tableaux.length;EXPO.tableaux.splice(before===false?b+1:b,0,k);ordAfter()}
 function ordAfter(){ordSig='';try{fillCat()}catch(_){signale('plan 2D',_)}try{if(!$('vl').hidden)fillVL()}catch(_){signale('plan 2D',_)}ordFill(true)}
 function pxFill(){pxFiche();pxEtapes('fiche');etatModifie()}
 function pxFiche(){lyFill();colFill();doorFill();slFill();ordFill();const r=PX.sel,one=PX.ms.length===1&&r;
@@ -66,7 +66,7 @@ document.querySelectorAll('#pxtools [data-tool=sel],#pxtools [data-tool=dsel]').
 TOOLN.addw='Ajouter un tableau';HINT.addw='cliquez sur un mur à l’endroit où accrocher le tableau, puis choisissez une ou plusieurs images';
 ['pointerdown','mousedown'].forEach(t=>window.addEventListener(t,e=>{if(e.target!==pxc||PX.tool!=='addw'||$('plx').hidden)return;e.stopPropagation();e.preventDefault();if(t!=='pointerdown')return;
   const r=pxc.getBoundingClientRect(),wa=wallAt(e.clientX-r.left,e.clientY-r.top,30);if(!wa||!GE.E[wa.wall]){pxMsg('Cliquez sur un mur pour y ajouter un tableau.',true);return}
-  const E=GE.E[wa.wall],lim=Math.max(0,E.len/2-.5);pend={wall:wa.wall,a:rd2(Math.max(-lim,Math.min(lim,wa.a))),y:1.5};$('f').click()},true));
+  const E=GE.E[wa.wall],lim=Math.max(0,E.len/2-.5);EDITION.changer({emplacement:{wall:wa.wall,a:rd2(Math.max(-lim,Math.min(lim,wa.a))),y:1.5}});$('f').click()},true));
 /* v119 : Plume : cliquer dans le vide trace une nouvelle forme avec des segments droits (Maj = angles de 45°) ; on la ferme sur le premier point, par double-clic ou Entrée ; Échap annule */
 {const PD={P:null,m:null};/* v120 : bloc isolé (PD existe déjà pour les boutons de déplacement) */
 const pdPt=(X,Y,sh)=>{let x=snapV(wx(X),'x'),z=snapV(wz(Y),'z');const P=PD.P;if(sh&&P&&P.length){const a=P[P.length-1],dx=wx(X)-a[0],dz=wz(Y)-a[1],L=Math.hypot(dx,dz),an=Math.round(Math.atan2(dz,dx)/(Math.PI/4))*(Math.PI/4);x=rd2(a[0]+Math.cos(an)*L);z=rd2(a[1]+Math.sin(an)*L)}return [x,z]};

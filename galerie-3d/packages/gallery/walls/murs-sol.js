@@ -118,7 +118,7 @@ function suivreCouleurs(av,ap,avant){const de=ap.map(e=>{let b=-1,m=-1e9;av.forE
   [SF,S.wn,S.weW].forEach((o,n)=>{if(!o)return;const v={...o},a=avant&&avant[n]||{};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=j<0?a[i]:v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
 /* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
 function suivreMurs(av,ap){suivreCouleurs(av,ap);
-  [[blocs(),o=>hx(o).w],[texts,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
+  [[blocs(),o=>hx(o).w],[EXPO.textes,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
     ap.forEach((e,i)=>{if(!memeLigne(e,q))return;const t=surMur(e,x,z),c=Math.max(0,Math.abs(t)-bordMur(i,w,0,ap));if(!b||c<b.c-1e-6||(c<b.c+1e-6&&Math.abs(t)<Math.abs(b.t)))b={i,t,c}});
     if(!b)return;o.wall=b.i;if(b.c>1e-6){const l=Math.max(0,bordMur(b.i,w,.2,ap));o.a=Math.max(-l,Math.min(l,b.t))}else if(Math.abs(b.t-o.a)>1e-6)o.a=b.t}));
   if(S.crosses)S.crossN=ap.length}
@@ -139,15 +139,15 @@ function tenirLettres(t){if(t.wall<0||t.kind==='poster'||t.img)return;let n=0;wh
   if(n){tenirTexte(t);buildTexts();notify('Lettres réduites : le texte était plus haut que le mur.')}}
 /* hauteur la plus basse possible pour les murs : 2,4 m, et jamais moins que l'objet le plus haut, qui traverserait le plafond.
    Un tableau ou un texte compte pour sa taille, pas pour sa place : accroché trop haut, il descend avec le mur (tenirSurMurs). m : hauteur, quoi : l'objet qui l'impose */
-function hauteurMini(){const L=[[2.4,'']];blocs().forEach(w=>{if(w.wall>=0)L.push([2*hx(w).h,w instanceof Bloc?'une pile de tableaux':'un tableau'])});texts.forEach(t=>{if(t.wall>=0)L.push([(t.h||0)/100,t.kind==='poster'?'une affiche':'un texte'])});blocks.forEach(b=>L.push([b.h/100,'un cube']));
-  chairs.forEach(c=>{if(c._n&&!c._n.isDisposed())L.push([c._n.getHierarchyBoundingVectors().max.y,'un meuble'])});
+function hauteurMini(){const L=[[2.4,'']];blocs().forEach(w=>{if(w.wall>=0)L.push([2*hx(w).h,w instanceof Bloc?'une pile de tableaux':'un tableau'])});EXPO.textes.forEach(t=>{if(t.wall>=0)L.push([(t.h||0)/100,t.kind==='poster'?'une affiche':'un texte'])});EXPO.cubes.forEach(b=>L.push([b.h/100,'un cube']));
+  EXPO.meubles.forEach(c=>{if(c._n&&!c._n.isDisposed())L.push([c._n.getHierarchyBoundingVectors().max.y,'un meuble'])});
   const [v,quoi]=L.reduce((a,b)=>b[0]>a[0]+1e-6?b:a);return {m:Math.ceil(v*100-1e-6)/100,quoi}}
 /* mur devenu trop étroit pour un tableau : il va sur un autre mur */
 function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
-  const orphelins=texts.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});texts.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});
+  const orphelins=EXPO.textes.filter(t=>t.wall>=0&&!GE.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});EXPO.textes.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});
   if(sortis.length){sortis.forEach(placeFree);notify(sortis.length>1?'Mur trop étroit : '+sortis.length+' tableaux changent de mur.':'Mur trop étroit : un tableau change de mur.')}orphelins.forEach(reposerTexte)}
 /* texte ou affiche dont le mur n'existe plus : place libre sur un autre mur, sinon le plus long. Un texte n'a pas de catalogue : décroché, il était invisible et perdu */
-function reposerTexte(t){t.wall=-1;const T={w:t.w,h:t.h||40},A=hx(T),q=freeSpot(T,(wi,a,y)=>texts.some(o=>o!==t&&o.wall===wi&&Math.abs(o.a-a)<A.w+o.w/200+GAP&&Math.abs(o.y-y)<A.h+(o.h||40)/200+GAP));
+function reposerTexte(t){t.wall=-1;const T={w:t.w,h:t.h||40},A=hx(T),q=freeSpot(T,(wi,a,y)=>EXPO.textes.some(o=>o!==t&&o.wall===wi&&Math.abs(o.a-a)<A.w+o.w/200+GAP&&Math.abs(o.y-y)<A.h+(o.h||40)/200+GAP));
   if(q){t.wall=q.wall;t.a=q.a;t.y=q.y}else{t.wall=GE.E.reduce((b,e,i,E)=>e.len>E[b].len?i:b,0);t.a=0;tenirTexte(t)}}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {const v=+S.wh;h=(v>=2.4&&v<=12)?v:3;const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(h).replace('.',',')}

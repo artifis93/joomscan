@@ -1150,3 +1150,9 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Limite basse des murs ajoutée, image de référence du plan 2D refaite avec accord (version de l'artefact) : test complet 54 OK, 12 fichiers ciblés,
   226 contrôles OK, 0 échec, dont images-reference 9 ; murs-suivis 29 OK.
 - Non couvert : batterie complète sur cette version, Safari, Firefox, vrai téléphone.
+
+## Batterie sur la version « cube et hauteur des murs » (31/12, Linux, Chromium à rendu logiciel)
+
+- 124 fichiers : 112 dans cette série (1399 contrôles OK), 12 juste avant (226 OK), test complet 54 OK.
+- 1 échec, `moteur-verifie` : le compactage avait coupé une ligne entre le guillemet et l'empreinte du lecteur 3D. Même valeur pour le navigateur. Assemblage corrigé, page
+  identique à cette coupure près, relancé : 7 OK. 2 contrôles vidéo non vérifiables ici.

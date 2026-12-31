@@ -1,7 +1,5 @@
 /* Œuvres */
-let works=[]; /* aucun tableau au départ */
 
-let mode='visit',drag=null,dragC=null,moved=0,pend=null;
 /* Plinthes : indépendantes des murs (gris #d2d2d2 par défaut) ; sinon couleur / texture choisies (la texture est teintée par la couleur, motif de 1 m) */
 const PIM={};
 /* Hauteur des plinthes réglable : S.pbh en mètres, de 0 (sans plinthe) à 30 cm (10 cm par défaut, valeur d'origine) */
@@ -30,24 +28,24 @@ function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
-  try{libererVideos();Object.keys(VT).forEach(id=>{if(!works.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){signale('vidéo',e)}delete VT[id];delete VTS[id]}})}catch(e){if(!(e instanceof ReferenceError))signale('libérer les vidéos',e)}
+  try{libererVideos();Object.keys(VT).forEach(id=>{if(!EXPO.tableaux.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){signale('vidéo',e)}delete VT[id];delete VTS[id]}})}catch(e){if(!(e instanceof ReferenceError))signale('libérer les vidéos',e)}
   /* de même, l'image d'une œuvre supprimée est libérée (une œuvre seulement décrochée garde la sienne) */
-  Object.keys(TX).forEach(id=>{if(!works.some(k=>k.id===id)){TX[id].dispose();delete TX[id]}});
-  works.forEach((k,i)=>{if(k.wall<0)return;
+  Object.keys(TX).forEach(id=>{if(!EXPO.tableaux.some(k=>k.id===id)){TX[id].dispose();delete TX[id]}});
+  EXPO.tableaux.forEach((k,i)=>{if(k.wall<0)return;
     const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);
     const aw=k.w/100,ah=k.h/100,f=k.f/100,m=k.m/100,d=(k.t||((k.f>0||k.m>0)?2.5:2))/100;
     const root=k._r=new BABYLON.TransformNode('w'+i,scene);place(k);
     const sh=!!k.cont,tk=(k.t||1.5)/100,rd=sh&&k.cont.every(p=>Math.hypot(p[0],p[1])>.44),fr=rd?BABYLON.MeshBuilder.CreateCylinder('f'+i,{diameter:1,height:1,tessellation:72},scene):sh?side(k,aw,ah,tk,'f'+i):Box({width:aw+2*(m+f),height:ah+2*(m+f),depth:d},'f'+i);fr.parent=root;if(rd){fr.rotation.x=Math.PI/2;fr.scaling.set(aw,tk,ah);fr.position.z=-tk/2}else if(!sh)fr.position.z=-d/2;
     fr.material=pbr(k.fc||S.fc,.45,.2);if(rd){const st=(TX[k.id]||(TX[k.id]=mkTex(k.img))).clone();st.uScale=3;st.vScale=.03;st.vOffset=.5;fr.onDisposeObservable.add(()=>st.dispose());fr.material.albedoTexture=st;fr.material.albedoColor=new BABYLON.Color3(1,1,1)}if(sh){fr.material.backFaceCulling=false;fr.material.twoSidedLighting=true}
-    if(mode==='edit'){fr.material.alpha=.6;fr.material.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
-    if(m>0&&!sh){const mt=BABYLON.MeshBuilder.CreatePlane('mt',{width:aw+2*m,height:ah+2*m},scene);mt.parent=root;mt.position.z=-d-.002;mt.material=pbr(k.mc||'#f5f0e1',.95);mt.material.zOffset=-1;mt.metadata={work:k}/* le toucher ouvre la fiche, comme l'image et le cadre */;mt.isPickable=!k.np||mode==='edit'}
+    if(EDITION.mode==='edit'){fr.material.alpha=.6;fr.material.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
+    if(m>0&&!sh){const mt=BABYLON.MeshBuilder.CreatePlane('mt',{width:aw+2*m,height:ah+2*m},scene);mt.parent=root;mt.position.z=-d-.002;mt.material=pbr(k.mc||'#f5f0e1',.95);mt.material.zOffset=-1;mt.metadata={work:k}/* le toucher ouvre la fiche, comme l'image et le cadre */;mt.isPickable=!k.np||EDITION.mode==='edit'}
     const cv=BABYLON.MeshBuilder.CreatePlane('c'+i,{width:aw,height:ah},scene),cm=pbr('#ffffff',.6);
     if(k.video&&k.vsrc)vidApply(cm,k);else{cm.albedoTexture=TX[k.id]||(TX[k.id]=mkTex(k.img));cm.emissiveTexture=cm.albedoTexture;cm.emissiveColor=new BABYLON.Color3(.3,.3,.3)}cv.parent=root;cv.position.z=-(sh?tk:d)-.004;
-    if(sh){cm.albedoTexture.hasAlpha=true;cm.useAlphaFromAlbedoTexture=true;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHATEST;cm.alphaCutOff=.5}cm.zOffset=-3;cv.material=cm;if(mode==='edit'&&!sh){cm.alpha=.6;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
+    if(sh){cm.albedoTexture.hasAlpha=true;cm.useAlphaFromAlbedoTexture=true;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHATEST;cm.alphaCutOff=.5}cm.zOffset=-3;cv.material=cm;if(EDITION.mode==='edit'&&!sh){cm.alpha=.6;cm.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND}
     cv.metadata=fr.metadata={work:k};nodes.push(root);
     if(k.sc&&k.sc!==1)root.scaling.setAll(k.sc);
     if(k.tr>0){const al=1-k.tr/100;[fr.material,cm].forEach(q=>{q.alpha=al;q.transparencyMode=BABYLON.PBRMaterial.PBRMATERIAL_ALPHABLEND})}
-    if(k.np&&mode!=='edit'){cv.isPickable=false;fr.isPickable=false}
+    if(k.np&&EDITION.mode!=='edit'){cv.isPickable=false;fr.isPickable=false}
     {const fw=sh?aw:aw+2*(m+f),fh=sh?ah:ah+2*(m+f),ds=BABYLON.MeshBuilder.CreatePlane('ds',{width:fw*2,height:fh*2},scene);ds.parent=root;ds.position.set(.02,-.04,.006);ds.isPickable=false;ds.material=pdSh;pastilleSon(k,root,fw,fh)}
     if(k.id===CHOIX.tableau){fr.renderOutline=true;fr.outlineColor=new BABYLON.Color3(.16,.24,.61);fr.outlineWidth=.02}
     {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]],

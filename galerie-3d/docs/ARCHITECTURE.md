@@ -14,7 +14,7 @@ Les liens entre ces fichiers sont mesurés par `outils/verifier-page.mts` et not
 | Noms posés sur `window` pour relier des fichiers | 56 | 0, à l'étape 9 |
 
 L'état commun passe morceau par morceau dans `packages/core/` (étape 4). Fait : la sélection. Tous la lisent dans `CHOIX` (`CHOIX.meuble`) et ne la
-changent que par `CHOIX.choisir`, `oublier` et `oublierSi`. De même pour la marche et le regard : `VISITE.but`, changés par `VISITE.changer`, `arreter` et `regarderDroit`.
+changent que par `CHOIX.choisir`, `oublier` et `oublierSi`. De même pour la marche et le regard : `VISITE.but`, changés par `VISITE.changer`, `arreter` et `regarderDroit`. Le contenu : `EXPO.tableaux`, `meubles`, `cubes`, `textes`, changés par `EXPO.remplacer` et `retirer`. Le geste en cours en 3D : `EDITION`.
 
 Le contrôle échoue si l'une de ces mesures se dégrade.
 

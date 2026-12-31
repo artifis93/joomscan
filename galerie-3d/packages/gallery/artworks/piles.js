@@ -24,20 +24,20 @@ class Bloc{
   si(q){const o=this.m.map(k=>k.id===q.id?q:k),h=o.reduce((t,k)=>t+200*hx(k).h,0)+this.P.g*(o.length-1);return {a:this.P.a,y:bornerY(this.P.y,h/200),w:200*Math.max(...o.map(k=>hx(k).w)),h,cont:1}}}
 const BLOCS=new Map();
 /* ce qui occupe les murs : les tableaux seuls et les piles (toujours le même objet pour une même pile) */
-function blocs(){if(!works.some(k=>k.pile))return works;const R=[],vus=new Set();
-  works.forEach(k=>{if(!k.pile){R.push(k);return}const id=k.pile.id;let b=BLOCS.get(id);if(!b)BLOCS.set(id,b=new Bloc(id));if(!vus.has(b)){vus.add(b);b.m=[];R.push(b)}b.m.push(k)});
+function blocs(){if(!EXPO.tableaux.some(k=>k.pile))return EXPO.tableaux;const R=[],vus=new Set();
+  EXPO.tableaux.forEach(k=>{if(!k.pile){R.push(k);return}const id=k.pile.id;let b=BLOCS.get(id);if(!b)BLOCS.set(id,b=new Bloc(id));if(!vus.has(b)){vus.add(b);b.m=[];R.push(b)}b.m.push(k)});
   vus.forEach(b=>{b.m.sort((p,q)=>q.y-p.y);const P=b.P;b.m.forEach(k=>k.pile=P)});return R}
 /* le bloc d'un tableau : lui-même s'il est seul */
 /* les tableaux de sa pile, ou lui seul. Attention : sur un tableau seul, « m » est la largeur du passe-partout, pas une liste */
 const membres=k=>{const b=bloc(k);return b instanceof Bloc?b.m:[b]};
 function bloc(k){if(!k||!k.pile)return k;let b=BLOCS.get(k.pile.id);if(!b||!b.m.includes(k)||b.P!==k.pile){blocs();b=BLOCS.get(k.pile.id)}return b}
 /* fichier ouvert : une fiche de pile abîmée est retirée, le tableau reste où il est */
-function verifierPiles(){works.forEach(k=>{const P=k.pile;if(P===undefined)return;
+function verifierPiles(){EXPO.tableaux.forEach(k=>{const P=k.pile;if(P===undefined)return;
   if(!P||typeof P.id!=='string'||k.wall<0||![P.a,P.y,k.a,k.y].every(Number.isFinite)){delete k.pile;return}
   P.g=Math.max(5,Math.min(100,+P.g||10));if(!['g','c','d'].includes(P.al))P.al='c'})}
 /* avant chaque construction : un tableau décroché quitte sa pile, les autres se resserrent ; si le mur est devenu trop bas, ceux du bas
    en sortent ; une pile d'un seul tableau n'en est plus une */
-function tenirPiles(){works.forEach(k=>{if(k.pile&&k.wall<0)delete k.pile});const sortis=[];
+function tenirPiles(){EXPO.tableaux.forEach(k=>{if(k.pile&&k.wall<0)delete k.pile});const sortis=[];
   blocs().forEach(b=>{if(!(b instanceof Bloc))return;const saisie=RT0&&b.m.includes(RT0.k);/* taille en cours de frappe : on attend la valeur finale (ajusterTaille) */
     while(!saisie&&b.h/100>h+1e-6&&b.m.length>1){const k=b.m.pop();delete k.pile;k.wall=-1;sortis.push(k)}
     b.wall=b.wall;b.ranger();if(b.m.length<2)b.m.forEach(k=>delete k.pile)});
@@ -46,7 +46,7 @@ function tenirPiles(){works.forEach(k=>{if(k.pile&&k.wall<0)delete k.pile});cons
 const oterReperes=(b,c)=>{if(b instanceof Bloc&&S.crosses){const A=hx(b);S.crosses=S.crosses.filter(z=>z===c||z.wall!==b.wall||Math.abs(z.a-b.a)>=A.w+.25||Math.abs((z.y||1.5)-b.y)>=A.h+.35||blocs().some(k=>k!==b&&k.wall>=0&&slotMatch(z,k)))}};
 const metres=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' m';
 /* fait un changement f sur la pile de k ; les voisins s'écartent. S'il n'y a pas la place : tout est remis comme avant, avec la raison. Rend true si c'est fait */
-function changerPile(k,f){const av=works.map(w=>[w,w.wall,w.a,w.y,w.pile&&{...w.pile}]),cr=JSON.stringify(S.crosses||null),cn=S.crossN;
+function changerPile(k,f){const av=EXPO.tableaux.map(w=>[w,w.wall,w.a,w.y,w.pile&&{...w.pile}]),cr=JSON.stringify(S.crosses||null),cn=S.crossN;
   dxBind(bloc(k));const c=DX.c;f();blocs();const B=bloc(k);let msg='';
   if(B.h/200*2>h+1e-6)msg='Pile trop haute : '+metres(B.h/100)+' pour un mur de '+metres(h)+'. Retirez un tableau, réduisez-en un ou montez les murs.';
   else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=GE.E[B.wall],lim=bordMur(B.wall,hx(B).w);

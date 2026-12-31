@@ -22,13 +22,13 @@
   function mobP(){const p=document.createElement('div');p.id='pxmob';
     p.innerHTML='<div class="lbl">Couleurs du mobilier dans le plan</div><div id="pxmobl"></div><div class="lbl small">Clic sur une couleur : la changer. « Choisir » sélectionne tous les meubles de la famille. Les mêmes couleurs sont reprises dans le petit plan d’orientation de la vue 3D.</div><div class="gr"><button type="button" id="pxmobr">Couleurs d’origine</button></div>';
     const L=p.querySelector('#pxmobl');
-    const all=()=>typeof chairs!=='undefined'&&chairs?chairs:[];
+    const all=()=>EXPO.meubles;
     p.fill=()=>{const FA=window.pxFurnFam||[];L.innerHTML=FA.map(f=>{const n=all().filter(c=>window.pxFurnFamOf(c)===f).length;return '<div class="mr" data-f="'+f.id+'"><button type="button" class="msw" title="Changer la couleur : '+f.n+'" style="background:'+window.pxFurnCol(f.id)+'"></button><span>'+f.n+'</span><i>'+n+'</i><button type="button" class="mch"'+(n?'':' disabled')+' title="Sélectionner les '+f.n.toLowerCase()+' dans le plan">Choisir</button></div>'}).join('')+
-      /* les cubes ont chacun leur couleur, réglée dans leur fiche : pas de couleur de famille */'<div class="mr" data-f="cu"><span>Cubes</span><i>'+blocks.length+'</i><button type="button" class="mch"'+(blocks.length?'':' disabled')+' title="Sélectionner les cubes dans le plan">Choisir</button></div>'};
+      /* les cubes ont chacun leur couleur, réglée dans leur fiche : pas de couleur de famille */'<div class="mr" data-f="cu"><span>Cubes</span><i>'+EXPO.cubes.length+'</i><button type="button" class="mch"'+(EXPO.cubes.length?'':' disabled')+' title="Sélectionner les cubes dans le plan">Choisir</button></div>'};
     L.addEventListener('click',e=>{const r=e.target.closest('.mr');if(!r)return;const id=r.dataset.f,f=(window.pxFurnFam||[]).find(x=>x.id===id);if(!f&&id!=='cu')return;
       if(e.target.closest('.msw')){const sw=e.target.closest('.msw'),old=window.pxFurnCol(id);
         window.pxTSL(old,{at:sw,title:'Couleur — '+f.n,def:f.c,live:h=>{sw.style.background=h;window.pxFurnSetCol(id,h)},ok:h=>{window.pxFurnSetCol(id,h&&h.toLowerCase()!==f.c?h:null);p.fill()},cancel:()=>{window.pxFurnSetCol(id,old===f.c?null:old);p.fill()}});return}
-      if(e.target.closest('.mch')){const F=window._PXF;if(!F)return;F.ms=f?all().filter(c=>window.pxFurnFamOf(c)===f):[...blocks];PX.ms=[];PX.sel=null;PX.ss=[];try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()}});
+      if(e.target.closest('.mch')){const F=window._PXF;if(!F)return;F.ms=f?all().filter(c=>window.pxFurnFamOf(c)===f):[...EXPO.cubes];PX.ms=[];PX.sel=null;PX.ss=[];try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()}});
     p.querySelector('#pxmobr').onclick=()=>{(window.pxFurnFam||[]).forEach(f=>window.pxFurnSetCol(f.id,null));p.fill()};
     p.fill();return p}
   const oldTabs=al&&al.querySelector('.tabs');
@@ -74,14 +74,14 @@
   const segD=(x,z,e)=>{const a=[e.m[0]-e.d[0]*e.len/2,e.m[1]-e.d[1]*e.len/2],t=Math.max(0,Math.min(e.len,(x-a[0])*e.d[0]+(z-a[1])*e.d[1]));return Math.hypot(x-(a[0]+e.d[0]*t),z-(a[1]+e.d[1]*t))};
   const solid=(x,z)=>{const r=scene.pickWithRay(new BABYLON.Ray(new BABYLON.Vector3(x,2.05,z),DOWN,1.9),pred);return !!(r&&r.hit)};
   const free=window.g3dFree=(x,z,cl)=>{cl=cl||.5;if(!inRoom(x,z))return false;if(GE.E.some(e=>segD(x,z,e)<cl))return false;
-    for(const c of (typeof chairs!=='undefined'?chairs:[])){if(Math.hypot((+c.x)-x,(+c.z)-z)<.45)return false}
+    for(const c of EXPO.meubles){if(Math.hypot((+c.x)-x,(+c.z)-z)<.45)return false}
     if(solid(x,z))return false;for(let i=0;i<8;i++){const a=i/8*Math.PI*2;if(solid(x+Math.cos(a)*cl*.8,z+Math.sin(a)*cl*.8))return false}return true};
   window.g3dCenter=()=>{try{tour(0)}catch(e){signale('arrêt de la visite',e)}const c0=centerPoint();let p=null;
     for(let r=0;r<=6&&!p;r+=.25)for(let k=0,n=r?Math.max(8,Math.round(r*16)):1;k<n;k++){const a=k/n*Math.PI*2,x=c0.x+r*Math.cos(a),z=c0.z+r*Math.sin(a);if(free(x,z)){p={x,z};break}}
     if(!p)p=freeNear(c0.x,c0.z)||c0;
     VISITE.arreter();cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({place:{x:p.x,z:p.z},hauteur:1.7,inclinaison:0});
     VISITE.changer({recentrage:0,champ:FOV0,champVoulu:FOV0});
-    let ry=null;const k0=works.find(x=>x.wall>=0);if(k0){const q=pos(k0.wall,k0.a,k0.y);ry=Math.atan2(q[0]-p.x,q[2]-p.z);VISITE.changer({tableau:k0})}else if(S.start&&isFinite(S.start.ry))ry=S.start.ry;else{const e=[...GE.E].sort((a,b)=>b.len-a.len)[0];if(e)ry=Math.atan2(-e.n[0],-e.n[1])}
+    let ry=null;const k0=EXPO.tableaux.find(x=>x.wall>=0);if(k0){const q=pos(k0.wall,k0.a,k0.y);ry=Math.atan2(q[0]-p.x,q[2]-p.z);VISITE.changer({tableau:k0})}else if(S.start&&isFinite(S.start.ry))ry=S.start.ry;else{const e=[...GE.E].sort((a,b)=>b.len-a.len)[0];if(e)ry=Math.atan2(-e.n[0],-e.n[1])}
     if(ry!==null&&isFinite(ry))cam.rotation.y=ry;mmT=0;try{updNav()}catch(e){signale('navigation',e)}return p};
 }
 

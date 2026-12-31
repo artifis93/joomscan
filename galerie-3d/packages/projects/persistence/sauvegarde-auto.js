@@ -57,7 +57,7 @@
   let lastAt=0,suite=Promise.resolve();
   /* une demande faite pendant une écriture attend son tour (elle n'est pas perdue) */
   const tick=(force,t0)=>suite=suite.then(()=>ecrireAuto(force,t0)).catch(e=>signale('sauvegarde automatique',e));
-  const ecrireAuto=async(force,t0)=>{if(!ready)return;let t=t0!=null?t0:now();if(t==null)return;if(t===fileT)t=fileT;mark(t);if(t===lastT&&!force)return;if(await put({t,at:Date.now(),dirty:t!==fileT,title:S.title||'',n:works.length})){lastT=t;lastAt=Date.now()}mark(t)};
+  const ecrireAuto=async(force,t0)=>{if(!ready)return;let t=t0!=null?t0:now();if(t==null)return;if(t===fileT)t=fileT;mark(t);if(t===lastT&&!force)return;if(await put({t,at:Date.now(),dirty:t!==fileT,title:S.title||'',n:EXPO.tableaux.length})){lastT=t;lastAt=Date.now()}mark(t)};
   let deb=0;const soon=()=>{clearTimeout(deb);deb=setTimeout(()=>tick(),2500)};
   ['pointerup','keyup','change','input','drop'].forEach(ev=>addEventListener(ev,()=>{if(ready)soon()},true));
   setInterval(()=>{if(ready&&document.visibilityState==='visible')tick()},30000);

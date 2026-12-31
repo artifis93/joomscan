@@ -1,5 +1,9 @@
 /* Ce que le domaine « core » donne aux autres : l'état commun. Il ne dépend d'aucun autre domaine */
 export { choix, creerSelection } from './application/selection.ts';
+export { creerEdition, edition } from './application/edition.ts';
+export type { Edition, Emplacement, EtatEdition } from './application/edition.ts';
+export { creerExposition, expo } from './application/exposition.ts';
+export type { Contenu, ContenuExposition, TypeContenu } from './application/exposition.ts';
 export { creerVisite, visite } from './application/visite.ts';
 export type { EtatVisite, Glisse, Place, Visite } from './application/visite.ts';
 export type { Choisis, Selection, TypeChoix } from './application/selection.ts';

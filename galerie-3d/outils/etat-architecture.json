@@ -4,7 +4,6 @@
   "SFS",
   "SF_TILES",
   "_PP",
-  "_PXB",
   "_PXF",
   "_PXH",
   "_PXM",
@@ -77,39 +76,8 @@
    "gallery/ceilings/raccord",
    "gallery/walls/murs-sol"
   ],
-  "gallery/artworks/oeuvres : drag": [
-   "interaction/selection/souris-3d"
-  ],
-  "gallery/artworks/oeuvres : dragC": [
-   "interaction/selection/souris-3d"
-  ],
-  "gallery/artworks/oeuvres : mode": [
-   "ui/panels/reglages-toit"
-  ],
-  "gallery/artworks/oeuvres : moved": [
-   "interaction/manipulation/deplacer",
-   "interaction/selection/souris-3d",
-   "ui/panels/fiche-oeuvre"
-  ],
-  "gallery/artworks/oeuvres : pend": [
-   "gallery/artworks/videos",
-   "interaction/navigation/visite",
-   "interaction/selection/souris-3d",
-   "projects/serialization/projet",
-   "ui/panels/liste-oeuvres",
-   "ui/plan2d/panneaux"
-  ],
-  "gallery/artworks/oeuvres : works": [
-   "gallery/artworks/emplacements",
-   "projects/serialization/projet",
-   "ui/panels/fiche-oeuvre",
-   "ui/plan2d/champs"
-  ],
   "gallery/artworks/textes : renderLines": [
    "ui/components/editeur-texte"
-  ],
-  "gallery/artworks/textes : texts": [
-   "projects/serialization/projet"
   ],
   "gallery/ceilings/toit : roofN": [
    "gallery/ceilings/plafonds-detailles"
@@ -121,23 +89,11 @@
   "gallery/furniture/chaises-tables : POSES": [
    "projects/serialization/projet"
   ],
-  "gallery/furniture/depart : blocks": [
-   "interaction/manipulation/deplacer",
-   "projects/serialization/projet",
-   "ui/panels/fiche-meuble",
-   "ui/plan2d/historique"
-  ],
   "gallery/furniture/depart : bN": [
    "interaction/manipulation/deplacer"
   ],
   "gallery/furniture/depart : bS": [
    "interaction/manipulation/deplacer"
-  ],
-  "gallery/furniture/depart : chairs": [
-   "gallery/furniture/chaises-tables",
-   "interaction/manipulation/deplacer",
-   "projects/serialization/projet",
-   "ui/plan2d/champs"
   ],
   "gallery/furniture/depart : chN": [
    "gallery/furniture/chaises-tables"

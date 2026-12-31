@@ -36,7 +36,7 @@
  /* place la plus proche de l'œuvre, vue d'un point : distance à la boîte qui l'entoure */
  const dist=(b,x,y,z)=>Math.hypot(Math.max(b.minimumWorld.x-x,0,x-b.maximumWorld.x),Math.max(b.minimumWorld.y-y,0,y-b.maximumWorld.y),Math.max(b.minimumWorld.z-z,0,z-b.maximumWorld.z));
  const besoins=()=>{const F=optique(),c=cam.position,R=new Map();
-   for(const k of works){const t=TX[k.id],it=t&&t._texture;if(!it||!it.isReady||!it._hardwareTexture||it._useSRGBBuffer||!it.url)continue;
+   for(const k of EXPO.tableaux){const t=TX[k.id],it=t&&t._texture;if(!it||!it.isReady||!it._hardwareTexture||it._useSRGBBuffer||!it.url)continue;
      if(!it.plein){it.adr=it.url;it.plein=[it.width,it.height];it.niv=0;it.vu=0}
      let r=R.get(it);if(!r)R.set(it,r={it,nb:0,juste:99,vite:99,large:99});r.nb++;
      const m=k.wall>=0&&k._r&&!k._r.isDisposed()&&k._r.getChildMeshes(true).find(q=>q.material&&q.material.albedoTexture===t);if(!m)continue;/* pas accrochée : invisible */

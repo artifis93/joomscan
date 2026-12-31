@@ -1,7 +1,7 @@
 /* ===== 20. v165 : fenêtre « À propos » mieux mise en page + champ Présentation lisible dans l'onglet Expo ===== */
 {/* #ab2p était un <p> : on le remplace par un bloc pour y mettre des paragraphes */
   {const p=document.getElementById('ab2p');if(p&&p.tagName==='P'){const d=document.createElement('div');d.id='ab2p';p.replaceWith(d)}}
-  const nW=()=>works.filter(k=>k.wall>=0).length,wl=n=>(typeof LANG==='undefined'||LANG==='fr')?(n+' œuvre'+(n>1?'s':'')):(n+' '+tr('works'));
+  const nW=()=>EXPO.tableaux.filter(k=>k.wall>=0).length,wl=n=>(typeof LANG==='undefined'||LANG==='fr')?(n+' œuvre'+(n>1?'s':'')):(n+' '+tr('works'));
   const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>',LIST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg>';
   menuAct.about=function(){const t=document.getElementById('ab2t'),p=document.getElementById('ab2p');t.textContent=selonLangue(S,'title')||'Exposition';
     const who=[S.artist?'<b>'+esc(S.artist)+'</b>':'',S.year?esc(S.year):''].filter(Boolean).join(' · '),en=LANG==='en'&&S.aboutEnH,h=en?rtClean(S.aboutEnH):aboutHTML(),n=nW();

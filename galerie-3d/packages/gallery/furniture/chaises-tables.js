@@ -88,7 +88,7 @@ function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,
     put(MB.CreateLathe('tb',{shape:P,tessellation:56},scene),bM,0,0,0)}}
 function buildChairs(){meubles();etapes('meubles')}
 function meubles(){chN.forEach(n=>n.dispose());chN=[];
-  chairs.forEach(c=>{const r=new BABYLON.TransformNode('ch',scene);c._n=r;chN.push(r);const sg0=BABYLON.MeshBuilder.CreateGround('cs',{width:1.3,height:1.3},scene);sg0.parent=r;sg0.position.y=.004;sg0.isPickable=false;sg0.material=chSh2;if(c.k==='t')sg0.scaling.set((c.tw+.6)/1.3,1,((c.sh==='round'?c.tw:c.td)+.6)/1.3);
+  EXPO.meubles.forEach(c=>{const r=new BABYLON.TransformNode('ch',scene);c._n=r;chN.push(r);const sg0=BABYLON.MeshBuilder.CreateGround('cs',{width:1.3,height:1.3},scene);sg0.parent=r;sg0.position.y=.004;sg0.isPickable=false;sg0.material=chSh2;if(c.k==='t')sg0.scaling.set((c.tw+.6)/1.3,1,((c.sh==='round'?c.tw:c.td)+.6)/1.3);
     const add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
     if(RZK&&RZK[c.k])RZK[c.k](r,c);else if(c.k==='t')table(r,c);else if(c.k==='f')fauteuil(r,c);else{add(plate(.44,.40,.025,.08),chW,0,.43,0);const b=add(plate(.38,.22,.016,.05),chW,0,0,0);{const p0=V(0,.4,.215),p1=V(0,.8,.255),u=p1.subtract(p0).normalize(),f=BABYLON.Vector3.Cross(u,V(1,0,0));b.rotationQuaternion=BABYLON.Quaternion.RotationQuaternionFromAxis(V(1,0,0),f,u);b.position=p0.add(p1.subtract(p0).scale(.8)).add(f.scale(.013))}
     [-1,1].forEach(sx=>{const x=sx*.19;tube(r,c,V(x,.43,.05),V(sx*.21,0,-.3),.03,.016);tube(r,c,V(x,.43,-.05),V(sx*.21,0,.3),.03,.016);tube(r,c,V(sx*.17,.4,.215),V(sx*.17,.8,.255),.026,.018);tube(r,c,V(sx*.17,.4,.215),V(sx*.19,.4,0),.022,.022)});
@@ -97,32 +97,32 @@ function meubles(){chN.forEach(n=>n.dispose());chN=[];
 /* Meubles posés par le logiciel (chaises de départ, banc d'un espace) : identifiant → état. Tant qu'aucun n'a été touché, ils sont refaits pour la nouvelle salle ;
    tout le reste est le mobilier de l'utilisateur : gardé quand la salle change (avant : effacé et remplacé par trois chaises) */
 let POSES=null;const etatMeuble=({_n,...c})=>JSON.stringify(c),noterPoses=L=>L.forEach(c=>(POSES||(POSES=new Map())).set(c.id,etatMeuble(c)));
-function meublesNouvelleSalle(){if(!POSES||![...POSES].every(([id,t])=>chairs.some(c=>c.id===id&&etatMeuble(c)===t)))return;
-  const siens=chairs.filter(c=>!POSES.has(c.id));defChairs();ramenerDansLaSalle(chairs);/* une chaise de départ peut tomber dans une cloison */chairs=[...siens,...chairs.filter(c=>siens.every(o=>Math.hypot(o.x-c.x,o.z-c.z)>rayonAuSol(o)+.4))];POSES=new Map;noterPoses(chairs.filter(c=>!siens.includes(c)))}
+function meublesNouvelleSalle(){if(!POSES||![...POSES].every(([id,t])=>EXPO.meubles.some(c=>c.id===id&&etatMeuble(c)===t)))return;
+  const siens=EXPO.meubles.filter(c=>!POSES.has(c.id));defChairs();ramenerDansLaSalle(EXPO.meubles);/* une chaise de départ peut tomber dans une cloison */EXPO.remplacer({meubles:[...siens,...EXPO.meubles.filter(c=>siens.every(o=>Math.hypot(o.x-c.x,o.z-c.z)>rayonAuSol(o)+.4))]});POSES=new Map;noterPoses(EXPO.meubles.filter(c=>!siens.includes(c)))}
 /* un meuble ou un cube qui était dans la salle et ne l'est plus revient à la place libre la plus proche ; renvoie leur nombre */
-const rayonAuSol=o=>{if(blocks.includes(o))return Math.hypot(o.w,o.d)/200;const [w,d]=o.k==='t'?[o.tw,o.sh==='round'?o.tw:o.td]:RZD(o);return o.sh==='round'?w/2:Math.hypot(w,d)/2};
-function ramenerDansLaSalle(etaientDedans){const perdus=etaientDedans.filter(o=>(chairs.includes(o)||blocks.includes(o))&&!inRoom(o.x,o.z));if(!perdus.length)return 0;
+const rayonAuSol=o=>{if(EXPO.cubes.includes(o))return Math.hypot(o.w,o.d)/200;const [w,d]=o.k==='t'?[o.tw,o.sh==='round'?o.tw:o.td]:RZD(o);return o.sh==='round'?w/2:Math.hypot(w,d)/2};
+function ramenerDansLaSalle(etaientDedans){const perdus=etaientDedans.filter(o=>(EXPO.meubles.includes(o)||EXPO.cubes.includes(o))&&!inRoom(o.x,o.z));if(!perdus.length)return 0;
   const {x0,x1,z0,z1}=bboxOf(GE.pts),C=[];for(let x=x0+.3;x<x1;x+=.3)for(let z=z0+.3;z<z1;z+=.3)if(inRoom(x,z))C.push([x,z]);
-  perdus.forEach(o=>{const r=rayonAuSol(o),autres=[...chairs,...blocks].filter(q=>q!==o&&(!perdus.includes(q)||q._ok)),L=C.map(([x,z])=>[Math.hypot(x-o.x,z-o.z),x,z]).sort((a,b)=>a[0]-b[0]),
+  perdus.forEach(o=>{const r=rayonAuSol(o),autres=[...EXPO.meubles,...EXPO.cubes].filter(q=>q!==o&&(!perdus.includes(q)||q._ok)),L=C.map(([x,z])=>[Math.hypot(x-o.x,z-o.z),x,z]).sort((a,b)=>a[0]-b[0]),
       tient=([,x,z])=>[[r,0],[-r,0],[0,r],[0,-r]].every(([u,v])=>inRoom(x+u,z+v)),libre=([,x,z])=>autres.every(q=>Math.hypot(q.x-x,q.z-z)>=r+rayonAuSol(q)),
       q=L.find(c=>tient(c)&&libre(c))||L.find(tient)||L[0];if(q){o.x=q[1];o.z=q[2]}o._ok=1});
   perdus.forEach(o=>delete o._ok);return perdus.length}
 /* Forme de la salle changée dans le plan 2D. À appeler avant ; rend la fonction à appeler une fois la salle refaite :
    salle entière déplacée : son mobilier la suit (sauf celui que la souris a déjà déplacé avec elle) ; mur, avancée ou pilier posé sur un objet : il revient à la place libre la plus proche. Un objet déjà dehors n'est pas touché */
-function meublesEtSalle(){const P0=GE.pts.map(p=>[...p]),L=[...chairs,...blocks],etat=()=>{const T=HL();return L.map(o=>inRoom(o.x,o.z)?2:auSol(o.x,o.z,T)?1:0)},av=etat(),solide=!!S.solid;
+function meublesEtSalle(){const P0=GE.pts.map(p=>[...p]),L=[...EXPO.meubles,...EXPO.cubes],etat=()=>{const T=HL();return L.map(o=>inRoom(o.x,o.z)?2:auSol(o.x,o.z,T)?1:0)},av=etat(),solide=!!S.solid;
   return ()=>{const F=window._PXF,suivis=F&&F.suivis||new Set;if(F)F.suivis=null;
     const P=GE.pts,d=[P[0][0]-P0[0][0],P[0][1]-P0[0][1]];
     if(!solide&&!S.solid&&P.length===P0.length&&Math.hypot(...d)>.001&&P.every((p,i)=>Math.hypot(p[0]-P0[i][0]-d[0],p[1]-P0[i][1]-d[1])<1e-6))L.forEach((o,i)=>{if(av[i]&&!suivis.has(o)){o.x=rd2(o.x+d[0]);o.z=rd2(o.z+d[1])}});
     const ap=etat(),n=ramenerDansLaSalle(L.filter((o,i)=>ap[i]<av[i]));
     if(n)notify(n>1?n+' meubles se trouvaient dans un mur ou hors de la salle : ils ont été déplacés à côté.':'Un meuble se trouvait dans un mur ou hors de la salle : il a été déplacé à côté.')}}
 /* Ajouter ou dupliquer un objet : toujours par ici. Près d'un mur, dans une salle étroite ou devant une colonne, il tombait dehors, invisible : il se pose alors à la place libre la plus proche */
-function poserMeuble(c){chairs.push(c);ramenerDansLaSalle([c]);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}}
-function poserCube(b){blocks.push(b);ramenerDansLaSalle([b]);selBlock(b)}
+function poserMeuble(c){EXPO.meubles.push(c);ramenerDansLaSalle([c]);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}}
+function poserCube(b){EXPO.cubes.push(b);ramenerDansLaSalle([b]);selBlock(b)}
 function dupliquerCube(b,d){const {_n,_s,...o}=b;poserCube({...structuredClone(o),id:'b'+Date.now(),x:+b.x+d,z:+b.z+d})}
 function dupliquerMeuble(c,d){const {_n,...o}=c,n=structuredClone(o);n.id='c'+Date.now();n.x=+c.x+d;n.z=+c.z+d;poserMeuble(n)}
-function defChairs(){if(S.solid){chairs=[];return}const E=GE.E,e=E.reduce((a,b)=>b.len>=a.len?b:a),f=(e,a)=>({id:'c'+Math.random(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});
-  chairs=[f(e,-2.2),f(e,2.2)];const e2=E.filter(x=>x!==e&&x.len>3).sort((a,b)=>b.len-a.len)[0];if(e2)chairs.push(f(e2,0))}
+function defChairs(){if(S.solid){EXPO.remplacer({meubles:[]});return}const E=GE.E,e=E.reduce((a,b)=>b.len>=a.len?b:a),f=(e,a)=>({id:'c'+Math.random(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});
+  EXPO.remplacer({meubles:[f(e,-2.2),f(e,2.2)]});const e2=E.filter(x=>x!==e&&x.len>3).sort((a,b)=>b.len-a.len)[0];if(e2)EXPO.meubles.push(f(e2,0))}
 const fillUI=()=>{$('dw').value=S.door.w||3.5;$('dwe').value=S.door.e+1;$('dwa').value=S.door.a;$('fcg').value=S.fc;$('ccw').value=S.chW;$('ccm').value=S.chM;$('pw').value=S.planW;$('pt').value=S.title||'';$('pa').value=S.about||'';$('pbc').value=(S.pb&&S.pb.c)||'#d2d2d2';$('pbh').value=Math.round(SKH()*100);$('pbt').value=S.pb?(S.pb.img?'':S.pb.t||'none'):'none';$('pn').value=S.artist||'';$('py').value=S.year||'';$('pe').value=contact();updTitle();
   doorM.albedoColor=col(sf('d').c);chW.albedoColor=col(S.chW);faTint();chM.albedoColor=col(S.chM)};
-buildRoom();defChairs();POSES=new Map;noterPoses(chairs);buildChairs();spawn();fillUI();
+buildRoom();defChairs();POSES=new Map;noterPoses(EXPO.meubles);buildChairs();spawn();fillUI();
 

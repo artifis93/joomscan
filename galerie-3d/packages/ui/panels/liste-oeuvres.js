@@ -6,7 +6,7 @@
    La lecture et l'écriture des cellules (nom, technique, prix…) sont dans fiches-excel.js : mêmes règles pour la liste et pour Excel. */
 const lignesEnAttente=()=>S.lignes||(S.lignes=[]);
 /* rang affiché d'une ligne en attente : celui demandé, ou le premier libre après les tableaux accrochés */
-function rangsLignes(){let der=works.filter(k=>k.wall>=0).length;return [...(S.lignes||[])].sort((p,q)=>p.rang-q.rang).map(l=>[l,der=Math.max(der+1,l.rang||0)])}
+function rangsLignes(){let der=EXPO.tableaux.filter(k=>k.wall>=0).length;return [...(S.lignes||[])].sort((p,q)=>p.rang-q.rang).map(l=>[l,der=Math.max(der+1,l.rang||0)])}
 const nouvelleLigne=(rang,champs)=>{const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),rang,title:'',...champs};lignesEnAttente().push(l);return l};
 /* une ligne en attente donne ses informations au tableau k et disparaît */
 function donnerLigne(l,k){if(l.medium)ecrireTech(k,l.medium);/* la taille lue dans le nom du fichier reste, si la ligne n'en donne pas */['title','year','desc','price','url','titleEn','mediumEn','descEn'].forEach(c=>{if(l[c]!=null&&l[c]!=='')k[c]=l[c]});if(l.lieu)ecrireTaille(k,l.lieu);S.lignes=S.lignes.filter(x=>x!==l);tailleSelonTechnique(k)}
@@ -15,10 +15,10 @@ function donnerLigne(l,k){if(l.medium)ecrireTech(k,l.medium);/* la taille lue da
 let ligneVisee=null;
 function remplirLignes(neufs){const visee=ligneVisee;ligneVisee=null;if(!S.lignes||!S.lignes.length)return false;const zero=neufs.some(([,n])=>n===0)?1:0;let fait=false;
   for(const [k,n] of neufs){const parNumero=S.lignes.find(l=>l.rang===n+zero),l=visee&&S.lignes.includes(visee)?visee:parNumero||(k.wall>=0&&n===Infinity&&S.lignes.find(l=>l.rang===ON(k)));if(!l)continue;
-    const rang=l.rang;donnerLigne(l,k);fait=true;const N=works.filter(x=>x.wall>=0).length;if(k.wall>=0&&(l===visee||l===parNumero)&&ON(k)!==Math.min(rang,N))changerOrdre(k,rang)}
+    const rang=l.rang;donnerLigne(l,k);fait=true;const N=EXPO.tableaux.filter(x=>x.wall>=0).length;if(k.wall>=0&&(l===visee||l===parNumero)&&ON(k)!==Math.min(rang,N))changerOrdre(k,rang)}
   return fait}
 /* premier emplacement libre après le dernier tableau accroché, dans le sens de la visite */
-function emplacementSuivant(){const sl=SL(),pris=z=>works.some(w=>slotMatch(z,w)),der=sl.reduce((m,z,i)=>pris(z)?i:m,-1);return sl.slice(der+1).find(z=>!pris(z))||sl.find(z=>!pris(z))||null}
+function emplacementSuivant(){const sl=SL(),pris=z=>EXPO.tableaux.some(w=>slotMatch(z,w)),der=sl.reduce((m,z,i)=>pris(z)?i:m,-1);return sl.slice(der+1).find(z=>!pris(z))||sl.find(z=>!pris(z))||null}
 
 /* --- écriture de la feuille Excel : Arial 14, colonnes centrées, description justifiée, gras gardé --- */
 const tiret=t=>t&&'– '+t;
@@ -56,9 +56,9 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
    +'<button type="button" id="lsg" title="Mettre en gras le texte choisi dans la description (Ctrl+B)"><b>G</b></button></div>'
    +'<div class="lsc"><table><thead><tr>'+COLS.map(c=>'<th scope="col">'+c+'</th>').join('')+'<th></th></tr></thead><tbody></tbody></table><button type="button" id="lsp2" aria-label="Ajouter une ligne" title="Ajouter une ligne">'+I(PLUS)+'</button>'+document.querySelector('.aidn').outerHTML+'</div><input type="file" id="lsf" accept="image/*" hidden>';
   document.body.append(m);const corps=m.querySelector('tbody'),R=new Map();let cible=null;
-  const de=id=>works.find(k=>k.id===id)||(S.lignes||[]).find(l=>l.id===id),estLigne=o=>!!S.lignes&&S.lignes.includes(o);
+  const de=id=>EXPO.tableaux.find(k=>k.id===id)||(S.lignes||[]).find(l=>l.id===id),estLigne=o=>!!S.lignes&&S.lignes.includes(o);
   /* accrochés dans l'ordre de la visite, puis lignes en attente d'image, puis tableaux rangés dans le catalogue */
-  const rangees=()=>[...works.filter(k=>k.wall>=0).map((o,i)=>({o,rang:i+1})),...rangsLignes().map(([o,rang])=>({o,rang})),...works.filter(k=>k.wall<0).map(o=>({o,rang:null}))];
+  const rangees=()=>[...EXPO.tableaux.filter(k=>k.wall>=0).map((o,i)=>({o,rang:i+1})),...rangsLignes().map(([o,rang])=>({o,rang})),...EXPO.tableaux.filter(k=>k.wall<0).map(o=>({o,rang:null}))];
   /* cellules : lire(o) → texte montré ; ecrire(o,texte) */
   const C={nom:[lireNom,ecrireNom],tech:[o=>tiret(lireTech(o)),ecrireTech],taille:[o=>tiret(lireTaille(o)),ecrireTaille],desc:[o=>o.desc||'',(o,t)=>{o.desc=t}],prix:[o=>prixTexte(ecrirePrix(o.price??'')),(o,t)=>{const p=ecrirePrix(t);if(p==='')delete o.price;else o.price=p}],lien:[o=>o.url||'',(o,t)=>{o.url=adresseSite(t)}],
     titleEn:[o=>o.titleEn||'',(o,t)=>{o.titleEn=t}],mediumEn:[o=>o.mediumEn||'',(o,t)=>{o.mediumEn=t}],descEn:[o=>o.descEn||'',(o,t)=>{o.descEn=t}]};
@@ -76,11 +76,11 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
   function afficher(){if(m.hidden)return;const L=rangees(),vus=new Set(L.map(x=>x.o.id));for(const [id,tr] of R)if(!vus.has(id)){tr.remove();R.delete(id)}
     /* une ligne n'est déplacée que si elle change de place : la cellule où l'on écrit garde le curseur */
     let suiv=corps.firstElementChild;for(const x of L){let tr=R.get(x.o.id);if(!tr)R.set(x.o.id,tr=ligne(x.o.id));if(tr===suiv)suiv=suiv.nextElementSibling;else corps.insertBefore(tr,suiv);maj(tr,x)}
-    const n=works.length,a=(S.lignes||[]).length,f=$('cfl').hidden?'':' · '+$('cfn').textContent;$('lsn').textContent=n+' tableau'+(n>1?'x':'')+(a?' · '+a+' en attente d’image':'')+f}
-  const ouvrir=()=>{if(mode!=='edit')$('mode').click();m.hidden=false;afficher();$('lsx').focus()},menuEnr=v=>{$('lsd').hidden=!v;$('lse').setAttribute('aria-expanded',v)},
+    const n=EXPO.tableaux.length,a=(S.lignes||[]).length,f=$('cfl').hidden?'':' · '+$('cfn').textContent;$('lsn').textContent=n+' tableau'+(n>1?'x':'')+(a?' · '+a+' en attente d’image':'')+f}
+  const ouvrir=()=>{if(EDITION.mode!=='edit')$('mode').click();m.hidden=false;afficher();$('lsx').focus()},menuEnr=v=>{$('lsd').hidden=!v;$('lse').setAttribute('aria-expanded',v)},
    finir=()=>{const a=document.activeElement;if(m.contains(a))a.blur()},fermer=()=>{finir();menuEnr(false);m.hidden=true;fillCat();syncPanel()};
-  const ajouter=()=>{const L=rangsLignes(),l=nouvelleLigne((L.length?L.at(-1)[1]:works.filter(k=>k.wall>=0).length)+1);etatModifie();afficher();const tr=R.get(l.id);tr.scrollIntoView({block:'nearest'});tr.querySelector('[data-k=nom]').focus()};
-  $('lsp').onclick=$('lsp2').onclick=ajouter;$('lsx').onclick=fermer;$('lsa').onclick=()=>{finir();pend=null;$('f').click()};$('lsi').onclick=()=>{finir();FICHES.choisir()};
+  const ajouter=()=>{const L=rangsLignes(),l=nouvelleLigne((L.length?L.at(-1)[1]:EXPO.tableaux.filter(k=>k.wall>=0).length)+1);etatModifie();afficher();const tr=R.get(l.id);tr.scrollIntoView({block:'nearest'});tr.querySelector('[data-k=nom]').focus()};
+  $('lsp').onclick=$('lsp2').onclick=ajouter;$('lsx').onclick=fermer;$('lsa').onclick=()=>{finir();EDITION.changer({emplacement:null});$('f').click()};$('lsi').onclick=()=>{finir();FICHES.choisir()};
   $('lse').onclick=()=>menuEnr($('lsd').hidden);m.addEventListener('click',e=>{if(!e.target.closest('.lsm'))menuEnr(false)});
   $('lst0').onclick=()=>{menuEnr(false);finir();$('sv').click()};
   $('lsl').onclick=()=>{menuEnr(false);finir();return enregistrerFichier('Liste des tableaux'+(S.title?' - '+S.title:''),'.xlsx',listeXlsx(rangees()),'Feuille Excel',XLSX_MIME)};
@@ -116,11 +116,11 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
     else if(b.closest('.lv')){cible=o;$('lsf').value='';$('lsf').click()}
     else if(b.closest('.lx')){const vide=estLigne(o)&&!['title','medium','lieu','desc','price','url'].some(k=>o[k]);
       if(!vide&&!await demander('Supprimer « '+(o.title||'Sans titre')+' » ?',estLigne(o)?'La ligne et ses informations seront effacées de la liste.':'Le tableau sera retiré de la galerie, avec ses informations.','Supprimer'))return;
-      if(estLigne(o)){S.lignes=S.lignes.filter(l=>l!==o);etatModifie()}else if(works.includes(o))oterOeuvre(o);afficher()}});
+      if(estLigne(o)){S.lignes=S.lignes.filter(l=>l!==o);etatModifie()}else if(EXPO.tableaux.includes(o))oterOeuvre(o);afficher()}});
   /* image d'une ligne : ligne en attente → nouveau tableau accroché à la suite ; tableau → son image est remplacée, sa largeur est gardée */
   $('lsf').onchange=async e=>{const f=e.target.files[0],o=cible;cible=null;if(!f||!o)return;
-    if(estLigne(o)){ligneVisee=o;pend=emplacementSuivant();await $('f').onchange({target:{files:[f]}});ligneVisee=null;return}
-    const l=await lireImg(f);if(!l||!works.includes(o))return;delete o.cont;Object.assign(o,imageOeuvre(l.im));if(TX[o.id]){TX[o.id].dispose();delete TX[o.id]}
+    if(estLigne(o)){ligneVisee=o;EDITION.changer({emplacement:emplacementSuivant()});await $('f').onchange({target:{files:[f]}});ligneVisee=null;return}
+    const l=await lireImg(f);if(!l||!EXPO.tableaux.includes(o))return;delete o.cont;Object.assign(o,imageOeuvre(l.im));if(TX[o.id]){TX[o.id].dispose();delete TX[o.id]}
     retailler(o,k=>{k.h=Math.max(1,Math.round(k.w*l.im.height/l.im.width*10)/10)});buildWorks();syncPanel()};
   $('lsg').onpointerdown=e=>e.preventDefault();$('lsg').onclick=()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.k==='desc')document.execCommand('bold');else notify('Choisissez d’abord du texte dans une description.')};
   m.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.nmd')){e.stopPropagation();$('lsd').hidden?fermer():menuEnr(false)}});

@@ -26,7 +26,7 @@ function lumieresSol(x,z){const L=[],voit=(X,Z,mur)=>!GE.E.some((e,i)=>{if(i===m
   (GE.WIN||[]).forEach(w=>{const e=GE.E[w.wall],o=S.win[(GE.WIN||[]).indexOf(w)],li=w.o||w.t?1:Math.max(0,Math.min(100,+(o&&o.li)||0))/100;if(e&&!w.t)pose(e.m[0]+e.d[0]*w.a,w.o?1.7:w.y+w.hh*.3,e.m[1]+e.d[1]*w.a,Math.min(1,w.hw),14*w.hw*w.hh*li,w.wall)});
   const g=GE.gap;if(g&&!S.solid)pose(g.e.m[0]+g.e.d[0]*g.a,1.8,g.e.m[1]+g.e.d[1]*g.a,Math.min(1,g.W/2),5*g.W,-1);
   /* les deux projecteurs d'un tableau, vus du sol, comptent pour un (placés comme dans oeuvres.js) */
-  works.forEach(k=>{const e=k.wall>=0&&!k.cont&&GE.E[k.wall%GE.E.length];if(!e)return;const d=Math.max(.6,Math.min(1.5,h-.1-k.y));pose(e.m[0]+e.d[0]*k.a+e.n[0]*d,k.y+d,e.m[1]+e.d[1]*k.a+e.n[1]*d,.12,4,k.wall)});
+  EXPO.tableaux.forEach(k=>{const e=k.wall>=0&&!k.cont&&GE.E[k.wall%GE.E.length];if(!e)return;const d=Math.max(.6,Math.min(1.5,h-.1-k.y));pose(e.m[0]+e.d[0]*k.a+e.n[0]*d,k.y+d,e.m[1]+e.d[1]*k.a+e.n[1]*d,.12,4,k.wall)});
   /* une direction domine, comme en photo de studio : les autres lumières ne laissent qu'une ombre discrète */
   return L.sort((a,b)=>b.f-a.f).slice(0,3).map((q,i)=>i?{...q,f:q.f*.3}:q).filter((q,i)=>!i||q.f>.06)}
 /* images calculées par le module des ombres (render-engine/lighting/) → matière et dimensions */
@@ -50,13 +50,13 @@ let ombresSuite=0;
 function ombresMaj(lot){const on=rzRenforce();if(ombresSuite){clearTimeout(ombresSuite);ombresSuite=0}if(!on&&!OMBRES)return;const O=OMBRES||(OMBRES=new Map()),sert=new Set(),t0=performance.now();let faits=0,reste=false;
   const prendre=(k,f)=>{sert.add(k);if(!O.has(k)){if(faits>=(lot?1:4)&&performance.now()-t0>(lot?20:150)){reste=true;return}O.set(k,f());faits++}return O.get(k)},
     poser=(m,o,l,p)=>{m.isVisible=o!==undefined;if(o!==undefined)ombrePoser(m,o,l,p)};
-  chairs.forEach(c=>{const r=c._n,m=r&&r.getChildMeshes(true).find(x=>x.name==='cs');if(!m)return;m.isVisible=true;if(!on)return ombrePoser(m);
+  EXPO.meubles.forEach(c=>{const r=c._n,m=r&&r.getChildMeshes(true).find(x=>x.name==='cs');if(!m)return;m.isVisible=true;if(!on)return ombrePoser(m);
     const M=r.getChildMeshes().filter(x=>x!==m&&x.isVisible&&x.isEnabled()&&!ombreVerre(x)&&x.name!=='ds'&&!/^sel/.test(x.name)),{_n,id,x,z,ry,mdl,...forme}=c,W=r.computeWorldMatrix(true),E=ombreScene(x,z,W);
     /* le nombre de sommets change quand une forme importée a fini de se charger */
     const o=prendre('m'+JSON.stringify(forme)+(mdl?mdl.length+mdl.slice(-40):'')+M.reduce((s,q)=>s+q.getTotalVertices()*Math.max(1,q.thinInstanceCount),0)+E.cle,()=>ombreContact(M,W,E.lum,false,E.dedans));poser(m,o,1.3,1.3)});
-  blocks.forEach(b=>{const m=b._s;if(!m||!b._n)return;m.isVisible=true;if(!on)return ombrePoser(m);
+  EXPO.cubes.forEach(b=>{const m=b._s;if(!m||!b._n)return;m.isVisible=true;if(!on)return ombrePoser(m);
     const W=BABYLON.Matrix.RotationY(b.ry||0).multiply(BABYLON.Matrix.Translation(b.x,0,b.z)),E=ombreScene(b.x,b.z,W);poser(m,prendre('b'+[b.w,b.h,b.d]+E.cle,()=>ombreContact([b._n],W,E.lum,true,E.dedans)),b.w/100+1,b.d/100+1)});
-  works.forEach(k=>{const m=!k.cont&&k._r&&!k._r.isDisposed()&&k._r.getChildMeshes(true).find(x=>x.name==='ds');if(!m)return;if(!on)return ombrePoser(m);
+  EXPO.tableaux.forEach(k=>{const m=!k.cont&&k._r&&!k._r.isDisposed()&&k._r.getChildMeshes(true).find(x=>x.name==='ds');if(!m)return;if(!on)return ombrePoser(m);
     const b=2*((k.f||0)+(k.m||0))/100,l=k.w/100+b,t=k.h/100+b,e=(k.t||((k.f>0||k.m>0)?2.5:2))/100;ombrePoser(m,prendre('c'+[l.toFixed(3),t.toFixed(3),e],()=>ombreCadre(l,t,e)),l*2,t*2,true)});
   O.forEach((o,k)=>{if(!sert.has(k)){if(o)o.mat.dispose(false,true);O.delete(k)}});if(!on)OMBRES=null;else if(reste)ombresSuite=setTimeout(()=>{ombresSuite=0;try{ombresMaj(true)}catch(e){signale('ombres',e)}},30)}
 /* le verre laisse passer la lumière : il ne fait pas d'ombre, seuls ses pieds et ses montants en font */

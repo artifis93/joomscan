@@ -12,9 +12,9 @@ function textesATraduire(){const L=[];
   if((S.aboutH||S.about||'').trim())champ(S,'aboutEnH',aboutHTML(),true);
   /* introduction : le texte d'origine a déjà sa traduction */
   if(S.intro!==undefined||window.introPerimee())champ(S,'introEn',window.introTexte(),true,window.introPerimee());
-  works.filter(k=>k.wall>=0).forEach(k=>{champ(k,'descEn',k.desc);champ(k,'mediumEn',partsTechnique(k.medium)[0]);
+  EXPO.tableaux.filter(k=>k.wall>=0).forEach(k=>{champ(k,'descEn',k.desc);champ(k,'mediumEn',partsTechnique(k.medium)[0]);
     const p=String(k.price??'').trim();if(typeof ecrirePrix(p)==='string'&&!estParticuliere(p)&&!PRIX_EN[normeTxt(p)])champ(k,'priceEn',p)});
-  texts.filter(t=>t.wall>=0).forEach(t=>{const lignes=francaisMural(t),fr=lignes.join('\n');if(!fr.trim()||t.linesEn&&t.trad===fr)return;const en=[...lignes];
+  EXPO.textes.filter(t=>t.wall>=0).forEach(t=>{const lignes=francaisMural(t),fr=lignes.join('\n');if(!fr.trim()||t.linesEn&&t.trad===fr)return;const en=[...lignes];
     let reste=lignes.filter(s=>s.trim()).length;lignes.forEach((s,i)=>{if(s.trim())L.push({fr:s,poser:v=>{en[i]=v;if(!--reste){t.linesEn=en;t.trad=fr}}})})});
   return L}
 /* rend une fonction (liste de {fr, html}) → liste de textes anglais, ou null si aucun traducteur n'est disponible */

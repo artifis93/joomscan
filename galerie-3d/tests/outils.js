@@ -76,8 +76,10 @@ const servirBabylon=p=>p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentTyp
 const attentesSures=p=>{const w=p.waitForTimeout.bind(p);p.waitForTimeout=async ms=>{await w(ms);
   await Promise.race([p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))).catch(()=>{}),new Promise(r=>setTimeout(r,5000).unref())])};return p};
 
-/* la sélection et la visite sont dans MODULES.choix et MODULES.visite (core/application) : les tests gardent les anciens noms, en lecture et en écriture */
+/* la sélection, la visite, le contenu et le geste en cours sont dans MODULES.choix, visite, expo et edition (core/application) : les tests gardent les anciens noms, en lecture et en écriture */
 const nomsDeLEtat=c=>c.addInitScript(()=>{for(const [n,t] of Object.entries({goal:'but',goalYaw:'cap',lastOK:'place',viewY:'hauteur',viewPitch:'inclinaison',FOVB:'champ',FOVT:'champVoulu',curW:'tableau',curFrame:'cadre',SETTLE:'recentrage',fd:'glisse'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.visite[t],set:v=>MODULES.visite.changer({[t]:v})});
+  for(const [n,t] of Object.entries({works:'tableaux',chairs:'meubles',blocks:'cubes',texts:'textes'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.expo[t],set:v=>MODULES.expo.remplacer({[t]:v})});
+  for(const [n,t] of Object.entries({mode:'mode',drag:'auMur',dragC:'auSol',moved:'mouvements',pend:'emplacement'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.edition[t],set:v=>MODULES.edition.changer({[t]:v})});
   for(const [n,t] of Object.entries({sel:'tableau',selT:'texte',selB:'cube',selC:'meuble'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.choix[t],set:v=>MODULES.choix.choisir(t,v)})});
 /* le texte d'introduction attend « Entrer » : les tests cliquent dès que le bouton paraît (sur un contexte ou une page) */
 const passerIntro=async c=>{await nomsDeLEtat(c);return c.addInitScript(()=>new MutationObserver(()=>{const x=document.querySelector('#ldr.texte:not(.out):not(.panne) button');if(x&&!x.textContent.startsWith('Fermer'))x.click()}).observe(document,{subtree:true,childList:true}))};

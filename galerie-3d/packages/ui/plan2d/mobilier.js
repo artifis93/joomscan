@@ -4,7 +4,7 @@
    barre du haut : nom, dimensions, orientation de l'objet choisi ===== */
 {
   /* tous les objets posés au sol : le cube est un meuble comme un autre (il garde sa liste à lui dans le projet, pour que les anciens fichiers s'ouvrent) */
-  const tous=()=>[...blocks,...chairs],cube=c=>blocks.includes(c);
+  const tous=()=>[...EXPO.cubes,...EXPO.meubles],cube=c=>EXPO.cubes.includes(c);
   const fp=c=>{if(cube(c))return [c.w/100,c.d/100];try{if(RZK&&RZK[c.k]){const d=RZD(c);if(d&&d[0]>0&&d[1]>0)return [d[0],d[1]]}}catch(e){signale('taille du meuble',e)}
     return c.k==='t'?[+c.tw||1,c.sh==='round'?(+c.tw||1):(+c.td||1)]:c.k==='f'?[.72,.8]:[.5,.5]};
   const round=c=>(c.k==='t'&&c.sh==='round')||c.k==='tr';
@@ -14,7 +14,7 @@
   const F={ms:[],hov:null,drag:null,co:null,prev:[]};window._PXF=F;
   Object.defineProperty(F,'sel',{get(){return F.ms.length===1?F.ms[0]:null},set(v){F.ms=v?[v]:[]}});
   const vis=()=>PX.lv.mb!==0,lk=()=>!!PX.lk.mb;
-  const live=c=>c&&(chairs.includes(c)||cube(c));
+  const live=c=>c&&(EXPO.meubles.includes(c)||cube(c));
   const deg=r=>Math.round((((r*180/Math.PI)%360)+360)%360)%360;
   /* rotation de Babylon autour de Y : x' = x·cos + z·sin ; z' = −x·sin + z·cos (et l'inverse pour le test de clic) */
   const toW=(c,lx,lz)=>{const r=+c.ry||0,co=Math.cos(r),si=Math.sin(r);return [c.x+lx*co+lz*si,c.z-lx*si+lz*co]};
@@ -126,7 +126,7 @@
   /* clavier : flèches, Suppr, Échap sur les meubles choisis (les formes choisies en même temps sont traitées par le plan) */
   addEventListener('keydown',e=>{F.ms=F.ms.filter(live);if(!F.ms.length||plx().hidden||inField(e)||e.ctrlKey||e.metaKey)return;const k=e.key;
     if(k.startsWith('Arrow')){if(F.fait)F.fait=false;else if(lk()){lkMsg()}else{const s=e.shiftKey?.25:.05;const L=F.ms.map(c=>[c,rnd(c.x+(k==='ArrowLeft'?-s:k==='ArrowRight'?s:0)),rnd(c.z+(k==='ArrowUp'?s:k==='ArrowDown'?-s:0))]);deplacerAuSol(L);F.ms.forEach(move);fini(F.ms)}}
-    else if(k==='Delete'||k==='Backspace'){if(lk()){lkMsg()}else{const cubes=F.ms.some(cube);if(F.ms.length===1)act('Supprimer : '+nameOf(F.ms[0]));F.ms.forEach(c=>{const L=cube(c)?blocks:chairs;L.splice(L.indexOf(c),1);CHOIX.oublierSi('meuble',c);CHOIX.oublierSi('cube',c)});F.ms=[];buildChairs();if(cubes)buildBlocks();try{syncPanel()}catch(e){signale('panneau',e)}}}
+    else if(k==='Delete'||k==='Backspace'){if(lk()){lkMsg()}else{const cubes=F.ms.some(cube);if(F.ms.length===1)act('Supprimer : '+nameOf(F.ms[0]));F.ms.forEach(c=>{EXPO.retirer(c);CHOIX.oublierSi('meuble',c);CHOIX.oublierSi('cube',c)});F.ms=[];buildChairs();if(cubes)buildBlocks();try{syncPanel()}catch(e){signale('panneau',e)}}}
     else if(k==='Escape'){F.ms=[]}
     else return;
     if(!PX.ms.length){e.preventDefault();e.stopPropagation()}try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()},true);

@@ -11,7 +11,7 @@
     /* un menu est ouvert : passer sur le titre voisin l'ouvre à sa place (souris) */
     t.onpointerenter=e=>{if(e.pointerType==='mouse'&&ouvert()&&ouvert()!==t)montrer(t)}});
   nav.addEventListener('click',e=>{const b=e.target.closest('.mi');if(!b)return;fermerTout();const {clic,onglet}=b.dataset;if(!clic&&!onglet)return;
-    if(clic!=='sv'&&mode!=='edit')$('mode').click();const c=onglet?document.querySelector('[data-rt="'+onglet+'"]'):$(clic);if(c)c.click()});
+    if(clic!=='sv'&&EDITION.mode!=='edit')$('mode').click();const c=onglet?document.querySelector('[data-rt="'+onglet+'"]'):$(clic);if(c)c.click()});
   addEventListener('pointerdown',e=>{if(!nav.contains(e.target)&&!sac.contains(e.target))fermerTout()},true);addEventListener('resize',fermerTout);
   /* clavier : flèches dans le menu et d'un menu à l'autre, Échap ferme et revient au titre */
   nav.addEventListener('keydown',e=>{const t=ouvert(),L=petit()?[...nav.querySelectorAll('.mi')]:t?[...t.nextElementSibling.querySelectorAll('.mi')]:[],i=L.indexOf(document.activeElement),k=e.key;let c=null;

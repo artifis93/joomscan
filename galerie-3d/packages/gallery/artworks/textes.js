@@ -1,9 +1,9 @@
 /* Textes et affiches sur les murs */
-let texts=[],tN=[];const FONTS=['Arial','Gill Sans','Century Gothic','Futura','Helvetica','Optima','Avenir','Calibri','Tahoma','Verdana','Trebuchet MS','Georgia','Garamond','Baskerville','Palatino Linotype','Didot','Times New Roman','Courier New','Lucida Console','Impact','Comic Sans MS'];
+let tN=[];const FONTS=['Arial','Gill Sans','Century Gothic','Futura','Helvetica','Optima','Avenir','Calibri','Tahoma','Verdana','Trebuchet MS','Georgia','Garamond','Baskerville','Palatino Linotype','Didot','Times New Roman','Courier New','Lucida Console','Impact','Comic Sans MS'];
 $('et_f').innerHTML=FONTS.map(f=>`<option>${f}</option>`).join('');
 const IMC={};function IM(t){let i=IMC[t.img];if(!i){i=IMC[t.img]=new Image;i.onload=()=>buildTexts();i.src=t.img}return i}
 function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
-  texts.forEach(t=>{if(t.wall<0)return;const [px,py,pz]=pos(t.wall,t.a,t.y),n=nO(t.wall),PX=5.12,wpx=Math.round(t.w*PX),c=cnv(wpx,64),x=c.getContext('2d'),im=t.img?IM(t):null,phys=[];
+  EXPO.textes.forEach(t=>{if(t.wall<0)return;const [px,py,pz]=pos(t.wall,t.a,t.y),n=nO(t.wall),PX=5.12,wpx=Math.round(t.w*PX),c=cnv(wpx,64),x=c.getContext('2d'),im=t.img?IM(t):null,phys=[];
     const src=(t.lines&&t.lines.length)?t.lines:(t.text||'').split('\n').map(s=>({s}));
     /* version anglaise (traduite à la publication), tant que le français n'a pas changé. La langue est lue sur la page : ce fichier s'exécute avant celui de la visite */
     const anglais=document.documentElement.lang==='en'&&t.linesEn&&t.trad===francaisMural(t).join('\n')?t.linesEn:null;
@@ -21,7 +21,7 @@ function buildTexts(){tN.forEach(n=>n.dispose(false,true));tN=[];
     const root=new BABYLON.TransformNode('tt',scene),pl=BABYLON.MeshBuilder.CreatePlane('tx',{width:t.w/100,height:c.height/PX/100},scene);
     const cr=.012+creuxMur(t.wall,t.a,t.w/200);root.position.set(px+n[0]*cr,py,pz+n[1]*cr);root.rotation.y=Math.atan2(-n[0],-n[1]);pl.parent=root;pl.position.z=-.003;pl.material=m;pl.metadata={text:t};t._r=root;tN.push(root);
     if(t===CHOIX.texte){pl.renderOutline=true;pl.outlineColor=new BABYLON.Color3(.16,.24,.61);pl.outlineWidth=.01}
-    if(t===CHOIX.texte&&mode==='edit'){const hh=c.height/PX/100/2,hw=t.w/200;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const hd=BABYLON.MeshBuilder.CreatePlane('th',{size:.08},scene),hm=new BABYLON.StandardMaterial('thm',scene);hm.disableLighting=true;hm.emissiveColor=new BABYLON.Color3(.16,.24,.61);hm.backFaceCulling=false;hd.material=hm;hd.parent=root;hd.position.set(sx*hw,sy*hh,-.008);hd.metadata={thandle:t}})}})}
+    if(t===CHOIX.texte&&EDITION.mode==='edit'){const hh=c.height/PX/100/2,hw=t.w/200;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([sx,sy])=>{const hd=BABYLON.MeshBuilder.CreatePlane('th',{size:.08},scene),hm=new BABYLON.StandardMaterial('thm',scene);hm.disableLighting=true;hm.emissiveColor=new BABYLON.Color3(.16,.24,.61);hm.backFaceCulling=false;hd.material=hm;hd.parent=root;hd.position.set(sx*hw,sy*hh,-.008);hd.metadata={thandle:t}})}})}
 /* valeur lisible dans un champ : une décimale au plus (étiré à la souris, 142.46912 s'affichait en entier) */
 const court=v=>Math.round(v*10)/10;
 function fillText(){const t=CHOIX.texte;if(!t)return;renderLines();$('et_f').value=t.font;$('et_s').value=court(t.size);$('et_c').value=t.color;$('et_b').value=t.bg;$('et_w').value=court(t.w);$('et_hh').value=Math.round(t.h);$('et_y').value=Math.round(t.y*100);$('et_bo').checked=!!t.bo;$('et_it').checked=!!t.it;$('et_al').value=t.al||'center';$('et_nb').checked=!!t.nb}
@@ -31,8 +31,8 @@ function selText(t){CHOIX.oublier('tableau');unSeulChoisi('texte');CHOIX.choisir
 function viewTarget(){const murs=scene.meshes.filter(m=>m.metadata&&m.metadata.wall!==undefined);murs.forEach(m=>{if(m.parent)m.parent.computeWorldMatrix(true);m.computeWorldMatrix(true)});const p=scene.pickWithRay(cam.getForwardRay(40),m=>m.metadata&&m.metadata.wall!==undefined);
   if(p&&p.hit){const wi=p.pickedMesh.metadata.wall,e=GE.E[wi],lim=Math.max(0,e.len/2-.3),a=(p.pickedPoint.x-e.m[0])*e.d[0]+(p.pickedPoint.z-e.m[1])*e.d[1];return {wi,e,a:Math.max(-lim,Math.min(lim,a))}}
   const e=GE.E.reduce((a,b)=>b.len>=a.len?b:a);return {wi:GE.E.indexOf(e),e,a:0}}
-function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};texts.push(o);selText(o)}
-function dupText(){if(!CHOIX.texte)return;const {_r,...t}=CHOIX.texte,o={...structuredClone(t)/* lignes comprises : les agrandir ne doit pas toucher l'original */,id:'t'+Date.now()+Math.random(),a:CHOIX.texte.a+.3};if(CHOIX.texte.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=CHOIX.texte.a-.3;tenirTexte(o);texts.push(o);selText(o)}
+function newText(kind,text){const VT=viewTarget(),o={id:'t'+Date.now()+Math.random(),kind,text:text||(kind==='poster'?'AFFICHE\nTitre de l’exposition':'Votre texte'),font:'Georgia',size:kind==='poster'?6:8,color:'#222222',bg:'#f3efe4',w:kind==='poster'?60:120,h:80,wall:VT.wi,a:VT.a,y:1.6};EXPO.textes.push(o);selText(o)}
+function dupText(){if(!CHOIX.texte)return;const {_r,...t}=CHOIX.texte,o={...structuredClone(t)/* lignes comprises : les agrandir ne doit pas toucher l'original */,id:'t'+Date.now()+Math.random(),a:CHOIX.texte.a+.3};if(CHOIX.texte.wall>=0&&o.a>bordMur(o.wall,o.w/200))o.a=CHOIX.texte.a-.3;tenirTexte(o);EXPO.textes.push(o);selText(o)}
 [['et_f','font'],['et_s','size'],['et_c','color'],['et_b','bg'],['et_w','w'],['et_hh','h'],['et_y','y']].forEach(([id,k])=>$(id).oninput=e=>{const t=CHOIX.texte;if(!t)return;const v=e.target.value;
   t[k]=(k==='text'||k==='font'||k==='color'||k==='bg')?v:k==='y'?bornerY((+v||0)/100,(t.h||0)/200):+v||1;buildTexts()});
 $('et_y').onchange=()=>fillText();
@@ -50,10 +50,10 @@ function renderLines(){} /* remplacée par la version de l'éditeur de texte (pl
 function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=GE.E[t.wall%GE.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;
   t.w=nw;if(t.kind==='poster'||t.img)t.h=TR.h0*f;t.size=TR.s0*f;(t.lines||[]).forEach((l,i)=>{if(TR.ls[i])l.size=TR.ls[i]*f});buildTexts()}
 $('at').onclick=()=>newText('text');$('ap').onclick=()=>newText('poster');$('et_dup').onclick=dupText;
-$('et_del').onclick=()=>{texts=texts.filter(t=>t!==CHOIX.texte);CHOIX.oublier('texte');buildTexts();syncPanel()};
-addEventListener('keydown',e=>{if(inField(e)||mode!=='edit')return;
+$('et_del').onclick=()=>{EXPO.retirer(CHOIX.texte);CHOIX.oublier('texte');buildTexts();syncPanel()};
+addEventListener('keydown',e=>{if(inField(e)||EDITION.mode!=='edit')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&CHOIX.texte){e.preventDefault();dupText()}
   else if(CHOIX.texte&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();$('et_del').click()}});
 /* plan 2D ouvert : rien n'est collé (avant : un texte apparaissait sur un mur, derrière le plan) */
-addEventListener('paste',e=>{if(inField(e)||mode!=='edit'||!$('plx').hidden)return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
+addEventListener('paste',e=>{if(inField(e)||EDITION.mode!=='edit'||!$('plx').hidden)return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
 buildTexts();

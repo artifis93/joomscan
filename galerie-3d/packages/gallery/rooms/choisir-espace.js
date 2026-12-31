@@ -114,7 +114,7 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   S.plan=s.p.map(q=>q.slice());S.holes=s.h.length?s.h.map(q=>q.map(v=>v.slice())):null;S.planW=Math.max(...xs)-Math.min(...xs);S.solid=false;S.rm=false;S.rects=null;
   /* le plan 2D, s'il est resté ouvert derrière, dessine des formes qui n'existent plus : il se ferme, et les recrée à sa prochaine ouverture */$('plx').hidden=true;
   S.door=Object.assign({c:'#d2d5da'},S.door||{},{e:s.door||0,a:0,w:3});S.wh=s.hh||3;S.win=(s.win||[]).filter(w=>w[4]+w[3]<S.wh-.15).map(w=>({e:w[0],a:w[1],w:w[2],hh:w[3],y:w[4],c:'#2a2c30',f:5,li:60}));
-  if(!keep)works.forEach(w=>w.wall=-1);else works.forEach(w=>{if(w.wall>=0)w.wall=0});
+  if(!keep)EXPO.tableaux.forEach(w=>w.wall=-1);else EXPO.tableaux.forEach(w=>{if(w.wall>=0)w.wall=0});
   try{planChanged()}catch(e){signale('salle',e)}
   if(keep)try{blocs().forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){signale('salle',e)}
   try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(e){signale('hauteur des murs',e)}

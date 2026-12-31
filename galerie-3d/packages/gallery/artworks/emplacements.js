@@ -6,10 +6,10 @@ const SL=()=>{let o=[];const G=Math.max(.3,Math.min(10,+S.slotGap||4));if(S.cros
 const slotMatch=(q,w)=>{const b=bloc(w);return b.wall===q.wall&&Math.abs(b.a-q.a)<.9&&Math.abs((b.y||1.5)-q.y)<(b instanceof Bloc?Math.max(.4,hx(b).h):.4)};
 const xmat=()=>{if(!S.crosses)S.crosses=SL().map(q=>({wall:q.wall,a:q.a,y:q.y}));S.crossN=GE.E.length};
 /* v71 : chaque tableau accroché a un numéro d'ordre (= ordre de la visite). Par défaut il suit l'ordre de gauche à droite vu depuis la salle, en partant de la croix n° 1 */
-const ON=w=>works.filter(k=>k.wall>=0).indexOf(w)+1;
-function autoOrder(){const H=works.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>{const P=bloc(p),Q=bloc(q);return P===Q?q.y-p.y||0:Q.wall-P.wall||Q.a-P.a||(Q.y||1.5)-(P.y||1.5)};let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
+const ON=w=>EXPO.tableaux.filter(k=>k.wall>=0).indexOf(w)+1;
+function autoOrder(){const H=EXPO.tableaux.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>{const P=bloc(p),Q=bloc(q);return P===Q?q.y-p.y||0:Q.wall-P.wall||Q.a-P.a||(Q.y||1.5)-(P.y||1.5)};let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
   const arr=(q1?[{_m:1,wall:q1.wall,a:q1.a+.9,y:99}]:[]).concat(H).sort(cmp),m=arr.findIndex(o=>o._m),seq=m<0?arr:arr.slice(m+1).concat(arr.slice(0,m));
-  works=seq.concat(works.filter(k=>k.wall<0))}
+  EXPO.remplacer({tableaux:seq.concat(EXPO.tableaux.filter(k=>k.wall<0))})}
 /* v75 : anti-chevauchement : deux tableaux d'un même mur gardent toujours au moins 5 cm entre leurs cadres */
 const GAP=.05;
 /* v100 : les fenêtres comptent comme des obstacles pour les tableaux (5 cm d'écart minimum) */
@@ -70,7 +70,7 @@ function listeNumerotee(files){const zero=files.some(f=>/^0\d{0,2}\s/.test(f.nam
   if(L.filter(o=>o.n<Infinity).length<2)return null;
   return L.sort((p,q)=>p.n===q.n?(p.n<Infinity?p.f.name.localeCompare(q.f.name,'fr',{numeric:true}):0)||p.i-q.i:p.n-q.n)}
 /* Accroche les tableaux L l'un après l'autre dans le sens de la visite, à partir de l'emplacement d (défaut : le n° 1) : sur les emplacements libres s'ils suffisent, sinon à intervalles réguliers le long des murs. Rend le nombre de tableaux qui n'ont pas tenu à la suite (posés où il reste de la place, ou rangés dans le catalogue) */
-function accrocherSuite(L,d){const sl=SL(),i0=d?sl.findIndex(z=>z.wall===d.wall&&Math.abs(z.a-d.a)<.9):0,suite=i0>0?sl.slice(i0).concat(sl.slice(0,i0)):sl,libres=suite.filter(z=>!works.some(w=>slotMatch(z,w))),poser=(k,wall,a,y)=>{k.wall=wall;k.a=a;k.y=y};
+function accrocherSuite(L,d){const sl=SL(),i0=d?sl.findIndex(z=>z.wall===d.wall&&Math.abs(z.a-d.a)<.9):0,suite=i0>0?sl.slice(i0).concat(sl.slice(0,i0)):sl,libres=suite.filter(z=>!EXPO.tableaux.some(w=>slotMatch(z,w))),poser=(k,wall,a,y)=>{k.wall=wall;k.a=a;k.y=y};
   if(libres.length>=L.length){L.forEach((k,i)=>poser(k,libres[i].wall,libres[i].a,libres[i].y));if(L.every(k=>!hits(k,k.wall,k.a,k.y)&&(GE.E[k.wall].circ||Math.abs(k.a)<=bordMur(k.wall,hx(k).w,0))))return 0;L.forEach(k=>k.wall=-1)}
   const s0=suite[0];let R=null;
   if(s0){/* morceaux de mur [mur, du bord a1 au bord a0], dans l'ordre de la visite : le mur de départ est coupé en deux à l'emplacement de départ */
@@ -105,9 +105,9 @@ function lblY(w){const s=w.sc||1,hh=(w.cont?w.h/200:w.h/200+(w.m||0)/100+(w.f||0
 function placeLbl(w){const m=LBM.get(w);if(!m||w.wall<0)return;const e=GE.E[w.wall%GE.E.length],[px,,pz]=pos(w.wall,w.a,1.5);const r=.03+creuxMur(w.wall,w.a,.15);m.position.set(px+e.n[0]*r,lblY(w),pz+e.n[1]*r);
   /* dans une pile, le dessous est pris par le tableau suivant : l'étiquette passe à droite du cadre */
   if(w.pile&&bloc(w).m.at(-1)!==w){const d=hx(w).w+.2;m.position.set(px+e.n[0]*.03-e.d[0]*d,w.y,pz+e.n[1]*.03-e.d[1]*d)}m.rotation.y=Math.atan2(-e.n[0],-e.n[1])}
-function buildCrosses(){crossN.forEach(n=>n.dispose());crossN=[];LBM=new Map();if(mode!=='edit'||T.hide)return;const HW=works.filter(k=>k.wall>=0);
+function buildCrosses(){crossN.forEach(n=>n.dispose());crossN=[];LBM=new Map();if(EDITION.mode!=='edit'||T.hide)return;const HW=EXPO.tableaux.filter(k=>k.wall>=0);
   HW.forEach((w,i)=>{const m=BABYLON.MeshBuilder.CreatePlane('xs',{width:.3,height:.125},scene);m.material=numMatN(i+1);m.metadata={work:w};LBM.set(w,m);crossN.push(m);placeLbl(w)});
-  SL().forEach(q=>{if(HW.some(z=>slotMatch(q,z))||surMemeMur(null,q.wall).some(([o,a])=>o.wall!==q.wall&&Math.abs(a-q.a)<hx(o).w+.25&&Math.abs(o.y-q.y)<hx(o).h+.35)/* cachée par un tableau du pan voisin */||texts.some(t=>t.wall>=0&&slotMatch(q,t)))return;const w=null,e=GE.E[q.wall];let y=q.y,mat=crossMatN(''),meta={slot:q},wd=.5,hd=.69,a=q.a;
+  SL().forEach(q=>{if(HW.some(z=>slotMatch(q,z))||surMemeMur(null,q.wall).some(([o,a])=>o.wall!==q.wall&&Math.abs(a-q.a)<hx(o).w+.25&&Math.abs(o.y-q.y)<hx(o).h+.35)/* cachée par un tableau du pan voisin */||EXPO.textes.some(t=>t.wall>=0&&slotMatch(q,t)))return;const w=null,e=GE.E[q.wall];let y=q.y,mat=crossMatN(''),meta={slot:q},wd=.5,hd=.69,a=q.a;
     const m=BABYLON.MeshBuilder.CreatePlane('xs',{width:wd,height:hd},scene),[px,,pz]=pos(q.wall,a,1.5);
     m.position.set(px+e.n[0]*.03,y,pz+e.n[1]*.03);m.rotation.y=Math.atan2(-e.n[0],-e.n[1]);m.material=mat;m.metadata=meta;crossN.push(m);
     if(!w){const ic=(dy,dx,txt,add)=>{const p=BABYLON.MeshBuilder.CreatePlane('xi',{size:.13},scene);p.position.set(px+e.n[0]*.035+e.d[0]*dx,y+dy,pz+e.n[1]*.035+e.d[1]*dx);p.rotation.y=m.rotation.y;p.material=iconMat(txt);p.metadata={addx:add};crossN.push(p)};

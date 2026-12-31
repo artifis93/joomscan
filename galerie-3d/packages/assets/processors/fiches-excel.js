@@ -73,7 +73,7 @@ const adresseSite=t=>{t=t.trim();return !t||/^[a-z]+:/i.test(t)||!/^[^\s@]+\.[^\
 /* colonnes anglaises (« Titre EN », « Technique EN », « Description EN ») : reconnues avant les françaises, qui commencent par les mêmes mots */
 const FCOL_EN={titleEn:/^(nom|titre).*\b(en|anglais|english)\)?$|^(english )?title$/,mediumEn:/^techni.*\b(en|anglais|english)\)?$|^medium$/,descEn:/^descr.*\b(en|anglais|english)\)?$/};
 function fichesAppliquer(T){const ix={};T.tete.forEach((h,i)=>{const n=normeTxt(h),en=Object.keys(FCOL_EN).find(k=>FCOL_EN[k].test(n));if(en){if(ix[en]==null)ix[en]=i;return}for(const k in FCOL)if(ix[k]==null&&FCOL[k].test(n))ix[k]=i});
-  const H=works.filter(k=>k.wall>=0),faits=[],attente=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
+  const H=EXPO.tableaux.filter(k=>k.wall>=0),faits=[],attente=[],a=(l,k)=>ix[k]==null?null:String(l[ix[k]]??'').trim();
   T.lignes.forEach(l=>{const o=+l[ix.ordre];if(!Number.isInteger(o)||o<1)return;if(!['nom','tech','taille','desc','prix','lien',...Object.keys(FCOL_EN)].some(k=>a(l,k))&&!(l.liens&&l.liens[ix.lien]))return;/* ligne vide : l'œuvre garde ses informations */
     /* pas de tableau à ce numéro : la ligne attend son image dans la liste */
     const w=H[o-1]||lignesEnAttente().find(x=>x.rang===o)||nouvelleLigne(o),avant=w.medium;

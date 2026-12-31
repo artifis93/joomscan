@@ -26,7 +26,7 @@ SON.a.addEventListener('play',()=>{clearInterval(SON.horloge);SON.t=performance.
 SON.a.addEventListener('pause',()=>clearInterval(SON.horloge));
 /* appelé quand le tableau regardé change (updNav) */
 function suivreSon(){const change=!!SON.de&&!!VISITE.tableau&&VISITE.tableau!==SON.de&&VISITE.tableau!==SON.vu;
-  if(SON.de&&(mode!=='visit'||SON.de.audio!==SON.source||!works.includes(SON.de)||change&&SON.a.paused))return arreterSon();
+  if(SON.de&&(EDITION.mode!=='visit'||SON.de.audio!==SON.source||!EXPO.tableaux.includes(SON.de)||change&&SON.a.paused))return arreterSon();
   if(change)SON.quitte=true;boutonsSon()}
 function ecouter(w){if(!w||!w.audio)return;
   SON.niveau=SON.a.volume=1;SON.quitte=SON.montre=false;

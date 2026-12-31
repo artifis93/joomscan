@@ -27,18 +27,18 @@ const videoFinesse=(W,H)=>Math.max(1,Math.min(2,Math.min(5760,eng.getCaps().maxT
 async function videoQualiteMax(){const P=window._photos,ombres=[sunSG,...gens].filter(Boolean),tailles=ombres.map(g=>g.mapSize),maxi=Math.min(4096,eng.getCaps().maxTextureSize);
   const remettre=()=>{ombres.forEach((g,i)=>{try{if(g.getShadowMap())g.mapSize=tailles[i]}catch(e){signale('ombres de la vidéo',e)}});if(P)P.arreter(false)};
   ombres.forEach((g,i)=>{try{g.mapSize=Math.min(maxi,tailles[i]*2)}catch(e){signale('ombres de la vidéo',e)}});
-  if(P){P.arreter(true);for(const k of works){const it=TX[k.id]&&TX[k.id]._texture;if(it&&it.niv>0&&!P.charge.has(it))P.recharger(it,0)}
+  if(P){P.arreter(true);for(const k of EXPO.tableaux){const it=TX[k.id]&&TX[k.id]._texture;if(it&&it.niv>0&&!P.charge.has(it))P.recharger(it,0)}
     for(let i=0;i<200&&P.charge.size;i++)await new Promise(r=>setTimeout(r,100))}
   return remettre}
 /* la 3D passe à la taille de la vidéo et la boucle d'affichage s'arrête ; rend la fonction qui remet tout comme avant */
-function videoScene(W,H){const etait=mode,taille=eng.resize,echelle=eng.setHardwareScalingLevel,propre=Object.prototype.hasOwnProperty.call(eng,'resize'),niveau=eng.getHardwareScalingLevel(),
+function videoScene(W,H){const etait=EDITION.mode,taille=eng.resize,echelle=eng.setHardwareScalingLevel,propre=Object.prototype.hasOwnProperty.call(eng,'resize'),niveau=eng.getHardwareScalingLevel(),
     ou={p:cam.position.clone(),r:cam.rotation.clone(),fov:cam.fov,viewY:VISITE.hauteur,viewPitch:VISITE.inclinaison,FOVT:VISITE.champVoulu,FOVB:VISITE.champ,lastOK:VISITE.place};
-  if(tourT)tour(0);if(mode!=='visit')$('mode').click();$('card').hidden=true;cacherEtiquette();arreterSon();
+  if(tourT)tour(0);if(EDITION.mode!=='visit')$('mode').click();$('card').hidden=true;cacherEtiquette();arreterSon();
   eng.stopRenderLoop();eng.resize=()=>{};eng.setHardwareScalingLevel=()=>{}/* les réglages automatiques de netteté changeraient la taille en cours de route */;eng.setSize(W,H);
   const caches=scene.meshes.filter(m=>(m.name==='son'||m.name==='ring')&&m.isEnabled());caches.forEach(m=>m.setEnabled(false));
   return ()=>{caches.forEach(m=>{if(!m.isDisposed())m.setEnabled(true)});if(propre)eng.resize=taille;else delete eng.resize;eng.setHardwareScalingLevel=echelle;eng.setHardwareScalingLevel(niveau);eng.resize();
     cam.position.copyFrom(ou.p);cam.rotation.copyFrom(ou.r);cam.fov=ou.fov;VISITE.changer({hauteur:ou.viewY,inclinaison:ou.viewPitch,champVoulu:ou.FOVT,champ:ou.FOVB,place:ou.lastOK,but:null,cap:null});
-    eng.runRenderLoop(window._g3dBoucle);if(etait!==mode)$('mode').click()}}
+    eng.runRenderLoop(window._g3dBoucle);if(etait!==EDITION.mode)$('mode').click()}}
 /* une image de la 3D vue depuis pose */
 function videoVue(p){cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.ry,0);cam.fov=p.fov;VISITE.changer({champVoulu:p.fov,hauteur:p.y,inclinaison:p.pitch,but:null,cap:null,place:{x:p.x,z:p.z}});cam.cameraDirection.setAll(0);
   eng.beginFrame();scene.render();eng.endFrame()}
