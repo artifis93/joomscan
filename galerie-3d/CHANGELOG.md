@@ -2,6 +2,14 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 31/12/2026 — Ombres dirigées, reflets retrouvés, ouvertures transparentes dans le plan 2D
+
+- **Ombres des meubles** (avec « Réalisme renforcé ») : plus de rond sous les pieds. L'ombre part à l'opposé de la lumière (fenêtres,
+  ouvertures, projecteurs des tableaux), sombre au pied, de plus en plus floue et claire en s'éloignant.
+- Avec beaucoup de meubles, ces ombres se calculent par petits lots, pour ne pas bloquer l'écran : elles peuvent apparaître un instant après les meubles.
+- **Vitres** : les reflets reviennent, nets et bien visibles, sans voile blanc ni triangle de lumière ; on voit toujours dehors.
+- **Plan 2D** : une ouverture ne cache plus le meuble posé dedans ou devant.
+
 ## 31/12/2026 — Mur coupé, vitres claires, pieds des meubles
 
 - **Mur coupé par une fenêtre ou une ouverture** : plus de bande plus claire ou plus sombre entre les morceaux du mur. Les projecteurs

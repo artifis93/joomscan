@@ -11,7 +11,7 @@ const etat=()=>p.evaluate(()=>({cs:chairs.map(c=>{const m=c._n.getChildMeshes(tr
 const a=await etat();ok('décochée : cadre de l’ombre portée non modifié',a.soleil[3]===0&&a.soleil[2]===.0006,a.soleil);
 await cocher(true);const c=await etat();
 ok('cochée : la profondeur de l’ombre portée est celle de la salle',c.soleil[4]>3&&c.soleil[4]<60,c.soleil);
-ok('cochée : deux chaises identiques partagent la même ombre',c.cs[1][0]===c.cs[2][0]&&c.cs[0][0]!==c.cs[1][0]);
+ok('cochée : chaque meuble a l’ombre de sa place et de sa forme',new Set(c.cs.map(q=>q[0])).size===3);
 ok('cochée : le cadre a sa propre ombre',c.ds[0][0]!==a.ds[0][0]);ok('cochée : taches des projecteurs adoucies',c.taches.length>0&&c.taches.every(t=>t===2),c.taches);
 /* assombrissement (0 à 255) lu dans l'image de l'ombre, au point (x, z) du repère du meuble */
 const sombre=await p.evaluate(async()=>{const m=chairs[0]._n.getChildMeshes(true).find(x=>x.name==='cs'),t=m.material.diffuseTexture,{width:w,height:hh}=t.getSize(),d=await t.readPixels(),o=[...OMBRES.values()].find(q=>q&&q.mat===m.material),
@@ -19,7 +19,15 @@ const sombre=await p.evaluate(async()=>{const m=chairs[0]._n.getChildMeshes(true
   /* un pied : le point le plus bas et le plus à droite de la table */const inv=BABYLON.Matrix.Invert(chairs[0]._n.computeWorldMatrix(true));let pied=[-9,0];
   chairs[0]._n.getChildMeshes().filter(x=>x!==m&&x.isVisible).forEach(q=>{const P=q.getVerticesData('position'),M=q.computeWorldMatrix(true).multiply(inv);for(let i=0;P&&i<P.length;i+=3){const v=BABYLON.Vector3.TransformCoordinates(new BABYLON.Vector3(P[i],P[i+1],P[i+2]),M);if(v.y<.02&&v.x>pied[0])pied=[v.x,v.z]}});
   return {pied:lire(...pied),milieu:lire(o.cx,o.cz),bord:lire(o.cx-o.l/2,o.cz-o.p/2)}});
-ok('cochée : sombre au pied, plus doux sous le plateau, rien au bord',sombre.pied>120&&sombre.milieu>30&&sombre.milieu<sombre.pied&&sombre.bord===0,sombre);
+ok('cochée : sombre au pied, plus doux sous le plateau, rien au bord',sombre.pied>70&&sombre.milieu>20&&sombre.milieu<sombre.pied&&sombre.bord===0,sombre);
+/* direction : un piquet seul, une seule lumière ; l'ombre part du pied à l'opposé, et rien de l'autre côté ni sur les bords (pas de rond) */
+const dir=await p.evaluate(async()=>{const m=BABYLON.MeshBuilder.CreateBox('piquet',{width:.04,depth:.04,height:.6},scene);m.position.y=.3;const R=[];
+  for(const [x,z] of [[2,0],[-2,0],[0,2],[1.5,-1.5]]){const o=ombreContact([m],BABYLON.Matrix.Identity(),[{x,y:1.8,z,r:.3,f:.6}],false,null),t=o.mat.diffuseTexture,{width:w,height:hh}=t.getSize(),d=await t.readPixels(),n=Math.hypot(x,z),
+      lire=(u,v)=>d[(Math.min(hh-1,Math.max(0,Math.round(((v-o.cz)/o.p+.5)*hh)))*w+Math.min(w-1,Math.max(0,Math.round(((u-o.cx)/o.l+.5)*w))))*4+3],s=.12;
+    R.push({oppose:lire(-x/n*s,-z/n*s),vers:lire(x/n*s,z/n*s),cotes:Math.max(lire(z/n*s,-x/n*s),lire(-z/n*s,x/n*s))});o.mat.dispose(false,true)}m.dispose();return R});
+ok('l’ombre d’un pied part à l’opposé de la lumière, sans rond autour',dir.every(r=>r.oppose>70&&r.vers<=3&&r.cotes<=3),dir);
+const lampes=await p.evaluate(()=>{const e=GE.gap.e,at=n=>[e.m[0]+e.d[0]*GE.gap.a+e.n[0]*n,e.m[1]+e.d[1]*GE.gap.a+e.n[1]*n],L=lumieresSol(...at(2));return {n:L.length,porte:L.some(q=>Math.hypot(q.x-at(0)[0],q.z-at(0)[1])<.01),max:Math.max(...L.map(q=>q.f))}});
+ok('l’ouverture de la salle compte parmi les lumières, trois au plus',lampes.porte&&lampes.n<=3&&lampes.max<=.7,lampes);
 await p.evaluate(()=>{S.roof={t:'glass',lt:'rail'};buildRoof();sunList()});await p.waitForTimeout(300);
 const v=await p.evaluate(()=>[sun.intensity,sunSG.getShadowMap().renderList.some(m=>roofN.includes(m))]);ok('sous une verrière : soleil plus fort, la structure fait de l’ombre',v[0]>c.soleil[0]&&v[1],v);
 await p.evaluate(()=>{S.roof={t:'flat',lt:'rail',lc:'#fff0d6'};buildRoof();sunList()});

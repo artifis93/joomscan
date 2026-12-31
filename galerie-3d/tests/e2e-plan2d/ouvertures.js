@@ -17,6 +17,9 @@ const r=await p.evaluate(async()=>{eng.stopRenderLoop();const W=ms=>new Promise(
   /* sur le mur de l'ouverture principale, à côté d'elle */
   const L=(()=>{const q=P(),k=S.door.e,a=q[k],z=q[(k+1)%q.length];return Math.hypot(z[0]-a[0],z[1]-a[1])})(),cote=S.door.a>0?-1:1;clic(...mur(S.door.e,cote*(L/2-.9)));await W(900);
   res.meme={L,n:S.win.length,perces:perces(),porte:porte()===p0,surMur:(S.win[2]||{}).e===S.door.e};
+  /* un meuble posé dans une ouverture reste visible : même couleur juste à côté du trait vert que plus loin sur lui */
+  {const w=S.win[0],q=P(),k=w.e,A=q[k],B=q[(k+1)%q.length],l=Math.hypot(B[0]-A[0],B[1]-A[1]),m=mur(k,w.a+w.w*.3);let n=[-(B[1]-A[1])/l,(B[0]-A[0])/l];if(!ptIn(m[0]+n[0]*.3,m[1]+n[1]*.3,q))n=[-n[0],-n[1]];const garde=chairs.slice();chairs.length=0;chairs.push({id:'dans',k:'bm',x:m[0],z:m[1],ry:0,v:'noir',L:1.2});pxDraw();
+    const lu=t=>{const d=c.width/c.getBoundingClientRect().width,v=pxx.getImageData(Math.round(sx(m[0]+n[0]*t)*d),Math.round(sz(m[1]+n[1]*t)*d),1,1).data;return Math.round((v[0]+v[1]+v[2])/3)};res.dessous=[lu(.1),lu(.17),lu(-.1)];chairs.length=0;chairs.push(...garde);pxDraw()}
   dispatchEvent(new KeyboardEvent('keydown',{key:'Delete',bubbles:true}));await W(900);res.suppr={n:S.win.length,perces:perces()};
   const j=JSON.parse(projectText());res.garde=(j.S||j).win?.filter(w=>w.o).length??JSON.stringify(j).split('"o":1').length-1;
   /* un tableau accroché là où l'on perce est déplacé */
@@ -27,6 +30,7 @@ ok('deux clics sur deux murs : deux ouvertures ajoutées, percées en 3D ; la pr
 ok('clic sur une ouverture existante : rien de plus',r.surElle===2,r.surElle);
 ok('glisser une ouverture la déplace, sa poignée l’élargit',r.glisse.da>.8&&r.glisse.n===2&&r.glisse.porte&&r.large>.3,{g:r.glisse,large:r.large});
 ok('sur le mur de l’ouverture principale aussi, à côté d’elle',r.meme.n===3&&r.meme.perces===3&&r.meme.porte&&r.meme.surMur,r.meme);
+ok('un meuble posé dans une ouverture n’est pas caché par elle',r.dessous.every(v=>v<150),r.dessous);
 ok('Suppr la retire ; les autres sont enregistrées avec le projet',r.suppr.n===2&&r.suppr.perces===2&&r.garde===2,{s:r.suppr,garde:r.garde});
 ok('un tableau accroché à cet endroit est déplacé',r.tableau.n===3&&r.tableau.parti,r.tableau);
 await p.screenshot({path:process.env.CAPTURE||'/dev/null',type:'png'}).catch(()=>{});

@@ -2,7 +2,10 @@
 function doorSeg(q){const P=shapePoly(q),n=P.length,d=S.door;if(!d||n<3)return null;const di=Math.min(d.e|0,n-1),a=P[di],b=P[(di+1)%n],len=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-6,u=[(b[0]-a[0])/len,(b[1]-a[1])/len],W0=Math.min(d.w||3.5,len-.6);
   if(W0<=.5)return {closed:true,di,len,u,a,b};const lim=len/2-W0/2-.2,ag=Math.max(-lim,Math.min(lim,d.a||0)),m=[(a[0]+b[0])/2+u[0]*ag,(a[1]+b[1])/2+u[1]*ag];
   return {di,len,u,W:W0,ag,lim,m,p0:[m[0]-u[0]*W0/2,m[1]-u[1]*W0/2],p1:[m[0]+u[0]*W0/2,m[1]+u[1]*W0/2],a,b}}
-function pxDoorDraw(c,q){const g=doorSeg(q);if(!g||g.closed)return;const A=[sx(g.p0[0]),sz(g.p0[1])],B=[sx(g.p1[0]),sz(g.p1[1])];c.save();c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=Math.max(8,2*WALLT*PX.v.ps+3);c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();
+/* efface le mur (dessiné à l'extérieur du tracé P) entre les points A et B de l'écran. Rien n'est effacé dans la salle : la grille et les meubles y restent visibles */
+function pxPercer(c,A,B,P){const l=Math.hypot(B[0]-A[0],B[1]-A[1])||1;let nx=-(B[1]-A[1])/l,ny=(B[0]-A[0])/l;const mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2;if(ptIn(wx(mx+nx*3),wz(my+ny*3),P)){nx=-nx;ny=-ny}
+  const o=Math.max(4,WALLT*PX.v.ps+1.5),i=2;c.fillStyle='#fff';c.beginPath();c.moveTo(A[0]-nx*i,A[1]-ny*i);c.lineTo(B[0]-nx*i,B[1]-ny*i);c.lineTo(B[0]+nx*o,B[1]+ny*o);c.lineTo(A[0]+nx*o,A[1]+ny*o);c.closePath();c.fill()}
+function pxDoorDraw(c,q){const g=doorSeg(q);if(!g||g.closed)return;const A=[sx(g.p0[0]),sz(g.p0[1])],B=[sx(g.p1[0]),sz(g.p1[1])];c.save();c.lineCap='butt';pxPercer(c,A,B,shapePoly(q));
   c.strokeStyle='#16a34a';c.lineWidth=4;c.setLineDash([9,5]);c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.setLineDash([]);
   c.font='bold 11px system-ui';c.fillStyle='#15803d';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#fff';const lx=(A[0]+B[0])/2,ly=(A[1]+B[1])/2-14;c.strokeText('Ouverture '+fmN(g.W)+' m',lx,ly);c.fillText('Ouverture '+fmN(g.W)+' m',lx,ly);
   if(PX.tool==='door'){[A,B].forEach(p=>{c.fillStyle='#fff';c.strokeStyle='#16a34a';c.lineWidth=2;c.fillRect(p[0]-5,p[1]-5,10,10);c.strokeRect(p[0]-5,p[1]-5,10,10)})}c.restore()}
@@ -13,9 +16,9 @@ function pxOrigDraw(c){const O=S.orig;if(!O)return;c.save();
     c.strokeStyle='#16a34a';c.lineWidth=5;c.setLineDash([9,5]);c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.setLineDash([]);
     c.font='bold 11px system-ui';c.fillStyle='#15803d';c.textAlign='center';c.fillText('Ouverture',(A[0]+B[0])/2,(A[1]+B[1])/2-9)}c.restore()}
 /* Plan 2D : chaque fonction centrale fait son travail, puis lance les étapes ajoutées par les outils, dans l'ordre du code.
-   avant : remet les fenêtres sur leur mur quand le plan a changé. dessin : par-dessus le plan. fiche : panneau de droite. outil : après un changement d'outil.
+   avant : remet les fenêtres sur leur mur quand le plan a changé. murs : juste après les murs, sous le mobilier. dessin : par-dessus le plan. fiche : panneau de droite. outil : après un changement d'outil.
    Pour ajouter un outil : PXC.dessin.push(()=>{…}), sans remplacer pxDraw. */
-var PXC={avant:[],dessin:[],fiche:[],outil:[],cadre:[]};
+var PXC={avant:[],murs:[],dessin:[],fiche:[],outil:[],cadre:[]};
 function pxEtapes(n,...a){PXC[n].forEach(f=>{try{f(...a)}catch(e){signale('plan 2D, étape « '+n+' »',e)}})}
 function pxDraw(){pxEtapes('avant');pxDessin();pxEtapes('dessin')}
 function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!W||!H)return;c.setTransform(d,0,0,d,0,0);c.fillStyle='#a6a6a6';c.fillRect(0,0,W,H);
@@ -35,6 +38,7 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
       pathP(c,p);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#2f4fd8':'#111';c.stroke();pxDoorDraw(c,q);return}
     pathP(c,p);c.fillStyle=q.fill||(on?'#dfe6ff':'#d6d6d6');c.fill();if(q.fill&&on){c.fillStyle='rgba(47,79,216,.12)';c.fill()}c.lineWidth=on?2.4:1.6;c.strokeStyle=on?'#2f4fd8':'#1d1d1d';c.lineJoin='miter';c.stroke();
     if(ps>=22&&(PX.ms.length<2||on)){c.fillStyle=lumOf(q.fill)<.5?'#fff':'#444';c.font='11px system-ui';c.textAlign='center';c.fillText(fmN(q.w)+' × '+fmN(q.d)+' m',sx(q.x+q.w/2),sz(q.z+q.d/2)+4)}});
+  pxEtapes('murs',c);
   /* v179 : mobilier en gris (dessiné par pxFurn, sous les emplacements) */try{window.pxFurn&&window.pxFurn(c)}catch(e){signale('mobilier 2D',e)}
   if(PX.lv.sl&&!(PX.mode&&/^(move|size|vtx|seg|draw)$/.test(PX.mode)))pxSlots(c);
   /* repères */

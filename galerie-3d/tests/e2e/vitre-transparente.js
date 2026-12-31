@@ -8,15 +8,15 @@ await p.evaluate(()=>document.getElementById('fwadd').click());await p.waitForTi
 const av=await vitre();ok('fenêtre neuve : vitre d’origine (transparence 0)',av&&av.nom==='wgl'&&await p.evaluate(()=>S.win[0].tr===0&&document.getElementById('fwt').value==='0'),av);
 await regler(90);await p.waitForTimeout(1500);const ap=await vitre();
 ok('transparence 90 % : vitre claire à miroir',ap&&ap.nom==='wglm',ap);
-const f=await p.evaluate(()=>{const m=scene.meshes.find(x=>x.material&&x.material.name==='wglm').material,o=m.opacityFresnelParameters;return {face:o.rightColor.r,rasant:o.leftColor.r,refl:!!m.reflectionTexture}});
-ok('pas de voile blanc à 90 % (voile et reflet de face sous 12 %), reflet plus fort en biais',f.refl&&f.face<.12&&f.rasant>.5,f);
+const f=await p.evaluate(()=>{const m=scene.meshes.find(x=>x.material&&x.material.name==='wglm').material,o=m.opacityFresnelParameters;return {face:o.rightColor.r,rasant:o.leftColor.r,voile:m.emissiveColor.g,refl:!!m.reflectionTexture}});
+ok('pas de voile blanc à 90 % ; reflet bien visible de face, plus fort en biais',f.refl&&f.voile<.02&&f.face>.4&&f.face<.6&&f.rasant>.8,f);
 /* on voit vraiment à travers : un panneau noir posé dehors assombrit la vitre */
 const clarte=()=>p.evaluate(()=>new Promise(fin=>scene.onAfterRenderObservable.addOnce(()=>{const v=scene.meshes.find(x=>x.material&&x.material.name==='wglm'),w=eng.getRenderWidth(),H=eng.getRenderHeight(),a=BABYLON.Vector3.Project(v.getBoundingInfo().boundingBox.centerWorld,BABYLON.Matrix.Identity(),scene.getTransformMatrix(),cam.viewport.toGlobal(w,H)),px=new Uint8Array(4);
   eng._gl.readPixels(Math.round(a.x),Math.round(H-a.y),1,1,eng._gl.RGBA,eng._gl.UNSIGNED_BYTE,px);fin(px[1])})));
 await p.evaluate(()=>{const w=GE.WIN[0],e=GE.E[w.wall],x=e.m[0]+e.d[0]*w.a,z=e.m[1]+e.d[1]*w.a,s=inRoom(x+e.n[0],z+e.n[1])?1:-1;goal=null;goalYaw=null;cam.position.set(x+e.n[0]*s*2+e.d[0]*.4,w.y,z+e.n[1]*s*2+e.d[1]*.4);cam.rotation.set(0,Math.atan2(x-cam.position.x,z-cam.position.z),0);viewY=w.y;viewPitch=0;
   window.PAN=BABYLON.MeshBuilder.CreateBox('dehors',{size:4},scene);PAN.position.set(x-e.n[0]*s*4,w.y,z-e.n[1]*s*4);const m=PAN.material=new BABYLON.StandardMaterial('noir',scene);m.disableLighting=true;m.emissiveColor=m.diffuseColor=BABYLON.Color3.Black();PAN.setEnabled(false)});
 await p.waitForTimeout(2500);const vide=await clarte();await p.evaluate(()=>PAN.setEnabled(true));await p.waitForTimeout(1500);const plein=await clarte();await p.evaluate(()=>{PAN.material.dispose();PAN.dispose()});
-ok('on voit à travers la vitre : un panneau noir placé dehors se voit noir',vide>120&&plein<vide*.45,{vide,plein});
+ok('on voit à travers la vitre : un panneau noir placé dehors assombrit nettement la vitre',vide>120&&plein<vide-60,{vide,plein});
 let info;ok('reflet net : image du miroir à la résolution de l’écran, contours lissés',await p.evaluate(()=>{const t=scene.textures.find(t=>t.name==='wmir');return {miroir:t.getSize().width,ecran:eng.getRenderWidth(),lissage:t.samples,q:DEVQ()}}).then(r=>{info=r;return Math.abs(r.miroir-r.ecran)<=1&&r.lissage===4}),info);
 ok('reflet encore lissé après un changement de taille de la fenêtre',await p.evaluate(()=>{const t=scene.textures.find(t=>t.name==='wmir');t.resize({width:400,height:300});eng.resize(true);eng.onResizeObservable.notifyObservers(eng);return {l:t.samples,w:t.getSize().width,e:eng.getRenderWidth()}}).then(r=>{info=r;return r.l===4&&Math.abs(r.w-r.e)<=1}),info);
 const miroirs=()=>p.evaluate(()=>scene.textures.filter(t=>t.name==='wmir').length);

@@ -1080,3 +1080,13 @@ empreintes attendues par la page. unpkg n'a pas été essayé.
 - Seuil changé : reflet en biais attendu au-dessus de 0,5 (avant 0,8), car il a été baissé volontairement ; de face, le seuil est plus
   strict (12 % au lieu de 30 %).
 - Non couvert : test complet et batterie complète sur cette version, Safari, Firefox, téléphone, carte graphique réelle.
+
+## Ombres dirigées, reflets, ouvertures du plan 2D (31/12, Linux, Chromium à rendu logiciel)
+
+- Contrôles ajoutés : `e2e/ombres` (l'ombre d'un pied part à l'opposé de la lumière, sans rond autour) et `e2e-plan2d/ouvertures`
+  (un meuble posé dans une ouverture reste visible ; échoue sur l'ancienne page, comme attendu).
+- Seuils changés volontairement : reflet de face entre 0,4 et 0,6, en biais au-dessus de 0,8.
+- Temps de calcul des ombres, 40 meubles : environ 0,1 s avant, 2,1 s avec la première version dirigée, puis 0,16 s pour le premier
+  lot après étalement ; tout est fini en 3 s environ sur cette machine chargée.
+- Au moment de cet enregistrement, les tests ciblés et l'express sans le test complet sont encore en cours : bilan à ajouter.
+- Non couvert : test complet, batterie complète, Safari, Firefox, téléphone, carte graphique réelle.
