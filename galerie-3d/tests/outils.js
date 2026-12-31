@@ -76,16 +76,17 @@ const servirBabylon=p=>p.route('**/babylon.js',r=>r.fulfill({body:BJS,contentTyp
 const attentesSures=p=>{const w=p.waitForTimeout.bind(p);p.waitForTimeout=async ms=>{await w(ms);
   await Promise.race([p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))).catch(()=>{}),new Promise(r=>setTimeout(r,5000).unref())])};return p};
 
-/* la sélection est dans MODULES.choix (core/application/selection.ts) : les tests gardent leurs quatre noms, en lecture et en écriture */
-const nomsDeSelection=c=>c.addInitScript(()=>{for(const [n,t] of Object.entries({sel:'tableau',selT:'texte',selB:'cube',selC:'meuble'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.choix[t],set:v=>MODULES.choix.choisir(t,v)})});
+/* la sélection et la visite sont dans MODULES.choix et MODULES.visite (core/application) : les tests gardent les anciens noms, en lecture et en écriture */
+const nomsDeLEtat=c=>c.addInitScript(()=>{for(const [n,t] of Object.entries({goal:'but',goalYaw:'cap',lastOK:'place',viewY:'hauteur',viewPitch:'inclinaison',FOVB:'champ',FOVT:'champVoulu',curW:'tableau',curFrame:'cadre',SETTLE:'recentrage',fd:'glisse'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.visite[t],set:v=>MODULES.visite.changer({[t]:v})});
+  for(const [n,t] of Object.entries({sel:'tableau',selT:'texte',selB:'cube',selC:'meuble'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.choix[t],set:v=>MODULES.choix.choisir(t,v)})});
 /* le texte d'introduction attend « Entrer » : les tests cliquent dès que le bouton paraît (sur un contexte ou une page) */
-const passerIntro=async c=>{await nomsDeSelection(c);return c.addInitScript(()=>new MutationObserver(()=>{const x=document.querySelector('#ldr.texte:not(.out):not(.panne) button');if(x&&!x.textContent.startsWith('Fermer'))x.click()}).observe(document,{subtree:true,childList:true}))};
+const passerIntro=async c=>{await nomsDeLEtat(c);return c.addInitScript(()=>new MutationObserver(()=>{const x=document.querySelector('#ldr.texte:not(.out):not(.panne) button');if(x&&!x.textContent.startsWith('Fermer'))x.click()}).observe(document,{subtree:true,childList:true}))};
 
 async function ouvrir(fichier,o={}){
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const ctx=await b.newContext({viewport:o.viewport||{width:1500,height:1000},...(o.echelle?{deviceScaleFactor:o.echelle}:{}),...(o.tactile?{hasTouch:true,isMobile:true}:{}),...(o.telechargements?{acceptDownloads:true}:{})});
   if(o.init)await ctx.addInitScript(o.init);
-  await nomsDeSelection(ctx);if(!o.intro)await passerIntro(ctx);
+  await nomsDeLEtat(ctx);if(!o.intro)await passerIntro(ctx);
   const p=attentesSures(await ctx.newPage());/* sans carte graphique, un clic peut attendre plus de 20 s */p.setDefaultTimeout(90000);const errs=[];
   p.on('pageerror',e=>errs.push(o.pile?e.stack.slice(0,900):e.message));
   if(o.console==='avert')p.on('console',m=>{if(m.type()==='warning'&&/Galerie3D/.test(m.text()))errs.push(m.text())});

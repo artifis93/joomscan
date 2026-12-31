@@ -9,12 +9,12 @@ $('c').ondrop=e=>{e.preventDefault();const k=works.find(w=>w.id===e.dataTransfer
 $('e_u').onclick=()=>{const k=works.find(w=>w.id===CHOIX.tableau);if(!k)return;k.wall=-1;CHOIX.oublier('tableau');buildWorks();syncPanel()};
 
 const PD={f:0,b:0,l:0,r:0};
-document.querySelectorAll('#pad [data-p]').forEach(b=>{const k=b.dataset.p;b.onpointerdown=e=>{PD[k]=1;goal=null;e.preventDefault()};['pointerup','pointerleave','pointercancel'].forEach(t=>b['on'+t]=()=>PD[k]=0)});
+document.querySelectorAll('#pad [data-p]').forEach(b=>{const k=b.dataset.p;b.onpointerdown=e=>{PD[k]=1;VISITE.changer({but:null});e.preventDefault()};['pointerup','pointerleave','pointercancel'].forEach(t=>b['on'+t]=()=>PD[k]=0)});
 scene.onBeforeRenderObservable.add(()=>{if(PD.l)cam.rotation.y-=.008;if(PD.r)cam.rotation.y+=.008;
   if(PD.f||PD.b){const d=cam.getDirection(V(0,0,1));d.y=0;d.normalize();cam.cameraDirection.addInPlace(d.scale(PD.f?.0022:-.0022))}});
 document.querySelectorAll('#tb [data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;T[k]=T[k]?0:1;b.setAttribute('aria-pressed',!!T[k]);if(k==='hide')buildCrosses();if(k==='rulers')$('rul').hidden=!T[k]});
 var TWs=0;/* v141 : compteur de déplacements vers un tableau */
-let LANG='fr',tourT=null,tourI=0,focusW=null,goalYaw=null,lastOK=null;const KR={q:0,e:0};
+let LANG='fr',tourT=null,tourI=0,focusW=null;const KR={q:0,e:0};
 const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Démarrer la visite guidée',stop:'Arrêter la visite guidée',list:'Liste des œuvres',about:'À propos de l’Exposition',how:'Comment ?',
  h1:'<b>cliquer et déplacer la souris</b> pour tourner la caméra',h2:'Utilisez les <b>touches fléchées</b> ou les <b>boutons à l’écran</b> pour naviguer',h3:'<b>cliquez sur l’œuvre</b> ou sur le sol pour vous rendre directement à cet endroit',
  h4:'<b>pincez / écartez deux doigts</b> pour zoomer · <b>un doigt</b> pour tourner · touchez le sol ou une œuvre pour y aller',
@@ -42,9 +42,9 @@ const inRoom=(x,z)=>{if(!ptIn(x,z,GE.pts))return false;if(S.solid)return !solidH
   const hl=GE.__hl||(GE.__hl=HL());for(const q of hl)if(ptIn(x,z,q))return false;
   return GE.E.every(e=>{if(e.len<1e-4)return true;/* mur sans longueur d'un ancien fichier : il n'a pas de direction, il ne barre rien */const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
-  if(inRoom(x,z))lastOK={x,z};else if(lastOK){cam.position.x=lastOK.x;cam.position.z=lastOK.z;cam.cameraDirection.scaleInPlace(0);goal=null}else spawn();
+  if(inRoom(x,z))VISITE.changer({place:{x,z}});else if(VISITE.place){cam.position.x=VISITE.place.x;cam.position.z=VISITE.place.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({but:null})}else spawn();
   if(KR.q)cam.rotation.y-=.025;if(KR.e)cam.rotation.y+=.025;
-  if(goalYaw!==null){let d=goalYaw-cam.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;cam.rotation.y+=d*.08;if(Math.abs(d)<.01)goalYaw=null}});
+  if(VISITE.cap!==null){let d=VISITE.cap-cam.rotation.y;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;cam.rotation.y+=d*.08;if(Math.abs(d)<.01)VISITE.changer({cap:null})}});
 /* Cadrage : la caméra se place face au mur, à la distance où l'œuvre (ou le groupe d'œuvres voisines, à moins de 3 m sur le même mur, s'il tient) remplit ~94 % de l'écran ; le regard reste horizontal (image droite) et la hauteur des yeux s'ajuste au centre de l'œuvre */
 /* un autre tableau : l'étiquette et la fiche du précédent ne restent pas à l'écran, et une fiche sur le point de s'ouvrir (toucher) est annulée */
 /* où se placer devant le tableau k sur un écran de rapport asp ; large : élargir le champ de vision si la pièce empêche de reculer assez */
@@ -57,16 +57,16 @@ function cadrage(k,asp,mg,large){const E=GE.E[k.wall%GE.E.length],n=E.n,T=1.0926
   const vy=isFinite(f.cy)?Math.max(1,Math.min(2.2,f.cy)):1.5,dd=Math.hypot(x-px,z-pz)||1;
   return {x,z,vise:[px,pz],ry:Math.atan2(-n[0],-n[1]),fovb,vy,pitch:isFinite(f.cy)?-Math.atan2(f.cy-vy,dd):0}}
 /* un autre tableau : l'étiquette et la fiche du précédent ne restent pas à l'écran, et une fiche sur le point de s'ouvrir (toucher) est annulée */
-function toWork(k,cl){clearTimeout(LT.ct);cacherEtiquette();$('card').hidden=true;TWs++;curW=focusW=k;SETTLE=1;updNav();
+function toWork(k,cl){clearTimeout(LT.ct);cacherEtiquette();$('card').hidden=true;TWs++;focusW=k;VISITE.changer({tableau:k,recentrage:1});updNav();
   const c=cadrage(k,eng.getAspectRatio(cam)||1.6,cl?.985:(DEV==='phone'?.72:.94),DEV!=='desktop');
-  goal={x:c.x,z:c.z};curFrame={x:c.x,z:c.z};goalYaw=c.ry;FOVB=c.fovb;if(!PIN.on)FOVT=FOVB;viewY=c.vy;viewPitch=c.pitch}
+  VISITE.changer({but:{x:c.x,z:c.z},cadre:{x:c.x,z:c.z},cap:c.ry,champ:c.fovb});if(!PIN.on)VISITE.changer({champVoulu:VISITE.champ});VISITE.changer({hauteur:c.vy,inclinaison:c.pitch})}
 /* v70 : la visite guidée attend que la caméra soit arrivée devant l'œuvre, puis laisse 4 s pour la regarder */
 function tour(on){visite(on);etapes('visite')}
 /* autre exposition ouverte : la visite guidée s'arrête et plus rien ne reste du tableau regardé dans l'ancienne */
-function oublierTableau(){if(tourT)tour(0);goal=null;goalYaw=null;curW=focusW=null;cacherEtiquette();$('card').hidden=true;$('vl').hidden=true}
+function oublierTableau(){if(tourT)tour(0);focusW=null;VISITE.arreter();VISITE.changer({tableau:null});cacherEtiquette();$('card').hidden=true;$('vl').hidden=true}
 /* la liste est relue à chaque étape : un tableau décroché ou supprimé entre-temps n'est plus visité */
 function visite(on){clearTimeout(tourT);clearInterval(tourT);tourT=null;const accroches=()=>works.filter(k=>k.wall>=0);
-  if(on&&accroches().length){tourI=0;const step=()=>{const L=accroches();if(!L.length){tour(0);return}toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((goal||goalYaw!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
+  if(on&&accroches().length){tourI=0;const step=()=>{const L=accroches();if(!L.length){tour(0);return}toWork(L[tourI%L.length]);const t0=performance.now(),wait=()=>{if((VISITE.but||VISITE.cap!==null)&&performance.now()-t0<8000){tourT=setTimeout(wait,200);return}tourT=setTimeout(()=>{tourI++;step()},4000)};tourT=setTimeout(wait,300)};step()}applyLang()}
 const fsT=()=>{const d=document,e=d.documentElement,on=d.fullscreenElement||d.webkitFullscreenElement,rq=e.requestFullscreen||e.webkitRequestFullscreen,ex=d.exitFullscreen||d.webkitExitFullscreen;
   try{if(on){ex&&ex.call(d);return}
     if(rq){const p=rq.call(e);if(p&&p.catch)p.catch(()=>fsAlt());return}}catch(x){signale('visite',x)}
@@ -77,7 +77,7 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 /* fiche ouverte : la visite guidée s'arrête, sinon elle passait au tableau suivant derrière la fiche */
-function showCard(w){if(tourT)tour(0);cacherEtiquette();curW=w;updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;const titre=selonLangue(w,'title');$('ct').innerHTML='<b>'+esc(titre)+(titre&&w.year?',':'')+'</b>'+(w.year?' '+esc(w.year):'');
+function showCard(w){if(tourT)tour(0);cacherEtiquette();VISITE.changer({tableau:w});updNav();$('ci').src=w.img;$('ca').textContent=w.artist||'';$('ca').hidden=!w.artist;const titre=selonLangue(w,'title');$('ct').innerHTML='<b>'+esc(titre)+(titre&&w.year?',':'')+'</b>'+(w.year?' '+esc(w.year):'');
   /* technique, puis dimensions et lieu ; dimensions du tableau accroché si la technique n'en donne pas */
   const technique=techniqueVue(w),T=lignesTechnique(technique).map(t=>esc(t).replace(DIMENSIONS,'<b>$&</b>'));if(!DIMENSIONS.test(technique))T.push('<b>'+esc(w.h)+' x '+esc(w.w)+' cm</b> ('+tr('dim')+')');
   const bloc=(c,h)=>'<span class="'+c+'">'+h+'</span>',P=prixTexte(LANG==='en'&&w.priceEn||w.price);
@@ -96,7 +96,7 @@ const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au 
   back:()=>{tour(0);const k=works.find(k=>k.wall>=0);k?toWork(k):g3dCenter()},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false},
   about:()=>{$('ab2t').textContent=S.title||'Exposition';$('ab2p').innerHTML=(S.artist?'<b>'+esc(S.artist)+'</b>'+(S.year?' · '+esc(S.year):'')+'<br>':'')+esc(S.about||'')+'<br><small>'+works.filter(k=>k.wall>=0).length+' '+tr('works')+'</small>';$('ab2').hidden=false}};
 document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.dataset.a]();$('vm').hidden=true});
-document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang();etatModifie();if(curW&&!$('card').hidden)showCard(curW)});
+document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang();etatModifie();if(VISITE.tableau&&!$('card').hidden)showCard(VISITE.tableau)});
 $('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;$('vlx').onclick=()=>$('vl').hidden=true;$('hpx').onclick=()=>$('hp').hidden=true;$('ab2x').onclick=()=>$('ab2').hidden=true;
 $('pt').oninput=e=>{S.title=e.target.value;updTitle()};$('pa').oninput=e=>{S.about=e.target.value;etatModifie()};$('pn').oninput=e=>{S.artist=e.target.value;updTitle()};$('py').oninput=e=>{S.year=e.target.value;updTitle()};$('pe').oninput=e=>{S.contact=e.target.value.trim();etatModifie()};
 /* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
@@ -113,22 +113,22 @@ applyLang();
 function centerPoint(){const p=GE.pts,{x0,x1,z0,z1}=bboxOf(p),c1={x:(x0+x1)/2,z:(z0+z1)/2},c2={x:p.reduce((a,q)=>a+q[0],0)/p.length,z:p.reduce((a,q)=>a+q[1],0)/p.length};
   return inRoom(c1.x,c1.z)?c1:inRoom(c2.x,c2.z)?c2:{x:cam.position.x,z:cam.position.z}}
 const freeNear=(x,z)=>{for(let r=0;r<=8;r+=.5)for(let k=0;k<(r?16:1);k++){const a=k/16*2*Math.PI,px=x+r*Math.cos(a),pz=z+r*Math.sin(a);if(inRoom(px,pz))return {x:px,z:pz}}return null};
-const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z};goal=null;goalYaw=null;viewY=1.7};
+const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({place:{x:p.x,z:p.z},but:null,cap:null,hauteur:1.7})};
 /* la cible : au centre de la salle (g3dCenter, dans ui/plan2d/onglets.js) */
 $('ctr').onclick=()=>g3dCenter();
 function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=works.filter(k=>k.wall>=0);n.style.display=(L.length&&mode==='visit')?'flex':'none';
-  const w=L.includes(curW)?curW:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok;$('wa').hidden=!(w&&w.audio);suivreSon()}
-const stepW=d=>{const L=works.filter(k=>k.wall>=0);if(!L.length)return;let i=L.indexOf(curW);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;tour(0);toWork(L[i])};
+  const w=L.includes(VISITE.tableau)?VISITE.tableau:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok;$('wa').hidden=!(w&&w.audio);suivreSon()}
+const stepW=d=>{const L=works.filter(k=>k.wall>=0);if(!L.length)return;let i=L.indexOf(VISITE.tableau);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;tour(0);toWork(L[i])};
 $('wp').onclick=()=>stepW(-1);$('wn').onclick=()=>stepW(1);
-$('wlb').onclick=()=>{if(curW&&/^https?:\/\//i.test(curW.url||''))window.open(curW.url,'_blank','noopener')};
-scene.onBeforeRenderObservable.add(()=>{cam.rotation.x+=(viewPitch-cam.rotation.x)*.12;cam.position.y+=(viewY-cam.position.y)*.12;yeux=cam.position.y;/* le volume reste entre le sol et 1,70 m, même quand les yeux montent ou descendent vers une œuvre */cam.ellipsoidOffset.y=1.7-yeux});
+$('wlb').onclick=()=>{if(VISITE.tableau&&/^https?:\/\//i.test(VISITE.tableau.url||''))window.open(VISITE.tableau.url,'_blank','noopener')};
+scene.onBeforeRenderObservable.add(()=>{cam.rotation.x+=(VISITE.inclinaison-cam.rotation.x)*.12;cam.position.y+=(VISITE.hauteur-cam.position.y)*.12;yeux=cam.position.y;/* le volume reste entre le sol et 1,70 m, même quand les yeux montent ou descendent vers une œuvre */cam.ellipsoidOffset.y=1.7-yeux});
 /* heurter un mur arrête ou fait longer le mur, sans jamais changer la hauteur des yeux */
 let yeux=cam.position.y;cam.onCollide=()=>{cam.position.y=yeux};
 const selRing=BABYLON.MeshBuilder.CreateDisc('ring',{radius:.5,tessellation:48},scene);selRing.rotation.x=Math.PI/2;selRing.isPickable=false;selRing.setEnabled(false);
 {const m=new BABYLON.StandardMaterial('rg',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.16,.24,.61);m.diffuseColor=BABYLON.Color3.Black();m.alpha=.35;m.backFaceCulling=false;m.zOffset=-6;selRing.material=m}
 scene.onBeforeRenderObservable.add(()=>{const on=mode==='edit'&&CHOIX.meuble;selRing.setEnabled(!!on);if(on)selRing.position.set(CHOIX.meuble.x,.012,CHOIX.meuble.z)});
-function faceSurface(k){if(k==='f'){goal=centerPoint();return}const E=GE.E;let e,a=0;if(k==='d'){e=E[Math.min(S.door.e,E.length-1)];a=Math.max(-(e.len/2-1.2),Math.min(e.len/2-1.2,S.door.a))}else e=E[+k];if(!e)return;
-  let d=Math.min(3.2,Math.max(1.5,e.len*.35)),x,z;do{x=e.m[0]+e.d[0]*a+e.n[0]*d;z=e.m[1]+e.d[1]*a+e.n[1]*d;d-=.3}while(!inRoom(x,z)&&d>.4);goal={x,z};goalYaw=Math.atan2(-e.n[0],-e.n[1])}
+function faceSurface(k){if(k==='f'){VISITE.changer({but:centerPoint()});return}const E=GE.E;let e,a=0;if(k==='d'){e=E[Math.min(S.door.e,E.length-1)];a=Math.max(-(e.len/2-1.2),Math.min(e.len/2-1.2,S.door.a))}else e=E[+k];if(!e)return;
+  let d=Math.min(3.2,Math.max(1.5,e.len*.35)),x,z;do{x=e.m[0]+e.d[0]*a+e.n[0]*d;z=e.m[1]+e.d[1]*a+e.n[1]*d;d-=.3}while(!inRoom(x,z)&&d>.4);VISITE.changer({but:{x,z},cap:Math.atan2(-e.n[0],-e.n[1])})}
 function ortho(p){const n=p.length,q=[p[0].slice()];for(let i=1;i<n;i++){const a=p[i-1],b=p[i];q.push(Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?[b[0],q[i-1][1]]:[q[i-1][0],b[1]])}
   const a=p[n-1],b=p[0];if(Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]))q[n-1][1]=q[0][1];else q[n-1][0]=q[0][0];
   const r=q.filter((c,i)=>{const pr=q[(i+n-1)%n],nx=q[(i+1)%n];return !((pr[0]===c[0]&&c[0]===nx[0])||(pr[1]===c[1]&&c[1]===nx[1]))&&(c[0]!==pr[0]||c[1]!==pr[1])});return r.length>=3?r:p}
@@ -162,8 +162,8 @@ const MMD={p:null,drag:0};
  mm.addEventListener('pointermove',e=>{const P=MMD.p;if(!P||P.id!==e.pointerId)return;if(!P.mv&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<3)return;P.mv=1;MMD.drag=1;
    /* v134 : la caméra suit le doigt / la souris, et se colle au point libre le plus proche quand on passe sur un mur ou une forme */
    const q=toW(e),p=inRoom(q.x,q.z)?q:(()=>{for(let r=.1;r<=1.6;r+=.1)for(let k=0;k<24;k++){const a=k/24*2*Math.PI,x=q.x+r*Math.cos(a),z=q.z+r*Math.sin(a);if(inRoom(x,z))return {x,z}}return null})();
-   if(p){try{tour(0)}catch(e){signale('arrêt de la visite',e)}goal=null;goalYaw=null;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);lastOK={x:p.x,z:p.z}}mmT=0});
+   if(p){try{tour(0)}catch(e){signale('arrêt de la visite',e)}VISITE.arreter();cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({place:{x:p.x,z:p.z}})}mmT=0});
  ['pointerup','pointercancel'].forEach(t=>mm.addEventListener(t,e=>{if(MMD.p&&MMD.p.id===e.pointerId)MMD.p=null}));
- mm.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();goalYaw=null;cam.rotation.y+=(e.deltaY||e.deltaX)*.004;mmT=0},{passive:false})}
+ mm.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();VISITE.changer({cap:null});cam.rotation.y+=(e.deltaY||e.deltaX)*.004;mmT=0},{passive:false})}
 $('mm').onclick=e=>{if(MMD.drag){MMD.drag=0;return}const r=$('mm').getBoundingClientRect(),M=mmMap(),x=((e.clientX-r.left)*200/r.width-M.ox)/M.sc+M.x0,z=(150-M.oy-(e.clientY-r.top)*150/r.height)/M.sc+M.z0;if(inRoom(x,z))jumpTo(x,z)};
 

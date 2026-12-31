@@ -44,11 +44,10 @@ function vpTick(){const bar=$('vp');if(mode!=='visit'||!GE){bar.hidden=true;retu
 scene.onBeforeRenderObservable.add(vpTick);
 ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','touchstart','wheel'].forEach(ev=>$('vp').addEventListener(ev,e=>e.stopPropagation()));
 const vidK=()=>VB.k||VB.last;const vidV=()=>{const k=vidK();return k&&VT[k.id]&&VT[k.id].video};
-function vidFrame(k){if(!k||k.wall<0)return;if(curW!==k||!curFrame||Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)>.7)toWork(k)}
+function vidFrame(k){if(!k||k.wall<0)return;if(VISITE.tableau!==k||!VISITE.cadre||Math.hypot(cam.position.x-VISITE.cadre.x,cam.position.z-VISITE.cadre.z)>.7)toWork(k)}
 $('vpp').onclick=()=>{const v=vidV();if(!v)return;vidFrame(vidK());if(v.paused||v.ended)v.play().catch(refusLecture);else v.pause()};
 $('vpst').onclick=()=>{const v=vidV();if(!v)return;v.pause();try{v.currentTime=0}catch(_){signale('œuvres',_)}};
 $('vpm').onclick=()=>{const v=vidV();if(v)v.muted=!v.muted};
 $('vpv').oninput=e=>{VB.vol=e.target.value/100;const v=vidOf();if(v)v.muted=false};
 $('vps').oninput=e=>{VB.drag=1;const v=vidOf();if(v&&v.duration)v.currentTime=e.target.value/1000*v.duration};$('vps').onchange=()=>VB.drag=0;
 $('vpi').onclick=()=>{if(VB.k)showCard(VB.k)};
-var viewPitch=0,viewY=1.7,curFrame=null,FOVB=1;let fd=null;var SETTLE=0;

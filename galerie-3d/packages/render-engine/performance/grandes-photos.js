@@ -31,7 +31,7 @@
      tmp.dispose();if(t){poser(it,t,n);echec.delete(it)}else echec.set(it,performance.now())}).catch(e=>{if(g===gen){echec.set(it,performance.now());signale('photo non relue, nouvel essai dans 5 s',e)}}).finally(()=>charge.delete(it))};
  /* le plus petit niveau lisible à la distance d. À l'écran, un mètre vu à la distance d ne dépasse jamais f/(d·cos²θ) pixels, θ étant l'angle
     du coin de l'image : vrai quelle que soit la direction du regard. Le niveau n suffit tant qu'il a au moins autant de points ; 1,1 = marge */
- const optique=()=>{const T=Math.tan(Math.min(cam.fov,FOVT||cam.fov)/2),H=Math.max(eng.getRenderHeight(),$('c').clientHeight/BASE),a=eng.getAspectRatio(cam)||1.6;return 1.1*H/2/T*(1+T*T*(1+a*a))};
+ const optique=()=>{const T=Math.tan(Math.min(cam.fov,VISITE.champVoulu||cam.fov)/2),H=Math.max(eng.getRenderHeight(),$('c').clientHeight/BASE),a=eng.getAspectRatio(cam)||1.6;return 1.1*H/2/T*(1+T*T*(1+a*a))};
  const niveau=(dens,d,F)=>Math.max(0,Math.floor(Math.log2(dens*Math.max(.05,d)/F)));
  /* place la plus proche de l'œuvre, vue d'un point : distance à la boîte qui l'entoure */
  const dist=(b,x,y,z)=>Math.hypot(Math.max(b.minimumWorld.x-x,0,x-b.maximumWorld.x),Math.max(b.minimumWorld.y-y,0,y-b.maximumWorld.y),Math.max(b.minimumWorld.z-z,0,z-b.maximumWorld.z));
@@ -41,7 +41,7 @@
      let r=R.get(it);if(!r)R.set(it,r={it,nb:0,juste:99,vite:99,large:99});r.nb++;
      const m=k.wall>=0&&k._r&&!k._r.isDisposed()&&k._r.getChildMeshes(true).find(q=>q.material&&q.material.albedoTexture===t);if(!m)continue;/* pas accrochée : invisible */
      m.computeWorldMatrix();const b=m.getBoundingInfo().boundingBox,s=k.sc||1,dens=Math.min(it.plein[0]/(k.w/100*s),it.plein[1]/(k.h/100*s));
-     let d=dist(b,c.x,c.y,c.z);if(goal)d=Math.min(d,dist(b,goal.x,viewY||c.y,goal.z));
+     let d=dist(b,c.x,c.y,c.z);if(VISITE.but)d=Math.min(d,dist(b,VISITE.but.x,VISITE.hauteur||c.y,VISITE.but.z));
      r.juste=Math.min(r.juste,niveau(dens,d,F));r.vite=Math.min(r.vite,niveau(dens,d*.8,F));r.large=Math.min(r.large,niveau(dens,d*.65,F))}
    /* image partagée avec un autre objet (chant d'une œuvre ronde…) : pleine définition */
    for(const r of R.values()){const x=r.it._references>r.nb?0:nMax(r.it);r.vite=Math.min(r.vite,x);r.large=Math.min(r.large,x)}return [...R.values()]};

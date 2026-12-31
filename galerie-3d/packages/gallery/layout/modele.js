@@ -10,7 +10,7 @@ function pxPlan(){const R=S.rects||[],bi=R.findIndex(q=>q.base);if(bi>0)R.unshif
 function pxApply(fige){const suivre=fige===true?null:meublesEtSalle();pxEtapes('avant');S.rects.forEach(q=>{if(!q.base)numeroterForme(q)});pxPlan();
   S.rm=true;colors3D();
   buildRoom();if(suivre)suivre();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
-  buildChairs();CHOIX.oublier('meuble','cube');buildBlocks();buildTexts();buildWorks();fillUI();lastOK=null;goal=null}
+  buildChairs();CHOIX.oublier('meuble','cube');buildBlocks();buildTexts();buildWorks();fillUI();VISITE.changer({place:null,but:null})}
 /* Plan ouvert depuis un fichier : la salle doit tourner dans un sens et les piliers dans l'autre, sinon leurs murs regardent du mauvais côté.
    Le contour est retourné ; œuvres, textes, repères, ouverture, fenêtres et couleurs restent exactement à leur place. Rend vrai si quelque chose a changé */
 function redresserPlan(){const av=aretes().E,R=S.rm&&S.rects||[],o=!S.solid&&R[0]&&R[0].base?1:0;let n=0;

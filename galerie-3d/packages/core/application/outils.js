@@ -1,5 +1,7 @@
 /* ce qui est choisi (tableau, texte, cube, meuble) : lu ici, changé seulement par CHOIX.choisir, oublier et oublierSi (core/application/selection.ts) */
 const CHOIX=MODULES.choix;
+/* où va le visiteur et ce qu'il regarde : changé seulement par les commandes de VISITE (core/application/visite.ts) */
+const VISITE=MODULES.visite;
 const FICHIERS_MOTEUR=[['moteur3d','src','moteur/babylon-9.40.0.js'],['lecteur3d','data-src','moteur/lecteur-formes-9.40.0.js']];
 /* page d'origine, reprise par « Publier » : le fichier ne peut pas se relire lui-même quand il est ouvert depuis l'ordinateur. On n'en garde que ce que l'assemblage a écrit :
    ni l'avancement de l'écran de chargement, ni les classes d'appareil, ni ce que les extensions du navigateur ajoutent. L'état de l'exposition n'y est jamais : il est dans expo.json */

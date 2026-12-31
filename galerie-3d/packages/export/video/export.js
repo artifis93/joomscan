@@ -32,15 +32,15 @@ async function videoQualiteMax(){const P=window._photos,ombres=[sunSG,...gens].f
   return remettre}
 /* la 3D passe à la taille de la vidéo et la boucle d'affichage s'arrête ; rend la fonction qui remet tout comme avant */
 function videoScene(W,H){const etait=mode,taille=eng.resize,echelle=eng.setHardwareScalingLevel,propre=Object.prototype.hasOwnProperty.call(eng,'resize'),niveau=eng.getHardwareScalingLevel(),
-    ou={p:cam.position.clone(),r:cam.rotation.clone(),fov:cam.fov,viewY,viewPitch,FOVT,FOVB,lastOK};
+    ou={p:cam.position.clone(),r:cam.rotation.clone(),fov:cam.fov,viewY:VISITE.hauteur,viewPitch:VISITE.inclinaison,FOVT:VISITE.champVoulu,FOVB:VISITE.champ,lastOK:VISITE.place};
   if(tourT)tour(0);if(mode!=='visit')$('mode').click();$('card').hidden=true;cacherEtiquette();arreterSon();
   eng.stopRenderLoop();eng.resize=()=>{};eng.setHardwareScalingLevel=()=>{}/* les réglages automatiques de netteté changeraient la taille en cours de route */;eng.setSize(W,H);
   const caches=scene.meshes.filter(m=>(m.name==='son'||m.name==='ring')&&m.isEnabled());caches.forEach(m=>m.setEnabled(false));
   return ()=>{caches.forEach(m=>{if(!m.isDisposed())m.setEnabled(true)});if(propre)eng.resize=taille;else delete eng.resize;eng.setHardwareScalingLevel=echelle;eng.setHardwareScalingLevel(niveau);eng.resize();
-    cam.position.copyFrom(ou.p);cam.rotation.copyFrom(ou.r);cam.fov=ou.fov;viewY=ou.viewY;viewPitch=ou.viewPitch;FOVT=ou.FOVT;FOVB=ou.FOVB;lastOK=ou.lastOK;goal=null;goalYaw=null;
+    cam.position.copyFrom(ou.p);cam.rotation.copyFrom(ou.r);cam.fov=ou.fov;VISITE.changer({hauteur:ou.viewY,inclinaison:ou.viewPitch,champVoulu:ou.FOVT,champ:ou.FOVB,place:ou.lastOK,but:null,cap:null});
     eng.runRenderLoop(window._g3dBoucle);if(etait!==mode)$('mode').click()}}
 /* une image de la 3D vue depuis pose */
-function videoVue(p){cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.ry,0);cam.fov=FOVT=p.fov;viewY=p.y;viewPitch=p.pitch;goal=null;goalYaw=null;lastOK={x:p.x,z:p.z};cam.cameraDirection.setAll(0);
+function videoVue(p){cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.ry,0);cam.fov=p.fov;VISITE.changer({champVoulu:p.fov,hauteur:p.y,inclinaison:p.pitch,but:null,cap:null,place:{x:p.x,z:p.z}});cam.cameraDirection.setAll(0);
   eng.beginFrame();scene.render();eng.endFrame()}
 /* l'image complète à l'instant t, sur le canevas 2D c ; P : {M, images, legendes} */
 function videoImage(c,W,H,P,t){const I=videoInstant(P.M,t),p=I.plan;

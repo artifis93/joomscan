@@ -17,7 +17,7 @@ eng.resize();
  ['pointerdown','pointerup','pointermove','keydown','keyup','input','change','click','wheel','touchstart','touchmove','touchend','resize','focus','visibilitychange','dragover','drop'].forEach(ev=>addEventListener(ev,bump,true));
  const repos=()=>{const n=performance.now(),c=scene.activeCamera;
    if(c){const k=[c.position.x,c.position.y,c.position.z,c.rotation?c.rotation.x:0,c.rotation?c.rotation.y:0,c.fov,c.alpha||0,c.beta||0,c.radius||0,eng.getRenderWidth(),eng.getRenderHeight(),scene.meshes.length,scene.materials.length,scene.lights.length,scene.textures.length].map(v=>Math.round(v*1e4)).join();if(k!==ck){ck=k;t0=n}}
-   if(n-t0<2000||goal||goalYaw!==null||scene.animatables.length)return false;
+   if(n-t0<2000||VISITE.but||VISITE.cap!==null||scene.animatables.length)return false;
    try{if(Object.keys(VT).some(id=>{const v=VT[id]&&VT[id].video;return v&&!v.paused&&!v.ended}))return false}catch(e){signale('vidéos',e)}
    return true};
  window._g3dRepos=()=>performance.now()-(window._g3dReposT||0)<2000;

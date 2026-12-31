@@ -14,7 +14,7 @@ function matSon(joue){let m=PASTILLES[joue];if(m)return m;
   t.update();t.hasAlpha=true;m=PASTILLES[joue]=new BABYLON.StandardMaterial('pastille'+joue,scene);m.metadata={keep:1};m.disableLighting=true;m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveTexture=m.opacityTexture=t;m.emissiveColor=BABYLON.Color3.Black()/* la couleur vient toute de l’image (ajoutée à elle, elle blanchissait le casque) */;return m}
 function pastilleSon(k,racine,fw,fh){if(!k.audio)return;const p=BABYLON.MeshBuilder.CreatePlane('son',{size:.11},scene);p.parent=racine;p.position.set(fw/2+.09,-fh/2+.055,-.006);p.material=matSon(!!SON.de&&SON.de===k&&!SON.a.paused);p.metadata={son:k}}
 function boutonsSon(){const joue=!!SON.de&&!SON.a.paused,mot=document.documentElement.lang==='en'/* lue sur la page : ce fichier s'exécute avant celui de la visite */?(joue?'Pause':'Listen'):(joue?'Pause':'Écouter');
-  for(const [id,texte] of [['ca_son',true],['wab',false]]){const b=$(id),w=curW;b.innerHTML=CASQUE+(texte?'<span>'+mot+'</span>':'');b.classList.toggle('joue',joue&&SON.de===w);b.setAttribute('aria-label',mot);if(texte)b.hidden=!(w&&w.audio)}
+  for(const [id,texte] of [['ca_son',true],['wab',false]]){const b=$(id),w=VISITE.tableau;b.innerHTML=CASQUE+(texte?'<span>'+mot+'</span>':'');b.classList.toggle('joue',joue&&SON.de===w);b.setAttribute('aria-label',mot);if(texte)b.hidden=!(w&&w.audio)}
   $('was').textContent=mot;
   scene.meshes.forEach(m=>{if(m.name==='son'&&m.metadata)m.material=matSon(joue&&SON.de===m.metadata.son)})}
 function arreterSon(){SON.a.pause();SON.de=null;boutonsSon()}
@@ -25,7 +25,7 @@ function fondreSon(){if(!SON.de)return;const t=performance.now(),dt=Math.min(.5,
 SON.a.addEventListener('play',()=>{clearInterval(SON.horloge);SON.t=performance.now();SON.horloge=setInterval(fondreSon,80)});
 SON.a.addEventListener('pause',()=>clearInterval(SON.horloge));
 /* appelé quand le tableau regardé change (updNav) */
-function suivreSon(){const change=!!SON.de&&!!curW&&curW!==SON.de&&curW!==SON.vu;
+function suivreSon(){const change=!!SON.de&&!!VISITE.tableau&&VISITE.tableau!==SON.de&&VISITE.tableau!==SON.vu;
   if(SON.de&&(mode!=='visit'||SON.de.audio!==SON.source||!works.includes(SON.de)||change&&SON.a.paused))return arreterSon();
   if(change)SON.quitte=true;boutonsSon()}
 function ecouter(w){if(!w||!w.audio)return;
@@ -34,9 +34,9 @@ function ecouter(w){if(!w||!w.audio)return;
   if(SON.adresse){URL.revokeObjectURL(SON.adresse);SON.adresse=''}
   let src=w.audio;/* écrit dans le projet : passé au lecteur comme un fichier */
   if(src.startsWith('data:'))try{src=SON.adresse=URL.createObjectURL(new Blob([Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),c=>c.charCodeAt(0))],{type:'audio/mpeg'}))}catch(e){signale('audio',e)}
-  SON.de=w;SON.vu=curW;SON.source=w.audio;SON.a.src=src;SON.a.play().catch(e=>{signale('audio',e);if(e&&e.name==='NotSupportedError')notify(LANG==='en'?'This audio cannot be played.':'Ce fichier audio ne peut pas être lu.')})}
+  SON.de=w;SON.vu=VISITE.tableau;SON.source=w.audio;SON.a.src=src;SON.a.play().catch(e=>{signale('audio',e);if(e&&e.name==='NotSupportedError')notify(LANG==='en'?'This audio cannot be played.':'Ce fichier audio ne peut pas être lu.')})}
 ['play','pause','ended'].forEach(ev=>SON.a.addEventListener(ev,boutonsSon));
-$('ca_son').onclick=()=>ecouter(curW);$('wab').onclick=()=>ecouter(curW);
+$('ca_son').onclick=()=>ecouter(VISITE.tableau);$('wab').onclick=()=>ecouter(VISITE.tableau);
 /* fiche du tableau, en édition : ajouter, essayer, retirer */
 function ficheSon(k){const a=$('e_au');$('e_aun').textContent=k.audio?'Audio : '+(k.audioNom||'fichier MP3'):'';$('e_aus').hidden=!k.audio;$('e_aub').lastChild.textContent=k.audio?'Remplacer l’audio (MP3)…':'Ajouter un audio (MP3)…';
   a.hidden=!k.audio;if(a.dataset.pour!==(k.audio?k.id+k.audio.length:'')){a.pause();a.dataset.pour=k.audio?k.id+k.audio.length:'';if(k.audio)a.src=k.audio;else a.removeAttribute('src')}}

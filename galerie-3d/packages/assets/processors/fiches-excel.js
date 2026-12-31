@@ -104,7 +104,7 @@ function prixTexte(p){if(p==null||p==='')return '';if(typeof LANG==='string'&&LA
   async function lire(file,seul){if(lecture)return;lecture=true;try{const T=xlsxTableau(await xlsxFichiers(await file.arrayBuffer())),r=fichesAppliquer(T);
       S.fiches={nom:file.name,lu:Date.now(),mod:file.lastModified||0};
       dernier=(seul?'mise à jour ':'lue ')+'à '+heure(Date.now())+' : '+r.faits.length+' œuvre'+(r.faits.length>1?'s':'')+(r.attente.length?' ; en attente d’image : n° '+r.attente.join(', '):'');
-      buildWorks();syncPanel();etapes('oeuvres');if(typeof curW!=='undefined'&&curW&&!$('card').hidden)showCard(curW)}
+      buildWorks();syncPanel();etapes('oeuvres');if(typeof VISITE.tableau!=='undefined'&&VISITE.tableau&&!$('card').hidden)showCard(VISITE.tableau)}
     catch(e){if(!(e&&e.attendue))signale('fiches Excel',e);dernier='illisible : '+(e&&e.message||e);if(!seul)alert('Feuille Excel illisible : '+(e&&e.message||e))}
     finally{lecture=false;etat()}}
   /* Chrome, Edge : accès gardé au fichier ; il est relu dès qu'il change (toutes les 3 s, onglet visible, en édition) */

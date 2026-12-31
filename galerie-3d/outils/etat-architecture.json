@@ -111,36 +111,6 @@
   "gallery/artworks/textes : texts": [
    "projects/serialization/projet"
   ],
-  "gallery/artworks/videos : curFrame": [
-   "interaction/navigation/visite"
-  ],
-  "gallery/artworks/videos : fd": [
-   "interaction/controls/tactile",
-   "platform/hardware/appareils"
-  ],
-  "gallery/artworks/videos : FOVB": [
-   "export/video/export",
-   "interaction/navigation/visite",
-   "ui/plan2d/onglets"
-  ],
-  "gallery/artworks/videos : SETTLE": [
-   "interaction/controls/tactile",
-   "interaction/navigation/visite",
-   "platform/hardware/appareils",
-   "ui/plan2d/onglets"
-  ],
-  "gallery/artworks/videos : viewPitch": [
-   "export/video/export",
-   "interaction/navigation/visite",
-   "platform/hardware/appareils",
-   "ui/plan2d/onglets"
-  ],
-  "gallery/artworks/videos : viewY": [
-   "export/video/export",
-   "interaction/navigation/visite",
-   "platform/hardware/appareils",
-   "ui/plan2d/onglets"
-  ],
   "gallery/ceilings/toit : roofN": [
    "gallery/ceilings/plafonds-detailles"
   ],
@@ -184,39 +154,11 @@
   "gallery/furniture/depart : nodes": [
    "gallery/artworks/oeuvres"
   ],
-  "interaction/navigation/visite : goalYaw": [
-   "export/video/export",
-   "interaction/controls/tactile",
-   "platform/hardware/appareils",
-   "ui/plan2d/onglets"
-  ],
   "interaction/navigation/visite : LANG": [
    "ui/dialogs/intro"
   ],
-  "interaction/navigation/visite : lastOK": [
-   "export/video/export",
-   "gallery/layout/modele",
-   "ui/plan2d/onglets"
-  ],
   "interaction/navigation/visite : mmT": [
    "ui/plan2d/mobilier",
-   "ui/plan2d/onglets"
-  ],
-  "interaction/selection/souris-3d : curW": [
-   "interaction/navigation/visite",
-   "ui/plan2d/onglets"
-  ],
-  "interaction/selection/souris-3d : goal": [
-   "export/video/export",
-   "gallery/layout/modele",
-   "interaction/controls/tactile",
-   "interaction/navigation/visite",
-   "platform/hardware/appareils",
-   "ui/plan2d/onglets"
-  ],
-  "platform/hardware/appareils : FOVT": [
-   "export/video/export",
-   "interaction/navigation/visite",
    "ui/plan2d/onglets"
   ],
   "platform/hardware/appareils : hs": [

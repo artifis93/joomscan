@@ -4,7 +4,7 @@ try{const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,[cam]);window._P
   }catch(e){signale('effets d’image indisponibles',e)}
 
 /* Interaction : survol, clic sur tableau, clic au sol */
-let goal=null;var curW=null,dragOff={x:0,z:0},TR=null,prise={x:0,y:0};
+var dragOff={x:0,z:0},TR=null,prise={x:0,y:0};
 /* étiquette du tableau survolé (titre, dimensions) : elle s'en va dès que la souris quitte la vue ou que la vue change sous la souris (flèches, visite guidée, molette, clavier) */
 let etiq=null;
 function cacherEtiquette(){if(etiq){etiq=null;$('tip').style.display='none'}}
@@ -35,8 +35,8 @@ scene.onPointerObservable.add(pi=>{
     const sl=p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(sl&&mode==='edit'){pend=sl;$('f').click();return}
     const tx=p.pickedMesh.metadata&&p.pickedMesh.metadata.text;if(tx&&mode==='edit'){selText(tx);return}
     if(w&&mode==='edit')select(w);else if(w){
-    if(curW===w&&!goal&&curFrame&&Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)<.7){if(w.video&&VT[w.id]){const v=VT[w.id].video;v.paused?v.play().catch(refusLecture):v.pause()}else if(pi.event.pointerType==='touch'){clearTimeout(LT.ct);LT.ct=setTimeout(()=>showCard(w),450)}else showCard(w)}else{tour(0);toWork(w)}}
-    else if(p.pickedMesh===floor){if(inRoom(p.pickedPoint.x,p.pickedPoint.z)){goal={x:p.pickedPoint.x,z:p.pickedPoint.z};yeuxMarche()}}}});
-scene.onKeyboardObservable.add(k=>{goal=null;if([cam.keysUp,cam.keysDown,cam.keysLeft,cam.keysRight].some(t=>t.includes(k.event.keyCode)))yeuxMarche()});/* Entrée et Échap (fiche) ne bougent pas la vue */
-scene.onBeforeRenderObservable.add(()=>{if(!goal)return;const dx=goal.x-cam.position.x,dz=goal.z-cam.position.z,d=Math.hypot(dx,dz);
-  if(d<.06){goal=null;return}const dt=Math.min(.05,eng.getDeltaTime()/1000),s=Math.min(d,Math.max(.8,d*2.5)*dt)/d;cam.position.x+=dx*s;cam.position.z+=dz*s});
+    if(VISITE.tableau===w&&!VISITE.but&&VISITE.cadre&&Math.hypot(cam.position.x-VISITE.cadre.x,cam.position.z-VISITE.cadre.z)<.7){if(w.video&&VT[w.id]){const v=VT[w.id].video;v.paused?v.play().catch(refusLecture):v.pause()}else if(pi.event.pointerType==='touch'){clearTimeout(LT.ct);LT.ct=setTimeout(()=>showCard(w),450)}else showCard(w)}else{tour(0);toWork(w)}}
+    else if(p.pickedMesh===floor){if(inRoom(p.pickedPoint.x,p.pickedPoint.z)){VISITE.changer({but:{x:p.pickedPoint.x,z:p.pickedPoint.z}});yeuxMarche()}}}});
+scene.onKeyboardObservable.add(k=>{VISITE.changer({but:null});if([cam.keysUp,cam.keysDown,cam.keysLeft,cam.keysRight].some(t=>t.includes(k.event.keyCode)))yeuxMarche()});/* Entrée et Échap (fiche) ne bougent pas la vue */
+scene.onBeforeRenderObservable.add(()=>{if(!VISITE.but)return;const dx=VISITE.but.x-cam.position.x,dz=VISITE.but.z-cam.position.z,d=Math.hypot(dx,dz);
+  if(d<.06){VISITE.changer({but:null});return}const dt=Math.min(.05,eng.getDeltaTime()/1000),s=Math.min(d,Math.max(.8,d*2.5)*dt)/d;cam.position.x+=dx*s;cam.position.z+=dz*s});
