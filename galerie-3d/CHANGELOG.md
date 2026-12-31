@@ -10,6 +10,7 @@ Du plus récent au plus ancien. Le détail technique de la migration est dans `M
 - **Plafond fermé** : le soleil ne dessine plus d'ombre à travers le toit. Sous une verrière, il en dessine toujours.
 - **Ombres entre objets** : une chaise engagée sous une table est assombrie par elle ; un objet fait de l'ombre à son voisin et au mur proche.
 - **Tableaux** : avec « Réalisme renforcé », leurs cartes d'ombre sont coupées. L'ombre du cadre est déjà peinte sur le mur, elles n'y ajoutaient rien de visible.
+- **Verre** : la vitre d'une vitrine ne fait plus d'ombre opaque.
 - **Qualité** (Murs → Ambiance & rendu photo) : Automatique, Économique, Élevée ou Ultra. Le mode automatique tient compte de l'appareil, et
   maintenant de la carte graphique : un ordinateur à carte intégrée ancienne passe en Élevée au lieu d'Ultra.
 - **Moins de calculs** : marcher, cliquer ou taper ne recalcule plus les ombres ; seul un objet ou une lumière qui change le fait.

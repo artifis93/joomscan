@@ -35,6 +35,9 @@ ok('l’ouverture de la salle compte parmi les lumières, une seule est gardée'
 const en=await entre();ok('cochée : chaque meuble reçoit l’ombre des autres',en.tous>5&&en.recoivent===en.tous,en);
 ok('cochée, plafond fermé : le sol a la même lumière, sans seconde ombre',en.copie&&en.memeForce&&JSON.stringify(en.sol)==='[false,true,true,false]',en.sol);
 ok('cochée : la carte d’ombre du projecteur, remplacée par l’ombre peinte, est coupée',en.cartes.length===1&&!en.cartes[0],en.cartes);
+const vt=await p.evaluate(()=>{chairs.push({k:'vt',x:3,z:0,ry:0});buildChairs();sunList();const M=chN[chN.length-1].getChildMeshes(),l=sunSG.getShadowMap().renderList,r={verre:M.filter(m=>m.material&&m.material.alpha<.5&&!['cs','ds'].includes(m.name)).map(m=>l.includes(m)),
+  plein:M.some(m=>l.includes(m))};chairs.pop();buildChairs();sunList();return r});
+ok('vitrine : son verre ne fait pas d’ombre, son socle oui',vt.verre.length>0&&!vt.verre.includes(true)&&vt.plein,vt);
 await p.evaluate(()=>{S.roof={t:'glass',lt:'rail'};buildRoof();sunList()});await p.waitForTimeout(300);
 const v=await p.evaluate(()=>[sun.intensity,sunSG.getShadowMap().renderList.some(m=>roofN.includes(m))]);ok('sous une verrière : soleil plus fort, la structure fait de l’ombre',v[0]>c.soleil[0]&&v[1],v);
 {const w=await entre();ok('sous une verrière : le soleil fait de l’ombre au sol',!w.copie&&w.sol[0],w.sol)}

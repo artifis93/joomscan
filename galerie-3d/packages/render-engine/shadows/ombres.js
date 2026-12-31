@@ -51,7 +51,7 @@ function ombresMaj(lot){const on=rzRenforce();if(ombresSuite){clearTimeout(ombre
   const prendre=(k,f)=>{sert.add(k);if(!O.has(k)){if(faits>=(lot?1:4)&&performance.now()-t0>(lot?20:150)){reste=true;return}O.set(k,f());faits++}return O.get(k)},
     poser=(m,o,l,p)=>{m.isVisible=o!==undefined;if(o!==undefined)ombrePoser(m,o,l,p)};
   chairs.forEach(c=>{const r=c._n,m=r&&r.getChildMeshes(true).find(x=>x.name==='cs');if(!m)return;m.isVisible=true;if(!on)return ombrePoser(m);
-    const M=r.getChildMeshes().filter(x=>x!==m&&x.isVisible&&x.isEnabled()&&x.name!=='ds'&&!/^sel/.test(x.name)),{_n,id,x,z,ry,mdl,...forme}=c,W=r.computeWorldMatrix(true),E=ombreScene(x,z,W);
+    const M=r.getChildMeshes().filter(x=>x!==m&&x.isVisible&&x.isEnabled()&&!ombreVerre(x)&&x.name!=='ds'&&!/^sel/.test(x.name)),{_n,id,x,z,ry,mdl,...forme}=c,W=r.computeWorldMatrix(true),E=ombreScene(x,z,W);
     /* le nombre de sommets change quand une forme importée a fini de se charger */
     const o=prendre('m'+JSON.stringify(forme)+(mdl?mdl.length+mdl.slice(-40):'')+M.reduce((s,q)=>s+q.getTotalVertices()*Math.max(1,q.thinInstanceCount),0)+E.cle,()=>ombreContact(M,W,E.lum,false,E.dedans));poser(m,o,1.3,1.3)});
   blocks.forEach(b=>{const m=b._s;if(!m||!b._n)return;m.isVisible=true;if(!on)return ombrePoser(m);
@@ -64,9 +64,12 @@ function ombresMaj(lot){const on=rzRenforce();if(ombresSuite){clearTimeout(ombre
 const sunSol=new BABYLON.DirectionalLight('sunSol',V(0,-1,0),scene);sunSol.setEnabled(false);
 function ombreSolApart(on){const sols=on?scene.meshes.filter(m=>m.name==='floor'||m.name==='gnd'):[];sun.excludedMeshes=sols;sunSol.setEnabled(on);if(!on)return;
   sunSol.includedOnlyMeshes=sols;sunSol.direction.copyFrom(sun.direction);sunSol.intensity=sun.intensity;sunSol.diffuse=sun.diffuse;sunSol.specular=sun.specular}
+/* le verre laisse passer la lumière : il ne fait pas d'ombre, seuls ses pieds et ses montants en font */
+const ombreVerre=m=>!!m.material&&m.material.alpha<.5;
 /* les meubles reçoivent l'ombre des autres. Ceux qui n'en recevaient pas sans « Réalisme renforcé » sont notés, pour y revenir */
 const ombreRecus=new WeakSet();
-function ombreEntreObjets(on){[...chN,...bN].forEach(n=>[n,...n.getChildMeshes()].forEach(m=>{if(m.isAnInstance||!m.getTotalVertices||!m.getTotalVertices()||m.name==='cs'||m.name==='ds')return;
+function ombreEntreObjets(on){if(on){const l=sunSG.getShadowMap().renderList;for(let i=l.length;i--;)if(ombreVerre(l[i]))l.splice(i,1)}
+  [...chN,...bN].forEach(n=>[n,...n.getChildMeshes()].forEach(m=>{if(m.isAnInstance||!m.getTotalVertices||!m.getTotalVertices()||m.name==='cs'||m.name==='ds')return;
     if(on&&!m.receiveShadows){m.receiveShadows=true;ombreRecus.add(m)}else if(!on&&ombreRecus.has(m)){m.receiveShadows=false;ombreRecus.delete(m)}}));
   /* l'ombre du cadre est peinte sur le mur (ombreCadre) : la carte d'ombre du projecteur n'y ajoutait rien de visible, mesuré le 31/12/2026 */
   gens.forEach(g=>{g.getLight().shadowEnabled=!on})}
