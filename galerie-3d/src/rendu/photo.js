@@ -66,6 +66,17 @@ function DEVQ(){let d='desktop';try{d=DEV}catch(_){/* normal : DEV pas encore cr
 /* « Réalisme renforcé » (S.rr, décoché par défaut) : lumière plus dirigée, ombres de contact, contraste et reflets du sol plus marqués.
    Sans effet si « Rendu photo » est décoché ; l'occlusion renforcée n'existe qu'en qualité haute */
 const rzRenforce=()=>!!(RZ.on&&S.rr);
+/* Profils de matières, avec « Réalisme renforcé » seulement : métaux et surfaces lisses renvoient davantage la salle. Bois, textiles, murs et
+   verres ne changent pas. Les valeurs d'origine sont gardées sur la matière et rendues quand la case est décochée. */
+function rzProfils(){const on=rzRenforce();for(const m of scene.materials){try{
+  if(!(m instanceof BABYLON.PBRMaterial)||m===fm||m.alpha<1||/^wgl/.test(m.name))continue;
+  const o=m._profil;
+  if(o&&!on){if(m.roughness===o.r1)m.roughness=o.r0;if(m.environmentIntensity===o.e1)m.environmentIntensity=o.e0;delete m._profil}
+  else if(!o&&on&&typeof m.roughness==='number'){const metal=(m.metallic||0)>=.5;if(!metal&&m.roughness>.4)continue;
+    const r0=m.roughness,e0=m.environmentIntensity,r1=r0*(metal?.85:.9),e1=e0*(metal?1.35:1.2);m.roughness=r1;m.environmentIntensity=e1;m._profil={r0,r1,e0,e1}}
+ }catch(e){signale('matières',e)}}}
+/* une matière créée après coup (meuble ajouté, toit changé) reçoit son profil à l'image suivante, une fois ses réglages écrits */
+let PROFILS_VU=0;scene.onBeforeRenderObservable.add(()=>{if(!rzRenforce())return;const M=scene.materials,d=M.length?M[M.length-1].uniqueId:0;if(d!==PROFILS_VU){PROFILS_VU=d;rzProfils()}});
 function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.name==='pxpvCam');/* aussi la caméra de l'aperçu 3D du plan : sans ces effets, elle n'affichait rien en qualité haute */
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
   if(RZ.on&&q==='high'){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=.9;ao.totalStrength=1.15;ao.base=.12;ao.samples=16;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=true;if(rzRenforce()){ao.radius=.8;ao.totalStrength=1.25;ao.base=.1;ao.samples=32}RZ.ao=ao}catch(e){signale('occlusion',e)}}

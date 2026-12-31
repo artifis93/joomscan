@@ -9,4 +9,9 @@ await cocher(true);const c=await lire();ok('cochée : soleil plus fort, lumière
 await p.evaluate(()=>{$('rzon').checked=false;$('rzon').onchange({target:$('rzon')})});const d=await p.evaluate(()=>({soleil:sun.intensity,grise:$('rzrr').disabled}));ok('« Rendu photo » décoché : sans effet, case grisée',d.soleil===.22&&d.grise,d);
 await p.evaluate(()=>{$('rzon').checked=true;$('rzon').onchange({target:$('rzon')})});ok('« Rendu photo » recoché : de nouveau appliqué',(await lire()).soleil===.6);
 await cocher(false);const e=await lire();ok('décochée : retour exact au rendu de départ',e.soleil===a.soleil&&e.ambiante===a.ambiante&&e.contraste===a.contraste,e);
+const matieres=()=>p.evaluate(()=>scene.materials.filter(m=>m instanceof BABYLON.PBRMaterial).map(m=>[m.uniqueId,m.roughness,m.environmentIntensity,m.metallic,m.alpha]));
+await p.evaluate(()=>{window.essai=pbr('#888888',.3,1);window.essaiBois=pbr('#8a5a45',.8,0)});const m0=await matieres();await cocher(true);
+const p1=await p.evaluate(()=>[+essai.roughness.toFixed(4),+essai.environmentIntensity.toFixed(4),essaiBois.roughness,essaiBois.environmentIntensity]);ok('profils : un métal lisse reflète davantage, le bois ne change pas',p1[0]===.255&&p1[1]===1.35&&p1[2]===.8&&p1[3]===1,p1);
+const p2=await p.evaluate(()=>{const n=pbr('#888888',.3,1);scene.render();const r=+n.roughness.toFixed(4);n.dispose();return r});ok('profils : une matière créée après coup le reçoit à l’image suivante',p2===.255,p2);
+await cocher(false);const m1=await matieres();ok('profils : décochée, toutes les matières reviennent à leurs valeurs',JSON.stringify(m0)===JSON.stringify(m1),m0.length);
 ok('aucune erreur',!errs.length,errs.slice(0,3));await b.close()})();
