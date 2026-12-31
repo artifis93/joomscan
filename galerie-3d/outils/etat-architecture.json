@@ -1,0 +1,273 @@
+{
+ "passerelles": [
+  "FICHES",
+  "SFS",
+  "SF_TILES",
+  "_PP",
+  "_PXB",
+  "_PXF",
+  "_PXH",
+  "_PXM",
+  "_RT",
+  "__ldrLang",
+  "_autoRestoring",
+  "_autoS",
+  "_autoSave",
+  "_g3dBoucle",
+  "_g3dMoving",
+  "_g3dRepos",
+  "_g3dReposT",
+  "_photos",
+  "_pxAct",
+  "_pxFC",
+  "_pxRotCur",
+  "_tw",
+  "_winAPI",
+  "_winDesel",
+  "_winMemo",
+  "addSofa",
+  "g3dAddFurn",
+  "g3dCenter",
+  "g3dFree",
+  "introCadreCss",
+  "introCadreLire",
+  "introEnregistree",
+  "introPerimee",
+  "introTexte",
+  "introTexteEn",
+  "pxFicheFill",
+  "pxFurn",
+  "pxFurnCol",
+  "pxFurnDraw",
+  "pxFurnFam",
+  "pxFurnFamOf",
+  "pxFurnName",
+  "pxFurnSetCol",
+  "pxFurnShade",
+  "pxMatieres",
+  "pxRoundPoly",
+  "pxSetOri",
+  "pxTSL",
+  "pxTab",
+  "pxToolFly",
+  "pxToolGroups",
+  "rfVis",
+  "rtOpenIntro",
+  "rtOpenText",
+  "rzSpaceApply",
+  "spOpen"
+ ],
+ "connus": [
+  "gallery/artworks/piles — 'B.wall' is assigned to itself.",
+  "gallery/artworks/piles — 'b.wall' is assigned to itself.",
+  "ui/components/editeur-texte — 'renderLines' is a function."
+ ],
+ "boucles": [
+  46,
+  2
+ ],
+ "modifiees": {
+  "gallery/architecture/geometrie : floor": [
+   "gallery/walls/murs-sol"
+  ],
+  "gallery/architecture/geometrie : GE": [
+   "gallery/walls/murs-sol"
+  ],
+  "gallery/architecture/geometrie : room": [
+   "gallery/ceilings/raccord",
+   "gallery/walls/murs-sol"
+  ],
+  "gallery/artworks/oeuvres : drag": [
+   "interaction/selection/souris-3d"
+  ],
+  "gallery/artworks/oeuvres : dragC": [
+   "interaction/selection/souris-3d"
+  ],
+  "gallery/artworks/oeuvres : mode": [
+   "ui/panels/reglages-toit"
+  ],
+  "gallery/artworks/oeuvres : moved": [
+   "interaction/manipulation/deplacer",
+   "interaction/selection/souris-3d",
+   "ui/panels/fiche-oeuvre"
+  ],
+  "gallery/artworks/oeuvres : pend": [
+   "gallery/artworks/videos",
+   "interaction/navigation/visite",
+   "interaction/selection/souris-3d",
+   "projects/serialization/projet",
+   "ui/panels/liste-oeuvres",
+   "ui/plan2d/panneaux"
+  ],
+  "gallery/artworks/oeuvres : sel": [
+   "gallery/artworks/textes",
+   "interaction/manipulation/deplacer",
+   "interaction/navigation/visite",
+   "projects/serialization/projet",
+   "ui/panels/fiche-oeuvre",
+   "ui/panels/reglages-toit"
+  ],
+  "gallery/artworks/oeuvres : works": [
+   "gallery/artworks/emplacements",
+   "projects/serialization/projet",
+   "ui/panels/fiche-oeuvre",
+   "ui/plan2d/champs"
+  ],
+  "gallery/artworks/textes : renderLines": [
+   "ui/components/editeur-texte"
+  ],
+  "gallery/artworks/textes : selT": [
+   "interaction/manipulation/deplacer",
+   "projects/serialization/projet",
+   "ui/panels/reglages-salle",
+   "ui/panels/reglages-toit"
+  ],
+  "gallery/artworks/textes : texts": [
+   "projects/serialization/projet"
+  ],
+  "gallery/artworks/videos : curFrame": [
+   "interaction/navigation/visite"
+  ],
+  "gallery/artworks/videos : fd": [
+   "interaction/controls/tactile",
+   "platform/hardware/appareils"
+  ],
+  "gallery/artworks/videos : FOVB": [
+   "export/video/export",
+   "interaction/navigation/visite",
+   "ui/plan2d/onglets"
+  ],
+  "gallery/artworks/videos : SETTLE": [
+   "interaction/controls/tactile",
+   "interaction/navigation/visite",
+   "platform/hardware/appareils",
+   "ui/plan2d/onglets"
+  ],
+  "gallery/artworks/videos : viewPitch": [
+   "export/video/export",
+   "interaction/navigation/visite",
+   "platform/hardware/appareils",
+   "ui/plan2d/onglets"
+  ],
+  "gallery/artworks/videos : viewY": [
+   "export/video/export",
+   "interaction/navigation/visite",
+   "platform/hardware/appareils",
+   "ui/plan2d/onglets"
+  ],
+  "gallery/ceilings/toit : roofN": [
+   "gallery/ceilings/plafonds-detailles"
+  ],
+  "gallery/ceilings/toit : TOIT": [
+   "gallery/ceilings/plafonds-detailles",
+   "ui/panels/reglages-toit"
+  ],
+  "gallery/furniture/chaises-tables : POSES": [
+   "projects/serialization/projet"
+  ],
+  "gallery/furniture/depart : blocks": [
+   "interaction/manipulation/deplacer",
+   "projects/serialization/projet",
+   "ui/panels/fiche-meuble",
+   "ui/plan2d/historique"
+  ],
+  "gallery/furniture/depart : bN": [
+   "interaction/manipulation/deplacer"
+  ],
+  "gallery/furniture/depart : bS": [
+   "interaction/manipulation/deplacer"
+  ],
+  "gallery/furniture/depart : chairs": [
+   "gallery/furniture/chaises-tables",
+   "interaction/manipulation/deplacer",
+   "projects/serialization/projet",
+   "ui/plan2d/champs"
+  ],
+  "gallery/furniture/depart : chN": [
+   "gallery/furniture/chaises-tables"
+  ],
+  "gallery/furniture/depart : crossN": [
+   "gallery/artworks/emplacements"
+  ],
+  "gallery/furniture/depart : gens": [
+   "gallery/artworks/oeuvres"
+  ],
+  "gallery/furniture/depart : lights": [
+   "gallery/artworks/oeuvres"
+  ],
+  "gallery/furniture/depart : nodes": [
+   "gallery/artworks/oeuvres"
+  ],
+  "gallery/furniture/depart : selB": [
+   "gallery/layout/modele",
+   "interaction/manipulation/deplacer",
+   "ui/panels/fiche-meuble",
+   "ui/panels/reglages-salle",
+   "ui/panels/reglages-toit",
+   "ui/plan2d/historique"
+  ],
+  "gallery/furniture/depart : selC": [
+   "gallery/layout/modele",
+   "interaction/manipulation/deplacer",
+   "render-engine/lighting/ambiances",
+   "ui/panels/reglages-salle",
+   "ui/panels/reglages-toit",
+   "ui/plan2d/champs",
+   "ui/plan2d/mobilier"
+  ],
+  "interaction/navigation/visite : goalYaw": [
+   "export/video/export",
+   "interaction/controls/tactile",
+   "platform/hardware/appareils",
+   "ui/plan2d/onglets"
+  ],
+  "interaction/navigation/visite : LANG": [
+   "ui/dialogs/intro"
+  ],
+  "interaction/navigation/visite : lastOK": [
+   "export/video/export",
+   "gallery/layout/modele",
+   "ui/plan2d/onglets"
+  ],
+  "interaction/navigation/visite : mmT": [
+   "ui/plan2d/mobilier",
+   "ui/plan2d/onglets"
+  ],
+  "interaction/selection/souris-3d : curW": [
+   "interaction/navigation/visite",
+   "ui/plan2d/onglets"
+  ],
+  "interaction/selection/souris-3d : goal": [
+   "export/video/export",
+   "gallery/layout/modele",
+   "interaction/controls/tactile",
+   "interaction/navigation/visite",
+   "platform/hardware/appareils",
+   "ui/plan2d/onglets"
+  ],
+  "platform/hardware/appareils : FOVT": [
+   "export/video/export",
+   "interaction/navigation/visite",
+   "ui/plan2d/onglets"
+  ],
+  "platform/hardware/appareils : hs": [
+   "render-engine/performance/lissage"
+  ],
+  "projects/persistence/enregistrer-sous : lastSaveName": [
+   "projects/serialization/projet"
+  ],
+  "render-engine/lighting/plafonds-luminaires : CTL": [
+   "gallery/ceilings/plafonds-detailles",
+   "gallery/ceilings/toit"
+  ],
+  "render-engine/scene/photo : PROFILS_VU": [
+   "gallery/architecture/geometrie"
+  ],
+  "render-engine/scene/scene : h": [
+   "gallery/walls/murs-sol"
+  ],
+  "ui/plan2d/panneaux : ordSig": [
+   "ui/plan2d/champs"
+  ]
+ }
+}

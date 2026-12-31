@@ -1,0 +1,22 @@
+/* Toits détaillés 3/5 : plafond à puits de lumière et lanterneaux */
+/* verrière en pyramide tronquée au-dessus du puits : vitrage lumineux et menuiseries acier */
+function ctLantern(q,top,add){const bk=ctBlack(),n=q.P.length,cx=q.cx,cz=q.cz,R0=q.k==='oct'?q.r:Math.min(q.w,q.d)/2,hp=Math.max(.45,R0*.55),inset=q.k==='oct'?.35:Math.min(.42,Math.min(q.w,q.d)*.3)/Math.min(q.w,q.d)*2,
+    T=q.P.map(p=>[cx+(p[0]-cx)*(1-inset),cz+(p[1]-cz)*(1-inset)]),gm=ctMat('skyg',()=>{const c=cnv(256,256),x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#dfe9f4');x.fillStyle=g;x.fillRect(0,0,256,256);for(let i=0;i<40;i++){x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,40,10,0,0,7);x.fill()}
+      const m=new BABYLON.StandardMaterial('skyg',scene);m.disableLighting=true;m.emissiveTexture=TT(c);m.emissiveColor=new BABYLON.Color3(1.7,1.72,1.78);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.backFaceCulling=false;return m}),F=[],bars=[];
+  for(let i=0;i<n;i++){const a=q.P[i],b=q.P[(i+1)%n],c=T[(i+1)%n],d=T[i];F.push({P:[[a[0],top,a[1]],[b[0],top,b[1]],[c[0],top+hp,c[1]],[d[0],top+hp,d[1]]],T:[0,1,2,0,2,3],N:[0,-1,0]});
+    for(let j=0;j<=4;j++){const f=j/4,A=V(a[0]+(b[0]-a[0])*f,top,a[1]+(b[1]-a[1])*f),B=V(d[0]+(c[0]-d[0])*f,top+hp,d[1]+(c[1]-d[1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)}
+    [.5].forEach(f=>{const A=V(a[0]+(d[0]-a[0])*f,top+hp*f,a[1]+(d[1]-a[1])*f),B=V(b[0]+(c[0]-b[0])*f,top+hp*f,b[1]+(c[1]-b[1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)});
+    const m1=ctBeam(V(a[0],top,a[1]),V(b[0],top,b[1]),.08,.08,bk),m2=ctBeam(V(d[0],top+hp,d[1]),V(c[0],top+hp,c[1]),.05,.06,bk);m1&&bars.push(m1);m2&&bars.push(m2)}
+  F.push({P:T.map(p=>[p[0],top+hp,p[1]]),T:earcut(T.flat(),null,2),N:[0,-1,0]});const g=ctMesh('sky',F,gm);g.isPickable=false;add(g);
+  if(q.k==='rect'){for(let j=1;j<4;j++){const f=j/4,A=V(T[0][0]+(T[1][0]-T[0][0])*f,top+hp,T[0][1]+(T[1][1]-T[0][1])*f),B=V(T[3][0]+(T[2][0]-T[3][0])*f,top+hp,T[3][1]+(T[2][1]-T[3][1])*f),m=ctBeam(A,B,.035,.05,bk);m&&bars.push(m)}}
+  const mb=BABYLON.Mesh.MergeMeshes(bars,true,true);if(mb){mb.material=bk;add(mb)}}
+function ctPlafond(mode,add){const P=GE.pts,holes=HL(),O=ctOff(P,.26),Tk=mode==='puits'?Math.max(.5,Math.min(2.2,+(S.roof||{}).pp||1.1)):mode==='oct'?1.1:.75,sk=ctSkies(P,holes,mode),y=h,pl=ctPlaster(),bk=ctBlack(),wm=ctMat('well',()=>{const m=pbr('#f3f2ef',.95);m.environmentIntensity=.6;m.maxSimultaneousLights=12;m.backFaceCulling=false;return m});
+  const sl=ctSlab(O,sk.map(s=>s.P),y,y+Tk,pl,wm);sl.forEach(m=>{m.receiveShadows=true;add(m)});
+  const gw=ctGlowM();sk.forEach(q=>{const top=y+Tk;if(mode==='puits')ctVerrierePlate(q,top,add);else ctLantern(q,top,add);
+    /* lumière du jour qui descend le long des parois du puits */const n=q.P.length,PP=[],C=[],I=[];q.P.forEach((a,i)=>{const b=q.P[(i+1)%n],cx=q.cx,cz=q.cz,ia=[a[0]+(cx-a[0])*.004,a[1]+(cz-a[1])*.004],ib=[b[0]+(cx-b[0])*.004,b[1]+(cz-b[1])*.004],o=PP.length/3;
+      [[ia,top,.5],[ib,top,.5],[ib,y,.04],[ia,y,.04]].forEach(([p,yy,al])=>{PP.push(p[0],yy,p[1]);C.push(1,.99,.97,al)});I.push(o,o+1,o+2,o,o+2,o+3)});
+    const gm=new BABYLON.Mesh('wg',scene),vd=new BABYLON.VertexData(),nn=[];BABYLON.VertexData.ComputeNormals(PP,I,nn);vd.positions=PP;vd.indices=I;vd.normals=nn;vd.colors=C;vd.applyToMesh(gm);gm.hasVertexAlpha=true;gm.material=gw;gm.isPickable=false;add(gm);
+    /* fine cornière d'acier au bas du puits */const fr=[];q.P.forEach((a,i)=>{const b=q.P[(i+1)%n],m=ctBeam(V(a[0],y+.012,a[1]),V(b[0],y+.012,b[1]),.012,.024,bk);m&&fr.push(m)});const fm2=BABYLON.Mesh.MergeMeshes(fr,true,true);if(fm2){fm2.material=ctMat('alu',()=>{const m=pbr('#c9cbcf',.35,.9);return m});add(fm2)}
+    /* halo de lumière au sol sous la verrière */const r=q.k==='oct'?q.r*1.4:Math.max(q.w,q.d)*.75,P2=[],C2=[],I2=[],N=24;P2.push(q.cx,.004,q.cz);C2.push(1,1,1,.09);for(let k=0;k<=N;k++){const a=k/N*6.283;P2.push(q.cx+Math.cos(a)*r*(q.k==='rect'?q.w/Math.max(q.w,q.d):1)*1.2,.004,q.cz+Math.sin(a)*r*(q.k==='rect'?q.d/Math.max(q.w,q.d):1)*1.2);C2.push(1,1,1,0);if(k)I2.push(0,k,k+1)}
+    const fp=new BABYLON.Mesh('fg',scene),v2=new BABYLON.VertexData(),n2=[];BABYLON.VertexData.ComputeNormals(P2,I2,n2);v2.positions=P2;v2.indices=I2;v2.normals=n2;v2.colors=C2;v2.applyToMesh(fp);fp.hasVertexAlpha=true;fp.material=gw;fp.isPickable=false;add(fp)});
+  {const puits=sk.map(q=>ctOff(q.P,.12));luminaires(P,add,{porteur:(x,z)=>puits.some(q=>ptIn(x,z,q))?null:y,plein:1,niv:y,encastre:1,yl:y})}}

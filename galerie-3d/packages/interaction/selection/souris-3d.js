@@ -1,0 +1,42 @@
+/* Effets : anti-crénelage, bloom, tonalité cinéma, occlusion ambiante */
+try{const p=new BABYLON.DefaultRenderingPipeline('p',true,scene,[cam]);window._PP=p;p.samples=4;p.fxaaEnabled=false;p.sharpenEnabled=true;p.sharpen.edgeAmount=.2;p.sharpen.colorAmount=1;p.bloomEnabled=false;p.bloomThreshold=.85;p.bloomWeight=.25;
+  const ip=p.imageProcessing;ip.toneMappingEnabled=false;ip.exposure=1;ip.contrast=1.05;
+  }catch(e){signale('effets d’image indisponibles',e)}
+
+/* Interaction : survol, clic sur tableau, clic au sol */
+let goal=null;var curW=null,dragOff={x:0,z:0},TR=null,prise={x:0,y:0};
+/* étiquette du tableau survolé (titre, dimensions) : elle s'en va dès que la souris quitte la vue ou que la vue change sous la souris (flèches, visite guidée, molette, clavier) */
+let etiq=null;
+function cacherEtiquette(){if(etiq){etiq=null;$('tip').style.display='none'}}
+$('c').addEventListener('pointerleave',e=>{cacherEtiquette();if(e.pointerType!=='touch')VB.hov=null});
+scene.onBeforeRenderObservable.add(()=>{if(etiq&&(Math.hypot(cam.position.x-etiq.x,cam.position.z-etiq.z)>.15||Math.abs(cam.rotation.y-etiq.ry)>.08))cacherEtiquette()});
+scene.onPointerObservable.add(pi=>{
+  if(pi.type===BABYLON.PointerEventTypes.POINTERDOWN&&mode==='edit'){prise={x:pi.event.clientX,y:pi.event.clientY};
+    const p=scene.pick(scene.pointerX,scene.pointerY),w=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work;
+    {const sm=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(sm&&!T.lock){xmat();const c=S.crosses.find(z=>z.wall===sm.wall&&Math.abs(z.a-sm.a)<1e-6&&Math.abs(z.y-sm.y)<1e-6);if(c){drag={slotc:c,w:50};moved=0;cam.detachControl($('c'))}}}
+    {const th=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.thandle;if(th){TR={t:th,w0:th.w,h0:th.h,s0:th.size,ls:(th.lines||[]).map(l=>l.size||0)};cam.detachControl($('c'));return}}
+    if(w){if(!T.lock){drag=w;moved=0;cam.detachControl($('c'))}select(w)}
+    const tt=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.text;if(tt){if(!T.lock){drag=tt;moved=0;cam.detachControl($('c'))}selText(tt)}
+    const pc=scene.pick(scene.pointerX,scene.pointerY,m=>!!(m.metadata&&(m.metadata.chair||m.metadata.block))&&m.isVisible),c=pc.hit&&(!p.hit||pc.distance<=p.distance+.05)&&(pc.pickedMesh.metadata.chair||pc.pickedMesh.metadata.block);
+    if(c){const g=groundPt();dragOff=g?{x:c.x-g.x,z:c.z-g.z}:{x:0,z:0};dragC=c;moved=0;cam.detachControl($('c'));if(blocks.includes(c))selBlock(c);else selChair(c)}}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&TR){ajusterTexte(TR.t,true);TR=null;cam.attachControl($('c'),true);buildTexts();fillText();return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&dragC){dragC=null;cam.attachControl($('c'),true)}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&drag){if(DX.w)dxDrop();drag=null;cam.attachControl($('c'),true);if(moved){buildWorks();syncPanel();if(selT)fillText()}}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&dragC){moveChair();return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&TR){trMove();return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&drag){/* un clic où la souris ou le doigt tremble ne déplace pas le tableau : il faut un vrai glissement */if(moved||Math.hypot(pi.event.clientX-prise.x,pi.event.clientY-prise.y)>(pi.event.pointerType==='touch'?10:5))dragMove();return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE){const p=scene.pick(scene.pointerX,scene.pointerY),w=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work,t=$('tip');VB.hov=w&&w.video?w:null;VB.hovT=performance.now();
+    $('c').style.cursor=w||p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.son?'pointer':'default';if(w){etiq={x:cam.position.x,z:cam.position.z,ry:cam.rotation.y};t.innerHTML='<b>'+esc(w.title||'Sans titre')+'</b><br>'+esc(w.h)+' × '+esc(w.w)+' cm'+(w.year?'<br>'+esc(w.year):'')+(mode==='edit'?'<br><i>glisser pour déplacer</i>':'');t.style.display='block';t.style.left=pi.event.clientX+14+'px';t.style.top=pi.event.clientY+14+'px'}else{etiq=null;t.style.display='none'}}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERTAP){if(PIN.on||performance.now()-PIN.t<350)return;const p=scene.pick(scene.pointerX,scene.pointerY);if(!p.hit)return;
+    {const md=p.pickedMesh.metadata||{};if(mode==='edit'&&md.addx){crossAct(md.addx);return}if(mode==='edit'&&(md.wall!==undefined||md.wallsel!==undefined)){selWall(md.wall!==undefined?md.wall:md.wallsel);return}}
+    /* pastille casque : en visite elle joue le son, en édition elle choisit le tableau */
+    {const so=p.pickedMesh.metadata&&p.pickedMesh.metadata.son;if(so){if(mode==='edit')select(so);else ecouter(so);return}}
+    const w=p.pickedMesh.metadata&&p.pickedMesh.metadata.work;
+    const sl=p.pickedMesh.metadata&&p.pickedMesh.metadata.slot;if(sl&&mode==='edit'){pend=sl;$('f').click();return}
+    const tx=p.pickedMesh.metadata&&p.pickedMesh.metadata.text;if(tx&&mode==='edit'){selText(tx);return}
+    if(w&&mode==='edit')select(w);else if(w){
+    if(curW===w&&!goal&&curFrame&&Math.hypot(cam.position.x-curFrame.x,cam.position.z-curFrame.z)<.7){if(w.video&&VT[w.id]){const v=VT[w.id].video;v.paused?v.play().catch(refusLecture):v.pause()}else if(pi.event.pointerType==='touch'){clearTimeout(LT.ct);LT.ct=setTimeout(()=>showCard(w),450)}else showCard(w)}else{tour(0);toWork(w)}}
+    else if(p.pickedMesh===floor){if(inRoom(p.pickedPoint.x,p.pickedPoint.z)){goal={x:p.pickedPoint.x,z:p.pickedPoint.z};yeuxMarche()}}}});
+scene.onKeyboardObservable.add(k=>{goal=null;if([cam.keysUp,cam.keysDown,cam.keysLeft,cam.keysRight].some(t=>t.includes(k.event.keyCode)))yeuxMarche()});/* Entrée et Échap (fiche) ne bougent pas la vue */
+scene.onBeforeRenderObservable.add(()=>{if(!goal)return;const dx=goal.x-cam.position.x,dz=goal.z-cam.position.z,d=Math.hypot(dx,dz);
+  if(d<.06){goal=null;return}const dt=Math.min(.05,eng.getDeltaTime()/1000),s=Math.min(d,Math.max(.8,d*2.5)*dt)/d;cam.position.x+=dx*s;cam.position.z+=dz*s});

@@ -1,0 +1,41 @@
+/* Boutons de la galerie, un seul dessin : pilule claire, bordure fine, ombre légère, texte foncé. Chargé en dernier.
+   « :is(#_z#_z,*) » ne vise rien de plus : il donne assez de force pour passer devant les anciennes règles sans « !important ».
+   « :where » : les exclusions n'ajoutent pas de force ; sans lui, cette règle effaçait les couleurs du choix en cours et de l'action principale, plus bas.
+   Exclus, car ce ne sont pas des boutons à texte : pastilles de couleur, lignes de menu, en-têtes de famille, commandes de la vidéo. */
+button:is(#_z#_z,*):not(:where(.sw2,.msw,.mch,.gxc,.mi,.fh,#vp button,#sw button)){
+  border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);color:#161a20;font-weight:500;
+  box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d}
+button:is(#_z#_z,*):not(:where(.sw2,.msw,.mch,.gxc,.mi,.fh,#vp button,#sw button)):hover:not(:disabled){border-color:#97a2b3;background:#fff;box-shadow:0 2px 4px #1d212321,0 6px 14px #1d212314}
+/* cartes et onglets : plusieurs lignes, donc des coins arrondis plutôt qu'une pilule */
+button:is(#_z#_z,*):where(.tile,.wide,.ptabs button,#rtabs button,.tabs button){border-radius:16px}
+button:is(#_z#_z,*):where(.ptabs button,#rtabs button,#ed .tabs button){font-size:11.5px;color:#2b313c;box-shadow:none;border-color:transparent;background:transparent}
+/* choix en cours : bleu, lisible d'un coup d'œil */
+button:is(#_z#_z,*):is(.on,[aria-pressed=true]):not(.sw2,.msw,.mch,.gxc,.mi,.fh){background:#e4eeff;border-color:#1a5fd6;color:#0f47a8;font-weight:600}
+/* publication : le site et l'appareil choisis restent en couleur pleine, avec une coche */
+.seg button:is(#_z#_z,*){--c:#1a5fd6;border-color:color-mix(in srgb,var(--c) 45%,#fff);color:var(--c);font-weight:600}
+.seg button:is(#_z#_z,*)[data-c=wp]{--c:#1f6d92}.seg button:is(#_z#_z,*)[data-c=jo]{--c:#b8410a}
+.seg button:is(#_z#_z,*):hover:not(:disabled){border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,#fff)}
+.seg button:is(#_z#_z,*).on:not(:disabled){background:var(--c);border-color:var(--c);color:#fff}.seg button.on::before{content:"✓";margin-right:7px}
+/* action principale et suppression */
+button:is(#_z#_z,*):is(.pri,.ok){background:#1a5fd6;border-color:#1a5fd6;color:#fff;font-weight:600}
+button:is(#_z#_z,*):is(.pri,.ok):hover:not(:disabled){background:#1450b3;border-color:#1450b3}
+button:is(#_z#_z,*):is(.dg,#e_d){color:#a82c24;border-color:#e2aca7}
+button:is(#_z#_z,*):is(.dg,#e_d):hover:not(:disabled){background:#b3322b;border-color:#b3322b;color:#fff}
+button:is(#_z#_z,*):disabled{box-shadow:none}
+/* liens de la fiche visiteur, même dessin */
+#card a#cq,#card a#cu,#card #ca_son{display:inline-flex;gap:8px;cursor:pointer;align-items:center;justify-content:center;min-height:40px;padding:0 20px;border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);color:#161a20;font-weight:500;text-decoration:none;box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d}
+/* barre du haut : les accès directs (lignes de menu ailleurs) sont aussi des pilules ; « Enregistrer » est l'action principale */
+.mg.dir .mi:is(#_z#_z,*){border:1px solid #c9d0da;border-radius:999px;background:linear-gradient(#fff,#f7f9fb);box-shadow:0 1px 2px #1d21231a,0 3px 8px #1d21230d;color:#161a20}
+#sv:is(#_z#_z,*){background:#1a5fd6;border-color:#1a5fd6;color:#fff;font-weight:600}
+#sv:is(#_z#_z,*):hover{background:#1450b3;border-color:#1450b3}
+/* groupes de boutons : de l'air entre les pilules */
+#tb:is(#_z#_z,*){gap:6px;padding:5px;border-radius:999px}
+.rw3:is(#_z#_z,*){display:flex;gap:8px;flex-wrap:wrap}.rw3:is(#_z#_z,*)>button{flex:1}
+/* champs de saisie toujours clairs : certains navigateurs ou hôtes les noircissent en mode sombre */
+input:not([type=color],[type=range],[type=checkbox],[type=radio],[type=file]),select,textarea{background-color:#fff;color:#1d2123;color-scheme:light}
+/* jamais de mode sombre : même si le système ou la page hôte le demandent, champs, listes, curseurs et ascenseurs restent clairs */
+:root,*,::before,::after{color-scheme:only light!important}
+input[type=range]{accent-color:#1a5fd6}
+/* téléphones étroits : la barre du bas tient dans l'écran */
+@media(max-width:420px){#tb:is(#_z#_z,*){gap:3px;padding:4px}#tb button:is(#_z#_z,*){padding:8px 9px;font-size:13px}}
+@media(max-width:340px){#rtabs button:is(#_z#_z,*){font-size:10px;padding-inline:0;letter-spacing:-.2px}}

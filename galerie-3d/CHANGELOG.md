@@ -1,0 +1,90 @@
+# Journal des changements — Galerie 3D
+
+Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
+
+## 31/12/2026 — Format des projets en TypeScript
+
+- Rien ne change à l'écran ni dans les fichiers : les projets s'ouvrent et s'enregistrent comme avant.
+- La lecture, la réparation et l'écriture des projets sont maintenant en TypeScript strict (`packages/projects/serialization/format.ts`), avec les types
+  communs dans `packages/core/types/projet.ts`. L'ancien `format.js` est retiré.
+- Corrigé au passage : un champ nommé « constructor » ou « toString » dans un fichier était traité comme un nombre ou perdu.
+
+## 31/12/2026 — Ombres : même rendu, moins de calculs, trois qualités
+
+- **Rendu inchangé** : une version plus discrète des ombres a été essayée et comparée sur images ; le rendu d'avant a été préféré et gardé.
+- **Verre** : la vitre d'une vitrine ne fait plus d'ombre opaque.
+- **Qualité** (Murs → Ambiance & rendu photo) : Automatique, Économique, Élevée ou Ultra. Le mode automatique tient compte de l'appareil, et
+  maintenant de la carte graphique : un ordinateur à carte intégrée ancienne passe en Élevée au lieu d'Ultra.
+- **Moins de calculs** : marcher, cliquer ou taper ne recalcule plus les ombres ; seul un objet ou une lumière qui change le fait.
+- Les réglages et les calculs sont réunis dans `packages/render-engine/lighting/` (TypeScript), avec leurs tests. Scène d'essai : `tests/scene-ombres.js`.
+
+## 31/12/2026 — Salle saisie aussi par l'extérieur, fenêtres neuves transparentes
+
+- **Plan 2D** : la salle a maintenant des points sur le bord extérieur de ses murs, comme sur le bord intérieur. Flèche blanche : coin ou mur
+  entier ; flèche noire : poignées ; plume : ajouter ou retirer un point. L'épaisseur du mur reste de 20 cm : les deux bords bougent ensemble.
+  Vu de très loin, seuls les points intérieurs s'affichent. Le cadenas « Plan 3D d'origine » protège toujours la salle.
+- **Fenêtres** : une fenêtre neuve est transparente à 90 % (avant : 0 %, donc vitre blanche). Celles des projets enregistrés ne changent pas.
+- **Vitres** : reflet un peu moins fort de face (38 % au lieu de 50 %), pour mieux voir dehors.
+- `audit/AUDIT_OMBRES.md` : audit des ombres et plan proposé. Le code des ombres n'est pas modifié par cette version.
+
+## 31/12/2026 — Ombres dirigées, reflets retrouvés, ouvertures transparentes dans le plan 2D
+
+- **Ombres des meubles** (avec « Réalisme renforcé ») : plus de rond sous les pieds. L'ombre part à l'opposé de la lumière (fenêtres,
+  ouvertures, projecteurs des tableaux), sombre au pied, de plus en plus floue et claire en s'éloignant.
+- Avec beaucoup de meubles, ces ombres se calculent par petits lots, pour ne pas bloquer l'écran : elles peuvent apparaître un instant après les meubles.
+- **Vitres** : les reflets reviennent, nets et bien visibles, sans voile blanc ni triangle de lumière ; on voit toujours dehors.
+- **Plan 2D** : une ouverture ne cache plus le meuble posé dedans ou devant.
+
+## 31/12/2026 — Mur coupé, vitres claires, pieds des meubles
+
+- **Mur coupé par une fenêtre ou une ouverture** : plus de bande plus claire ou plus sombre entre les morceaux du mur. Les projecteurs
+  des tableaux éclairent maintenant tous les morceaux à leur portée, et la texture continue de l'un à l'autre (elle était posée en miroir).
+- **Vitres** (réglage « Transparence ») : on voit vraiment dehors. La vitre était un miroir presque opaque ; le triangle de lumière qui la
+  blanchissait est retiré, le reflet reste net mais discret. À 0 %, la vitre reste blanche, comme avant.
+- Le reflet garde son lissage quand la fenêtre du navigateur change de taille.
+- **Meubles près d'une ouverture** : le bas de leurs pieds ne devient plus blanc.
+
+## 31/12/2026 — Refonte, étape 2 : rangement
+
+- Aucun changement dans la galerie : page identique à l'octet près.
+- Le code quitte `src/` pour `packages/`, un dossier par domaine ; les bibliothèques officielles vont dans `vendor/`, la page dans `apps/web/`.
+- Assemblage : `npm run assembler`. Tests rangés en `unit`, `integration`, `e2e`, `e2e-plan2d` et `performance`.
+
+## 31/12/2026 — Refonte, étape 1 : outils
+
+- Aucun changement dans la galerie : page identique à l'octet près.
+- TypeScript, ESLint et Vitest installés à versions fixes. Une commande, `npm run verifier`, lance tous leurs contrôles.
+- Les liens entre les fichiers de `src/` sont mesurés et ne peuvent plus augmenter (`outils/verifier-page.mts`).
+- Documentation de départ dans `docs/`.
+
+## 31/12/2026 — Ombres douces, reflets et tableaux nets
+
+- **Ombres** (avec « Réalisme renforcé ») plus claires et fondues : meubles, cadres, soleil, pied des murs.
+- **Défauts corrigés** : ombres déchirées au sol près des murs, pointillé au pied des plinthes, trait horizontal au sol.
+- **Vitres** : reflet à la résolution de l'écran, sans pixels visibles.
+- **Tableaux** : plus de voile blanc sur les tableaux éclairés ; cadres noirs vraiment noirs, même de loin.
+- **Mémoire** : l'ombre d'origine d'un cube modifié est libérée.
+
+## 31/12/2026 — Ombres réalistes
+
+- **« Réalisme renforcé » coché par défaut** dans une exposition neuve. Un projet enregistré sans ce réglage garde son rendu.
+- **Meubles ancrés au sol** (avec « Réalisme renforcé ») : l'ombre de contact est calculée d'après la forme de chaque meuble,
+  sombre au pied, douce sous un plateau. Avant : une tache ronde identique pour tous.
+- **Ombre portée réparée** : elle était calculée mais invisible (marge de précision de 6 m). Douce sous un plafond ; nette sous
+  une verrière, dont la structure se dessine au sol.
+- **Cadres** : ombre sous le tableau et sur les côtés. Taches des projecteurs aux bords fondus.
+- Lumière d'ambiance et reflet du sol réduits, car ils effaçaient les ombres. Sans la case, rien ne change.
+
+## 31/12/2026 — Babylon.js 9.40.0 dans l'artefact
+
+- **Nouveau** : case « Réalisme renforcé » (avec « Rendu photo »), décochée par défaut. Ombres de contact
+  plus marquées dans les angles, soleil plus franc, lumière d’ambiance plus faible, reflet du sol plus visible,
+  métaux et surfaces lisses qui renvoient davantage la salle (bois, textiles, murs et verres inchangés).
+  Décochée, la galerie est identique à avant.
+- **Moteur 3D** : passage de Babylon.js 6.49.0 à 9.40.0. Aucune fonction supprimée. La page passe
+  d'environ 9,6 à 14,4 millions d'octets.
+- **Tests** : deux tests adaptés à la 9.40.0 (version affichée dans le diagnostic, clic tremblé).
+
+## Avant
+
+L'historique des versions 175 à 190 est dans `TESTS.md` et dans l'historique git.

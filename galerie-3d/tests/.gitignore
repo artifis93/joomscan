@@ -1,0 +1,7 @@
+node_modules/
+resultats/
+package.json
+package-lock.json
+site_*.zip
+expo_*.json
+res_*.json
