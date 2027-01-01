@@ -2,7 +2,7 @@
 
 ## Installer (une fois)
 
-Node.js 22.18 ou plus récent, puis dans `galerie-3d/` : `npm ci`. Python 3 est nécessaire à l'assemblage.
+Node.js 22.18 ou plus récent, puis dans `galerie-3d/` : `npm ci`.
 
 ## Commandes
 

@@ -22,9 +22,10 @@ les tests ont toujours du retard, et l'artefact aussi.
 
 - Ne jamais modifier `index.html` à la main : modifier `packages/` ou `apps/web/`, puis `npm run assembler`.
 - La page est compactée à l'assemblage (notre code et nos styles, pas le moteur). Une seule fois par machine : `npm ci` dans
-  `galerie-3d/` (esbuild, version fixée ; sans lui l'assemblage s'arrête et le dit). `G3D_LISIBLE=1 G3D_SORTIE=/chemin/page.html npm run assembler`
+  `galerie-3d/` (Vite et esbuild, versions fixées ; sans eux l'assemblage s'arrête et le dit). `G3D_LISIBLE=1 G3D_SORTIE=/chemin/page.html npm run assembler`
   donne la même page non compactée, pour déboguer.
-- `scripts/assembler.sh` contient la liste des fichiers dans leur ordre d'exécution. Un fichier ajouté doit y être écrit,
+- Vite (`vite.config.mts`) réunit le code TypeScript et React ; `outils/page.mts` le place dans la page avec le reste.
+- `apps/web/ordre.txt` contient la liste des fichiers `.js` dans leur ordre d'exécution. Un fichier ajouté doit y être écrit,
   sinon l'assemblage s'arrête. Il s'arrête aussi si deux fonctions portent le même nom (tous les fichiers
   partagent la même portée), ou si des styles sont écrits dans le code (ils vont dans `packages/ui/styles/`).
 - Images (textures) : dans `packages/assets/textures/`, appelées dans le code par `'{{images/nom.jpg}}'`.
@@ -84,7 +85,7 @@ Tests ciblés selon le dossier de `packages/` touché :
 ## Ne jamais faire sans accord
 
 - Supprimer une fonction de la galerie.
-- Remplacer l'architecture, changer de version de Babylon.js (9.40.0), ou modifier `scripts/assembler.sh` sans prouver
+- Remplacer l'architecture, changer de version de Babylon.js (9.40.0), ou modifier l'assemblage (`vite.config.mts`, `outils/page.mts`) sans prouver
   que la page reste identique.
 - Toucher plusieurs domaines de `packages/` à la fois sans plan annoncé.
 - Désactiver, sauter ou affaiblir un test pour qu'il passe.

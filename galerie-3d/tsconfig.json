@@ -21,5 +21,5 @@
     "jsx": "react-jsx",
     "noEmit": true
   },
-  "include": ["outils/**/*.mts", "packages/**/*.ts", "packages/**/*.tsx", "apps/**/*.ts", "vitest.config.mts"]
+  "include": ["outils/**/*.mts", "packages/**/*.ts", "packages/**/*.tsx", "apps/**/*.ts", "vite.config.mts", "vitest.config.mts"]
 }

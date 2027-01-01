@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyser, boucles, listeDAssemblage, montants } from './portee.mts';
-
-describe('listeDAssemblage', () => {
-  it('lit les quatre listes dans l’ordre', () => {
-    expect(listeDAssemblage("A='''\na/un a/deux\nb/trois\n'''.split()\nB='''\nc/quatre\n'''.split()\nC='''\nd/cinq\n'''.split()\nD='''\ne/six\ne/sept\n'''.split()\n"))
-      .toEqual(['a/un', 'a/deux', 'b/trois', 'c/quatre', 'd/cinq', 'e/six', 'e/sept']);
-  });
-  it('refuse un script dont une liste manque', () => { expect(() => listeDAssemblage("A='''\nx\n'''")).toThrow('liste B'); });
-});
+import { analyser, boucles, montants } from './portee.mts';
 
 describe('analyser', () => {
   const un = { nom: 'un', texte: 'let x=1;\nconst lire=()=>x;' };

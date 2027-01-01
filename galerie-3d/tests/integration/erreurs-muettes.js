@@ -6,7 +6,7 @@
 const {ok,ouvrir}=require('../outils');const fs=require('fs'),path=require('path');
 (async()=>{const src=path.join(__dirname,'..','..'),vides=[];
 let lus=0;for(const f of ['packages','apps'].flatMap(d=>fs.readdirSync(path.join(src,d),{recursive:true}).map(f=>path.join(d,f))).filter(f=>/\.([jt]s|html|css)$/.test(f)&&!/\.test\.ts$/.test(f))){const s=fs.readFileSync(path.join(src,f),'utf8');lus+=s.length;for(const m of s.matchAll(/catch ?(\([\w$]*\))? ?\{\s*\}|\.catch\(\(?\w*\)?=>\{\s*\}\)/g))vides.push(f+':'+s.slice(0,m.index).split('\n').length)}
-/* images de packages/assets/textures : écrites dans la page par scripts/assembler.sh (base64), elles comptent dans sa taille sans être du code */
+/* images de packages/assets/textures : écrites dans la page par l'assemblage (base64), elles comptent dans sa taille sans être du code */
 for(const f of fs.readdirSync(path.join(src,'packages/assets/textures')).filter(f=>/\.(jpg|png)$/.test(f)))lus+=Math.ceil(fs.statSync(path.join(src,'packages/assets/textures',f)).size/3)*4+23
 /* polices de la vidéo (packages/assets/fonts) : écrites dans la page en base64, comme les images */
 for(const f of fs.readdirSync(path.join(src,'packages/assets/fonts')).filter(f=>/\.woff2$/.test(f)))lus+=Math.ceil(fs.statSync(path.join(src,'packages/assets/fonts',f)).size/3)*4

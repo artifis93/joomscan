@@ -17,16 +17,6 @@ export interface Analyse {
   readonly passerelles: readonly string[];
 }
 
-/** Liste des fichiers dans leur ordre d'exécution, telle qu'elle est écrite dans scripts/assembler.sh */
-export function listeDAssemblage(script: string): string[] {
-  const bloc = (nom: string): string[] => {
-    const liste = new RegExp(`^${nom}='''([\\s\\S]*?)'''`, 'm').exec(script)?.[1];
-    if (liste === undefined) throw new Error(`liste ${nom} introuvable dans scripts/assembler.sh`);
-    return liste.split(/\s+/).filter(Boolean);
-  };
-  return ['A', 'B', 'C', 'D'].flatMap(bloc);
-}
-
 /** Règles qui signalent une erreur certaine, pas une question de style */
 const REGLES: Linter.RulesRecord = {
   'no-undef': ['error', { typeof: false }], 'no-const-assign': 'error', 'no-func-assign': 'error', 'no-class-assign': 'error',

@@ -4,7 +4,7 @@ Copie de la version **v190** de la galerie : la v189 (artefact Claude
 « Galerie 3D v189 »), des corrections (liste dans `TESTS.md`, section
 « Corrections après la v189 ») et, dans le plan 2D, une barre de menus façon
 Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v190 »). L'empreinte SHA-256 de `index.html` est
-`3b510f28e0cc81388ff30e2607238995714c33b339dd57e02b3e7c0ee84f4023`.
+`edb8c8f8a13ffec9af17e5f951ef23a150bb98c64a27981471424fcddfb7f2cb`.
 
 ## Contenu
 
@@ -17,7 +17,8 @@ Illustrator, une fenêtre d'aperçu 3D et un panneau « Formes » (section « v1
 | `packages/assets/textures/`, `fonts/` | Les textures (tissu, relief du tissu, mur blanc) et les polices de la vidéo (licence OFL). L'assemblage les écrit dans `index.html`, qui reste un fichier unique. |
 | `vendor/` | Les fichiers officiels, jamais modifiés : Babylon.js 9.40.0 et son lecteur de formes 3D (licence Apache 2.0), l'image des reflets (`reflets.env`, Babylon.js Assets, licence CC BY 4.0), mp4-muxer (MIT), pdf.js (Apache 2.0), earcut (ISC). L'assemblage les écrit dans `index.html` ; « Publier » met le moteur 3D à part, dans le dossier `moteur/` du site. |
 | `packages/export/video/` | « Exporter en vidéo » : `montage.js` (chemin de la caméra et durées), `cartons.js` (génériques), `export.js` (images, son, fichier .mp4), `panneau.js` (la fenêtre). |
-| `scripts/assembler.sh` | Recolle les morceaux en un `index.html` (`npm run assembler`). Il contient la liste des fichiers, dans leur ordre d'exécution. Il compacte notre code et nos styles (pas le moteur) avec esbuild, installé une fois par `npm ci`. |
+| `vite.config.mts`, `outils/page.mts` | L'assemblage par Vite en un seul `index.html` (`npm run assembler`). Notre code et nos styles sont compactés, pas le moteur. Outils installés une fois par `npm ci`. |
+| `apps/web/ordre.txt` | La liste des fichiers `.js`, dans leur ordre d'exécution. |
 | `docs/` | Documentation de développement : architecture, modules, décisions, feuille de route de la refonte. |
 | `outils/` | Contrôle des liens entre les fichiers de `packages/` (`npm run lint`). |
 | `TESTS.md` | Le rapport du test complet. |

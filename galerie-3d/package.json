@@ -2,9 +2,9 @@
   "name": "galerie-3d",
   "private": true,
   "type": "commonjs",
-  "description": "Outils de la galerie : assemblage (esbuild), vérifications (TypeScript, ESLint) et tests unitaires (Vitest), à versions fixes (npm ci).",
+  "description": "Outils de la galerie : assemblage (Vite, esbuild), vérifications (TypeScript, ESLint) et tests unitaires (Vitest), à versions fixes (npm ci).",
   "scripts": {
-    "assembler": "sh scripts/assembler.sh",
+    "assembler": "vite build",
     "types": "tsc --noEmit",
     "lint": "eslint . && node outils/verifier-page.mts",
     "unitaires": "vitest run",

@@ -3,9 +3,9 @@
 const fs=require('fs'),path=require('path'),vm=require('vm');let raté=0;
 const ok=(n,c,d)=>{if(!c)raté=1;console.log((c?'OK  ':'ÉCHEC ')+n+(d===undefined?'':' → '+JSON.stringify(d).slice(0,500)))};
 /* la page livrée est compactée : les morceaux sont découpés dans le même assemblage non compacté (mêmes sources, construit à part) ;
-   que index.html soit bien ce que scripts/assembler.sh produit est vérifié par lancer-express.sh */
+   que index.html soit bien ce que l'assemblage produit est vérifié par lancer-express.sh */
 const tmp=fs.mkdtempSync(path.join(require('os').tmpdir(),'g3d-')),lisible=path.join(tmp,'page.html');
-require('child_process').execFileSync('sh',[path.join(__dirname,'../../scripts/assembler.sh')],{env:{...process.env,G3D_LISIBLE:'1',G3D_SORTIE:lisible},stdio:['ignore','ignore','inherit']});
+require('child_process').execFileSync('npm',['run','-s','assembler'],{cwd:path.join(__dirname,'../..'),env:{...process.env,G3D_LISIBLE:'1',G3D_SORTIE:lisible},stdio:['ignore','ignore','inherit']});
 const html=fs.readFileSync(lisible,'utf8');fs.rmSync(tmp,{recursive:true,force:true});
 /* morceau de cet assemblage : de « debut » à « fin » non compris */
 const bout=(debut,fin)=>{const i=html.indexOf(debut),j=html.indexOf(fin,i+1);if(i<0||j<0)throw new Error('Introuvable dans la page : '+(i<0?debut:fin));return html.slice(i,j)};

@@ -2,16 +2,16 @@
 
 ## Aujourd'hui
 
-120 fichiers JavaScript et les modules TypeScript rangés par domaine dans `packages/` et collés par `scripts/assembler.sh` dans une seule portée. L'ordre de la liste est
-l'ordre d'exécution. La page livrée est un seul fichier `index.html`, moteur 3D compris, qui ne demande rien à Internet.
+132 fichiers JavaScript et les modules TypeScript et React, rangés par domaine dans `packages/`. Vite réunit les modules (`apps/web/modules.ts`) ; `outils/page.mts` les place
+en tête de la page, suivis des fichiers JavaScript, qui partagent une seule portée. L'ordre de `apps/web/ordre.txt` est l'ordre d'exécution. La page livrée est un seul fichier `index.html`, moteur 3D compris, qui ne demande rien à Internet.
 
 Les liens entre ces fichiers sont mesurés par `outils/verifier-page.mts` et notés dans `outils/etat-architecture.json` :
 
-| Mesure | Départ de la refonte | Après l'étape 6 | But |
+| Mesure | Départ de la refonte | Après l'étape 9 | But |
 |---|---|---|---|
 | Plus grande boucle de fichiers qui dépendent les uns des autres | 46 | 7 | 0, aux étapes 7 et 8 |
 | Variables modifiées depuis un autre fichier que le leur | 46 | 0 | 0 |
-| Noms posés sur `window` pour relier des fichiers | 56 | 51 | 0, à l'étape 9 |
+| Noms posés sur `window` pour relier des fichiers | 56 | 51 | 0, pendant les simplifications |
 | Appels d'un domaine vers un domaine placé au-dessus de lui | 63, comptés à partir de l'étape 5 | 0 | 0 |
 
 L'état commun passe morceau par morceau dans `packages/core/` (étape 4). Fait : la sélection. Tous la lisent dans `CHOIX` (`CHOIX.meuble`) et ne la
@@ -58,7 +58,7 @@ galerie-3d/
 ├── tests/              unit, integration, e2e, performance
 ├── docs/               ARCHITECTURE, MODULES, TECHNICAL_DECISIONS, MIGRATION,
 │                       ROADMAP, TESTS, DEVELOPMENT
-├── scripts/            assemblage et lanceurs de tests
+├── scripts/            sauvegarde et lanceurs
 ├── public/             vignettes des espaces
 ├── index.html          page livrée
 └── package.json, tsconfig.json, vite.config.ts, eslint.config.js,

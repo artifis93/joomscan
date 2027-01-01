@@ -4,7 +4,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import globals from 'globals';
-import { analyser, boucles, listeDAssemblage, montants } from './portee.mts';
+import { cheminDe, lireOrdre, RACINE } from './page.mts';
+import { analyser, boucles, montants } from './portee.mts';
 
 interface Etat {
   readonly passerelles: readonly string[];
@@ -16,17 +17,15 @@ interface Etat {
   readonly modifiees: Readonly<Record<string, readonly string[]>>;
 }
 
-const RACINE = join(import.meta.dirname, '..'), NOTE = join(import.meta.dirname, 'etat-architecture.json');
+const NOTE = join(import.meta.dirname, 'etat-architecture.json');
 /* noms donnés par les fichiers officiels de vendor/ et par l'artefact */
 const EXTERIEURS = ['BABYLON', 'Mp4Muxer', 'pdfjsLib', 'earcut', 'MODULES'];
 /* code officiel : son contenu n'est pas à nous */
 const OFFICIELS = ['vendor/earcut'];
-/* noms de la liste : relatifs à packages/, sauf les bibliothèques officielles */
-const chemin = (nom: string): string => (nom.startsWith('vendor/') ? `${nom}.js` : `packages/${nom}.js`);
-const fichiers = listeDAssemblage(readFileSync(join(RACINE, 'scripts/assembler.sh'), 'utf8')).map((nom) => ({ nom, texte: readFileSync(join(RACINE, chemin(nom)), 'utf8') }));
+const fichiers = lireOrdre(readFileSync(join(RACINE, 'apps/web/ordre.txt'), 'utf8')).map((nom) => ({ nom, texte: readFileSync(join(RACINE, cheminDe(nom)), 'utf8') }));
 const a = analyser(fichiers, [...Object.keys(globals.browser), ...EXTERIEURS]);
 const avant = existsSync(NOTE) ? (JSON.parse(readFileSync(NOTE, 'utf8')) as Etat) : undefined;
-const signale = a.erreurs.filter((e) => !OFFICIELS.includes(e.fichier)).map((e) => ({ cle: `${e.fichier} — ${e.message}`, texte: `${chemin(e.fichier)}:${e.ligne} — ${e.message}` }));
+const signale = a.erreurs.filter((e) => !OFFICIELS.includes(e.fichier)).map((e) => ({ cle: `${e.fichier} — ${e.message}`, texte: `${cheminDe(e.fichier)}:${e.ligne} — ${e.message}` }));
 const etat: Etat = {
   passerelles: a.passerelles,
   connus: [...new Set(signale.map((e) => e.cle))].sort(),
@@ -36,7 +35,7 @@ const etat: Etat = {
 };
 /* ce que l'ancien code demande au nouveau (MODULES.nom) doit être écrit dans apps/web/modules.ts */
 const donnes = new Set([...readFileSync(join(RACINE, 'apps/web/modules.ts'), 'utf8').matchAll(/export \{([^}]*)\}/g)].flatMap((m) => (m[1] ?? '').split(',').map((n) => n.trim())));
-const inconnus = fichiers.flatMap(({ nom, texte }) => [...texte.matchAll(/\bMODULES\.([\w$]+)/g)].filter((m) => !donnes.has(m[1] ?? '')).map((m) => `${chemin(nom)} — MODULES.${m[1] ?? ''} n'est pas dans apps/web/modules.ts`));
+const inconnus = fichiers.flatMap(({ nom, texte }) => [...texte.matchAll(/\bMODULES\.([\w$]+)/g)].filter((m) => !donnes.has(m[1] ?? '')).map((m) => `${cheminDe(nom)} — MODULES.${m[1] ?? ''} n'est pas dans apps/web/modules.ts`));
 const problemes = signale.filter((e) => !avant?.connus.includes(e.cle)).map((e) => e.texte).concat(inconnus);
 
 if (process.argv.includes('--noter')) {
