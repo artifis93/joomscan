@@ -1162,3 +1162,11 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Batterie entière sur la page livrée : 124 fichiers, test complet 54 OK, 55 tests de calcul OK, images de référence et projets anciens compris.
 - 1 fichier en échec, `unitaires-geometrie` : ce test fournit un faux contenu au code découpé, sous l'ancien nom `works`. Test adapté sans retirer de contrôle, relancé : 13 OK.
 - 2 contrôles vidéo non vérifiables ici (lecteur vidéo trop lent). Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
+
+## Étape 4, lot 4 : salle et toit (01/01/2027, Linux, Chromium à rendu logiciel)
+
+- Batterie entière sur la page livrée : 125 fichiers, test complet 54 OK, 58 tests de calcul OK, images de référence et projets anciens compris. Durée : 1 h 20.
+- 1 fichier en échec, `tableau-immobile` : le test lisait le sol sous son ancien nom `floor`. Nom ajouté à la table des anciens noms de `tests/outils.js`, aucun contrôle retiré,
+  relancé : 19 OK. La page n'a pas changé.
+- Nouveau test `demarrage-propre` : la galerie s'ouvre sans erreur ni avertissement, salle et meubles construits.
+- 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
