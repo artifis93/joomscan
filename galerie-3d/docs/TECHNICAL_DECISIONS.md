@@ -17,3 +17,4 @@ Une ligne par choix, avec sa raison. Une décision remplacée reste ici, avec la
 | 11 | React décidé à l'étape 8, après un essai sur « À propos » | Son poids et son intérêt se mesurent sur un vrai panneau |
 | 12 | Le format des projets (`projects/serialization/format.ts`) est le premier ancien fichier remplacé ; l'ancien code l'appelle par `MODULES` | Il ne touche ni à la page ni à la 3D. Preuve du remplacement : 60 000 projets, dont les anciens et des versions abîmées au hasard, donnent le même texte ou le même refus |
 | 13 | Les types gardent les champs inconnus d'un objet (`unknown`) | Un réglage que les types ne décrivent pas encore ne doit jamais disparaître d'un projet |
+| 14 | WebGL 2 reste le moteur ; WebGPU non proposé | Essai non concluant sans vraie carte graphique (`MATERIEL.md`) : ni image ni mesure |
