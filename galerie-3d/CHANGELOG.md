@@ -2,6 +2,13 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Cadres des tableaux : 20 modèles
+
+- Fiche d'un tableau, « Affichage 3D » : 10 cadres modernes et 10 anciens, en vraies moulures 3D, avec une vignette pour choisir.
+- 16 finitions (ors, argents, bronzes, cuivre, laiton, acier, bois, laques, couleur libre) ; réglages des reflets, de la brillance, de la patine des creux et du relief des ornements ; largeur et profondeur comme avant.
+- Un bouton met le cadre choisi à tous les tableaux. Copier / coller les paramètres reprend le cadre.
+- Les projets existants gardent leur cadre simple, à l'identique.
+
 ## 01/01/2027 — Projecteurs : deux par tableau
 
 - Rails : deux projecteurs en face de chaque tableau, tournés vers lui ; ils le suivent quand il est déplacé. Un tableau qu'aucun rail n'éclaire (cloison) reçoit son petit rail.

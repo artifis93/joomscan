@@ -31,6 +31,7 @@ gallery/artworks/emplacements
 gallery/furniture/chaises-tables
 gallery/furniture/poses
 gallery/furniture/cubes
+gallery/artworks/cadres-matieres
 gallery/artworks/oeuvres
 interaction/selection/souris-3d
 ui/panels/reglages-salle
@@ -48,6 +49,7 @@ ui/panels/mini-plan
 gallery/artworks/textes
 ui/panels/fiche-oeuvre
 ui/panels/superposer
+ui/panels/cadres
 gallery/rooms/formes
 ui/panels/reglages-toit
 projects/serialization/projet

@@ -86,7 +86,7 @@ function champOeuvreIllisible(n: string, v: unknown): boolean {
   if (n === 'tps') return !(nb(v) && v > 0);
   if (n === 'audio') return !(typeof v === 'string' && SON.test(v));
   if (TEXTES_OEUVRE.includes(n)) return typeof v !== 'string';
-  if (n === 'trad') return !objet(v);
+  if (n === 'trad' || n === 'cd') return !objet(v);
   return (n === 'fc' || n === 'mc') && !!v && !teinte(v);
 }
 function champTexteIllisible(n: string, v: unknown): boolean {
@@ -95,9 +95,12 @@ function champTexteIllisible(n: string, v: unknown): boolean {
   if (n === 'trad') return typeof v !== 'string';
   return (n === 'color' || n === 'bg') && !teinte(v);
 }
+/** réglages du cadre, en % ; un modèle ou une finition inconnus sont gardés : la galerie montre alors un cadre simple */
+const LIMITES_CADRE: Bornes = { re: [0, 200], pa: [0, 100], rf: [0, 200], br: [0, 100] };
+const avecCadre = (k: Champs): Champs => (objet(k['cd']) ? { ...k, cd: sain(k['cd'], {}, LIMITES_CADRE) } : k);
 /* « as » : chaque champ obligatoire du type vient d'être lu ou remplacé par sa valeur par défaut ; l'identifiant est donné juste après par identifier() */
 /* sans f ni m, les projecteurs du tableau n'avaient pas de position : tableau invisible et mur sans matière */
-const lireOeuvre = (k: Champs): Champs => surMur(sain(sans(k, champOeuvreIllisible), OEUVRE_NEUVE, LIMITES_MUR));
+const lireOeuvre = (k: Champs): Champs => surMur(avecCadre(sain(sans(k, champOeuvreIllisible), OEUVRE_NEUVE, LIMITES_MUR)));
 const lireTexte = (t: Champs): Champs => surMur(sain(sans(typeof t['text'] === 'number' ? { ...t, text: String(t['text']) } : t, champTexteIllisible), TEXTE_NEUF, LIMITES_MUR));
 const lireCube = (b: Champs): Champs => sain(b, CUBE_NEUF, LIMITES_CUBE);
 const lireMeuble = (c: Champs): Champs => sain(c, c['k'] === 't' ? { ...MEUBLE_NEUF, ...TABLE_NEUVE } : MEUBLE_NEUF, LIMITES_OBJET);

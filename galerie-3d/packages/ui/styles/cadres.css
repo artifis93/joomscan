@@ -1,0 +1,6 @@
+/* choix du cadre : vignettes d'angles de cadres */
+#e_cd{display:grid;gap:8px}#e_cd[hidden]{display:none}
+#e_cd .cdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:4px}
+button:is(#_z#_z,*).cdr:has(img){border-radius:12px}button:is(#_z#_z,*).cdr.on{border-color:#1a5fd6;box-shadow:0 0 0 1px #1a5fd6;background:#e6efff}#ed #e_cd button.cdr{min-height:0;width:auto;flex-direction:column;gap:4px;padding:5px;font-size:11px;line-height:1.2}
+#e_cd .cdr img{width:100%;max-width:72px;aspect-ratio:1;border-radius:6px;display:block}
+.cur{display:flex;align-items:center;gap:6px}#ed .cur input{flex:1;width:0;padding:0;min-height:30px}.cur output{min-width:26px;text-align:right;font-size:12px}

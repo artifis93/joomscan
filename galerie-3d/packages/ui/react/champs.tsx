@@ -11,6 +11,7 @@ type Recevoir = (valeur: string) => void;
 export type Champ =
   | (Base & { readonly type: 'nombre'; readonly valeur: number | string; readonly min?: number; readonly max?: number; readonly pas?: number;
     /** à chaque frappe */ readonly onFrappe?: Recevoir; /** Entrée, ou champ quitté */ readonly onValide?: Recevoir; readonly onEntree?: () => void })
+  | (Base & { readonly type: 'curseur'; readonly valeur: number; readonly min: number; readonly max: number; readonly pas: number; readonly onFrappe: Recevoir })
   | (Base & { readonly type: 'choix'; readonly valeur: string; readonly options: readonly (readonly [valeur: string, nom: string])[]; readonly onValide: Recevoir })
   | (Base & { readonly type: 'couleur'; readonly valeur: string; readonly onFrappe: Recevoir })
   | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly titre?: string; readonly onClic: () => void })
@@ -43,6 +44,15 @@ const Nombre = ({ c }: { readonly c: De<'nombre'> }): ReactNode => {
     e.onfocus = () => c.onEntree?.();
   });
   return <Etiquette c={c}><input ref={ref} id={c.id} type="number" min={c.min} max={c.max} step={c.pas} /></Etiquette>;
+};
+const Curseur = ({ c }: { readonly c: De<'curseur'> }): ReactNode => {
+  const dit = useRef<HTMLOutputElement>(null), ref = useRemplir<HTMLInputElement>(c, (e) => {
+    const montrer = (): void => { if (dit.current) dit.current.value = e.value; };
+    e.value = String(c.valeur);
+    montrer();
+    e.oninput = () => { montrer(); c.onFrappe(e.value); };
+  });
+  return <Etiquette c={c}><span className="cur"><input ref={ref} id={c.id} type="range" min={c.min} max={c.max} step={c.pas} /><output ref={dit} /></span></Etiquette>;
 };
 const Choix = ({ c }: { readonly c: De<'choix'> }): ReactNode => {
   const ref = useRemplir<HTMLSelectElement>(c, (e) => {
@@ -118,6 +128,7 @@ const ChoixImage = ({ c }: { readonly c: De<'image'> }): ReactNode => {
 export const ChampDeFiche = ({ c }: { readonly c: Champ }): ReactNode => {
   switch (c.type) {
     case 'nombre': return <Nombre c={c} />;
+    case 'curseur': return <Curseur c={c} />;
     case 'choix': return <Choix c={c} />;
     case 'case': return <Case c={c} />;
     case 'lignes': return <Lignes c={c} />;

@@ -6,6 +6,7 @@ export { FenetreListeOeuvres } from './visiteur/liste-oeuvres.tsx';
 export { BoutonsOeuvres } from './visiteur/barre-oeuvres.tsx';
 export { MenuVisiteur } from './visiteur/menu.tsx';
 export { PanneauFicheOeuvre } from './visiteur/fiche-oeuvre.tsx';
+export { ChoixCadre } from './edition/choix-cadre.tsx';
 export { PanneauFicheObjet } from './edition/fiche-objet.tsx';
 export { codeRvb, lireCouleur, PALETTE } from './react/couleurs.ts';
 export { DESSINS } from './react/icones.tsx';
