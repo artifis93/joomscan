@@ -13,6 +13,7 @@ import glob,sys,os,subprocess
 A='''
 core/application/outils
 core/geometry/lieux
+render-engine/engine/moteur-3d
 render-engine/materials/verre
 render-engine/scene/scene
 render-engine/scene/objets-construits
@@ -50,7 +51,6 @@ ui/plan2d/champs
 gallery/artworks/videos
 platform/hardware/appareils
 interaction/navigation/gestes
-render-engine/performance/nettete
 render-engine/performance/repos
 ui/components/onglets-couleurs
 ui/menus/menu-haut
@@ -107,7 +107,7 @@ ui/plan2d/couleurs
 ui/plan2d/orientation
 ui/plan2d/onglets
 ui/plan2d/outils-familles
-render-engine/performance/lissage
+render-engine/performance/nettete
 gallery/furniture/fauteuils-chaises-v188
 ui/panels/fiche-meuble
 projects/persistence/ouvrir

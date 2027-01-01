@@ -38,9 +38,6 @@ addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))sig
 addEventListener('unhandledrejection',e=>{if(!e.reason||e.reason.name!=='AbortError')signale('erreur non rattrapée',e.reason)});
 /* le navigateur peut refuser de lancer une vidéo sans geste, ou être interrompu par une pause : ce n'est pas une panne */
 function refusLecture(e){if(e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')signale('lecture de la vidéo',e)}
-const BASE=1/Math.min(window.devicePixelRatio||1,2),eng=new BABYLON.Engine($('c'),true,{antialias:true},false),scene=new BABYLON.Scene(eng);
-scene.clearColor=new BABYLON.Color4(1,1,1,1);scene.fogMode=BABYLON.Scene.FOGMODE_LINEAR;scene.fogColor=new BABYLON.Color3(1,1,1);scene.fogStart=12;scene.fogEnd=50;scene.collisionsEnabled=true;
-const V=(x,y,z)=>new BABYLON.Vector3(x,y,z),col=h=>BABYLON.Color3.FromHexString(h).toLinearSpace();
 /* point (x,z) dans le polygone P = [[x,z],…] (parité des croisements) */
 const ptIn=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 /* boîte qui entoure le contour P = [[x,z],…] */
@@ -84,16 +81,7 @@ const lireImg=(f,texte='Lecture de l’image…')=>patienter(texte,async()=>{con
 const fileImg=async(f,max,q,cb)=>{const l=f&&await lireImg(f);if(!l)return;let src;try{src=fitCv(l.im,max).toDataURL('image/jpeg',q)}catch(_){src=l.u}cb(src)};
 /* copie de l'image dans un canevas d'au plus max pixels de côté */
 const fitCv=(im,max)=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
-const pbr=(h,r=.9,m=0)=>{const x=new BABYLON.PBRMaterial('m',scene);x.albedoColor=col(h);x.roughness=r;x.metallic=m;return x};
-const Box=(o,n='b')=>BABYLON.MeshBuilder.CreateBox(n,o,scene);
 const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-function nrm(c,st){const w=c.width,h=c.height,x=c.getContext('2d'),d=x.getImageData(0,0,w,h).data,o=x.createImageData(w,h),g=(i,j)=>d[(((j+h)%h)*w+((i+w)%w))*4];
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const dx=(g(i+1,j)-g(i-1,j))*st/255,dy=(g(i,j+1)-g(i,j-1))*st/255,l=Math.hypot(dx,dy,1),k=(j*w+i)*4;
-    o.data[k]=(.5-dx/l*.5)*255;o.data[k+1]=(.5+dy/l*.5)*255;o.data[k+2]=(.5+.5/l)*255;o.data[k+3]=255}
-  x.putImageData(o,0,0);return c}
-const URLC=new WeakMap(),TT=(c,u=1,v=1)=>{let d=URLC.get(c);if(!d)URLC.set(c,d=c.toDataURL());const t=new BABYLON.Texture(d,scene);t.uScale=u;t.vScale=v;return t};
-function grain(base,n,a,sz){const c=cnv(256,256),x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);
-  for(let i=0;i<n;i++){const v=Math.random()<.5?0:255;x.fillStyle=`rgba(${v},${v},${v},${Math.random()*a})`;x.fillRect(Math.random()*256,Math.random()*256,sz*(1+Math.random()*3),sz*(1+Math.random()*3))}return c}
 function contour(c){const N=96,s=cnv(N,N),x=s.getContext('2d');x.drawImage(c,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let a=0;
   for(let i=3;i<d.length;i+=4)if(d[i]<250)a++;if(a<N*N*.01)return null;
   const out=[];for(let q=0;q<72;q++){const th=q/72*2*Math.PI;let r=N/2-1;

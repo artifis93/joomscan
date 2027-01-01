@@ -81,6 +81,7 @@ const nomsDeLEtat=c=>c.addInitScript(()=>{for(const [n,t] of Object.entries({goa
   for(const [n,t] of Object.entries({works:'tableaux',chairs:'meubles',blocks:'cubes',texts:'textes'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.expo[t],set:v=>MODULES.expo.remplacer({[t]:v})});
   for(const [n,t] of Object.entries({mode:'mode',drag:'auMur',dragC:'auSol',moved:'mouvements',pend:'emplacement'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.edition[t],set:v=>MODULES.edition.changer({[t]:v})});
   for(const [n,t] of Object.entries({h:'hauteur',GE:'geo'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.salle[t],set:v=>MODULES.salle.changer({[t]:v})});
+  Object.defineProperty(window,'_g3dReposT',{configurable:true,get:()=>BOUCLE.dernierRepos});Object.defineProperty(window,'_g3dMoving',{configurable:true,get:()=>NETTETE.bouge});
   Object.defineProperty(window,'floor',{configurable:true,get:()=>MODULES.salle.geo?.sol});
   for(const [n,t] of Object.entries({sel:'tableau',selT:'texte',selB:'cube',selC:'meuble'}))Object.defineProperty(window,n,{configurable:true,get:()=>MODULES.choix[t],set:v=>MODULES.choix.choisir(t,v)})});
 /* le texte d'introduction attend « Entrer » : les tests cliquent dès que le bouton paraît (sur un contexte ou une page) */

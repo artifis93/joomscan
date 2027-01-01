@@ -1,2 +1,2 @@
-/* Netteté suivie de près : si l'affichage ralentit, l'image est calculée un peu moins fine ; elle reprend sa finesse dès que possible */
-eng.setHardwareScalingLevel(BASE);let hs=1;const netteteNormale=()=>{hs=1};setInterval(()=>{const f=eng.getFps();if(window._g3dRepos&&window._g3dRepos())return;if(f<28&&hs<1.6){hs+=.2;eng.setHardwareScalingLevel(BASE*hs)}else if(f>56&&hs>1){hs=Math.max(1,hs-.1);eng.setHardwareScalingLevel(BASE*hs)}},1000);
+/* Finesse de l'image selon la vitesse de l'affichage (render-engine/engine/nettete.ts) */
+const NETTETE=MODULES.suivreNettete({moteur:eng,scene,camera:cam,echelle:BASE,auRepos:BOUCLE.auRepos,tactile:ecranTactile});

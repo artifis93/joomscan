@@ -12,4 +12,6 @@ export default ts.config(
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
     rules: { '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }] },
   },
+  // Les matières de Babylon.js sont composées de morceaux (mixins) : cette règle ne suit pas leur filiation et refuse « objet.material = matière »
+  { files: ['packages/render-engine/**/*.ts'], rules: { '@typescript-eslint/no-unsafe-class-instance-assignment': 'off' } },
 );

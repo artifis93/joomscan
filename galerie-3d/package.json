@@ -15,6 +15,7 @@
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "22.20.8",
+    "babylonjs": "9.40.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.1",
