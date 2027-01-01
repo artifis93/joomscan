@@ -23,3 +23,7 @@ Après l'assemblage, mettre à jour l'empreinte de `index.html` dans `LISEZMOI.m
 - Nouveau code : TypeScript strict, sans `any`, avec ses tests unitaires à côté (`nom.test.ts`).
 - Commentaires et messages en français.
 - Règles de sauvegarde et tests ciblés par dossier : `CLAUDE.md`. Contenu des tests : `TESTS.md`.
+
+## Vérification automatique sur GitHub
+
+À chaque envoi qui touche `galerie-3d/`, `.github/workflows/galerie-3d.yml` lance le test express sans le test complet (`SANS_SUITE=1`) : page identique à l'assemblage, empreinte, types, règles, tests unitaires et dix séries dans Chromium. En cas d'échec, le détail est joint à l'exécution (onglet « Actions »). La batterie complète reste à lancer à la main.

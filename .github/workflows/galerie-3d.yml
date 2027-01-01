@@ -1,0 +1,39 @@
+# Galerie 3D : vérification à chaque envoi (environ 10 minutes).
+# La page correspond à l'assemblage, types, règles d'écriture, tests unitaires, puis quelques tests rapides dans Chromium.
+# La batterie complète reste à lancer à la main (galerie-3d/tests/lancer-tout.sh).
+name: Galerie 3D
+on:
+  push:
+    paths: ['galerie-3d/**', '.github/workflows/galerie-3d.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: galerie-3d-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: galerie-3d
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: galerie-3d/package-lock.json
+      - name: Outils
+        run: npm ci
+      - name: Navigateur de test
+        run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps chromium
+      - name: Page assemblée, types, règles, tests unitaires et tests rapides
+        run: SANS_SUITE=1 npm run express
+      - name: Garder le détail en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: resultats
+          path: galerie-3d/tests/resultats
