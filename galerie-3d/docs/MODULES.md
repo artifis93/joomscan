@@ -10,24 +10,27 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Outils communs, messages, journal, diagnostic | Notifications, erreurs, « Copier le diagnostic » | `core/application/` outils | diagnostic, erreurs-muettes, signal-etat |
 | Texte d’introduction et bouton Entrer | Présentation avant la visite, avec jauge | `ui/dialogs/` intro | introduction |
 | Menu du haut et commandes | Fichier, Ajouter, Espace ; clavier | `ui/menus/` menu-haut ; `ui/components/` onglets-couleurs | menu-haut, menu-bas, commandes-visibles, boutons-actifs, touches, mode-sombre, champs-limites, saisies-hors-limites, une-fiche |
-| Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos ; `ui/components/` editeur-texte | T08, justifier |
+| Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos, `ui/visiteur/` a-propos (React) ; `ui/components/` editeur-texte | T08, justifier |
 | Choisir un espace | Catalogue de salles, aperçus, maquette | `gallery/rooms/` choisir-espace, formes, refaire | E02, catalogue, changer-salle, couleur-espace |
 | Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs, suites (TypeScript), mesures, murs-sol, tenir, reperes ; `ui/panels/` texture-perso, matieres-salle, reglages-salle | E04, E05, plinthes, murs-courbes, murs-suivis, salle-abimee |
 | Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` percages (TypeScript), fenetres ; `render-engine/materials/` verres (TypeScript), verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
 | Toits et plafonds | Verrières, halle, lanterneau, puits, poutres, raccords | `gallery/ceilings/` convenance (TypeScript), toit, etat-toit, halle, formes-realistes, plafonds-matieres, plafonds-puits, plafonds-halle, plafonds-detailles, plafonds-poutres, raccord ; `vendor/` earcut ; `ui/panels/` reglages-toit | E06, etat-toit, toits-plan, reglages-plafonds, lanterneau, raccord-toit, raccord-mur-toit |
 | Luminaires et lumière du jour | Spots, rails, gorges, lignes, ciel | `render-engine/lighting/` plafonds-luminaires, lumieres-lineaires | lumieres-lignes, luminaires-accroches, lumiere-verrieres |
 | Tableaux | Import d’images, accrochage, cadre, passe-partout, ordre | `gallery/artworks/` placement (TypeScript), oeuvres, emplacements, ajouter ; `assets/processors/` noms-fichiers (TypeScript) ; `ui/panels/` fiche-oeuvre | T02, T04, import-images, depot-et-reprise, fiche-suit-tableau, tableaux-ecartes, tableau-immobile, noms-fichiers, fiche-telephone, copies |
-| Tableaux superposés (piles) | Plusieurs tableaux au même emplacement | `gallery/artworks/` piles ; `ui/panels/` superposer | piles, superposer-passe-partout |
+| Tableaux superposés (piles) | Plusieurs tableaux au même emplacement | `gallery/artworks/` piles ; `ui/panels/` superposer, `ui/edition/` catalogue (React) | piles, superposer-passe-partout |
 | Œuvres vidéo | Vidéo au mur, lecteur flottant | `gallery/artworks/` videos ; `ui/components/` lecteur-video | video |
 | Parcours audio | Un MP3 par tableau, casque au mur | `gallery/artworks/` audio | audio |
 | Textes et affiches aux murs | Textes accrochés, polices, couleurs | `gallery/artworks/` textes | E08, textes-taille, fichier-piege |
 | Liste des tableaux et Excel | Tableur, import et export .xlsx, ordre | `ui/panels/` liste-oeuvres ; `assets/processors/` et `ui/panels/` fiches-excel | liste-oeuvres, liste-deplacer, liste-numerotee, fiches-excel |
-| Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` places (TypeScript), poses, depart, chaises-tables, chaises-bois, table, fauteuil, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/panels/` familles-mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
+| Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` places (TypeScript), poses, depart, chaises-tables, chaises-bois, matieres-meuble, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/panels/` familles-mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
 | Plantes | Plantes et pots détaillés | `gallery/furniture/` plantes, plantes-detaillees | nouveaux-meubles |
 | Cubes, vitrine et objets 3D importés | GLB, OBJ, STL, 3DS, PLY… | `gallery/furniture/` cubes ; `assets/loaders/` et `gallery/furniture/` formes-importees | formes-3d, vitrine, cube-enregistrement |
 | Déplacer à la souris en 3D | Choisir, glisser, tourner un objet | `gallery/rooms/` choix ; `interaction/selection/` souris-3d ; `interaction/manipulation/` deplacer, au-sol, au-mur (TypeScript) ; `ui/panels/` edition-mobilier | glisser-3d, objets-souris, une-fiche |
 | Visite et visite guidée | Marche, collisions, minimap, fiche visiteur | `interaction/navigation/` visite, marche, boutons, cadrage (TypeScript) ; `ui/menus/` menu-visiteur ; `ui/panels/` fiche-visiteur, mini-plan | T05, visite-guidee, marche-murs, visiteur-cadre |
 | Téléphone et tablette | Gestes tactiles, adaptation à l’écran | `platform/hardware/` appareils ; `interaction/controls/` tactile, doigts (TypeScript) ; `interaction/navigation/` gestes, recentrage (TypeScript) | gestes-tactiles, M01, commandes-visibles, fiche-telephone |
+| Fiches des objets (texte, cube, fauteuil, table, meubles) | Une seule fenêtre à onglets pour tous | `ui/panels/` fiches-objets, fiche-meuble ; `ui/edition/` fiche-objet (React) ; `ui/react/` champs, couleurs, icones, monter | fiche-meubles, matieres-objets, champs-limites, saisies-hors-limites, une-fiche, commandes-visibles |
+| Catalogue des œuvres | Liste des œuvres, accrocher, supprimer | `ui/panels/` exposition ; `ui/edition/` catalogue (React) | menu-bas, piles |
+| Accès de l’interface à la 3D | Caméra, recentrage, aperçu 3D, couleurs des meubles : l’interface passe par ces fichiers et n’appelle jamais Babylon.js | `render-engine/scene/` acces ; `interaction/navigation/` centre ; `gallery/rooms/` apercu-3d ; `gallery/furniture/` matieres-meuble ; `gallery/walls/` proportions-image | apercu-3d, mobilier-outils |
 | Français et anglais | Bascule de langue, traduction à la publication | `core/application/` langue ; `ui/components/` langue ; `export/site/` traduction | anglais, visiteur-langues, traduction |
 | Plan 2D : dessin | Formes, sélection, rotation, arrondis, combinaisons, calque image | `ui/plan2d/` plan, plan-dessin, souris, champs, panneaux, orientation, couleurs, cotes, accrochage, modifier ; `gallery/layout/` formes, pathfinder (TypeScript), modele ; `core/geometry/` polygones (TypeScript) | E09, selection-2d, rotation-arrondis, angle-droit, calque-pathfinder, arrondis-et-murs-courts, arrondis-et-numeros, couleurs-barre, murs-sens, unitaires-geometrie |
 | Plan 2D : emplacements | Répartition et espacement des tableaux | `gallery/layout/` emplacements ; `ui/plan2d/` emplacements | emplacements-plan, espacement-voisins |
@@ -62,14 +65,14 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | mobilier/depart | gallery/furniture/depart |
 | mobilier/deplacer | interaction/manipulation/deplacer |
 | mobilier/familles | ui/panels/familles-mobilier |
-| mobilier/fauteuil | gallery/furniture/fauteuil |
+| mobilier/fauteuil | ui/panels/fiches-objets |
 | mobilier/fauteuils-chaises-v188 | gallery/furniture/fauteuils-chaises-v188 |
 | mobilier/fiche | ui/panels/fiche-meuble |
 | mobilier/formes-importees | assets/loaders/formes-importees (lecture), gallery/furniture/formes-importees (meubles) |
 | mobilier/objets | gallery/furniture/objets |
 | mobilier/plantes | gallery/furniture/plantes |
 | mobilier/plantes-detaillees | gallery/furniture/plantes-detaillees |
-| mobilier/table | gallery/furniture/table |
+| mobilier/table | ui/panels/fiches-objets |
 | oeuvres/audio | gallery/artworks/audio |
 | oeuvres/emplacements | gallery/artworks/emplacements |
 | oeuvres/fiche | ui/panels/fiche-oeuvre |

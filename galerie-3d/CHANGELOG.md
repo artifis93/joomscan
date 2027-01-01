@@ -2,6 +2,15 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Interface séparée de la 3D, premiers panneaux en React
+
+- Rien ne change à l'écran : fenêtres du visiteur, fiches d'objets, catalogue et onglet « Superposer » comparés point par point, sur ordinateur et téléphone.
+- L'interface (`packages/ui/`) n'appelle plus Babylon.js : elle demande à la scène, à la galerie ou à la navigation.
+- En React : fenêtres et menu du visiteur, fiches du texte, du cube, du fauteuil, de la table et des meubles (un seul composant pour toutes), catalogue,
+  listes de « Superposer ».
+- Corrigé : une œuvre sans site montrait encore le bouton « Site » de l'œuvre vue juste avant.
+- Pas encore en React : fiche d'un tableau (sauf « Superposer »), réglages de la salle et de l'exposition, liste en tableur, éditeur de texte, introduction, plan 2D.
+
 ## 01/01/2027 — Gestes et déplacements
 
 - Corrigé : un clic très bref sur un cube pouvait faire marcher le visiteur vers lui. Au doigt, tirer la poignée d'un texte ne fait plus bouger la vue.
