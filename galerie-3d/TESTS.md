@@ -1234,6 +1234,6 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 ## Projecteurs : deux par tableau (01/01/2027, Chromium à rendu logiciel)
 
 - 15 séries ciblées : 161 contrôles OK (nouvelle série `e2e/spots-tableaux`, 11 contrôles, et 5 tests unitaires : 190 en tout).
-- `e2e/images-reference` : 5 vues sur 9 diffèrent de la référence, celles qui montrent des rails. Différence voulue ; références pas encore remplacées, en attente d'accord.
+- `e2e/images-reference` : les 5 vues qui montrent des rails différaient, comme voulu ; références remplacées après accord, puis 9 contrôles OK.
 - `e2e/une-fiche` échouait déjà sur la version précédente : le test visait le centre du meuble, ombre comprise. Visée corrigée, 10 contrôles OK.
 - Batterie entière non relancée. Vrai téléphone non testé.
