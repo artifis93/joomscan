@@ -17,7 +17,9 @@ describe('trous en travers', () => {
     expect(percer(EN_U, {}).tunnels.map((t) => [t.p0, t.p1])).toEqual([[0, 1], [3, 4]]);
   });
   it('reste entre la plinthe et le haut du mur, à 20 cm des coins', () => {
-    expect(percer(MURET, { y: 0, h: 9 }).tunnels[0]).toMatchObject({ y: expect.closeTo(0.12, 9), hh: expect.closeTo(3.78, 9) });
+    const [haut] = percer(MURET, { y: 0, h: 9 }).tunnels;
+    expect(haut?.y).toBeCloseTo(0.12, 9);
+    expect(haut?.hh).toBeCloseTo(3.78, 9);
     expect(percer(MURET, { d: 2.4 }).tunnels).toEqual([]);
     expect(percer(MURET, { h: 0.01 }).faces).toEqual({});
   });
