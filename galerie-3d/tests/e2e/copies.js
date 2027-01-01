@@ -8,7 +8,7 @@ const r=await p.evaluate(async()=>{const W=ms=>new Promise(z=>setTimeout(z,ms));
  const B=()=>works.find(w=>w.id==='b');select(B());$('e_pp').click();const {_r,img,...k}=B();o.colle=k;
  const lib=()=>{const {_r,...t}=texts[0];return JSON.stringify(t)};
  texts=[{id:'x',kind:'text',text:'Un\nDeux',lines:[{s:'Un',size:12},{s:'Deux',size:6}],font:'Georgia',size:8,color:'#222222',bg:'#fff',w:120,h:40,wall:0,a:0,y:1.6}];buildTexts();selText(texts[0]);const t0=lib();dupText();
- /* poignée de la copie, comme à la souris */const t=texts[1];TR={t,w0:t.w,h0:t.h,s0:t.size,ls:t.lines.map(l=>l.size||0)};const pk=scene.pick,E=GE.E[0];scene.pick=()=>({hit:true,pickedPoint:V(E.m[0]+E.d[0]*(t.a+1.2),1.6,E.m[1]+E.d[1]*(t.a+1.2))});trMove();scene.pick=pk;TR=null;
+ /* poignée de la copie, comme à la souris */const t=texts[1];TR={t,w0:t.w,h0:t.h,s0:t.size,ls:t.lines.map(l=>l.size||0)};const pk=scene.pick,E=GE.E[0];scene.pick=()=>({hit:true,pickedPoint:V(E.m[0]+E.d[0]*(t.a+1.2),1.6,E.m[1]+E.d[1]*(t.a+1.2))});trMove(TR);scene.pick=pk;TR=null;
  o.texte=[lib()===t0,t.lines.map(l=>l.size)];$('et_del').click();$('et_del').click();texts=[];buildTexts();
  /* objets ajoutés ou dupliqués au bord de la salle */o.dehors=[];const dehors=(nom,x)=>{if(!x||!inRoom(x.x,x.z))o.dehors.push(nom+(x?' '+x.x.toFixed(1)+','+x.z.toFixed(1):' rien'))};
  const xs=GE.pts.map(p=>p[0]),zs=GE.pts.map(p=>p[1]),cx=Math.max(...xs)-.45,cz=Math.max(...zs)-.45;

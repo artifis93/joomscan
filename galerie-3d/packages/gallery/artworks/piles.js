@@ -38,7 +38,7 @@ function verifierPiles(){EXPO.tableaux.forEach(k=>{const P=k.pile;if(P===undefin
 /* avant chaque construction : un tableau décroché quitte sa pile, les autres se resserrent ; si le mur est devenu trop bas, ceux du bas
    en sortent ; une pile d'un seul tableau n'en est plus une */
 function tenirPiles(){EXPO.tableaux.forEach(k=>{if(k.pile&&k.wall<0)delete k.pile});const sortis=[];
-  blocs().forEach(b=>{if(!(b instanceof Bloc))return;const saisie=RT0&&b.m.includes(RT0.k);/* taille en cours de frappe : on attend la valeur finale (ajusterTaille) */
+  blocs().forEach(b=>{if(!(b instanceof Bloc))return;const saisie=EDITION.saisie&&b.m.includes(EDITION.saisie.k);/* taille en cours de frappe : on attend la valeur finale (ajusterTaille) */
     while(!saisie&&b.h/100>SALLE.hauteur+1e-6&&b.m.length>1){const k=b.m.pop();delete k.pile;k.wall=-1;sortis.push(k)}
     b.wall=b.wall;b.ranger();if(b.m.length<2)b.m.forEach(k=>delete k.pile)});
   if(sortis.length){sortis.forEach(placeFree);notify('Mur trop bas pour toute la pile : '+(sortis.length>1?sortis.length+' tableaux en sont sortis.':'un tableau en est sorti.'))}}

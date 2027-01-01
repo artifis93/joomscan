@@ -10,6 +10,8 @@ function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveText
   if(src){const x=src.getContext('2d');x.globalCompositeOperation='multiply';x.fillStyle=p.c||'#ffffff';x.fillRect(0,0,src.width,src.height);m.emissiveColor=BABYLON.Color3.Black();m.emissiveTexture=TT(src)}
   else m.emissiveColor=BABYLON.Color3.FromHexString(p.c||'#d2d2d2')}
 function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+/* adresse de contact de l'exposition ('' si elle n'est pas valable) */
+function contact(){const a=String(S.contact??document.querySelector('meta[name=g3d-contact]')?.content??'').trim();return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a)?a:''}
 function updTitle(){titre();etapes('titre')}
 function titre(){const t=$('ttl'),nom=document.documentElement.lang==='en'&&S.titleEn||S.title;t.innerHTML='<b>'+esc(nom||'Sans titre')+'</b><span>'+esc([S.artist,S.year].filter(Boolean).join(' · '))+'</span>';document.title=nom||'Galerie 3D'}
 function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
@@ -21,6 +23,7 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
    plan, même au-delà d'une ouverture. Un pan oublié restait sombre à côté de son voisin éclairé, avec une limite nette */
 function mursEclaires(i,a,portee){const e=SALLE.geo.E[i],J=new Set([i]);suiteMur(i).pans.forEach(p=>{if(Math.abs(p.o-a)<SALLE.geo.E[p.j].len/2+portee)J.add(p.j)});
   SALLE.geo.E.forEach((f,j)=>{if(memeLigne(e,f)&&Math.abs(surMur(e,f.m[0],f.m[1])-a)<f.len/2+portee)J.add(j)});return [...J]}
+function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);const r=.01+creuxMur(k.wall,k.a,hx(k).w);k._r.position.set(px+n[0]*r,py,pz+n[1]*r);k._r.rotation.y=Math.atan2(-n[0],-n[1])}
 function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
   [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});vider(nodes,lights,gens);
@@ -51,7 +54,7 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
       [-1,1].forEach((sg2,j)=>{const lp=V(px+n[0]*d0+dv[0]*sg2*lat,py+d0,pz+n[1]*d0+dv[1]*sg2*lat),sp=new BABYLON.SpotLight('s'+i+'_'+j,lp,V(px,py,pz).subtract(lp).normalize(),1,3,scene);
         sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...pans];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
         const sg=j===0&&MODULES.carteTableau(i,t=>new BABYLON.ShadowGenerator(t,sp));if(sg){sg.addShadowCaster(fr);gens.push(sg)}})}
-  });buildCrosses();buildWallLabels();buildGuides();buildSelGuides();buildStartMarker();sunList();fillCat();updNav();LKey='';updLights(1)}
+  });buildCrosses();buildWallLabels();buildGuides();buildSelGuides();buildStartMarker();sunList();LKey='';updLights(1)}
 buildWorks();
 /* v70 : seuls les projecteurs des œuvres proches et dans le champ de vision restent allumés (moins de calcul, et plus de dépassement de la limite de lumières par mur) */
 var LSt=0,LKey='';

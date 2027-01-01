@@ -54,7 +54,7 @@ function vtCaisse(r,c,gw,gd,gh,ajuste){(r._vtc||[]).forEach(m=>m.dispose());cons
 function vtConstruire(r,c){const ph=c.ph||1,n=VTF[c.pf||'cube']||.6;vtCaisse(r,c,n-.02,n-.02,.55,false);
   if(!vtImport(c)){const o=BABYLON.MeshBuilder.CreateTorusKnot('rzs',{radius:.08,tube:.022,radialSegments:120,tubularSegments:16,p:3,q:2},scene);o.parent=r;o.position.y=ph+.15;o.material=rzMat('bronze',()=>rzP('#b07d3e',.22,1));o.metadata={chair:c};return}
   const m=.06;m3Poser(r,c,ph,1.2,.4,s=>{const rond=(c.pf||'cube')!=='cube',gw=Math.max(.25,(rond?Math.hypot(s.x,s.z):s.x)+2*m),gd=rond?gw:Math.max(.25,s.z+2*m);
-    vtCaisse(r,c,gw,gd,Math.max(.2,s.y+.08),true);try{if(typeof pxDraw==='function')pxDraw()}catch(e){signale('plan 2D',e)}})}
+    vtCaisse(r,c,gw,gd,Math.max(.2,s.y+.08),true);etapes('plan')})}
 RZK.vt=vtConstruire;RZT.vt=c=>c._vt||[VTF[c.pf||'cube']||.6,VTF[c.pf||'cube']||.6,(c.ph||1)+.6];
 /* contenu de la vitrine : la sculpture d'origine, ou la forme importée (une fois un fichier choisi) */
 {const b=document.getElementById('m3bl');if(b&&!document.getElementById('vtcl')){const l=document.createElement('label');l.id='vtcl';l.hidden=true;l.innerHTML='Contenu<select id="vtc"><option value="noeud">Sculpture bronze</option><option value="import">Forme 3D importée</option></select>';b.before(l);

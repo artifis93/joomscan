@@ -1,5 +1,5 @@
 /* ---- Champs numériques, boutons, panneaux ---- */
-[['pxx','x'],['pxz','z'],['pxw','w'],['pxd','d'],['pxt','th']].forEach(([id,k])=>$(id).onchange=e=>{const r=PX.sel;if(!r||PX.ms.length!==1)return;if(orLk([r])){orMsg();pxFill();return}pxSnap();r[k]=+e.target.value||0;if(r.t==='circle'&&$('pxlk').checked&&(k==='w'||k==='d'))r.w=r.d=r[k];r.w=Math.max(.1,r.w);r.d=Math.max(.1,r.d);r.th=Math.max(.05,r.th||.3);pxApply();pxFill();pxDraw()});
+[['pxx','x'],['pxz','z'],['pxw','w'],['pxd','d'],['pxt','th']].forEach(([id,k])=>$(id).onchange=e=>{const r=PX.sel;if(!r||PX.ms.length!==1)return;if(orLk([r])){orMsg();pxFill();return}r[k]=+e.target.value||0;if(r.t==='circle'&&$('pxlk').checked&&(k==='w'||k==='d'))r.w=r.d=r[k];r.w=Math.max(.1,r.w);r.d=Math.max(.1,r.d);r.th=Math.max(.05,r.th||.3);pxApply();pxFill();pxDraw()});
 document.querySelectorAll('#plx [data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 document.querySelectorAll('#plx [data-al]').forEach(b=>b.onclick=()=>pxAlign(b.dataset.al));
 document.querySelectorAll('#plx [data-pf]').forEach(b=>b.onclick=()=>pxPath(b.dataset.pf));
@@ -22,12 +22,12 @@ $('pxsw').onclick=e=>{const i=e.target.closest('i');if(i)pxSetColor(i.dataset.c)
 $('pxcol').oninput=e=>pxSetColor(e.target.value);
 $('pxhex').onchange=e=>{const h=hexOk(e.target.value);if(h)pxSetColor(h);else{pxMsg('Code couleur invalide : utilisez #RRGGBB.',true);colFill()}};
 ['pxcr','pxcg2','pxcb'].forEach(id=>$(id).onchange=()=>pxSetColor(fromRGB($('pxcr').value,$('pxcg2').value,$('pxcb').value)));
-$('pxc3').onchange=e=>{const L=PX.ms.filter(q=>q.fill);if(!L.length)return;pxSnap();L.forEach(q=>{q.c3=e.target.checked;if(!q.c3){let o=0;for(const z of S.rects){if(z===q){for(let k=0;k<pxN(z);k++){const f=sf(o+k);f.c='#e2e2e2';f.t='murblanc'}break}o+=pxN(z)}}});pxApply();pxFill();pxDraw();pxMsg(e.target.checked?'La couleur est aussi appliquée aux murs de ces formes en 3D.':'Les murs de ces formes sont redevenus blancs en 3D.')};
+$('pxc3').onchange=e=>{const L=PX.ms.filter(q=>q.fill);if(!L.length)return;L.forEach(q=>{q.c3=e.target.checked;if(!q.c3){let o=0;for(const z of S.rects){if(z===q){for(let k=0;k<pxN(z);k++){const f=sf(o+k);f.c='#e2e2e2';f.t='murblanc'}break}o+=pxN(z)}}});pxApply();pxFill();pxDraw();pxMsg(e.target.checked?'La couleur est aussi appliquée aux murs de ces formes en 3D.':'Les murs de ces formes sont redevenus blancs en 3D.')};
 /* Ouverture */
-$('pxdw').onchange=e=>{const b=S.rects[0];if(!b||!b.base)return;pxSnap();doorMut(()=>{S.door.w=Math.max(.8,+e.target.value||3.5);doorClamp()});pxFill();pxDraw()};
-$('pxda').onchange=e=>{const b=S.rects[0];if(!b||!b.base)return;pxSnap();doorMut(()=>{S.door.a=+e.target.value||0;doorClamp()});pxFill();pxDraw()};
-$('pxdc').onclick=()=>{pxSnap();doorMut(()=>{S.door.a=0});pxFill();pxDraw()};
-$('pxdx').onclick=()=>{const b=S.rects[0];if(!b||!b.base)return;pxSnap();const g=doorSeg(b);doorMut(()=>{if(g&&g.closed){S.door.w=3.5;doorClamp()}else S.door.w=.4});pxFill();pxDraw()};
+$('pxdw').onchange=e=>{const b=S.rects[0];if(!b||!b.base)return;doorMut(()=>{S.door.w=Math.max(.8,+e.target.value||3.5);doorClamp()});pxFill();pxDraw()};
+$('pxda').onchange=e=>{const b=S.rects[0];if(!b||!b.base)return;doorMut(()=>{S.door.a=+e.target.value||0;doorClamp()});pxFill();pxDraw()};
+$('pxdc').onclick=()=>{doorMut(()=>{S.door.a=0});pxFill();pxDraw()};
+$('pxdx').onclick=()=>{const b=S.rects[0];if(!b||!b.base)return;const g=doorSeg(b);doorMut(()=>{if(g&&g.closed){S.door.w=3.5;doorClamp()}else S.door.w=.4});pxFill();pxDraw()};
 /* Emplacements */
 /* l'espacement tapé ne vaut qu'après « Appliquer » (avant : les repères automatiques changeaient aussitôt et des tableaux perdaient le leur) */
 $('pxsg').onchange=e=>{xmat();S.slotGap=Math.max(.3,Math.min(10,+e.target.value||4));pxFill()};
@@ -36,9 +36,9 @@ $('pxsre').onclick=()=>{slotApply(true)};
 $('pxsst').onclick=()=>{if(PX.ss.length)slotStart(PX.ss[0])};
 $('pxsdel').onclick=()=>slotDel(PX.ss);
 $('pxssp').onclick=slotSpaceSel;$('pxsev').onclick=slotEntre;
-$('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=SALLE.geo.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
-$('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(SALLE.hauteur-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
-$('pxcg').onclick=()=>{if(!(S.guides||[]).length)return;pxSnap();S.guides=[];pxDraw()};
+$('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=SALLE.geo.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
+$('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(SALLE.hauteur-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
+$('pxcg').onclick=()=>{if(!(S.guides||[]).length)return;S.guides=[];pxDraw()};
 $('pxzm').onchange=e=>{const v=e.target.value;if(v==='fit')pxFit();else if(v){PX.v.ps=40*(+v)/100;pxStatus();pxDraw()}e.target.value=''};
 $('pxpan').onclick=()=>{$('pxside').classList.toggle('hid');$('pxpan').classList.toggle('on',!$('pxside').classList.contains('hid'));pxSize();pxDraw()};
 $('pxlist').onclick=e=>{const t=e.target.closest('[data-ey],[data-lk],[data-tw],[data-l],[data-s]');if(!t)return;
@@ -61,7 +61,7 @@ function pxRestore(j,cl){const o=JSON.parse(j),av=aretes().E,bas=()=>JSON.string
 $('pxsv').onclick=()=>{saveAs(JSON.stringify({type:'plan2d',v:66,rects:S.rects||[],layer:S.layer||null,guides:S.guides||[],door:S.door||null,slotGap:S.slotGap||0,off:S.off||0,crosses:S.crosses||null}),'plan','Plan 2D')};
 $('pxop').onclick=()=>$('pxjf').click();
 $('pxjf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let avant=null,fond;try{const n=MODULES.lirePlan(JSON.parse(await f.text()));avant=pxState();fond=S.layer;pxSnap();
+  let avant=null,fond;try{const n=MODULES.lirePlan(JSON.parse(await f.text()));avant=pxState();fond=S.layer;
     if(n.layer)PX.lyS=null;Object.assign(S,n);S.rects.forEach(q=>{q.t=q.t||'rect';q.th=q.th||.3;q.r=(q.r|0)%4});
     if(S.rects.some(q=>q.base)||S.solid)S.rm=true;PX.sel=null;PX.ms=[];pxApply();if(redresserPlan())pxApply();pxFill();pxFit()}
   catch(e){signale('ouvrir un plan',e);/* arrêté en cours de route : le plan d'avant revient */if(avant){S.layer=fond;pxRestore(avant)}notify('Fichier de plan invalide.')}};
@@ -95,7 +95,7 @@ addEventListener('keydown',e=>{if($('plx').hidden)return;if(inField(e)){if(e.key
   else if(mod&&k==='-'){e.preventDefault();zoomAt(1/1.25,W_()/2,H_()/2)}
   else if(e.key.startsWith('Arrow')&&PX.ms.length&&orLk(PX.ms)){e.preventDefault();orMsg()}
   else if(e.key.startsWith('Arrow')&&PX.ms.length){e.preventDefault();const s=e.shiftKey?.25:.05,dx=e.key==='ArrowLeft'?-s:e.key==='ArrowRight'?s:0,dz=e.key==='ArrowUp'?s:e.key==='ArrowDown'?-s:0;
-    pxSnap();if(window._PXF)_PXF.avec(dx,dz);PX.ms.forEach(q=>{q.x=rd2(q.x+dx);q.z=rd2(q.z+dz)});pxApply();pxFill();pxDraw()}
+    if(window._PXF)_PXF.avec(dx,dz);PX.ms.forEach(q=>{q.x=rd2(q.x+dx);q.z=rd2(q.z+dz)});pxApply();pxFill();pxDraw()}
   else if(!mod&&e.shiftKey&&k==='z'){setTool('zoomout')}
   else if(!mod&&TK[k]){setTool(TK[k])}
   else if(e.key==='Escape'){PX.ms=[];PX.sel=null;setTool('sel')}

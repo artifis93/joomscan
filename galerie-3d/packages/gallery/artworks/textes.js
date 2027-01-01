@@ -1,4 +1,6 @@
 /* Textes et affiches sur les murs */
+/* lignes françaises d'un texte mural */
+const francaisMural=t=>(t.lines&&t.lines.length?t.lines.map(l=>l.s||''):String(t.text||'').split('\n'));
 let tN=[];const FONTS=['Arial','Gill Sans','Century Gothic','Futura','Helvetica','Optima','Avenir','Calibri','Tahoma','Verdana','Trebuchet MS','Georgia','Garamond','Baskerville','Palatino Linotype','Didot','Times New Roman','Courier New','Lucida Console','Impact','Comic Sans MS'];
 $('et_f').innerHTML=FONTS.map(f=>`<option>${f}</option>`).join('');
 const IMC={};function IM(t){let i=IMC[t.img];if(!i){i=IMC[t.img]=new Image;i.onload=()=>buildTexts();i.src=t.img}return i}
@@ -48,7 +50,8 @@ $('et_w').onchange=$('et_hh').onchange=$('et_s').onchange=()=>{if(CHOIX.texte){a
 /* Éditeur de lignes : chaque ligne a son texte, sa police, sa taille, son gras / italique */
 /* lignes du texte choisi : affichées par l'éditeur de texte, qui fournit cette étape (ui/components/editeur-texte.js) */
 const EDITEUR={lignes(){}};
-function trMove(){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=SALLE.geo.E[t.wall%SALLE.geo.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;
+/* poignée tenue : TR = texte et dimensions au départ */
+function trMove(TR){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=SALLE.geo.E[t.wall%SALLE.geo.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;
   t.w=nw;if(t.kind==='poster'||t.img)t.h=TR.h0*f;t.size=TR.s0*f;(t.lines||[]).forEach((l,i)=>{if(TR.ls[i])l.size=TR.ls[i]*f});buildTexts()}
 $('at').onclick=()=>newText('text');$('ap').onclick=()=>newText('poster');$('et_dup').onclick=dupText;
 $('et_del').onclick=()=>{EXPO.retirer(CHOIX.texte);CHOIX.oublier('texte');buildTexts();syncPanel()};

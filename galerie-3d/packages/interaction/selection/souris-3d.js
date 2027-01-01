@@ -19,12 +19,12 @@ scene.onPointerObservable.add(pi=>{
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&EDITION.auSol){EDITION.changer({auSol:null});cam.attachControl($('c'),true)}
   if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&EDITION.auMur){if(DX.w)dxDrop();EDITION.changer({auMur:null});cam.attachControl($('c'),true);if(EDITION.mouvements){buildWorks();syncPanel();if(CHOIX.texte)fillText()}}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&EDITION.auSol){moveChair();return}
-  if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&TR){trMove();return}
+  if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&TR){trMove(TR);return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&EDITION.auMur){/* un clic où la souris ou le doigt tremble ne déplace pas le tableau : il faut un vrai glissement */if(EDITION.mouvements||Math.hypot(pi.event.clientX-prise.x,pi.event.clientY-prise.y)>(pi.event.pointerType==='touch'?10:5))dragMove();return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE){const p=scene.pick(scene.pointerX,scene.pointerY),w=p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work,t=$('tip');VB.hov=w&&w.video?w:null;VB.hovT=performance.now();
     $('c').style.cursor=w||p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.son?'pointer':'default';if(w){etiq={x:cam.position.x,z:cam.position.z,ry:cam.rotation.y};t.innerHTML='<b>'+esc(w.title||'Sans titre')+'</b><br>'+esc(w.h)+' × '+esc(w.w)+' cm'+(w.year?'<br>'+esc(w.year):'')+(EDITION.mode==='edit'?'<br><i>glisser pour déplacer</i>':'');t.style.display='block';t.style.left=pi.event.clientX+14+'px';t.style.top=pi.event.clientY+14+'px'}else{etiq=null;t.style.display='none'}}
   if(pi.type===BABYLON.PointerEventTypes.POINTERTAP){if(PIN.on||performance.now()-PIN.t<350)return;const p=scene.pick(scene.pointerX,scene.pointerY);if(!p.hit)return;
-    {const md=p.pickedMesh.metadata||{};if(EDITION.mode==='edit'&&md.addx){crossAct(md.addx);return}if(EDITION.mode==='edit'&&(md.wall!==undefined||md.wallsel!==undefined)){selWall(md.wall!==undefined?md.wall:md.wallsel);return}}
+    {const md=p.pickedMesh.metadata||{};if(EDITION.mode==='edit'&&md.addx){crossAct(md.addx);return}if(EDITION.mode==='edit'&&(md.wall!==undefined||md.wallsel!==undefined)){etapes('mur',md.wall!==undefined?md.wall:md.wallsel);return}}
     /* pastille casque : en visite elle joue le son, en édition elle choisit le tableau */
     {const so=p.pickedMesh.metadata&&p.pickedMesh.metadata.son;if(so){if(EDITION.mode==='edit')select(so);else ecouter(so);return}}
     const w=p.pickedMesh.metadata&&p.pickedMesh.metadata.work;

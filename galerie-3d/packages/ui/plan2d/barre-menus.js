@@ -239,7 +239,7 @@
   /* modifier la dernière forme créée, si elle est encore sélectionnée et inchangée */
   let tm=0;function live(commit){draw();if(!lastQ||!S.rects.includes(lastQ)||PX.ms.length!==1||PX.ms[0]!==lastQ||sig(lastQ)!==lastSig)return;
     setPts(lastQ,enPilier(at(gen(ty,prm()),lastC[0],lastC[1])));lastSig=sig(lastQ);pxDraw();clearTimeout(tm);tm=setTimeout(()=>{try{pxApply();pxFill();pxDraw();lastSig=sig(lastQ)}catch(e){signale('forme',e)}if(commit)done('Forme : '+TN[ty].toLowerCase())},commit?0:150)}
-  function create(){if(plx.hidden)return;const c=[rd2(PX.v.x),rd2(PX.v.z)];pxSnap();const q=newPoly(enPilier(at(gen(ty,prm()),c[0],c[1])));q.th=.3;S.rects.push(q);PX.ms=[q];PX.sel=q;pxApply();refresh();
+  function create(){if(plx.hidden)return;const c=[rd2(PX.v.x),rd2(PX.v.z)];const q=newPoly(enPilier(at(gen(ty,prm()),c[0],c[1])));q.th=.3;S.rects.push(q);PX.ms=[q];PX.sel=q;pxApply();refresh();
     lastQ=q;lastSig=sig(q);lastC=c;done(TN[ty]);$('pxfmn').classList.remove('bad');$('pxfmn').textContent='« '+TN[ty]+' » créé. Modifiez les réglages : la forme suit tant qu’elle reste sélectionnée.'}
   /* percer : trous en grille, centrés sur la forme sélectionnée */
   function holePolys(q){const P=shapePoly(q),{x0,x1,z0,z1}=bboxOf(P),cx=(x0+x1)/2+val('ox',0),cz=(z0+z1)/2+val('oz',0);
@@ -265,16 +265,16 @@
     const sens=F('sens').value;$('pxfmt').hidden=sens==='y';$('pxfmv').hidden=sens!=='y';$('pxfmhx').hidden=!(q&&q.tr&&q.tr.length);
     if(!q){paint($('pxfmh'),[]);if(only&&Date.now()-msgT<6000)return;n.classList.remove('bad');n.textContent='Sélectionnez une seule forme : la pièce (les trous deviennent des piliers) ou une autre forme (entaille sur son bord).';return}
     if(sens!=='y'){const r=travers(q,sens);n.classList.toggle('bad',!!r.refus);if(only){const ferme=(q.tr||[]).some(t=>!percees(q,t).L.length);n.classList.toggle('bad',!!r.refus||ferme);n.textContent=ferme?'La forme a changé : un trou n’est plus percé. « Reboucher » l’enlève.':r.refus||(r.pris?'Ce trou est percé. Déplacez-le dans l’aperçu pour en percer un autre.':'Glissez le trou dans l’aperçu, puis « Percer ».');return}
-      if(shLk())return;const refus=r.refus||(r.pris?'Il y a déjà un trou à cet endroit.':'');n.classList.toggle('bad',!!refus);if(refus){n.textContent=refus;return}pxSnap();q.tr=[...q.tr||[],r.t];pxApply();refresh();done('Percer en travers');n.textContent='Trou percé.';holes(true);n.textContent='Trou percé.';return}
+      if(shLk())return;const refus=r.refus||(r.pris?'Il y a déjà un trou à cet endroit.':'');n.classList.toggle('bad',!!refus);if(refus){n.textContent=refus;return}q.tr=[...q.tr||[],r.t];pxApply();refresh();done('Percer en travers');n.textContent='Trou percé.';holes(true);n.textContent='Trou percé.';return}
     const H=holePolys(q);paint($('pxfmh'),[shapePoly(q),...H],true);if(only)return;
     if(shLk())return;
     if(F('hg').checked&&((val('hc',1)>=1.5&&Math.abs(val('hx',2))<val('hw',.6))||(val('hr',1)>=1.5&&Math.abs(val('hz',2))<val('hd',.6)))){n.classList.add('bad');n.textContent='Les trous se chevauchent : l’entraxe doit être au moins égal à la taille du trou.';return}
     if(q.base){const B=shapePoly(q);if(H.some(P=>P.some(([x,z])=>!ptIn(x,z,B)))){n.classList.add('bad');n.textContent='Un trou dépasse de la pièce : réduisez-le ou déplacez-le (décalage).';return}
-      pxSnap();const nw=H.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer : '+nw.length+' pilier'+(nw.length>1?'s':''));
+      const nw=H.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer : '+nw.length+' pilier'+(nw.length>1?'s':''));
       n.classList.remove('bad');n.textContent=nw.length+' pilier'+(nw.length>1?'s':'')+' ajouté'+(nw.length>1?'s':'')+' dans la pièce.';return}
     let res;try{res=PF.run('d',[shapePoly(q),...H])}catch(e){n.classList.add('bad');n.textContent=e&&e.message==='trou'?'Impossible : le trou serait fermé à l’intérieur de cette forme. Faites-le déborder du bord (décalage), ou percez la pièce elle-même.':'Perçage impossible sur cette forme.';return}
     res=(res||[]).filter(P=>P&&P.length>=3);if(!res.length){n.classList.add('bad');n.textContent='Le trou couvre toute la forme : rien n’est modifié.';return}
-    pxSnap();pxRemove([q]);const nw=res.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer');n.classList.remove('bad');n.textContent='Forme entaillée.'}
+    pxRemove([q]);const nw=res.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();refresh();done('Percer');n.classList.remove('bad');n.textContent='Forme entaillée.'}
   function showForms(t){if(plx.hidden)return;fm.hidden=false;if(!fm.style.left){const W=$('pxcw').getBoundingClientRect();fm.style.left=Math.max(4,W.right-262-14)+'px';fm.style.top=(W.top+10)+'px'}if(t)fmTabSet(t);draw()}
   function fmTabSet(t){fmTab=t;fm.querySelectorAll('[data-ft]').forEach(b=>b.classList.toggle('on',b.dataset.ft===t));fm.querySelectorAll('[data-fp]').forEach(p=>p.hidden=p.dataset.fp!==t);draw()}
   fm.querySelector('.pvh').addEventListener('click',e=>{if(e.target.closest('[data-v="x"]'))fm.hidden=true});
@@ -287,7 +287,7 @@
     c.addEventListener('pointerdown',e=>{if(PX.ms.length!==1||e.button>0||!c.echelle)return;e.preventDefault();const t=F('sens').value!=='y',ch=t?['td','ty']:['ox','oz'];G={x:e.clientX,y:e.clientY,ch,ox:val(ch[0],0),oz:val(ch[1],0),k:c.echelle*c.getBoundingClientRect().width/c.width};try{c.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}});
     c.addEventListener('pointermove',e=>{if(!G)return;const pas=v=>String(Math.round(v*20)/20);/* champs numériques : le point, pas la virgule */F(G.ch[0]).value=pas(G.ox+(e.clientX-G.x)/G.k);F(G.ch[1]).value=pas(G.oz-(e.clientY-G.y)/G.k);holes(true)});
     const fin=()=>{G=null};c.addEventListener('pointerup',fin);c.addEventListener('pointercancel',fin)}
-  $('pxfmhx').onclick=()=>{const q=PX.ms.length===1?PX.ms[0]:null;if(!q||!q.tr||shLk())return;pxSnap();delete q.tr;pxApply();refresh();done('Reboucher les trous');holes(true)};
+  $('pxfmhx').onclick=()=>{const q=PX.ms.length===1?PX.ms[0]:null;if(!q||!q.tr||shLk())return;delete q.tr;pxApply();refresh();done('Reboucher les trous');holes(true)};
   /* sur le plan : un perçage en travers se voit (bande claire bordée de pointillés rouges, à l'endroit et à la largeur du trou) */
   /* ce qu'un trou perce aujourd'hui dans la forme : des paires de faces, comme en 3D. Rétrécie ou tournée après coup, la forme peut ne plus être percée */
   function percees(q,t){const P=shapePoly(q),r=facesPercees(t,P,P.map((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz)||1e-6,d=[dx/len,dz/len];return {i,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],d,n:[-d[1],d[0]],len}})),L=[];

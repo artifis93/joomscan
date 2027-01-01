@@ -83,7 +83,7 @@
   const memo=()=>{wins().forEach(w=>{const g=seg(w);if(g)WC.set(w,{c:[(g.p0[0]+g.p1[0])/2,(g.p0[1]+g.p1[1])/2],d:g.d})})};
   window._winMemo=()=>{const P=poly();if(P){SIG=sigOf(P);NP=P.length}memo()};
   
-  PXC.avant.push(sync);
+  PLAN.fenetresSuivent=sync;
   window._winMemo();
   window._winDesel=()=>{WS=-1;DR=null;fill()};
   window._winAPI={get WS(){return WS},get DR(){return DR},seg,wins,poly};

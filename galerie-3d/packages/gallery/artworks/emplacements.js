@@ -33,6 +33,8 @@ function voisinsEcartes(k,q){const Q=hx(q),yo=o=>o.y||1.5,poses=winR(k.wall).map
 const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['hauteur du centre limitée à',.01]},
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
+/* cm → unité affichée dans la fiche du tableau */
+const uv=v=>Math.round(v*(+$('e_un').value||1)*100)/100;
 function ajusterTaille(k,av){const e=SALLE.geo.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.si(q)/* dans une pile, c'est la pile entière qui doit tenir */,ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]&&!(p==='y'&&k.pile));if(k.wall<0||!e||!ch.length)return;
   const large=q=>!e.circ&&Math.abs(q.a)>bordMur(k.wall,hx(q).w,0)+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>SALLE.hauteur+1e-6},q0=forme({...k,...av}),dl=large(q0),dh=haut(q0),
    essai=d=>{const q=forme({...k,...d});return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(B,q)};

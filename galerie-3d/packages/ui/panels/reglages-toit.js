@@ -1,10 +1,3 @@
-/* État du toit : S.roof est la seule référence, et applyRoofState le seul chemin des réglages du panneau.
-   applyRoofState(o)       ajoute les valeurs de o à l'état, puis refait le toit une fois ;
-   applyRoofState(o,true)  pendant une saisie ou un glissement : l'état change tout de suite, le toit au plus une fois par image. */
-let toitPrevu=0;
-function applyRoofState(o,enDirect){S.roof=Object.assign({},S.roof||{t:'none'},o);
-  if(enDirect){toitPrevu=toitPrevu||requestAnimationFrame(()=>{toitPrevu=0;buildRoof()});return}
-  cancelAnimationFrame(toitPrevu);toitPrevu=0;buildRoof()}
 {const cur=()=>S.roof||{t:'none'};let tgt='ti',eclairage='rail';/* dernier éclairage choisi, repris par « Éclairage » coché */
   /* tous les champs du panneau */
   const champs=()=>({t:$('rft').value,r:+$('rfr').value||1.5,c:$('rfc').value,st:$('rfs').value,sk:$('rfk').checked?1:0,lu:$('rfl').checked?1:0,bd:+$('rfb').value||0,sc:$('rfsc').value,tx:$('rtx').value,sx:$('rsx').value,lt:$('rlt').value,lc:$('rlc').value,by:+$('rby').value||2.6,bw:+$('rbw').value||11,pm:$('rpm').value,rg:+$('rrg').value||0,rc:cur().rc,ep:(()=>{const v=parseFloat(String(($('rep')||{}).value??'.3').replace(',','.'));return isNaN(v)?.3:v})()});

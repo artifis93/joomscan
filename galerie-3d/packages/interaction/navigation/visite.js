@@ -81,7 +81,7 @@ function showCard(w){if(tourT)tour(0);cacherEtiquette();VISITE.changer({tableau:
   /* le message s'ouvre dans la messagerie du visiteur, nom du tableau écrit dans l'objet. L'adresse n'est pas affichée sur la fiche. Limite : sans messagerie réglée sur l'appareil, rien ne s'ouvre */
   q.hidden=!A;if(A){const nom=lireNom({title:titre,year:w.year})||tr('works');q.textContent=tr('info');q.href='mailto:'+encodeURIComponent(A).replace(/%40/g,'@')+'?subject='+encodeURIComponent(tr('sujet')+' : '+nom)+'&body='+encodeURIComponent([tr('msg'),'',nom,...lignesTechnique(technique),ok?w.url:''].join('\n').trim()+'\n\n')}$('card').hidden=false}
 /* adresse qui reçoit les demandes d'information : onglet Expo ; sinon celle écrite dans la page (<meta name="g3d-contact">) */
-function contact(){const a=String(S.contact??document.querySelector('meta[name=g3d-contact]')?.content??'').trim();return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a)?a:''}
+
 $('card').onclick=e=>{if(e.target.id==='card')$('card').hidden=true};
 function fillVL(){const L=$('vll');L.innerHTML='';EXPO.tableaux.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';
   r.innerHTML=`<img src="${esc(k.img)}" alt=""><div><b>${i+1}. ${esc(selonLangue(k,'title'))}</b><br><small>${esc(k.h)} x ${esc(k.w)} cm${k.audio?' · 🎧':''}</small></div><span class="go">⌖</span>`;r.onclick=()=>{tour(0);toWork(k);$('vl').hidden=true};L.append(r)})}
@@ -167,3 +167,9 @@ function prixTexte(p){if(p==null||p==='')return '';if(typeof LANG==='string'&&LA
   /* écrit à la façon de la langue du visiteur : « 1 250,00 € », « €1,250.00 », « 1.250,00 € » */
   const L=typeof LANG==='string'&&LANG==='en'?'en-GB':'fr-FR';
   return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}
+/* catalogue et boutons suivent les œuvres accrochées */
+APRES.oeuvres.push(fillCat,updNav);fillCat();updNav();
+/* autre exposition ouverte : la visite en cours s'arrête */
+APRES.exposition.push(oublierTableau);
+$('cx').onclick=()=>$('card').hidden=true;
+$('fs').onclick=fsT;

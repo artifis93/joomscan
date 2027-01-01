@@ -124,6 +124,7 @@ const LISTE=(()=>{const I=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path 
     retailler(o,k=>{k.h=Math.max(1,Math.round(k.w*l.im.height/l.im.width*10)/10)});buildWorks();syncPanel()};
   $('lsg').onpointerdown=e=>e.preventDefault();$('lsg').onclick=()=>{const a=document.activeElement;if(a&&a.dataset&&a.dataset.k==='desc')document.execCommand('bold');else notify('Choisissez d’abord du texte dans une description.')};
   m.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('.nmd')){e.stopPropagation();$('lsd').hidden?fermer():menuEnr(false)}});
+/* images ajoutées : elles remplissent les lignes de la liste qui les attendent */APRES.ajout.push(neufs=>{if(remplirLignes(neufs)){buildWorks();syncPanel()}});
   APRES.etat.push(afficher);
   const bt=document.createElement('button');bt.id='cliste';bt.type='button';bt.className='wide';bt.textContent='Liste des tableaux…';bt.title='Noms, techniques, descriptions, prix et liens de tous les tableaux, dans un tableau modifiable';bt.onclick=ouvrir;$('csup').before(bt);
   return {ouvrir,fermer,afficher,rangees}})();

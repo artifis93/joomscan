@@ -13,7 +13,7 @@
       const nc=rotPt(own,C,cw);q.x=rd3(q.x+nc[0]-own[0]);q.z=rd3(q.z+nc[1]-own[1])}
     else{toPoly(q);setPts(q,shapePoly(q).map(p=>rotPt(p,C,cw)))}
     q.ang=norm(a0+cw)}
-  window.pxSetOri=(q,v)=>{if(!q||orLk([q])){orMsg();return}const d=norm(v)-ori(q);if(Math.abs(d)<.05)return;pxSnap();rotQ(q,d);pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()};
+  window.pxSetOri=(q,v)=>{if(!q||orLk([q])){orMsg();return}const d=norm(v)-ori(q);if(Math.abs(d)<.05)return;rotQ(q,d);pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()};
 
   /* ---------- arrondis : q.cr = rayon par coin (m), q.ck = type par coin ('a' arrondi, 'i' inversé, 'c' chanfrein) ---------- */
   const canRound=q=>q&&!q.base&&q.t!=='circle';
@@ -54,11 +54,11 @@
   pxc.parentNode.addEventListener('pointerdown',e=>{if(e.target!==pxc||e.button>0||PX.space||document.getElementById('plx').hidden)return;const [X,Y]=XY(e);
     /* rond d'arrondi */
     if(wOn()){const w=widgets().find(w=>Math.hypot(w.X-X,w.Y-Y)<=7);if(w){e.stopPropagation();e.preventDefault();const q=PX.ms[0];if(orLk([q])){orMsg();return}
-      const N=shapePoly(q).length,{cr,ck}=arrOf(q,N),all=PX.tool==='sel';pxSnap();q.cr=cr.slice();q.ck=ck.slice();
+      const N=shapePoly(q).length,{cr,ck}=arrOf(q,N),all=PX.tool==='sel';q.cr=cr.slice();q.ck=ck.slice();
       if(e.altKey){const nt=NXT[q.ck[w.i]||'a'];if(all)q.ck=q.ck.map(()=>nt);else q.ck[w.i]=nt;act('Coin '+KN[nt]);pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();pxMsg('Coin'+(all?'s':'')+' : '+KN[nt]+' (Alt+clic pour changer encore).');return}
       const gx=wx(X),gz=wz(Y),d0=(gx-w.V[0])*w.b[0]+(gz-w.V[1])*w.b[1];WG.d={q,i:w.i,all,V:w.V,b:w.b,s:w.s,d0,r0:w.r,r:w.r,X,Y,n:0};act(all?'Arrondir les coins':'Arrondir un coin');try{pxc.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}pxDraw();return}}
     /* flèche de rotation */
-    const z=rotZone(X,Y);if(z){e.stopPropagation();e.preventDefault();if(orLk(PX.ms)){orMsg();return}const C=[(z.b.x0+z.b.x1)/2,(z.b.z0+z.b.z1)/2];pxSnap();
+    const z=rotZone(X,Y);if(z){e.stopPropagation();e.preventDefault();if(orLk(PX.ms)){orMsg();return}const C=[(z.b.x0+z.b.x1)/2,(z.b.z0+z.b.z1)/2];
       RT.d={L:PX.ms.map(q=>({q,s:JSON.stringify(q)})),C,a0:Math.atan2(wz(Y)-C[1],wx(X)-C[0]),cw:0,X,Y};act(PX.ms.length>1?'Pivoter '+PX.ms.length+' formes':'Pivoter');try{pxc.setPointerCapture(e.pointerId)}catch(_){/* normal : pointeur déjà relâché */}pxDraw()}},true);
   addEventListener('pointermove',e=>{const [X,Y]=XY(e);
     if(WG.d){e.stopPropagation();const D=WG.d,q=D.q,gx=wx(X),gz=wz(Y),d=(gx-D.V[0])*D.b[0]+(gz-D.V[1])*D.b[1],C=corners(q);let r=Math.max(0,D.r0+(d-D.d0)*D.s);r=Math.round(r*100)/100;
@@ -90,7 +90,7 @@
     h+='<small>Dans le plan : glissez un petit rond d’un coin vers l’intérieur (flèche noire : tous les coins, flèche blanche : ce coin seulement). Alt+clic sur un rond : arrondi → inversé → chanfrein.</small>';
     box.innerHTML=h;box.querySelectorAll('input,select,button').forEach(el=>el.disabled=orLk([q]))}
   box.addEventListener('click',e=>{if(!e.target.closest('.lk'))return;LINK=!LINK;try{localStorage.setItem('g3dCrLink',LINK?'1':'0')}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}SIG='';fillR()});
-  box.addEventListener('change',e=>{const q=PX.ms[0];if(!q||!canRound(q)||orLk([q]))return;const N=shapePoly(q).length,{cr,ck}=arrOf(q,N),C=corners(q);pxSnap();q.cr=cr.slice();q.ck=ck.slice();
+  box.addEventListener('change',e=>{const q=PX.ms[0];if(!q||!canRound(q)||orLk([q]))return;const N=shapePoly(q).length,{cr,ck}=arrOf(q,N),C=corners(q);q.cr=cr.slice();q.ck=ck.slice();
     const el=e.target;if(el.dataset.ci!==undefined){let v=parseFloat(String(el.value).replace(',','.'));if(!isFinite(v)||v<0)v=0;const i=+el.dataset.ci,set=j=>{q.cr[j]=C[j]?Math.min(v,Math.round(C[j].max*100)/100):0};if(LINK)q.cr.forEach((_,j)=>set(j));else set(i)}
     else if(el.dataset.ct!==undefined){const i=+el.dataset.ct;if(LINK)q.ck=q.ck.map(()=>el.value);else q.ck[i]=el.value}
     act(el.dataset.ct!==undefined?'Forme des coins : '+KN[el.value]:'Rayon des coins');SIG='';pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();fillR()});

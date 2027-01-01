@@ -1,25 +1,18 @@
-const HINT0=$('hint').textContent,cur=()=>EXPO.tableaux.find(k=>k.id===CHOIX.tableau);
-function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);const r=.01+creuxMur(k.wall,k.a,hx(k).w);k._r.position.set(px+n[0]*r,py,pz+n[1]*r);k._r.rotation.y=Math.atan2(-n[0],-n[1])}
-function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined);if(!p.hit)return;
-  const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=SALLE.geo.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;EDITION.compterMouvement();
-  if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
-  /* un tableau d'une pile emmène la pile entière */const w=EXPO.tableaux.includes(EDITION.auMur)?bloc(EDITION.auMur):null;if(w){a+=w.a-EDITION.auMur.a;y+=w.y-EDITION.auMur.y}
-  const A=EDITION.auMur.slotc?{w:EDITION.auMur.w/200,h:0}:w?hx(w):{w:EDITION.auMur.w/200,h:(EDITION.auMur.h||0)/200},lim=Math.max(0,bordMur(wi,A.w));a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(SALLE.hauteur-.4,y)),A.h);
-  if(EDITION.auMur.slotc){const c=EDITION.auMur.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}const o=w||EDITION.auMur;if(w){const fa=freeA(w,wi,a,y,lim);if(fa===null)return;a=fa}if(w&&DX.w!==w)dxBind(w);if(DX.c&&DX.w===w){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}o.wall=wi;o.a=a;o.y=y;(o.m instanceof Array?o.m:[o]).forEach(k=>{place(k);placeLbl(k)});if(EDITION.auMur.id===CHOIX.tableau)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(EDITION.auMur.id===CHOIX.tableau)$('e_y').value=Math.round(EDITION.auMur.y*100)}
-function syncPanel(){panneau();etapes('panneau')}
+const HINT0=$('hint').textContent;
+
+APRES.panneau.push(panneau);
 function panneau(){const k=cur();$('ec').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble);$('etb').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='t');$('ef').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='f');$('et').hidden=!(EDITION.mode==='edit'&&CHOIX.texte);$('eb').hidden=!(EDITION.mode==='edit'&&CHOIX.cube);$('ed').hidden=!(EDITION.mode==='edit'&&k);if(!k||EDITION.mode!=='edit')return;
   ficheSon(k);
   $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_px').value=k.price??'';$('e_ten').value=k.titleEn||'';$('e_men').value=k.mediumEn||'';$('e_sen').value=k.descEn||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_f').value=k.f;$('e_m').value=k.m;$('e_g').value=k.genre||'';$('e_tr').value=k.tr||0;$('e_sc').value=k.sc||1;$('e_np').checked=!!k.np;$('e_ch').value=k.fc||S.fc;$('e_mh').value=k.mc||'#f5f0e1';$('e_y').value=Math.round(k.y*100);$('e_c').value=k.fc||S.fc;$('e_mc').value=k.mc||'#f5f0e1';$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
-function select(k){unSeulChoisi('tableau');if(CHOIX.tableau!==k.id){CHOIX.choisir('tableau',k.id);buildWorks()}syncPanel()}
-function oterOeuvre(k){EXPO.retirer(k);CHOIX.oublierSi('tableau',k.id);buildWorks();syncPanel()}
+
 function del(){const k=cur();if(k)oterOeuvre(k)}
 [['e_t','title'],['e_w','w'],['e_h','h'],['e_f','f'],['e_m','m'],['e_y','y'],['e_c','fc'],['e_mc','mc'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;
   k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);if(key==='t')k.t=Math.max(0,Math.min(100,k.t));/* 1 m au plus, quelle que soit l'unité affichée */buildWorks()});
 $('e_k').onchange=()=>syncPanel();
 [['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium'],['e_px','price'],['e_ten','titleEn'],['e_men','mediumEn'],['e_sen','descEn']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
 /* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
-const CT={e_w:'w',e_h:'h',e_f:'f',e_m:'m',e_y:'y',e_sc:'sc'};let RT0=null;const finTaille=e=>{const r=RT0,p=e&&CT[e.target.id];RT0=null;if(r&&EXPO.tableaux.includes(r.k)){if(p&&e.target.value==='')r.k[p]=r.av[p];/* champ laissé vide : l'ancienne valeur revient */ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
-$('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||(RT0&&RT0.k===k))return;finTaille();RT0={k,av:taille(k)}},true);
+const CT={e_w:'w',e_h:'h',e_f:'f',e_m:'m',e_y:'y',e_sc:'sc'};const finTaille=e=>{const r=EDITION.saisie,p=e&&CT[e.target.id];EDITION.changer({saisie:null});if(r&&EXPO.tableaux.includes(r.k)){if(p&&e.target.value==='')r.k[p]=r.av[p];/* champ laissé vide : l'ancienne valeur revient */ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
+$('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||EDITION.saisie?.k===k)return;finTaille();EDITION.changer({saisie:{k,av:taille(k)}})},true);
 ['change','focusout'].forEach(t=>$('ed').addEventListener(t,finTaille));
 const retailler=(k,f)=>{const av=taille(k);f(k);return ajusterTaille(k,av)};
 /* Copier / coller les paramètres d'une œuvre (sauf titre, description et lien web) ; la largeur est copiée, la hauteur suit les proportions de l'image */
@@ -34,7 +27,7 @@ $('e_sb').onclick=()=>{const ta=$('e_s'),a=ta.selectionStart,b=ta.selectionEnd;i
 $('e_d').onclick=del;
 addEventListener('keydown',e=>{if(EDITION.mode==='edit'&&CHOIX.tableau&&(e.key==='Delete'||e.key==='Backspace')&&!inField(e)){e.preventDefault();del()}});
 /* panneau Tableau : onglets, unités, valeurs 3D */
-const UN=()=>+$('e_un').value||1,uv=(v)=>Math.round(v*UN()*100)/100;
+const UN=()=>+$('e_un').value||1;
 $('e_un').onchange=()=>syncPanel();
 document.querySelectorAll('#ed .chips button[data-f]').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;retailler(k,k=>{k.f=+b.dataset.f});buildWorks();syncPanel()});
 [['e_c','e_ch','fc'],['e_mc','e_mh','mc']].forEach(([c,h,key])=>{$(h).oninput=e=>{const v=e.target.value.trim(),k=cur();if(k&&/^#[0-9a-fA-F]{6}$/.test(v)){k[key]=v;$(c).value=v;buildWorks()}};$(h).onchange=()=>{$(h).value=$(c).value};$(c).addEventListener('input',e=>{$(h).value=e.target.value})});

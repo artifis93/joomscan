@@ -1,10 +1,10 @@
-/* un seul objet choisi à la fois (œuvre, texte, cube ou meuble) : sinon deux fiches s'ouvraient l'une sur l'autre, et celle du cube cachait celle du tableau.
-   garde : 'tableau', 'texte', 'cube' ou 'meuble', le choix à ne pas toucher */
-function unSeulChoisi(garde){if(garde!=='tableau'&&CHOIX.tableau!=null){CHOIX.oublier('tableau');buildWorks()}if(garde!=='texte'&&CHOIX.texte){CHOIX.oublier('texte');buildTexts()}if(garde!=='cube'&&CHOIX.cube){CHOIX.oublier('cube');buildBlocks()}
-  if(garde!=='meuble'&&CHOIX.meuble){CHOIX.oublier('meuble');EXPO.meubles.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))}}
-function selChair(c){unSeulChoisi('meuble');CHOIX.choisir('meuble',c);tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
-/* dans la salle et pas dans un pilier (sans la marge de passage devant les murs) */
-const auSol=(x,z,trous=HL())=>ptIn(x,z,SALLE.geo.pts)&&!trous.some(q=>ptIn(x,z,q));
+/* tableau tenu par la souris : il suit le pointeur sur les murs */
+function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined);if(!p.hit)return;
+  const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=SALLE.geo.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;EDITION.compterMouvement();
+  if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
+  /* un tableau d'une pile emmène la pile entière */const w=EXPO.tableaux.includes(EDITION.auMur)?bloc(EDITION.auMur):null;if(w){a+=w.a-EDITION.auMur.a;y+=w.y-EDITION.auMur.y}
+  const A=EDITION.auMur.slotc?{w:EDITION.auMur.w/200,h:0}:w?hx(w):{w:EDITION.auMur.w/200,h:(EDITION.auMur.h||0)/200},lim=Math.max(0,bordMur(wi,A.w));a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(SALLE.hauteur-.4,y)),A.h);
+  if(EDITION.auMur.slotc){const c=EDITION.auMur.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}const o=w||EDITION.auMur;if(w){const fa=freeA(w,wi,a,y,lim);if(fa===null)return;a=fa}if(w&&DX.w!==w)dxBind(w);if(DX.c&&DX.w===w){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}o.wall=wi;o.a=a;o.y=y;(o.m instanceof Array?o.m:[o]).forEach(k=>{place(k);placeLbl(k)});if(EDITION.auMur.id===CHOIX.tableau)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(EDITION.auMur.id===CHOIX.tableau)$('e_y').value=Math.round(EDITION.auMur.y*100)}
 /* Plan 2D : déplace ensemble les objets L = [[objet, x, z]…]. Comme en 3D, un objet ne traverse pas les murs : visé trop loin, le groupe glisse le long du mur ou s'arrête. Déjà dehors, il reste libre, pour pouvoir rentrer. Rend faux si le déplacement est bloqué */
 function deplacerAuSol(L){const T=HL(),bon=(fx,fz)=>L.every(([o,x,z])=>{const nx=fx?x:o.x,nz=fz?z:o.z;return !auSol(o.x,o.z,T)||auSol(nx,nz,T)}),q=[[1,1],[1,0],[0,1]].find(([a,b])=>bon(a,b));if(!q)return false;
   L.forEach(([o,x,z])=>{if(q[0])o.x=x;if(q[1])o.z=z});return !!(q[0]&&q[1])}
@@ -31,19 +31,8 @@ $('af').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a;poserMeuble({id:'c'+Dat
 /* Suppr efface aussi un meuble ou un cube, comme un tableau ou un texte (le plan 2D a sa propre touche Suppr) */
 addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&EDITION.mode==='edit'&&(CHOIX.meuble||CHOIX.cube)&&$('plx').hidden&&!inField(e)){e.preventDefault();$(CHOIX.meuble?'cd':'eb_del').click()}});
 addEventListener('keydown',e=>{if(EDITION.mode==='edit'&&(CHOIX.meuble||CHOIX.cube)&&!inField(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){if(e.key==='r'||e.key==='R')rot(Math.PI/12)}});
-/* motif à l'échelle : un mètre de cube = une fois le motif (× répétition), sans étirement, lu à l'endroit sur chaque face */
-function uvMetres(m,b){const P=m.getVerticesData('position'),N=m.getVerticesData('normal'),U=[],k=b.s||1,W=b.w/200,H=b.h/200,D=b.d/200;
-  for(let i=0;i<P.length;i+=3){const [x,y,z]=[P[i],P[i+1],P[i+2]],[nx,ny,nz]=[N[i],N[i+1],N[i+2]];U.push(k*(Math.abs(nx)>.5?D+z*nx:W+(Math.abs(ny)>.5?x:-x*nz)),k*(Math.abs(ny)>.5?D+z:H+y))}m.setVerticesData('uv',U)}
-function buildBlocks(){cubes();etapes('cubes')}
-function cubes(){bN.forEach(m=>m.dispose(false,m._propre));vider(bN);/* rend d'abord au cube son ombre d'origine : celle de « Réalisme renforcé » est partagée entre cubes identiques, et l'autre restait en mémoire */bS.forEach(m=>{MODULES.poserOmbre(m);m.dispose(false,true)});vider(bS);
-  EXPO.cubes.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;if(b.t){uvMetres(m,b);m.material=fmMat(b.c,b.t,false,b.im,1)}else m.material=pbr(b.c,.8);
-    m._propre=!b.t;/* matière à lui seul : libérée avec lui ; les matières partagées le sont par la fiche des meubles */
-    m.checkCollisions=true;m.receiveShadows=true;m.metadata={block:b};b._n=m;bN.push(m);
-    const W=b.w/100+1,D2=b.d/100+1,g=BABYLON.MeshBuilder.CreateGround('bs',{width:W,height:D2},scene);g.position.set(b.x,.004,b.z);g.rotation.y=b.ry||0;g.isPickable=false;
-    g.material=shMat(softCv(Math.round(W*48),Math.round(D2*48),24,28));b._s=g;bS.push(g);
-    if(b===CHOIX.cube){m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01}});sunList()}
+APRES.panneau.push(fillBlock);
 function fillBlock(){const b=CHOIX.cube;if(!b)return;$('eb_w').value=b.w;$('eb_h').value=b.h;$('eb_d').value=b.d;$('eb_x').value=b.x;$('eb_z').value=b.z;$('eb_r').value=Math.round((b.ry||0)*180/Math.PI);$('eb_c').value=b.c;$('eb_t').value=b.t||'';$('eb_s').value=b.s||1;$('eb_sl').hidden=!b.t||b.t==='none'}
-function selBlock(b){unSeulChoisi('cube');CHOIX.choisir('cube',b);buildBlocks();syncPanel();fillBlock()}
 [['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=CHOIX.cube;if(!b)return;
   b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
 /* position tapée hors de la salle : le cube revient où il était (avant : « 500 » l'envoyait à 500 m, introuvable). Déjà dehors, il reste libre */

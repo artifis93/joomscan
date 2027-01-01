@@ -18,7 +18,7 @@ const polyArea=P=>Math.abs(PF.area(P));
 const PRIM=['#e03131','#f76707','#fcc419','#2f9e44','#1971c2','#7048e8','#e64980','#212529','#868e96','#d6d6d6','#ffffff'];
 const hexOk=v=>{v=String(v||'').trim();const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);if(!m)return null;let h=m[1];if(h.length===3)h=h.split('').map(c=>c+c).join('');return '#'+h.toLowerCase()};
 const toRGB=h=>{const v=parseInt(h.slice(1),16);return [v>>16&255,v>>8&255,v&255]},fromRGB=(r,g,b)=>'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(+x||0))).toString(16).padStart(2,'0')).join('');
-function pxSetColor(c){const L=PX.ms;if(!L.length){pxMsg('Sélectionnez d’abord une ou plusieurs formes.',true);return}pxSnap();L.forEach(q=>{if(c)q.fill=c;else{delete q.fill;if(q.c3){q.c3=false}}});if(L.some(q=>q.c3))pxApply();pxFill();pxDraw()}
+function pxSetColor(c){const L=PX.ms;if(!L.length){pxMsg('Sélectionnez d’abord une ou plusieurs formes.',true);return}L.forEach(q=>{if(c)q.fill=c;else{delete q.fill;if(q.c3){q.c3=false}}});if(L.some(q=>q.c3))pxApply();pxFill();pxDraw()}
 function colFill(){const q=PX.sel,c=q&&q.fill||'';const on=PX.ms.length>0,h=hexOk(c)||'#d6d6d6',rgb=toRGB(h);
   $('pxhex').value=c?h:'';$('pxhex').disabled=!on;$('pxcol').value=h;$('pxcol').disabled=!on;['pxcr','pxcg2','pxcb'].forEach((id,i)=>{$(id).value=c?rgb[i]:'';$(id).disabled=!on});
   $('pxc3').checked=!!(q&&q.c3);$('pxc3').disabled=!on||!c;document.querySelectorAll('#pxsw i').forEach(i=>i.classList.toggle('on',(i.dataset.c||'')===c&&!!c))}
@@ -28,6 +28,8 @@ function ordFill(force){const L=$('pxord');if(!L)return;const sl=slotsNow(),hung
   $('pxordc').textContent=hung.length+' œuvre'+(hung.length>1?'s':'')+' · ordre = liste des visiteurs et visite guidée'}
 function ordMove(id,toId,before){S.ordAuto=false;const a=EXPO.tableaux.findIndex(k=>k.id===id);if(a<0)return;const k=EXPO.tableaux.splice(a,1)[0];let b=toId?EXPO.tableaux.findIndex(z=>z.id===toId):EXPO.tableaux.length;if(b<0)b=EXPO.tableaux.length;EXPO.tableaux.splice(before===false?b+1:b,0,k);ordAfter()}
 function ordAfter(){ordSig='';try{fillCat()}catch(_){signale('plan 2D',_)}try{if(!$('vl').hidden)fillVL()}catch(_){signale('plan 2D',_)}ordFill(true)}
+/* la galerie a changé le plan, ou un objet qu'il montre */
+APRES.plan.push(()=>{if(!$('plx').hidden){pxFill();pxDraw()}});
 function pxFill(){pxFiche();pxEtapes('fiche');etatModifie()}
 function pxFiche(){lyFill();colFill();doorFill();slFill();ordFill();const r=PX.sel,one=PX.ms.length===1&&r;
   [['pxx','x'],['pxz','z'],['pxw','w'],['pxd','d']].forEach(([id,k])=>{const el=$(id);el.disabled=!one;el.value=one?rd2(r[k]||0):''});
@@ -73,7 +75,7 @@ const pdPt=(X,Y,sh)=>{let x=snapV(wx(X),'x'),z=snapV(wz(Y),'z');const P=PD.P;if(
 function pdFinish(){const P=PD.P;PD.P=null;PD.m=null;if(!P||P.length<3){if(P)pxMsg('Il faut au moins 3 points pour faire une forme.',true);pxDraw();return}
   let Q=P.filter((p,i)=>!i||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])>.01);if(Q.length>3&&Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<.01)Q.pop();
   if(Q.length<3||Math.abs(PF.area(Q))<.01){pxMsg('Forme trop petite : elle n’a pas été créée.',true);pxDraw();return}
-  Q=enPilier(Q);pxSnap();S.rects=S.rects||[];const q=newPoly(Q);S.rects.push(q);PX.sel=q;PX.ms=[q];pxApply();pxFill();pxDraw();pxMsg('Forme créée ('+Q.length+' côtés, '+fmN(polyArea(Q))+' m²).')}
+  Q=enPilier(Q);S.rects=S.rects||[];const q=newPoly(Q);S.rects.push(q);PX.sel=q;PX.ms=[q];pxApply();pxFill();pxDraw();pxMsg('Forme créée ('+Q.length+' côtés, '+fmN(polyArea(Q))+' m²).')}
 ['pointerdown','mousedown'].forEach(t=>window.addEventListener(t,e=>{if(e.target!==pxc||PX.tool!=='pen'||$('plx').hidden||e.button>0||PX.space)return;
   const r=pxc.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
   if(!PD.P){if(X<RUL||Y<RUL)return;if(vtxHit(X,Y)||edgeHit(X,Y,6))return;const h=pxHit(X,Y);if(h&&!h.base)return}
@@ -107,7 +109,7 @@ HINT.pen='Plume : cliquez dans le vide pour tracer une nouvelle forme point par 
     if(e.shiftKey){const d0=Math.hypot(dx0,dz0);sx=sz=d0<.05?1:Math.hypot(gx-SC.ax,gz-SC.az)/d0}
     sx=Math.max(.02,sx);sz=Math.max(.02,sz);const W0=SC.b.x1-SC.b.x0,D0=SC.b.z1-SC.b.z0;
     if(PX.mag){if(W0>.01)sx=Math.max(.05,Math.round(W0*sx/.05)*.05)/W0;if(D0>.01)sz=e.shiftKey?sx:Math.max(.05,Math.round(D0*sz/.05)*.05)/D0}
-    if(!SC.mv){if(Math.abs(sx-1)<1e-3&&Math.abs(sz-1)<1e-3)return;pxSnap();SC.mv=1}SC.sx=sx;SC.sz=sz;
+    if(!SC.mv){if(Math.abs(sx-1)<1e-3&&Math.abs(sz-1)<1e-3)return;SC.mv=1}SC.sx=sx;SC.sz=sz;
     SC.L.forEach(o=>{const q=o.q,odd=(q.r|0)%2;q.x=rd2(SC.ax+(o.x-SC.ax)*sx);q.z=rd2(SC.az+(o.z-SC.az)*sz);if(odd){q.d=Math.max(.05,rd2(o.d*sx));q.w=Math.max(.05,rd2(o.w*sz))}else{q.w=Math.max(.05,rd2(o.w*sx));q.d=Math.max(.05,rd2(o.d*sz))}});
     e.stopPropagation();pxRedraw()},true);
   const end=()=>{if(!SC.on)return;SC.on=0;if(SC.mv){pxApply();pxFill();const b=selBB();pxDraw();if(b)pxMsg('Nouvelle taille : '+fmN(b.x1-b.x0)+' × '+fmN(b.z1-b.z0)+' m ('+Math.round(SC.sx*100)+' % × '+Math.round(SC.sz*100)+' %)')}else pxDraw()};

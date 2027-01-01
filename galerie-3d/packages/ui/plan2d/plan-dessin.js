@@ -16,11 +16,11 @@ function pxOrigDraw(c){const O=S.orig;if(!O)return;c.save();
     c.strokeStyle='#16a34a';c.lineWidth=5;c.setLineDash([9,5]);c.beginPath();c.moveTo(...A);c.lineTo(...B);c.stroke();c.setLineDash([]);
     c.font='bold 11px system-ui';c.fillStyle='#15803d';c.textAlign='center';c.fillText('Ouverture',(A[0]+B[0])/2,(A[1]+B[1])/2-9)}c.restore()}
 /* Plan 2D : chaque fonction centrale fait son travail, puis lance les étapes ajoutées par les outils, dans l'ordre du code.
-   avant : remet les fenêtres sur leur mur quand le plan a changé. murs : juste après les murs, sous le mobilier. dessin : par-dessus le plan. fiche : panneau de droite. outil : après un changement d'outil.
+   murs : juste après les murs, sous le mobilier. dessin : par-dessus le plan. fiche : panneau de droite. outil : après un changement d'outil.
    Pour ajouter un outil : PXC.dessin.push(()=>{…}), sans remplacer pxDraw. */
-var PXC={avant:[],murs:[],dessin:[],fiche:[],outil:[],cadre:[]};
+var PXC={murs:[],dessin:[],fiche:[],outil:[],cadre:[]};
 function pxEtapes(n,...a){PXC[n].forEach(f=>{try{f(...a)}catch(e){signale('plan 2D, étape « '+n+' »',e)}})}
-function pxDraw(){pxEtapes('avant');pxDessin();pxEtapes('dessin')}
+function pxDraw(){PLAN.fenetresSuivent();pxDessin();pxEtapes('dessin')}
 function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!W||!H)return;c.setTransform(d,0,0,d,0,0);c.fillStyle='#a6a6a6';c.fillRect(0,0,W,H);
   /* plan de travail blanc (étend la zone de dessin autour de la pièce) */
   {let b={x0:-16,x1:16,z0:-11,z1:11};(S.rects||[]).forEach(q=>{b.x0=Math.min(b.x0,q.x-2);b.x1=Math.max(b.x1,q.x+q.w+2);b.z0=Math.min(b.z0,q.z-2);b.z1=Math.max(b.z1,q.z+q.d+2)});

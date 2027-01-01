@@ -3,7 +3,7 @@
    l'auteur, sur son compte) ; sinon au traducteur intégré du navigateur (Chrome sur ordinateur). Ailleurs, rien n'est traduit et elle le dit.
    Un texte anglais écrit par l'auteur est gardé. Un texte traduit est refait quand son français change : la source traduite est notée
    dans « trad » (exposition et œuvres : un objet par champ ; textes muraux : le français d'origine). */
-const francaisMural=t=>(t.lines&&t.lines.length?t.lines.map(l=>l.s||''):String(t.text||'').split('\n'));
+
 /* ce qui reste à traduire : [{fr, html, poser(anglais)}] */
 function textesATraduire(){const L=[];
   const champ=(o,cle,fr,html,perime)=>{fr=String(fr||'');if(!fr.trim())return;const note=o.trad&&o.trad[cle];if(o[cle]&&!perime&&(note===undefined||note===fr))return;

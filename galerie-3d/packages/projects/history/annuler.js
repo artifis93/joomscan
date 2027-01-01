@@ -17,7 +17,7 @@
   const annuler=()=>{if(!actif())return;if(attente){calme=0;noter()}if(L.length<2)return;
     const videos=new Map(EXPO.tableaux.filter(k=>k.video&&k.vsrc).map(k=>[k.id,k.vsrc]));L.pop();
     try{const j=JSON.parse(L[L.length-1],(_,v)=>typeof v==='string'&&IMG.has(v)?IMG.get(v):v);j.works.forEach(k=>{if(k.video)k.vsrc=videos.get(k.id)||''});
-      chargerProjet(j);for(const f of [fillUI,rzSet,updTitle,window.introEnregistree])try{f()}catch(e){signale('annuler',e)}
+      chargerProjet(j);etapes('annule');
       /* ce que la remise en place ajuste d'elle-même ne compte pas comme une action */
       L[L.length-1]=cliche()||L[L.length-1];calme=performance.now()+700}
     catch(e){signale('annuler',e);notify('La dernière action n’a pas pu être annulée.')}

@@ -34,7 +34,7 @@ function ecouter(w){if(!w||!w.audio)return;
   if(SON.adresse){URL.revokeObjectURL(SON.adresse);SON.adresse=''}
   let src=w.audio;/* écrit dans le projet : passé au lecteur comme un fichier */
   if(src.startsWith('data:'))try{src=SON.adresse=URL.createObjectURL(new Blob([Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),c=>c.charCodeAt(0))],{type:'audio/mpeg'}))}catch(e){signale('audio',e)}
-  SON.de=w;SON.vu=VISITE.tableau;SON.source=w.audio;SON.a.src=src;SON.a.play().catch(e=>{signale('audio',e);if(e&&e.name==='NotSupportedError')notify(LANG==='en'?'This audio cannot be played.':'Ce fichier audio ne peut pas être lu.')})}
+  SON.de=w;SON.vu=VISITE.tableau;SON.source=w.audio;SON.a.src=src;SON.a.play().catch(e=>{signale('audio',e);if(e&&e.name==='NotSupportedError')notify(document.documentElement.lang==='en'?'This audio cannot be played.':'Ce fichier audio ne peut pas être lu.')})}
 ['play','pause','ended'].forEach(ev=>SON.a.addEventListener(ev,boutonsSon));
 $('ca_son').onclick=()=>ecouter(VISITE.tableau);$('wab').onclick=()=>ecouter(VISITE.tableau);
 /* fiche du tableau, en édition : ajouter, essayer, retirer */

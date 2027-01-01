@@ -89,5 +89,7 @@ function ctOff(p,d){const s=aireP(p)>0?1:-1;return p.map((a,i)=>{const pa=p[(i+p
 const PUB=!!document.querySelector('meta[name=g3d-visiteur]');
 /* étapes ajoutées après une fonction centrale : APRES.salle.push(…) ; etatModifie() annonce un changement qui ne passe par aucune étape (core/events/etapes.ts) */
 const ETAPES=MODULES.creerEtapes(signale),APRES=ETAPES.suites,etapes=ETAPES.jouer,etatModifie=ETAPES.modifie;
+/* le choix a changé, ou l'objet choisi : les panneaux se remettent à jour */
+const syncPanel=()=>etapes('panneau');
 /* champ quitté : les panneaux n'écrivent jamais dans le champ en cours de saisie, ils y remettent alors la valeur gardée */
 addEventListener('focusout',etatModifie);

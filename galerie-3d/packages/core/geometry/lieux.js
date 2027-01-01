@@ -9,3 +9,5 @@ const inRoom=(x,z)=>{if(!ptIn(x,z,SALLE.geo.pts))return false;if(S.solid)return 
   /* v142 : à l'intérieur d'une colonne / d'un volume = hors salle ; la marge de 22 cm devant un mur ne vaut que près du mur (et non sur toute la bande derrière lui) */
   const hl=SALLE.geo.__hl||(SALLE.geo.__hl=HL());for(const q of hl)if(ptIn(x,z,q))return false;
   return SALLE.geo.E.every(e=>{if(e.len<1e-4)return true;/* mur sans longueur d'un ancien fichier : il n'a pas de direction, il ne barre rien */const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
+/* dans la salle et pas dans un pilier (sans la marge de passage devant les murs) */
+const auSol=(x,z,trous=HL())=>ptIn(x,z,SALLE.geo.pts)&&!trous.some(q=>ptIn(x,z,q));
