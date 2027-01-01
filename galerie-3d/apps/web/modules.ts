@@ -6,3 +6,4 @@ export { ECART, ancienMur, areteDuMur, bordMur, calerSuite, combiner, construire
 export { DIMENSIONS, listeNumerotee, nomNumerote } from '../../packages/assets/index.ts';
 export { aimanter, angleVers, approche, auPas, bornerChamp, cadrer, centreSalle, contreMur, devantMur, doigts, estCentre, glisser, images, libreAutour, rangSuivant, recentrer, tientEntier } from '../../packages/interaction/index.ts';
 export { AffichageTableau, BasTableau, BoutonsOeuvres, codeRvb, DESSINS, FenetreAide, FenetreAPropos, FenetreListeOeuvres, InformationsTableau, lireCouleur, ListeCatalogue, ListeVignettes, MenuVisiteur, monter, PALETTE, PanneauFicheObjet, PanneauFicheOeuvre } from '../../packages/ui/index.ts';
+export { CHOIX_VIDEO, dessinerCarton, dessinerLegende, dureeDite, instantVideo, monterVideo, nombreBorne, repereVideo, teinteOuDefaut, VITESSES } from '../../packages/export/index.ts';

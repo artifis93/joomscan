@@ -138,9 +138,7 @@ ui/panels/fiches-excel
 ui/panels/liste-oeuvres
 ui/dialogs/intro
 
-export/video/montage
 export/video/polices
-export/video/cartons
 export/video/export
 export/video/panneau
 gallery/rooms/apercu-3d

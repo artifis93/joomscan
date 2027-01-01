@@ -12,7 +12,7 @@ await p.setInputFiles('#f',imgs.map((d,i)=>({name:'t'+(i+1)+'.png',mimeType:'ima
 await p.evaluate(()=>videoOuvrir());await p.waitForSelector('#vdm');await p.waitForTimeout(800);
 /* « Voir sur un tableau » puis les réglages de la légende, faits à la souris et au clavier */
 await p.click('#vdm nav [data-o="textes"]');await p.click('#vd_voir');await p.waitForTimeout(600);
-const ou=()=>p.evaluate(()=>{const P=videoPreparer(),I=videoInstant(P.M,VID.vu);return {type:I.plan.type,id:I.plan.id,image:$('vd_c').toDataURL()}});
+const ou=()=>p.evaluate(()=>{const P=videoPreparer(),I=MODULES.instantVideo(P.M,VID.vu);return {type:I.plan.type,id:I.plan.id,image:$('vd_c').toDataURL()}});
 const v1=await ou();await p.click('#vd_voir');await p.waitForTimeout(600);const v2=await ou();
 ok('« Voir sur un tableau » montre un tableau, puis le suivant à chaque clic',v1.type==='arret'&&v2.type==='arret'&&v1.id!==v2.id&&v1.image!==v2.image,[v1.type,v1.id,v2.id]);
 const champ=nom=>p.locator('#vd_p label.vch:has(> span:text-is("'+nom+'")) > :is(input,select)').first();
