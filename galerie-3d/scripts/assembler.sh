@@ -75,9 +75,8 @@ interaction/navigation/gestes
 render-engine/performance/repos
 ui/components/onglets-couleurs
 ui/menus/menu-haut
-gallery/furniture/table
 projects/persistence/enregistrer-sous
-gallery/furniture/fauteuil
+ui/panels/fiches-objets
 export/site/traduction
 export/site/publier
 render-engine/lighting/gorges

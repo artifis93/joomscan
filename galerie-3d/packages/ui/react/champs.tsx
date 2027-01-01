@@ -1,0 +1,113 @@
+/* Champs des fiches de réglages. Un champ montre la valeur reçue et annonce ce que l'utilisateur écrit.
+   Ils ne sont pas « contrôlés » au sens de React, pour deux raisons : une valeur refusée ou arrondie ne doit pas effacer ce qu'on est en train de taper
+   (« 0 » doit pouvoir précéder « ,5 »), et React n'a pas l'événement « valeur validée » (Entrée, champ quitté) du navigateur. La valeur est donc écrite
+   dans le champ quand la fiche est remplie, et les deux événements du navigateur sont branchés directement. */
+import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { codeRvb, lireCouleur, PALETTE } from './couleurs.ts';
+import { Icone, type Dessin } from './icones.tsx';
+
+interface Base { readonly id: string; readonly nom: string; readonly cache?: boolean }
+type Recevoir = (valeur: string) => void;
+export type Champ =
+  | (Base & { readonly type: 'nombre'; readonly valeur: number | string; readonly min?: number; readonly max?: number; readonly pas?: number;
+    /** à chaque frappe */ readonly onFrappe?: Recevoir; /** Entrée, ou champ quitté */ readonly onValide?: Recevoir; readonly onEntree?: () => void })
+  | (Base & { readonly type: 'choix'; readonly valeur: string; readonly options: readonly (readonly [valeur: string, nom: string])[]; readonly onValide: Recevoir })
+  | (Base & { readonly type: 'couleur'; readonly valeur: string; readonly onFrappe: Recevoir })
+  | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly onClic: () => void })
+  /** bouton qui ouvre le choix d'une image ; « fichier » : nom du champ caché */
+  | (Base & { readonly type: 'image'; readonly fichier: string; readonly onImage: (image: File) => void })
+  /** place laissée vide : l'ancien code y range ses propres réglages */
+  | (Base & { readonly type: 'place' });
+type De<T extends Champ['type']> = Extract<Champ, { type: T }>;
+
+/** écrit la valeur et branche les événements à chaque remplissage de la fiche (« champ » est alors un nouvel objet), pas quand on change d'onglet */
+function useRemplir<E extends HTMLInputElement | HTMLSelectElement>(champ: object, remplir: (element: E) => void): RefObject<E | null> {
+  const ref = useRef<E>(null), dernier = useRef<object>(null);
+  useLayoutEffect(() => {
+    if (!ref.current || dernier.current === champ) return;
+    dernier.current = champ;
+    remplir(ref.current);
+  });
+  return ref;
+}
+const Etiquette = ({ c, classe, children }: { readonly c: Base; readonly classe?: string; readonly children: ReactNode }): ReactNode => <label id={`${c.id}l`} className={classe} hidden={c.cache}>{c.nom}{children}</label>;
+
+const Nombre = ({ c }: { readonly c: De<'nombre'> }): ReactNode => {
+  const ref = useRemplir<HTMLInputElement>(c, (e) => {
+    e.value = String(c.valeur);
+    e.oninput = () => c.onFrappe?.(e.value);
+    e.onchange = () => c.onValide?.(e.value);
+    e.onfocus = () => c.onEntree?.();
+  });
+  return <Etiquette c={c}><input ref={ref} id={c.id} type="number" min={c.min} max={c.max} step={c.pas} /></Etiquette>;
+};
+const Choix = ({ c }: { readonly c: De<'choix'> }): ReactNode => {
+  const ref = useRemplir<HTMLSelectElement>(c, (e) => {
+    e.value = c.valeur;
+    e.onchange = () => { c.onValide(e.value); };
+  });
+  return <Etiquette c={c}><select ref={ref} id={c.id}>{c.options.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Etiquette>;
+};
+/** carrés proposés, sélecteur du navigateur, codes hexadécimal et RVB */
+const Couleur = ({ c }: { readonly c: De<'couleur'> }): ReactNode => {
+  const hexa = useRef<HTMLInputElement>(null), rvb = useRef<HTMLInputElement>(null), carres = useRef<HTMLDivElement>(null);
+  const accorder = (v: string): void => {
+    if (hexa.current) hexa.current.value = v;
+    if (rvb.current) rvb.current.value = codeRvb(v);
+    carres.current?.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.title === v));
+  };
+  const ref = useRemplir<HTMLInputElement>(c, (e) => {
+    if (document.activeElement !== e) e.value = c.valeur;
+    accorder(e.value);
+    e.oninput = () => { accorder(e.value); c.onFrappe(e.value); };
+  });
+  const poser = (v: string): void => {
+    const e = ref.current;
+    if (!e || e.value === v) { accorder(v); return; }
+    e.value = v;
+    for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true }));
+  };
+  const valider = (e: HTMLInputElement): void => {
+    const v = lireCouleur(e.value);
+    if (v) { poser(v); return; }
+    accorder(ref.current?.value ?? '#000000');
+    e.classList.add('bad');
+    setTimeout(() => { e.classList.remove('bad'); }, 700);
+  };
+  const code = (r: RefObject<HTMLInputElement | null>, classe: string, place: string, titre: string, nom: string, max?: number): ReactNode => (
+    <input ref={r} className={classe} placeholder={place} title={titre} aria-label={nom} maxLength={max} onBlur={(e) => { valider(e.currentTarget); }}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); valider(e.currentTarget); } e.stopPropagation(); }} />
+  );
+  return (
+    <Etiquette c={c} classe="cl">
+      <div className="cw">
+        <div className="cws" ref={carres}>{PALETTE.map((v) => <button key={v} type="button" className="sw2" style={{ background: v }} title={v} aria-label={v} onClick={() => { poser(v); }} />)}</div>
+        <div className="cwr">
+          <input ref={ref} id={c.id} type="color" data-cw="1" />
+          {code(hexa, 'cwh', '#RRGGBB', 'Code hexadécimal (#RRGGBB)', 'Code hexadécimal', 7)}
+          {code(rvb, 'cwg', 'R, V, B', 'Code RVB : rouge, vert, bleu (0 à 255)', 'Code RVB')}
+        </div>
+      </div>
+    </Etiquette>
+  );
+};
+const ChoixImage = ({ c }: { readonly c: De<'image'> }): ReactNode => {
+  const ref = useRemplir<HTMLInputElement>(c, (e) => {
+    e.onchange = () => {
+      const f = e.files?.[0];
+      e.value = ''; // la même image peut être choisie deux fois de suite
+      if (f) c.onImage(f);
+    };
+  });
+  return <><button type="button" id={c.id} hidden={c.cache} onClick={() => ref.current?.click()}><Icone nom="oeuvres" />{c.nom}</button><input ref={ref} id={c.fichier} type="file" accept="image/*" hidden /></>;
+};
+export const ChampDeFiche = ({ c }: { readonly c: Champ }): ReactNode => {
+  switch (c.type) {
+    case 'nombre': return <Nombre c={c} />;
+    case 'choix': return <Choix c={c} />;
+    case 'couleur': return <Couleur c={c} />;
+    case 'image': return <ChoixImage c={c} />;
+    case 'bouton': return <button type="button" id={c.id} className={c.danger ? 'dg' : undefined} hidden={c.cache} onClick={c.onClic}>{c.dessin && <Icone nom={c.dessin} />}{c.nom}</button>;
+    case 'place': return <div id={c.id} hidden={c.cache} />;
+  }
+};
