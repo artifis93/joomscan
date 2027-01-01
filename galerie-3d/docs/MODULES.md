@@ -8,6 +8,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 |---|---|---|---|
 | Démarrage et écran de chargement | Charge le moteur, la salle, puis lève le voile ; page de panne | `core/lifecycle/` chargement, branchements | T01, E16, moteur-verifie, visiteur-pannes, navigateurs-anciens |
 | Outils communs, messages, journal, diagnostic | Notifications, erreurs, « Copier le diagnostic » | `core/application/` outils | diagnostic, erreurs-muettes, signal-etat |
+| Ambiances prêtes à l’emploi | Menu de 17 décors : sol, murs, plafond, éclairage, plinthes, mobilier | `ui/panels/` ambiances | ambiances, reinitialiser-rendu |
 | Texte d’introduction et bouton Entrer | Présentation avant la visite, avec jauge | `ui/dialogs/` intro | introduction |
 | Menu du haut et commandes | Fichier, Ajouter, Espace ; clavier | `ui/menus/` menu-haut ; `ui/components/` onglets-couleurs | menu-haut, menu-bas, commandes-visibles, boutons-actifs, touches, mode-sombre, champs-limites, saisies-hors-limites, une-fiche |
 | Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos, `ui/visiteur/` a-propos (React) ; `ui/components/` editeur-texte, taille-affiche | T08, justifier |

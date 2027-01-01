@@ -1225,3 +1225,8 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - 23 séries ciblées : 251 contrôles OK, 0 échec. 185 tests unitaires OK.
 - Comparé sur images : chaise et cube à 40 cm d'un mur, salles de 12 et 24 m. Batterie entière non relancée. Vrai téléphone non testé.
 - Bord dentelé vu sur une capture de téléphone, sous une chaise : non reproduit ici.
+
+## Menu des ambiances, 10 nouvelles (01/01/2027, Chromium à rendu logiciel)
+
+- 12 séries ciblées : 168 contrôles OK, 0 échec (nouvelle série `e2e/ambiances`, 7 contrôles). 185 tests unitaires OK.
+- Images des 10 nouvelles ambiances regardées une à une, salle de 12 × 8 m. Batterie entière non relancée. Vrai téléphone non testé.

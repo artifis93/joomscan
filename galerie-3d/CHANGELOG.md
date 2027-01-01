@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Ambiances : un menu, 10 de plus
+
+- Les boutons d'ambiance deviennent un menu rangé par famille : claires, chaleureuses, industrielles, sombres. Il montre l'ambiance en place, tant que le décor n'est pas changé à la main.
+- Dix ambiances de plus : Lumière du nord, Chêne clair, Maison japonaise, Salon parisien, Béton brut, Atelier en brique, Boîte noire, Bleu nuit, Vert de musée, Rouge des maîtres anciens.
+- Une ambiance règle maintenant aussi la couleur de l'éclairage, l'exposition et les plinthes (sauf plinthes avec image). Curseur « Exposition » plus fin.
+
 ## 01/01/2027 — Galerie vide sans texte d'introduction
 
 - Une galerie vide, ou un projet sans introduction, n'affiche plus celle de l'exposition d'origine, ni son titre. Seule cette exposition, enregistrée sans son texte, le retrouve.
