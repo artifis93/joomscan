@@ -94,6 +94,6 @@ function meubles(){chN.forEach(n=>n.dispose());vider(chN);
     [-1,1].forEach(sx=>{const x=sx*.19;tube(r,c,V(x,.43,.05),V(sx*.21,0,-.3),.03,.016);tube(r,c,V(x,.43,-.05),V(sx*.21,0,.3),.03,.016);tube(r,c,V(sx*.17,.4,.215),V(sx*.17,.8,.255),.026,.018);tube(r,c,V(sx*.17,.4,.215),V(sx*.19,.4,0),.022,.022)});
     tube(r,c,V(-.19,.36,0),V(.19,.36,0),.014,.014)}
     const _rz=RZK&&RZK[c.k]?RZD(c):null;if(_rz)sg0.scaling.set((_rz[0]+.5)/1.3,1,(_rz[1]+.5)/1.3);const cl=Box(_rz?{width:_rz[0],height:_rz[2],depth:_rz[1]}:c.k==='t'?{width:c.tw,height:c.th,depth:c.sh==='round'?c.tw:c.td}:{width:c.k==='f'?.72:.5,height:.9,depth:c.k==='f'?.8:.5});cl.parent=r;cl.position.y=_rz?_rz[2]/2:c.k==='t'?c.th/2:.45;cl.isVisible=false;cl.checkCollisions=true;placeChair(c)});sunList()}
-const fillUI=()=>{$('dw').value=S.door.w||3.5;$('dwe').value=S.door.e+1;$('dwa').value=S.door.a;$('fcg').value=S.fc;$('ccw').value=S.chW;$('ccm').value=S.chM;$('pw').value=S.planW;updTitle();
+const fillUI=()=>{updTitle();
   doorM.albedoColor=col(sf('d').c);chW.albedoColor=col(S.chW);faTint();chM.albedoColor=col(S.chM);etapes('reglages')};
 APRES.choix.push((n,o)=>{if(n==='meuble'&&!o)EXPO.meubles.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))});

@@ -92,7 +92,7 @@ function percerParois({x,pos,y,hh,w,p0,p1,i},A){const long=p1-p0-.004,mid=(p0+p1
   paroi=(l,ht,dp,yy)=>{const b=A(Box(x?{width:long,height:ht,depth:l}:{width:l,height:ht,depth:long},'trou'));b.position.set(x?mid:pos+dp,yy,x?pos+dp:mid);b.material=wmat(i);b.isPickable=false;b.receiveShadows=true};
   paroi(w,ep,0,y+ep/2);paroi(w,ep,0,y+hh-ep/2);[-1,1].forEach(s=>paroi(ep,hh,s*(w/2-ep/2),y+hh/2))}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
-  {SALLE.changer({hauteur:MODULES.hauteurDesMurs(S.wh)});const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(SALLE.hauteur).replace('.',',')}
+  SALLE.changer({hauteur:MODULES.hauteurDesMurs(S.wh)});
   viderSalle();
   const {pts,LP,E,circ,loopStart,gap,gapI}=aretes();
   const {x0,x1,z0,z1}=bboxOf(pts);

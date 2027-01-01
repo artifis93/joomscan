@@ -127,7 +127,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | salle/formes | gallery/rooms/formes |
 | salle/geometrie | gallery/architecture/geometrie |
 | salle/murs-sol | gallery/walls/murs-sol |
-| salle/reglages | ui/panels/reglages-salle |
+| salle/reglages | ui/edition/reglages-murs, reglages-structure (TypeScript), ui/panels/reglages-structure, ui/components/champs-chiffres |
 | salle/texture-perso | ui/edition/reglages-murs (TypeScript) |
 | salle/verre | render-engine/materials/verre |
 | toit/earcut | `vendor/earcut` |

@@ -154,7 +154,7 @@
   /* même bouton que dans l'onglet Emplacements : sur téléphone, les onglets ne sont pas affichés */
   const egal=()=>({l:'⇤ Même espace ⇥',t:$('pxsev').title,f:slotEntre});
   /* hauteur d'extrusion : une seule pour toute la salle (murs, formes et piliers), la même que dans Salle › Forme de la salle, qui la contrôle et l'applique */
-  const hauteur=d=>({l:'Hauteur des murs',v:v2(S.wh||3),u:'m',dis:d,pre:[2.4,2.7,3,3.5,4,5,6,8].map(v=>v2(v)),t:'Hauteur d’extrusion : tous les murs et toutes les formes du plan montent à cette hauteur en 3D (2,4 à 12 m)',set:v=>fire('pwh',v)});
+  const hauteur=d=>({l:'Hauteur des murs',v:v2(S.wh||3),u:'m',dis:d,pre:[2.4,2.7,3,3.5,4,5,6,8].map(v=>v2(v)),t:'Hauteur d’extrusion : tous les murs et toutes les formes du plan montent à cette hauteur en 3D (2,4 à 12 m)',set:v=>reglerHauteurMurs(num(v))});
   const topInfo=()=>{const S1=document.getElementById('pxsel'),I1=document.getElementById('pxinfo');if(!S1||!I1)return;F.ms=F.ms.filter(live);
     const nF=F.ms.length,nS=PX.ms.length,nT=PX.ss.length,A=window._winAPI,w=A&&A.WS>=0?A.wins()[A.WS]:null;let s=null,key='',parts=null;
     if(nF===1&&!nS&&!nT){const c=F.ms[0];s=nameOf(c);key='f'+c.id;parts=furnParts(c)}

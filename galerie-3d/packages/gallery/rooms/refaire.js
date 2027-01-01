@@ -8,3 +8,7 @@ function rebuildAll(tenir){buildRoom();if(tenir===true)tenirSurMurs();buildChair
 function poserProjet(lu){
   oublierPoses();EXPO.remplacer({tableaux:lu.works,meubles:lu.chairs,cubes:lu.blocks,textes:lu.texts});verifierPiles();try{redresserPlan()}catch(e){signale('sens du plan',e)}Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */CHOIX.oublier('tableau','texte');etapes('exposition');rebuildAll();syncPanel()}
+/* hauteur des murs (S.wh) : entre 2,4 et 12 m, et pas plus bas que ce qui est dans la salle ; refusée, le panneau reprend la hauteur en place */
+function reglerHauteurMurs(v){const fr=x=>String(x).replace('.',','),min=hauteurMini(),avant=S.wh||3;
+  if(!(v>=Math.min(min.m,avant)&&v<=12)){etapes('surfaces');notify(min.quoi&&v>=2.4&&v<min.m?'Murs trop bas : '+min.quoi+' monte à '+fr(min.m)+' m. La hauteur reste à '+fr(avant)+' m.':'Hauteur des murs : entre 2,4 et 12 m.');return}
+  S.wh=rd2(v);rebuildAll(true);syncPanel()}

@@ -8,6 +8,8 @@ export { IMAGE_PERSO, MATIERES_PLINTHES, MATIERES_SALLE, poserImage, poserMatier
 export type { CleSurface, Surface } from './walls/surfaces.ts';
 export { ancienMur, construireMurs, memeEndroit, memeLigne } from './walls/murs.ts';
 export { facesAlignees, trousEnTravers } from './openings/percages.ts';
+export { murDeFenetre, panDeFenetre, reglerOuverture, tenirFenetre } from './openings/limites.ts';
+export { planDepuisSvg } from './rooms/plan-svg.ts';
 export { raisonRefus } from './ceilings/convenance.ts';
 export { couleurStructure, descriptionToit, lignesPossibles, nomReglage, poutresDorigine, reglagesUtiles, toitComplet } from './ceilings/reglages.ts';
 export type { CleToit, Toit } from './ceilings/reglages.ts';

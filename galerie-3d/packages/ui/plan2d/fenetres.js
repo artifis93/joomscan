@@ -43,7 +43,7 @@
     $w('pxwadd').classList.toggle('on',isW());
     if(w){const g=seg(w);[['pxww',g?g.ww:w.w],['pxwa',g?g.ac:w.a],['pxwh',w.hh||1.4],['pxwy',w.y||.9]].forEach(([id,v])=>{if(document.activeElement!==$w(id))$w(id).value=n2(+v)})}}
   const show=()=>{try{const sd=document.getElementById('pxside');if(sd&&!sd.classList.contains('hid')){const r=pn.getBoundingClientRect(),R=sd.getBoundingClientRect();if(r.bottom>R.bottom||r.top<R.top)sd.scrollTop+=r.bottom-R.bottom+8}}catch(e){signale('défilement du panneau',e)}};
-  const commit=()=>{show();try{buildRoom()}catch(e){signale('salle',e)}try{winUI.fill&&winUI.fill()}catch(e){signale('fenêtres',e)}};
+  const commit=()=>{show();try{buildRoom()}catch(e){signale('salle',e)}};
   [['pxww',v=>({w:Math.max(.3,v)})],['pxwa',v=>({a:v})],['pxwh',v=>({hh:Math.max(.3,Math.min(SALLE.hauteur-.2,v))})],['pxwy',v=>({y:Math.max(.1,v)})]].forEach(([id,f])=>$w(id).addEventListener('change',()=>{const w=wins()[WS],v=num($w(id).value);if(!w||!isFinite(v))return;const av={...w};Object.assign(w,f(v));const g=seg(w);if(g)tenirFenetre(w,w.o?g.L-.3:g.L);if(w.o&&!libre(w)){Object.assign(w,av);pxMsg('Cela recouvrirait une autre ouverture ou une fenêtre.',true)}pxRedraw();fill();commit()}));
   $w('pxwadd').onclick=()=>setTool(isW()?'sel':'win');$w('pxwdel').onclick=()=>{if(WS<0)return;wins().splice(WS,1);WS=-1;fill();pxRedraw();commit()};
   function hit(X,Y){const ps=PX.v.ps,x=wx(X),z=wz(Y);let r=null;wins().forEach((w,i)=>{const g=seg(w);if(!g)return;const t=(x-g.m[0])*g.d[0]+(z-g.m[1])*g.d[1],px=g.m[0]+g.d[0]*t,pz=g.m[1]+g.d[1]*t,dn=Math.hypot(x-px,z-pz)*ps,tol=Math.max(7,WALLT*ps+4);if(dn>tol)return;

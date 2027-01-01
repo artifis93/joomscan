@@ -115,7 +115,6 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   if(!keep)EXPO.tableaux.forEach(w=>w.wall=-1);else EXPO.tableaux.forEach(w=>{if(w.wall>=0)w.wall=0});
   try{planChanged()}catch(e){signale('salle',e)}
   if(keep)try{blocs().forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){signale('salle',e)}
-  try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(e){signale('hauteur des murs',e)}
   if(col)try{SALLE.geo.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});etapes('surfaces')}catch(e){signale('salle',e)}
   sp3Close();if(typeof notify==='function')notify('Espace « '+s.n+' » appliqué : vous pouvez le modifier dans Plan 2D.')}
 function sp3Open(){M.classList.add('on');redraw();setTimeout(()=>{const c=M.querySelector('.cd.on')||M.querySelector('.cd');if(c)c.focus()},50)}
@@ -140,6 +139,4 @@ function maquette(s){const ix=SPC.indexOf(s),tx=document.querySelector('#sp3s .t
   SPC.push(s);$('sp3g').append(card(s));
   APRES.espace.push((s2,ix)=>{if(window.rzSpaceApply)window.rzSpaceApply(s2,ix)});
   cards.forEach(c=>{c.d.ondblclick=()=>{sp3Pick(c.s);sp3Apply()}})}
-/* v136 : hauteur des murs réglable dans Salle › Forme de la salle */
-{const ph=$('pwh');if(ph){ph.value=String(S.wh||3).replace('.',',');ph.addEventListener('change',()=>{const v=parseFloat(String(ph.value).replace(',','.'));const fr=x=>String(x).replace('.',','),min=hauteurMini();if(!(v>=Math.min(min.m,S.wh||3)&&v<=12)){ph.value=fr(S.wh||3);notify(min.quoi&&v>=2.4&&v<min.m?'Murs trop bas : '+min.quoi+' monte à '+fr(min.m)+' m. La hauteur reste à '+fr(S.wh||3)+' m.':'Hauteur des murs : entre 2,4 et 12 m.');return}S.wh=Math.round(v*100)/100;try{rebuildAll(true);syncPanel()}catch(e){signale('salle',e)}})}}
 }

@@ -24,6 +24,6 @@ const n=await p.evaluate(()=>document.querySelectorAll('#sp3g .cd').length),mau=
  const banc=chairs.filter(c=>c.k==='bm'&&c.id!=='sf');chairs=chairs.filter(c=>!banc.includes(c));return [c.querySelector('b').textContent,__etat()]},i);if(r[1].length)mau.push(r)}
 ok('les '+n+' espaces : tout est gardé, dans la salle',!mau.length,mau);
 const f=path.join(os.tmpdir(),'g3d-plan-'+process.pid+'.svg');fs.writeFileSync(f,'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><path d="M10 10H290V190H150V100H10Z"/></svg>');
-for(const plein of [false,true]){await p.evaluate(v=>{__plein();$('solid').checked=v;window.__murs=GE},plein);await p.setInputFiles('#svf',f);await p.waitForFunction(()=>GE!==__murs,null,{timeout:15000});await p.waitForTimeout(300);
+for(const plein of [false,true]){await p.evaluate(v=>{__plein();$('solid').checked=v;$('solid').dispatchEvent(new Event('change',{bubbles:true}));window.__murs=GE},plein);await p.setInputFiles('#svf',f);await p.waitForFunction(()=>GE!==__murs,null,{timeout:15000});await p.waitForTimeout(300);
  const sv=await p.evaluate(()=>[__etat(),S.solid,GE.E.length]);ok('plan SVG '+(plein?'en formes pleines':'en salle')+' : tout est gardé, dans la salle',!sv[0].length&&sv[1]===plein,sv)}fs.unlinkSync(f);
 ok('aucune erreur',!errs.length,errs);await b.close()})();

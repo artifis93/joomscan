@@ -7,13 +7,17 @@ import { Icone, type Dessin } from '../react/icones.tsx';
 interface Note { readonly type: 'note'; readonly id: string; readonly texte: string; readonly attention?: boolean }
 /** champs réunis sous un petit titre ; le titre disparaît avec le dernier champ montré */
 interface Groupe { readonly type: 'groupe'; readonly id: string; readonly titre: string; readonly champs: readonly Champ[] }
-export interface Carte { readonly titre: string; readonly dessin: Dessin; readonly cache?: boolean; readonly contenu: readonly (Champ | Note | Groupe)[] }
+/** champs côte à côte */
+interface Rangee { readonly type: 'rangee'; readonly id: string; readonly champs: readonly Champ[] }
+type Element = Champ | Note | Groupe | Rangee;
+export interface Carte { readonly titre: string; readonly dessin: Dessin; readonly cache?: boolean; readonly contenu: readonly Element[] }
 export interface Volet { readonly aide: string; readonly cartes: readonly Carte[] }
 
-const Contenu = ({ c }: { readonly c: Champ | Note | Groupe }): ReactNode => {
+const Contenu = ({ c }: { readonly c: Element }): ReactNode => {
   switch (c.type) {
     case 'note': return <p id={c.id} className={c.attention ? 'nt at' : 'nt'} hidden={!c.texte}>{c.texte}</p>;
     case 'groupe': return <div id={c.id} className="rfg" hidden={c.champs.every((x) => x.cache)}><b>{c.titre}</b>{c.champs.map((x) => <ChampDeFiche key={x.id} c={x} />)}</div>;
+    case 'rangee': return <div id={c.id} className="rwf">{c.champs.map((x) => <ChampDeFiche key={x.id} c={x} />)}</div>;
     default: return <ChampDeFiche c={c} />;
   }
 };

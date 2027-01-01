@@ -9,7 +9,7 @@ import { Icone, type Dessin } from './icones.tsx';
 interface Base { readonly id: string; readonly nom: string; readonly cache?: boolean; /** bulle montrée au survol */ readonly aide?: string }
 type Recevoir = (valeur: string) => void;
 export type Champ =
-  | (Base & { readonly type: 'nombre'; readonly valeur: number | string; readonly min?: number; readonly max?: number; readonly pas?: number | 'any'; readonly inactif?: boolean; /** pas réécrit pendant qu'on y tape : la fiche est remplie à chaque frappe */ readonly tenir?: boolean;
+  | (Base & { readonly type: 'nombre'; readonly valeur: number | string; readonly min?: number; readonly max?: number; readonly pas?: number | 'any'; readonly inactif?: boolean; /** pas réécrit pendant qu'on y tape : la fiche est remplie à chaque frappe */ readonly tenir?: boolean; /** affiché avec une virgule, sans flèches */ readonly virgule?: boolean;
     /** à chaque frappe */ readonly onFrappe?: Recevoir; /** Entrée, ou champ quitté */ readonly onValide?: Recevoir; readonly onEntree?: () => void })
   | (Base & { readonly type: 'curseur'; readonly valeur: number; readonly min: number; readonly max: number; readonly pas: number; /** sans la valeur écrite à côté */ readonly sansNombre?: boolean; readonly onFrappe: Recevoir; /** curseur lâché */ readonly onValide?: () => void })
   /** « large » : sous son nom, sur toute la largeur ; « propositions » : mots proposés à la frappe */
@@ -17,13 +17,13 @@ export type Champ =
   /** texte de plusieurs lignes ; « gras » : bouton qui entoure la sélection de ** */
   | (Base & { readonly type: 'texteLong'; readonly valeur: string; readonly langue?: string; readonly gras?: boolean; readonly onFrappe: Recevoir })
   | (Base & { readonly type: 'choix'; readonly valeur: string; /** « inactif » : ni montré ni possible */ readonly options: readonly (readonly [valeur: string, nom: string, inactif?: boolean])[]; /** choix rangés sous un titre, après les autres */ readonly familles?: readonly { readonly nom: string; readonly options: readonly (readonly [valeur: string, nom: string])[] }[]; readonly onValide: Recevoir })
-  | (Base & { readonly type: 'couleur'; readonly valeur: string; readonly onFrappe: Recevoir })
-  | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly titre?: string; readonly onClic: () => void })
+  | (Base & { readonly type: 'couleur'; readonly valeur: string; readonly inactif?: boolean; /** pendant le choix */ readonly onFrappe?: Recevoir; /** couleur choisie */ readonly onValide?: Recevoir })
+  | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly principal?: boolean; readonly inactif?: boolean; readonly titre?: string; readonly onClic: () => void })
   | (Base & { readonly type: 'case'; readonly valeur: boolean; readonly inactif?: boolean; readonly onValide: (coche: boolean) => void })
   /** aperçu d'un texte mis en forme, ligne par ligne ; le toucher ouvre l'éditeur */
   | (Base & { readonly type: 'lignes'; readonly fond: string; readonly lignes: readonly { readonly texte: string; readonly style: CSSProperties }[]; readonly onClic: () => void })
-  /** bouton qui ouvre le choix d'une image ; « fichier » : nom du champ caché */
-  | (Base & { readonly type: 'image'; readonly fichier: string; /** formats proposés ; absent : toutes les images */ readonly formats?: string; readonly onImage: (image: File) => void })
+  /** bouton qui ouvre le choix d'une image ou d'un fichier ; « fichier » : nom du champ caché */
+  | (Base & { readonly type: 'image'; readonly dessin?: Dessin; readonly principal?: boolean; readonly fichier: string; /** formats proposés ; absent : toutes les images */ readonly formats?: string; readonly onImage: (image: File) => void })
   /** place laissée vide : l'ancien code y range ses propres réglages */
   | (Base & { readonly type: 'place' });
 type De<T extends Champ['type']> = Extract<Champ, { type: T }>;
@@ -42,12 +42,12 @@ const Etiquette = ({ c, classe, children }: { readonly c: Base; readonly classe?
 
 const Nombre = ({ c }: { readonly c: De<'nombre'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {
-    if (!c.tenir || document.activeElement !== e) e.value = String(c.valeur);
+    if (!c.tenir || document.activeElement !== e) e.value = c.virgule ? String(c.valeur).replace('.', ',') : String(c.valeur);
     e.oninput = () => c.onFrappe?.(e.value);
     e.onchange = () => c.onValide?.(e.value);
     e.onfocus = () => c.onEntree?.();
   });
-  return <Etiquette c={c}><input ref={ref} id={c.id} type="number" min={c.min} max={c.max} step={c.pas} disabled={c.inactif} /></Etiquette>;
+  return <Etiquette c={c}><input ref={ref} id={c.id} {...(c.virgule ? { inputMode: 'decimal' } : { type: 'number', min: c.min, max: c.max, step: c.pas })} disabled={c.inactif} /></Etiquette>;
 };
 const Texte = ({ c }: { readonly c: De<'texte'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {
@@ -108,7 +108,8 @@ const Couleur = ({ c }: { readonly c: De<'couleur'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {
     if (document.activeElement !== e) e.value = c.valeur;
     accorder(e.value);
-    e.oninput = () => { accorder(e.value); c.onFrappe(e.value); };
+    e.oninput = () => { accorder(e.value); c.onFrappe?.(e.value); };
+    e.onchange = () => c.onValide?.(e.value);
   });
   const poser = (v: string): void => {
     const e = ref.current;
@@ -125,15 +126,15 @@ const Couleur = ({ c }: { readonly c: De<'couleur'> }): ReactNode => {
     setTimeout(() => { e.classList.remove('bad'); }, 700);
   };
   const code = (r: RefObject<HTMLInputElement | null>, classe: string, place: string, titre: string, nom: string, max?: number): ReactNode => (
-    <input ref={r} className={classe} placeholder={place} title={titre} aria-label={nom} maxLength={max} onBlur={(e) => { valider(e.currentTarget); }}
+    <input ref={r} className={classe} placeholder={place} title={titre} aria-label={nom} maxLength={max} disabled={c.inactif} onBlur={(e) => { valider(e.currentTarget); }}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); valider(e.currentTarget); } e.stopPropagation(); }} />
   );
   return (
     <Etiquette c={c} classe="cl">
       <div className="cw">
-        <div className="cws" ref={carres}>{PALETTE.map((v) => <button key={v} type="button" className="sw2" style={{ background: v }} title={v} aria-label={v} onClick={() => { poser(v); }} />)}</div>
+        <div className="cws" ref={carres}>{PALETTE.map((v) => <button key={v} type="button" className="sw2" style={{ background: v }} title={v} aria-label={v} disabled={c.inactif} onClick={() => { poser(v); }} />)}</div>
         <div className="cwr">
-          <input ref={ref} id={c.id} type="color" data-cw="1" />
+          <input ref={ref} id={c.id} type="color" data-cw="1" disabled={c.inactif} />
           {code(hexa, 'cwh', '#RRGGBB', 'Code hexadécimal (#RRGGBB)', 'Code hexadécimal', 7)}
           {code(rvb, 'cwg', 'R, V, B', 'Code RVB : rouge, vert, bleu (0 à 255)', 'Code RVB')}
         </div>
@@ -149,7 +150,7 @@ const ChoixImage = ({ c }: { readonly c: De<'image'> }): ReactNode => {
       if (f) c.onImage(f);
     };
   });
-  return <><button type="button" id={c.id} hidden={c.cache} onClick={() => ref.current?.click()}><Icone nom="oeuvres" />{c.nom}</button><input ref={ref} id={c.fichier} type="file" accept={c.formats ?? 'image/*'} hidden /></>;
+  return <><button type="button" id={c.id} className={c.principal ? 'pri' : undefined} hidden={c.cache} onClick={() => ref.current?.click()}><Icone nom={c.dessin ?? 'oeuvres'} />{c.nom}</button><input ref={ref} id={c.fichier} type="file" accept={c.formats ?? 'image/*'} hidden /></>;
 };
 export const ChampDeFiche = ({ c }: { readonly c: Champ }): ReactNode => {
   switch (c.type) {
@@ -162,7 +163,7 @@ export const ChampDeFiche = ({ c }: { readonly c: Champ }): ReactNode => {
     case 'lignes': return <Lignes c={c} />;
     case 'couleur': return <Couleur c={c} />;
     case 'image': return <ChoixImage c={c} />;
-    case 'bouton': return <button type="button" id={c.id} className={c.danger ? 'dg' : undefined} title={c.titre} hidden={c.cache} onClick={c.onClic}>{c.dessin && <Icone nom={c.dessin} />}{c.nom}</button>;
+    case 'bouton': return <button type="button" id={c.id} className={c.danger ? 'dg' : c.principal ? 'pri' : undefined} disabled={c.inactif} title={c.titre} hidden={c.cache} onClick={c.onClic}>{c.dessin && <Icone nom={c.dessin} />}{c.nom}</button>;
     case 'place': return <div id={c.id} hidden={c.cache} />;
   }
 };

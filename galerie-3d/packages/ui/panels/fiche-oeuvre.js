@@ -32,3 +32,6 @@ function deplacerOeuvre(k,n){const auto=S.ordAuto!==false,U=()=>[...new Set(EXPO
   let msg='';if(!U().every(u=>tient(u)||!bouges.some(([b])=>b.wall===u.wall))){P.forEach(p=>{p.u.wall=p.wall;p.u.a=p.a;p.u.y=p.y});S.crosses=JSON.parse(croix);msg='Pas assez de place sur les murs pour échanger ces tableaux : seul le numéro change.'}
   if(auto&&!msg){S.ordAuto=true;autoOrder();if(EXPO.tableaux.map(x=>x.id).join('|')!==voulu){const V=voulu.split('|');EXPO.tableaux.sort((p,q)=>V.indexOf(p.id)-V.indexOf(q.id));S.ordAuto=false}}
   buildWorks();syncPanel();if(!$('plx').hidden){try{slotAdopt()}catch(e){signale('emplacements',e)}pxFill();pxDraw()}ordAfter();return msg}
+/* menu « Affichage » : couleur générale des cadres */
+$('fcg').oninput=e=>{S.fc=e.target.value;EXPO.tableaux.forEach(w=>delete w.fc);buildWorks();syncPanel()};
+APRES.reglages.push(()=>{$('fcg').value=S.fc});$('fcg').value=S.fc;

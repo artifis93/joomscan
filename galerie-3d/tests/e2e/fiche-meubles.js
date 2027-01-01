@@ -7,7 +7,7 @@ await p.evaluate(()=>{const x=document.getElementById('plx');if(x&&!x.hidden)doc
 const vis=id=>p.evaluate(id=>{const e=document.getElementById(id);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'},id);
 // 1. panneau « Couleurs du mobilier » retiré
 await p.evaluate(()=>document.querySelector('[data-t="mobilier"]')&&0);
-ok('panneau « Couleurs du mobilier » retiré',await p.evaluate(()=>{const c=document.getElementById('ccw').closest('.cd2');return c.hidden&&getComputedStyle(c).display==='none'}));
+ok('panneau « Couleurs du mobilier » retiré',await p.evaluate(()=>!document.getElementById('ccw')&&!/Couleurs du mobilier/.test($('sf').textContent)));
 // 2. chaise simple : fiche à gauche
 await p.evaluate(()=>{if(mode!=='edit')$('mode').click();selChair(chairs.find(c=>!c.k))});await p.waitForTimeout(800);
 const f1=await p.evaluate(()=>{const P=$('erz'),r=P.getBoundingClientRect(),T=[...P.querySelectorAll('.ptabs>button')].map(b=>(b.hidden?'-':'')+b.textContent.trim());

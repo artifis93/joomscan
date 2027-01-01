@@ -34,7 +34,7 @@ gallery/furniture/cubes
 gallery/artworks/cadres-matieres
 gallery/artworks/oeuvres
 interaction/selection/souris-3d
-ui/panels/reglages-salle
+ui/components/champs-chiffres
 gallery/rooms/vignettes-espaces
 gallery/rooms/choisir-espace
 interaction/manipulation/deplacer
@@ -81,6 +81,7 @@ render-engine/shadows/ombres
 gallery/furniture/objets
 ui/panels/ambiances
 ui/panels/reglages-murs
+ui/panels/reglages-structure
 ui/panels/reglages-objet
 gallery/furniture/banc
 core/lifecycle/branchements
