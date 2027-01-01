@@ -58,7 +58,6 @@ galerie-3d/
 ├── tests/              unit, integration, e2e, performance
 ├── docs/               ARCHITECTURE, MODULES, TECHNICAL_DECISIONS, MIGRATION,
 │                       ROADMAP, TESTS, DEVELOPMENT
-├── scripts/            sauvegarde et lanceurs
 ├── public/             vignettes des espaces
 ├── index.html          page livrée
 └── package.json, tsconfig.json, vite.config.ts, eslint.config.js,

@@ -1199,3 +1199,12 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - L'échec : page de 1,55 Mo sans le moteur 3D, pour une limite de 1,5 Mo (arrivée de React). Corrigé sans changer la limite : 1,47 Mo.
   `performances`, `moteur-verifie`, `video` et `video-montage` relancés sur la page corrigée : 34 contrôles OK, 0 échec.
 - 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
+
+## Étapes 9 et 10, simplifications et page allégée (01/01/2027, Linux, Chromium à rendu logiciel)
+
+- Une seule batterie entière sur la version finale : 126 fichiers, 1643 contrôles ciblés OK, 0 en échec, test complet 54 OK, 2 contrôles vidéo non vérifiables ici.
+- 20 vues 3D (trois qualités, vitres, mobilier, ombres) : identiques au pixel près à la page de l'étape 7.
+- Catalogue : identique. « Superposer » : mêmes images, à la barre de défilement qui s'efface près et à 1 niveau sur 255 dans deux images.
+- Fiches du visiteur : seul écart, le bouton « Site » vide d'une œuvre sans site a disparu (défaut corrigé à l'étape 8).
+- Géométrie et matières : 316 combinaisons de toits, meubles et salles et 35 plantes, 0 écart.
+- Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique, WebGPU, artefact ouvert dans l'application.

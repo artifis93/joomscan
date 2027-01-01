@@ -17,8 +17,8 @@ Ensuite (demande du 01/01/2027) : continuer les tests, les réorganisations et l
 | **6. Galerie** | Séparer les calculs de la construction 3D : murs, toits, œuvres, mobilier | Calculs testés sans navigateur ; images comparées ; tests du domaine réussis | 6 – 10 h | faite le 01/01/2027, environ 3 h batterie comprise (menée en partie pendant l'étape 5) : formes, murs, trous, accrochage, toits et place des meubles en modules typés, plus d'appel vers l'interface ; images identiques, batterie relue |
 | **7. Interaction** | Navigation, sélection, déplacement | Tests souris, clavier et tactile simulé ; essai sur un vrai téléphone | 2 – 3 h | code et batterie faits le 01/01/2027, environ 3 h 20 (étape 8 commencée pendant la batterie) : 0 échec ; essai sur un vrai téléphone à faire |
 | **8. Interface** | Séparation des panneaux et de la 3D, puis React panneau par panneau, en commençant par « À propos » | Aucun accès de `ui` à Babylon.js ; scène conservée au changement de panneau | 6 – 12 h | faite en partie le 01/01/2027, environ 3 h batterie comprise (menée pendant la batterie de l'étape 7) : `ui` n'appelle plus Babylon.js ; fenêtres du visiteur, fiches d'objets, catalogue et « Superposer » en React. Restent en code d'origine : fiche d'un tableau, réglages de la salle et de l'exposition, liste en tableur, éditeur de texte, introduction, plan 2D |
-| **9. Vite** | Assemblage final par Vite, retrait de `scripts/assembler.sh` | Page unique, sans Internet ; batterie complète réussie ; artefact et site publié vérifiés | 2 – 4 h | à faire |
-| **10. Matériel** | Niveaux de qualité, essai WebGPU | Mesures sur de vraies machines ; WebGL 2 toujours disponible | 2 – 3 h | à faire |
+| **9. Vite** | Assemblage final par Vite, retrait de `scripts/assembler.sh` | Page unique, sans Internet ; batterie complète réussie ; artefact et site publié vérifiés | 2 – 4 h | faite le 01/01/2027, environ 2 h batterie comprise : page unique, 0 échec, même image qu'à l'étape 7 ; publication du site couverte par les tests, artefact mis à jour mais à ouvrir sur un vrai appareil |
+| **10. Matériel** | Niveaux de qualité, essai WebGPU | Mesures sur de vraies machines ; WebGL 2 toujours disponible | 2 – 3 h | partie sans matériel faite le 01/01/2027 : niveaux de qualité mesurés, WebGPU non concluant ici, WebGL 2 gardé. **Mesures sur un vrai téléphone et un Mac à faire** (`MATERIEL.md`) |
 | **11. Bureau** | Tauri 2 | Ouvrir, enregistrer et publier depuis l'application installée | 2 – 4 h | à faire |
 
 À partir de l'étape 3, la page ne peut plus être identique à l'octet près. La preuve devient : mêmes tests, mêmes projets, mêmes images.
@@ -40,7 +40,7 @@ Le critère de l'étape 4 n'est donc pas encore atteint ; chaque étape coupe le
 | Rendu modifié sans qu'on le voie | Moyen | Images de référence ; toute différence voulue est montrée avant |
 | Tests cassés par les noms internes | Moyen | Accès de test déclaré, conservé pendant la migration ; aucun test affaibli |
 | Deux architectures en même temps trop longtemps | Moyen | Un domaine à la fois, terminé avant le suivant |
-| Page unique perdue avec Vite | Moyen | Essai à part avant l'étape 9 ; `scripts/assembler.sh` reste jusqu'à la preuve |
+| Page unique perdue avec Vite | Moyen | Écarté le 01/01/2027 : batterie complète réussie avec la page assemblée par Vite, ancien assembleur retiré |
 | Site publié ou artefact cassé | Moyen | Les contrôles visiteur font partie des critères |
 | Mémoire ou fluidité dégradées | Moyen | Mesure avant et après chaque étape touchant la 3D |
 | Safari, Firefox et téléphones non couverts ici | Élevé | Essais sur de vrais appareils aux étapes 0, 7 et 9 |
