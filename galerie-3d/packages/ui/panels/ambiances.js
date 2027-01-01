@@ -31,9 +31,9 @@ function rzReset(){const A=window._autoSave,v=(A&&A.enregistre())||(n=>({...n,S:
     new Set([...Object.keys(SF),...Object.keys(v.SF||{})]).forEach(k=>{if(k!=='f'&&!plan)return;if(v.SF&&v.SF[k])SF[k]=v.SF[k];else delete SF[k]});
     const avant=new Set((v.chairs||[]).map(c=>c.id));for(let i=EXPO.meubles.length;i--;)if(/^c\d+(bn|bm|pl|tr)$/.test(EXPO.meubles[i].id)&&!avant.has(EXPO.meubles[i].id)){CHOIX.oublierSi('meuble',EXPO.meubles[i]);EXPO.meubles.splice(i,1)}
     buildChairs();syncPanel();applyAll();buildRoof();setTimeout(rzEnvRefresh,120);try{fillSurf()}catch(e){signale('surfaces',e)}}
-  if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}rzSet();rzCove();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex??1.35;
+  MIROIR.liberer();rzSet();rzCove();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex??1.35;
   notify(decor?'Retour à la version enregistrée : rendu, sol, murs, toit et mobilier de l’ambiance.':'Rendu remis comme dans la version enregistrée.')}
-function rzSet(){RZ.on=S.rz!==0;rzShadows();rzPipe();rzFloor();rzProfils();rzCanvases();rzUI()}
+function rzSet(){RZ.on=S.rz!==0;rzShadows();rzPipe();rzFloor();PROFILS.revoir();rzCanvases();rzUI()}
 {const sec=document.querySelector('section.tp[data-t="murs"]');if(sec&&!document.getElementById('rzon')){const d=document.createElement('div');d.className='cd2';d.id='rzcard';
   d.innerHTML='<h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>Ambiance &amp; rendu photo</h4>'+
    '<div class="tiles rzamb">'+Object.entries(RZA).map(([k,a])=>`<button class="tile" data-rza="${k}" title="Appliquer l'ambiance ${a.n}"><span>${a.n}</span></button>`).join('')+'</div>'+
@@ -50,7 +50,7 @@ function rzSet(){RZ.on=S.rz!==0;rzShadows();rzPipe();rzFloor();rzProfils();rzCan
   const g=$;g('rzreset').onclick=rzReset;
   g('rzon').onchange=e=>{S.rz=e.target.checked?1:0;rzSet()};
   g('rzrr').onchange=e=>{S.rr=e.target.checked?1:0;rzSet()};
-  g('rzq').onchange=e=>{S.q=e.target.value==='auto'?undefined:e.target.value;if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}rzSet()};
+  g('rzq').onchange=e=>{S.q=e.target.value==='auto'?undefined:e.target.value;MIROIR.liberer();rzSet()};
   g('rzrf').oninput=e=>{S.rf=+e.target.value/100;rzFloor()};
   g('rzex').oninput=e=>{S.ex=+e.target.value/100;try{if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex}catch(e){signale('effets d’image',e)}};
   const cv=()=>{S.cove={on:g('rzcv').checked?1:0,c:g('rzcc').value,i:+g('rzci').value/100};rzCove()};g('rzcv').onchange=cv;g('rzcc').oninput=cv;g('rzci').onchange=cv}}

@@ -19,7 +19,7 @@ const p1=await p.evaluate(()=>[+essai.roughness.toFixed(4),+essai.environmentInt
 const p2=await p.evaluate(()=>{const n=pbr('#888888',.3,1);scene.render();const r=+n.roughness.toFixed(4);n.dispose();return r});ok('profils : une matière créée après coup le reçoit à l’image suivante',p2===.255,p2);
 await cocher(false);const m1=await matieres();ok('profils : décochée, toutes les matières reviennent à leurs valeurs',JSON.stringify(m0)===JSON.stringify(m1),m0.length);
 // la porte change de matière avec son style : le réglage suit, et décocher redonne les valeurs de la nouvelle matière
-const porte=t=>p.evaluate(t=>{sf('d').t=t;applySurf('d');scene.render();return [+doorM.roughness.toFixed(4),+doorM.environmentIntensity.toFixed(4),!!doorM._profil]},t);
+const porte=t=>p.evaluate(t=>{sf('d').t=t;applySurf('d');scene.render();return [+doorM.roughness.toFixed(4),+doorM.environmentIntensity.toFixed(4),PROFILS.a(doorM)]},t);
 const e0=await p.evaluate(()=>doorM.environmentIntensity);await porte('metal');await cocher(true);await p.evaluate(()=>scene.render());
 const pm=await porte('metal'),pb=await porte('wood');ok('profils : la porte passée en bois perd le réglage du métal',pm[2]&&!pb[2]&&pb[0]===.55&&pb[1]===+e0.toFixed(4),{pm,pb,e0});
 await porte('metal');await cocher(false);const pf=await porte('metal');ok('profils : porte métal, case décochée : valeurs de la matière',pf[0]===.4&&pf[1]===+e0.toFixed(4)&&!pf[2],pf);

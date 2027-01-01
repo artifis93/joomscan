@@ -36,7 +36,7 @@ function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?
   const L=(isF||isD)?0:(e.wl||e.len+.2),sc=isD?(s.z?[.97/s.z,2.1/s.z]:[1,1]):isF?(s.z?[1/s.z,1/s.z]:[1/SALLE.geo.bw,1/SALLE.geo.bh]):(s.z?[L/s.z,SALLE.hauteur/s.z]:[1,1]);
   const T=c=>{const t=typeof c==='string'?new BABYLON.Texture(c,scene):TT(c);t.uScale=sc[0];t.vScale=sc[1];return t};
   /* porte : sa matière change avec le style ; on retire le réglage « Réalisme renforcé » de l'ancienne, il sera recalculé au prochain rendu */
-  if(isD&&m._profil){m.environmentIntensity=m._profil.e0;delete m._profil;revoirProfils()}
+  if(isD)PROFILS.oublier(m);
   m.albedoColor=(isF||isD)?col(s.c):col(s.c).scale(1.27);[m.albedoTexture,m.bumpTexture].forEach(t=>t&&t.dispose());m.albedoTexture=null;m.bumpTexture=null;if(isD){m.metallic=s.t==='metal'?.5:s.t==='none'?.15:0;m.roughness=s.t==='wood'?.55:.4}
   if(s.img)m.albedoTexture=T(s.img);
   else if(s.t==='murblanc'){m.albedoTexture=T(MURB);m.bumpTexture=T(MURB);m.bumpTexture.level=.5;if(!isF&&!isD)m.albedoColor=col(s.c).scale(1.43)}

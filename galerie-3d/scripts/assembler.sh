@@ -12,11 +12,13 @@ cd "$(dirname "$0")/.." && python3 - <<'P'
 import glob,sys,os,subprocess
 A='''
 core/application/outils
+platform/hardware/appareils
 core/geometry/lieux
 render-engine/engine/moteur-3d
 render-engine/materials/verre
 render-engine/scene/scene
 render-engine/scene/objets-construits
+render-engine/scene/photo
 render-engine/materials/formes-matieres
 gallery/architecture/geometrie
 gallery/artworks/audio
@@ -49,7 +51,6 @@ gallery/layout/modele
 ui/plan2d/souris
 ui/plan2d/champs
 gallery/artworks/videos
-platform/hardware/appareils
 interaction/navigation/gestes
 render-engine/performance/repos
 ui/components/onglets-couleurs
@@ -59,7 +60,7 @@ projects/persistence/enregistrer-sous
 gallery/furniture/fauteuil
 export/site/traduction
 export/site/publier
-render-engine/scene/photo
+render-engine/lighting/gorges
 ui/panels/matieres-salle
 render-engine/shadows/ombres
 gallery/furniture/objets

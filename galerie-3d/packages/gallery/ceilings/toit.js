@@ -45,7 +45,7 @@ function lucarnesPlates({occupe,R,T,W,add,bay,frost,inP,matS,ub,umax,vc,vmax,vmi
           [[0,1],[0,-1]].forEach(([a,s])=>{const b=Box({width:ax+2*fr,height:.07,depth:fr});b.position.set(w[0],y0-.045,w[1]+s*(az/2+fr/2));b.material=fm2;add(b)});
           [[1,0],[-1,0]].forEach(([s])=>{const b=Box({width:fr,height:.07,depth:az});b.position.set(w[0]+s*(ax/2+fr/2),y0-.045,w[1]);b.material=fm2;add(b)})})}}
 /* plafond plat, plafond lumineux ou verrière plate */
-function toitPlat({arba,lignes,occupe,P3,Pu,Pv,R,T,W,add,along,band,bay,beam,frost,inP,mL,mPn,mS,matS,pts,ub,umax,umin,vc,vmax,vmin,y0}){roofPoly(pts,()=>y0,R.t==='glass'?(()=>{const g=verreVerriere();return frost(g,true)})():mPn);
+function toitPlat({arba,lignes,occupe,P3,Pu,Pv,R,T,W,add,along,band,bay,beam,frost,inP,mL,mPn,mS,matS,pts,ub,umax,umin,vc,vmax,vmin,y0}){roofPoly(pts,()=>y0,R.t==='glass'?(()=>{const g=VERRES.toit('verriere');return frost(g,true)})():mPn);
     if(R.t==='glass'){/* meneaux fins, répartis à intervalles égaux ; un cadre de rive longe les murs et reçoit leurs extrémités */
       const pas=(a,b,L,f)=>{const n=Math.max(1,Math.round((b-a)/1.2));for(let k=1;k<n;k++){const q=a+(b-a)*k/n;L.push(q);f(q)}};
       pas(umin,umax,lignes.u,u=>coupeP(Pu,u).forEach(([a,b])=>beam(P3(u,a,y0-.03),P3(u,b,y0-.03),.035,.05,mS)));pas(vmin,vmax,lignes.v,v=>coupeP(Pv,v).forEach(([a,b])=>beam(P3(a,v,y0-.028),P3(b,v,y0-.028),.035,.046,mS)));
@@ -67,7 +67,7 @@ function fermes({P3,Pu,Pv,T,Y,beam,bw,mS,rise,ub,vc,y0}){const yt=.42;for(const 
 /* toit à deux pentes (avec ou sans verrière au faîte), charpente à fermes, ou toit à une pente */
 function toitPentes({arba,lignes,P3,Pu,Pv,R,T,W,Yg,Ys,add,along,bay,beam,bw,cx,cz,frost,inP,isG,mL,mPn,mS,pts,rise,ub,umax,umin,vc,vmax,vmin,y0}){const Y=isG?Yg:Ys,gb=isG;
     if(gb){const f=p=>(along?p[1]:p[0])-(along?cz:cx),rg=Math.max(0,+R.rg||0)/2,YY=(x,z)=>Y(along?z:x);[clipHP(pts,p=>f(p)-rg),clipHP(pts,p=>-f(p)-rg)].forEach(q=>{if(q.length>=3)roofPoly(q,YY,mPn)});
-      if(rg>0){const gm=verreLucarne();frost(gm);
+      if(rg>0){const gm=VERRES.toit('lucarne');frost(gm);
         [clipHP(clipHP(pts,p=>f(p)+rg),p=>-f(p)),clipHP(clipHP(pts,p=>f(p)),p=>rg-f(p))].forEach(q=>{if(q.length>=3)roofPoly(q,YY,gm)});
         for(const o of [-rg,rg])coupeP(Pv,vc+o).forEach(([a,b])=>beam(P3(a,vc+o,Y(vc+o)-.03),P3(b,vc+o,Y(vc+o)-.03),bw*.6,bw*.9,mS));
         for(let u=umin+.4;u<umax;u+=.9)coupeP(Pu,u).forEach(([a,b])=>{const a2=Math.max(a,vc-rg),b2=Math.min(b,vc+rg);if(b2>a2){beam(P3(u,a2,Y(a2)-.02),P3(u,vc,Y(vc)-.02),.035,.05,mS);beam(P3(u,vc,Y(vc)-.02),P3(u,b2,Y(b2)-.02),.035,.05,mS)}})}}
@@ -153,7 +153,7 @@ function toitDeBase(){viderToit(m=>m._commun);const R=Object.assign({t:'none',r:
     const tv=new BABYLON.Texture(GT[uni?'uni':'carreaux'],scene);tv.anisotropicFilteringLevel=8;
     /* le vitrage est lumineux par lui-même : éclairé par la salle, il virait au gris et se tachait de noir */
     m.disableLighting=true;m.emissiveTexture=tv;m.diffuseTexture=null;m.alpha=1;m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(.02,.02,.03);return m};
-  const mG=verrePanneau();frost(mG);const mPn=R.pm==='glass'?mG:mP;
+  const mG=VERRES.toit('panneau');frost(mG);const mPn=R.pm==='glass'?mG:mP;
   const inP=(x,z)=>ptIn(x,z,pts);
   const beam=(A,B,w,hh,mat)=>{const a=V(A[0],A[1],A[2]),b=V(B[0],B[1],B[2]),len=BABYLON.Vector3.Distance(a,b);if(len<.05)return;const bx=Box({width:w,height:hh,depth:len});bx.position=a.add(b).scale(.5);bx.lookAt(b);bx.material=mat;add(bx)};
   /* poutre principale : profilé H en acier, pièce pleine en bois ou peinte */
