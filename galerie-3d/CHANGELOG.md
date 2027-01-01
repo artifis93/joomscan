@@ -2,6 +2,14 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 02/01/2027 — Réglages de la salle en React
+
+- Les cinq onglets (Murs, Salle, Toit, Mobilier, Expo) sont en React et en TypeScript, avec les mêmes champs, les mêmes limites et les mêmes noms.
+- Toit détaillé : le menu « Éclairage » montre les rails allumés (il affichait « Aucun »), et changer leur couleur ne les éteint plus.
+- Carte « Ambiance & rendu photo » et réglages de la halle : mêmes cases et même palette de couleurs que les autres réglages.
+- Mobilier : les 30 articles sont décrits dans un seul fichier.
+- Contrôle automatique : aucun nom de réglage en double dans la page (un doublon corrigé dans la fiche du cube).
+
 ## 01/01/2027 — Regard arrêté net, onglet « Affichage 3D » en React
 
 - Retour au départ, petit plan, bouton « centre », images de la vidéo : si l'on venait de faire tourner la vue, elle continuait d'environ 20 degrés. Elle s'arrête ; contre un mur, le regard reste libre.

@@ -26,10 +26,7 @@ function rzSofa(r,c){const L=Math.max(1.3,Math.min(3.6,c.L||RZC.sf.L)),D=.88,AW=
   const fm=matPietement(f),LG=pgAcc(),lx=L/2-.075,lz=D/2-.09,xs=n===3?[-lx,0,lx]:[-lx,lx];
   xs.forEach(x=>[-lz,lz].forEach(z=>{const sg=Math.sign(x)||0;pgTube(LG,[V(x,leg+.004,z),V(x+sg*.014,.004,z+Math.sign(z)*.012)],t=>(f==='chene'?.02:.011)*(1-.4*t),12)}));add(pgMesh(LG,r,c,fm))}
 RZK.sf=rzSofa;
-/* tuile Mobilier + réglages (couleur libre) */
-{const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles'),ref=document.getElementById('pgtl');if(tl&&!document.getElementById('sfab')){const b=document.createElement('button');b.className='tile';b.type='button';b.id='sfab';b.title='Ajouter : Canapé (cuir, tissu, velours, longueur réglable)';
-  b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h3v4h12v-4h3v6H3zM5 17v2M19 17v2"/></svg><span>Canapé</span>';
-  b.onclick=()=>{try{const c={id:'c'+Date.now(),k:'sf',v:'noir',f:'chrome',L:2.2,...placeDevantMur(2.4)};poserMeuble(c)}catch(e){signale('canapé',e)}};if(ref)tl.insertBefore(b,ref);else tl.appendChild(b)}}
+/* réglages (couleur libre) */
 {const s=document.getElementById('rzop');if(s&&!document.getElementById('sfcot')){const w=document.createElement('label');w.id='sfcot';w.innerHTML='Couleur<input id="sfcc" type="color" style="width:2.4em;height:1.6em;padding:0">';s.appendChild(w);
   document.getElementById('sfcc').onchange=e=>{if(CHOIX.meuble&&CHOIX.meuble.k==='sf'){CHOIX.meuble.cc=e.target.value;buildChairs()}};document.getElementById('rzv').addEventListener('change',()=>{if(CHOIX.meuble&&CHOIX.meuble.k==='sf'){delete CHOIX.meuble.cc;buildChairs();rzSel()}})}}
 RZF.push(c=>{const g=$;if(!g('sfcot'))return;const t=c&&c.k==='sf';g('sfcot').hidden=!t;if(t){g('rzll').hidden=false;g('rzl').value=c.L||RZC.sf.L;g('sfcc').value=c.cc||(RZC.sf.vs[c.v||'noir']||RZC.sf.vs.noir)[0];if(!c.f)g('rzf').value='chrome'}});

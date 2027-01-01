@@ -33,8 +33,8 @@ const f2=await p.evaluate(()=>{const c={id:'cbn',k:'bn',x:chairs[0].x+1.5,z:chai
   const T=[...document.querySelectorAll('#erz .ptabs>button')].map(b=>(b.hidden?'-':'')+b.textContent.trim());const P=$('erz');return {T,inF:P.contains($('rzv')),vis:$('rzop').hidden===false}});
 ok('banc : onglet Modèle avec Modèle / Structure / Longueur dans la fiche',f2.T[0]==='Modèle'&&f2.inF&&f2.vis,f2);
 // 6. nouveaux meubles : rôles et coussins arrondis
-const f3=await p.evaluate(()=>{const c=window.g3dAddFurn('lf');const ms=c._n.getChildMeshes();const r=ms.filter(m=>m.name==='rzc').length,b=ms.filter(m=>m.name==='rzb').length;selChair(c);const T=[...document.querySelectorAll('#erz .ptabs>button')].map(b=>(b.hidden?'-':'')+b.textContent.trim());
-  const ct=window.g3dAddFurn('ct');ct.mo={p:{t:'wood',c:'#ffffff'}};buildChairs();const sh=ct._n.getChildMeshes().filter(m=>m.name==='rzm');return {r,b,T,shellTex:sh.every(m=>m.material.albedoTexture),uv:sh.every(m=>m.isVerticesDataPresent('uv'))}});
+const f3=await p.evaluate(()=>{const c=ajouterMeuble('lf');const ms=c._n.getChildMeshes();const r=ms.filter(m=>m.name==='rzc').length,b=ms.filter(m=>m.name==='rzb').length;selChair(c);const T=[...document.querySelectorAll('#erz .ptabs>button')].map(b=>(b.hidden?'-':'')+b.textContent.trim());
+  const ct=ajouterMeuble('ct');ct.mo={p:{t:'wood',c:'#ffffff'}};buildChairs();const sh=ct._n.getChildMeshes().filter(m=>m.name==='rzm');return {r,b,T,shellTex:sh.every(m=>m.material.albedoTexture),uv:sh.every(m=>m.isVerticesDataPresent('uv'))}});
 ok('fauteuil lounge : 2 coussins arrondis (plus de blocs)',f3.r===2&&f3.b===0,f3);
 ok('fauteuil lounge : onglets Coussins / Cadre bois',f3.T[1]==='Coussins'&&f3.T[2]==='Cadre bois',f3.T);
 ok('chaise coque : texture bois sur la coque (UV présentes)',f3.shellTex&&f3.uv,f3);

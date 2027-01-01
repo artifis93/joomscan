@@ -51,7 +51,7 @@ ok('enregistrer puis rouvrir garde toutes les matières',re.b&&re.c&&re.bt==='im
 const mem=await p.evaluate(async()=>{const W=ms=>new Promise(r=>setTimeout(r,ms));await W(1700);const n=scene.materials.length,t=scene.textures.length;for(let i=0;i<25;i++){blocks[0].t='marble';blocks[0].c='#'+(0x100000+i*977).toString(16);buildBlocks()}blocks[0].t='img';blocks[0].c='#ffffff';buildBlocks();await W(1900);return [n,scene.materials.length,t,scene.textures.length]});
 ok('cube : les matières essayées sont libérées',mem[1]<=mem[0]+1&&mem[3]<=mem[2]+2,mem);
 // noms
-const no=await p.evaluate(()=>{const T=[...document.querySelectorAll('.fam[data-f="plantes"] .tile')].map(t=>t.textContent.trim());const q=$('fsq');q.value='lyrata';q.dispatchEvent(new Event('input'));const v=[...document.querySelectorAll('.fam .tile')].filter(t=>!t.hidden).map(t=>t.textContent.trim());q.value='';q.dispatchEvent(new Event('input'));return {T,v,s:Object.values(RZC.tr.vs).map(v=>v[1])}});
+const no=await p.evaluate(()=>{const T=[...document.querySelectorAll('.fam[data-f="plantes"] .tile')].map(t=>t.textContent.trim());const q=$('fsq');q.value='lyrata';q.dispatchEvent(new Event('input',{bubbles:true}));const v=[...document.querySelectorAll('.fam .tile')].filter(t=>!t.hidden).map(t=>t.textContent.trim());q.value='';q.dispatchEvent(new Event('input',{bubbles:true}));return {T,v,s:Object.values(RZC.tr.vs).map(v=>v[1])}});
 ok('plantes : noms simples dans le catalogue et la fiche',['Oiseau de paradis','Figuier lyre','Sansevière','Caoutchouc','Palmier','Cactus'].every(n=>no.T.includes(n)&&no.s.includes(n)),no);
 ok('le nom savant est encore trouvé par la recherche',no.v.join()==='Figuier lyre',no.v);
 ok('aucune erreur JavaScript',!errs.length,errs);

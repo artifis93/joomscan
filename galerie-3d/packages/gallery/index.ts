@@ -13,6 +13,8 @@ export { planDepuisSvg } from './rooms/plan-svg.ts';
 export { raisonRefus } from './ceilings/convenance.ts';
 export { couleurStructure, descriptionToit, lignesPossibles, nomReglage, poutresDorigine, reglagesUtiles, toitComplet } from './ceilings/reglages.ts';
 export type { CleToit, Toit } from './ceilings/reglages.ts';
+export { CATALOGUE, chercher, FAMILLES } from './furniture/catalogue.ts';
+export type { Article, Famille } from './furniture/catalogue.ts';
 export { glissement, rangerDansLaSalle } from './furniture/places.ts';
 export { formeSalle } from './rooms/salles-toutes-faites.ts';
 export { formeCadre, MODELES as MODELES_CADRES, modeleCadre, vignetteCadre } from './artworks/cadres.ts';

@@ -82,6 +82,8 @@ gallery/furniture/objets
 ui/panels/ambiances
 ui/panels/reglages-murs
 ui/panels/reglages-structure
+gallery/furniture/ajouter
+ui/panels/mobilier
 ui/panels/reglages-objet
 gallery/furniture/banc
 core/lifecycle/branchements
@@ -105,7 +107,6 @@ interaction/navigation/boutons
 ui/components/editeur-texte
 ui/components/taille-affiche
 gallery/furniture/canapes-design
-ui/panels/familles-mobilier
 ui/components/diagnostic
 ui/dialogs/a-propos
 gallery/ceilings/formes-realistes

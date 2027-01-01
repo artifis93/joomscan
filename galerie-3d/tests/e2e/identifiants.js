@@ -9,4 +9,7 @@ d=await doubles();ok('édition, canapé choisi : aucun identifiant en double',!d
 await p.evaluate(()=>{$('plb').click()});await p.waitForTimeout(900);d=await doubles();ok('plan 2D ouvert : aucun identifiant en double',!d.length,d);
 /* la couleur du mur reste réglable alors qu'un canapé existe */
 const c=await p.evaluate(()=>{const e=$('sfs');e.value='0';e.dispatchEvent(new Event('change',{bubbles:true}));const k=$('sfc');k.value='#336699';for(const t of ['input','change'])k.dispatchEvent(new Event(t,{bubbles:true}));return [k.closest('label').hidden,sf(0).c]});ok('couleur d’un mur : montrée et appliquée',!c[0]&&c[1]==='#336699',c);
+/* recherche dans le catalogue, au clavier */
+await p.evaluate(()=>{$('plx').hidden=true;document.querySelector('[data-rt=mobilier]').click()});await p.click('#fsq');await p.keyboard.type('Ficus');let n=await p.evaluate(()=>[...document.querySelectorAll('#fams .tile')].map(t=>t.textContent));ok('catalogue : recherche tapée au clavier',n.join()==='Figuier lyre,Caoutchouc',n);
+await p.keyboard.press('Control+A');await p.keyboard.type('zzz');n=await p.evaluate(()=>[document.querySelectorAll('#fams .tile').length,$('fnone').hidden]);ok('catalogue : « Aucun objet ne correspond »',n[0]===0&&!n[1],n);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();

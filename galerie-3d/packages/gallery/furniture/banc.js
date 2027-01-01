@@ -66,8 +66,5 @@ RZT.bk=c=>[rzL(c),c.D||BKD.D,c.H||BKD.H];
 function bkSel(){const c=CHOIX.meuble,on=!!(c&&c.k==='bk'),g=$;if(!g('bkop'))return;['bkdl','bkhl','bkel','bktl','bkcl','bkwl'].forEach(id=>g(id).hidden=!on);if(!on)return;
   g('rzll').hidden=false;g('rzl').value=c.L||RZC.bk.L;g('bkd').value=c.D||BKD.D;g('bkh').value=c.H||BKD.H;g('bke').value=Math.round((c.T||BKD.T)*100);g('bkt').value=c.t||'grain';const hx=bkHex(c);g('bkc').value=hx;g('bkcx').textContent=hx;g('bkw').checked=c.w!==0;if(!c.f)g('rzf').value='noir'}
 RZF.push(bkSel);
-/* tuile d'ajout */
-{const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('bkab')){const b=document.createElement('button');b.className='tile';b.id='bkab';b.title='Ajouter : Banc cuir contemporain';
-  b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="19" height="4" rx="1.6"/><path d="M3 12h18M3.5 13v7M20.5 13v7M3.5 19h0M3.5 13h0"/></svg><span>Banc cuir</span>';
-  b.onclick=()=>{const c={id:'c'+Date.now(),k:'bk',...placeDevantMur(2.2),v:'noir',f:'noir',t:'grain',w:1,L:1.6,D:BKD.D,H:BKD.H,T:BKD.T};poserMeuble(c)};tl.appendChild(b)}}
+
 

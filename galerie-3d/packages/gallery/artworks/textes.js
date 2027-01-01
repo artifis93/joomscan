@@ -36,7 +36,6 @@ function dupText(){if(!CHOIX.texte)return;const {_r,...t}=CHOIX.texte,o={...stru
 /* poignée tenue : TR = texte et dimensions au départ */
 function trMove(TR){const t=TR.t,p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall===t.wall);if(!p.hit)return;const E=SALLE.geo.E[t.wall%SALLE.geo.E.length],a=(p.pickedPoint.x-E.m[0])*E.d[0]+(p.pickedPoint.z-E.m[1])*E.d[1],nw=Math.max(10,2*Math.abs(a-t.a)*100),f=nw/TR.w0;
   t.w=nw;if(t.kind==='poster'||t.img)t.h=TR.h0*f;t.size=TR.s0*f;(t.lines||[]).forEach((l,i)=>{if(TR.ls[i])l.size=TR.ls[i]*f});buildTexts()}
-$('at').onclick=()=>newText('text');$('ap').onclick=()=>newText('poster');
 function retirerTexte(){EXPO.retirer(CHOIX.texte);CHOIX.oublier('texte');buildTexts();syncPanel()}
 addEventListener('keydown',e=>{if(inField(e)||EDITION.mode!=='edit')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='v'&&CHOIX.texte){e.preventDefault();dupText()}

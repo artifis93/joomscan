@@ -55,16 +55,5 @@
     box(r,c,L,.03,D,0,H-.015,0,tp);box(r,c,L-.5,.06,.03,0,H-.06,D/2-.16,fm);box(r,c,L-.5,.06,.03,0,H-.06,-(D/2-.16),fm);
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>leg(r,c,V(a*(L/2-.26),H-.03,b*(D/2-.17)),V(a*(L/2-.1),.006,b*(D/2-.07)),.045,.026,fm))}
   RZK.lf=lounge;RZK.ct=shellChair;RZK.tv=canteen;RZK.tb=woodTable;
-  /* tuiles d'ajout dans l'onglet Mobilier (familles « assises » et « tables ») */
-  const ICO={lf:'<path d="M4 20V8h16v12M4 14h16M7 14l2-6h7l1 6M4 20h16"/>',ct:'<path d="M8 4h8l-1 7H9zM7 11h10M8 11l-2 9M16 11l2 9M10 11l-1 9M14 11l1 9"/>',tv:'<path d="M2 9h20M4 9v11M20 9v11M4 12h16"/>',tb:'<path d="M2 9h20M5 9l-2 11M19 9l2 11M7 9l1 3h8l1-3"/>'};
-  const NMT={lf:'Fauteuil lounge',ct:'Chaise coque',tv:'Table réfectoire',tb:'Table bois'};
-  window.g3dAddFurn=k=>{try{const dd=k==='tv'||k==='tb'?1.6:k==='lf'?1.4:1.1;let {x,z,ry}=placeDevantMur(dd);
-      if(typeof rzFree==='function'&&!rzFree(x,z,.6)){const C=rzCenter();for(let i=0;i<40;i++){const X=C.cx+(Math.random()-.5)*5,Z=C.cz+(Math.random()-.5)*5;if(rzFree(X,Z,.8)){x=X;z=Z;break}}}
-      const c={id:'c'+Date.now(),k,x,z,ry,v:RZC[k].v,f:Object.keys(RZC[k].fr)[0]};if(k==='tv'||k==='tb')c.L=RZC[k].L;poserMeuble(c);return c}catch(err){signale('ajout meuble',err)}};
-  const addTiles=()=>{const fam=id=>document.querySelector('#fams .fam[data-f="'+id+'"] .tiles');if(!fam('assises')||document.getElementById('nf_lf'))return !!document.getElementById('nf_lf');
-    [['lf','assises','Fauteuil cadre bois, assise et dossier en bouclette (couleurs et bois réglables)'],['ct','assises','Chaise coque tissu ou laquée, pieds coniques (55,5 × 53 cm, assise à 44 cm)'],['tv','tables','Table de réfectoire, plateau blanc et pieds carrés (longueur réglable)'],['tb','tables','Table plateau bois, pieds acier fuselés (longueur réglable)']].forEach(([k,f,t])=>{
-      const b=document.createElement('button');b.type='button';b.className='tile';b.id='nf_'+k;b.title='Ajouter : '+t;b.dataset.kw=NMT[k]+' '+t;b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg><span>'+NMT[k]+'</span>';b.onclick=()=>window.g3dAddFurn(k);fam(f).appendChild(b)});
-    const q=document.getElementById('fsq');if(q)q.dispatchEvent(new Event('input'));return true};
-  let tries=0;const tick=()=>{if(!addTiles()&&tries++<40)setTimeout(tick,250)};setTimeout(tick,60);
 }
 

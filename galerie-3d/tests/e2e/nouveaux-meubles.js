@@ -11,7 +11,7 @@ ok('bouton cible revenu à 40 px (icône 24 px)',ct[0]===40&&ct[1]===40&&ct[2]==
 const tl=await p.evaluate(()=>['lf','ct','tv','tb'].map(k=>{const b=document.getElementById('nf_'+k);return b?b.closest('.fam').dataset.f:null}));
 ok('tuiles : fauteuil lounge + chaise coque dans Assises, 2 tables dans Tables',tl.join()==='assises,assises,tables,tables',tl);
 // 3. construction et dimensions
-const R=await p.evaluate(()=>{const out={};chairs.length=0;['lf','ct','tv','tb'].forEach(k=>{const c=window.g3dAddFurn(k);});buildChairs();
+const R=await p.evaluate(()=>{const out={};chairs.length=0;['lf','ct','tv','tb'].forEach(k=>{const c=ajouterMeuble(k);});buildChairs();
   chairs.forEach(c=>{const ms=c._n.getChildMeshes().filter(m=>m.isVisible&&m.metadata&&m.metadata.chair===c&&m.getTotalVertices()>0&&!/^cl|sg|shadow/i.test(m.name)&&m.isEnabled());
     let mn=new BABYLON.Vector3(1e9,1e9,1e9),mx=mn.scale(-1);const ry=c._n.rotation.y;c._n.rotation.y=0;c._n.computeWorldMatrix(true);
     ms.filter(m=>/^rz/.test(m.name)).forEach(m=>{m.computeWorldMatrix(true);const b=m.getBoundingInfo().boundingBox;mn=BABYLON.Vector3.Minimize(mn,b.minimumWorld);mx=BABYLON.Vector3.Maximize(mx,b.maximumWorld)});c._n.rotation.y=ry;

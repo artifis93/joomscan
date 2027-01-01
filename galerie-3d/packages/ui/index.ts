@@ -12,6 +12,7 @@ export { codeRvb, lireCouleur, PALETTE } from './react/couleurs.ts';
 export { DESSINS } from './react/icones.tsx';
 export { voletMurs } from './edition/reglages-murs.ts';
 export { voletStructure } from './edition/reglages-structure.ts';
+export { CatalogueMobilier } from './edition/catalogue-mobilier.tsx';
 export { voletToit } from './edition/reglages-toit.ts';
 export { VoletReglages } from './edition/volet.tsx';
 export { ReglagesExposition } from './edition/reglages-exposition.tsx';

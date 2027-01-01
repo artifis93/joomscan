@@ -16,7 +16,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos, `ui/visiteur/` a-propos (React) ; `ui/components/` editeur-texte, taille-affiche | T08, justifier |
 | Choisir un espace | Catalogue de salles, aperçus, maquette | `gallery/rooms/` choisir-espace, vignettes-espaces, formes, salles-toutes-faites (TypeScript), refaire | E02, catalogue, changer-salle, couleur-espace |
 | Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs, suites, surfaces (TypeScript), mesures, murs-sol, tenir, reperes ; `ui/edition/` reglages-murs (TypeScript) ; `ui/panels/` reglages-murs | E04, E05, identifiants, plinthes, murs-courbes, murs-suivis, salle-abimee |
-| Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` percages (TypeScript), fenetres ; `render-engine/materials/` verres (TypeScript), verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
+| Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` percages, limites (TypeScript), fenetres ; `render-engine/materials/` verres (TypeScript), verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, fenetre-souris, percer-glisser, percer-travers |
 | Toits et plafonds | Verrières, halle, lanterneau, puits, poutres, raccords | `gallery/ceilings/` convenance, reglages (TypeScript), toit, formes-toit, etat-toit, formes-realistes, plafonds-matieres, plafonds-puits, plafonds-halle, plafonds-detailles, plafonds-poutres, raccord ; `vendor/` earcut ; `ui/panels/` reglages-toit | E06, etat-toit, toits-plan, reglages-plafonds, lanterneau, raccord-toit, raccord-mur-toit |
 | Luminaires et lumière du jour | Spots, rails, gorges, lignes, ciel | `render-engine/lighting/` plafonds-luminaires, lumieres-lineaires | lumieres-lignes, luminaires-accroches, lumiere-verrieres |
 | Tableaux | Import d’images, accrochage, cadre, passe-partout, ordre | `gallery/artworks/` placement (TypeScript), oeuvres, emplacements, ajouter ; `assets/processors/` noms-fichiers (TypeScript) ; `ui/panels/` fiche-oeuvre | T02, T04, import-images, depot-et-reprise, fiche-suit-tableau, tableaux-ecartes, tableau-immobile, noms-fichiers, fiche-telephone, copies |
@@ -25,7 +25,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Parcours audio | Un MP3 par tableau, casque au mur | `gallery/artworks/` audio | audio |
 | Textes et affiches aux murs | Textes accrochés, polices, couleurs | `gallery/artworks/` textes | E08, textes-taille, fichier-piege |
 | Liste des tableaux et Excel | Tableur, import et export .xlsx, ordre | `ui/panels/` liste-oeuvres ; `assets/processors/` et `ui/panels/` fiches-excel | liste-oeuvres, liste-deplacer, liste-numerotee, fiches-excel |
-| Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` places (TypeScript), poses, depart, chaises-tables, chaises-bois, matieres-meuble, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/panels/` familles-mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
+| Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` places, catalogue (TypeScript), ajouter, poses, depart, chaises-tables, chaises-bois, matieres-meuble, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/edition/` catalogue-mobilier (TypeScript) ; `ui/panels/` mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
 | Plantes | Plantes et pots détaillés | `gallery/furniture/` plantes, plantes-detaillees | nouveaux-meubles |
 | Cubes, vitrine et objets 3D importés | GLB, OBJ, STL, 3DS, PLY… | `gallery/furniture/` cubes ; `assets/loaders/` et `gallery/furniture/` formes-importees | formes-3d, vitrine, cube-enregistrement |
 | Déplacer à la souris en 3D | Choisir, glisser, tourner un objet | `gallery/rooms/` choix ; `interaction/selection/` souris-3d ; `interaction/manipulation/` deplacer, au-sol, au-mur (TypeScript) ; `ui/panels/` edition-mobilier | glisser-3d, objets-souris, une-fiche |
@@ -67,7 +67,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | mobilier/chaises-tables | gallery/furniture/chaises-tables |
 | mobilier/depart | gallery/furniture/depart |
 | mobilier/deplacer | interaction/manipulation/deplacer |
-| mobilier/familles | ui/panels/familles-mobilier |
+| mobilier/familles | gallery/furniture/catalogue, ui/edition/catalogue-mobilier (TypeScript) |
 | mobilier/fauteuil | ui/panels/fiches-objets |
 | mobilier/fauteuils-chaises-v188 | gallery/furniture/fauteuils-chaises-v188 |
 | mobilier/fiche | ui/panels/fiche-meuble |

@@ -77,4 +77,3 @@ function changerMeuble(k,f){const c=meubleChoisi(k);if(!c)return null;f(c);build
   partie(c,'t','Plateau','style','plateau','plateau','trs'),partie(c,'b','Pied','mob','pied','pied','brs'),
   actionsFiche('tb_',()=>{const c=meubleChoisi('t');if(c)dupliquerMeuble(c,.6)},retirerMeuble)]})};
  remplir(MODULES.TABLE_NEUVE);APRES.choix.push(()=>{const c=meubleChoisi('t');if(c)remplir(c)})}
-$('atb').onclick=()=>{const w=MODULES.TABLE_NEUVE.tw;poserMeuble({...MODULES.TABLE_NEUVE,id:'c'+Date.now(),k:'t',...placeDevantMur(w/2+.6)})};

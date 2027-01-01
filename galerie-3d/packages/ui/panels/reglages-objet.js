@@ -9,9 +9,5 @@ function rzChamps(){const s=document.getElementById('rzop');if(!s)return;const c
   g('rzfl').hidden=!K.fr;if(K.fr){g('rzf').innerHTML=Object.entries(K.fr).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');g('rzf').value=c.f||(c.k==='po'?'laiton':'chrome')}
   g('rzll').hidden=!['bn','bm','po','dk','tv','tb'].includes(c.k);g('rzl').value=c.L||K.L;g('rzhl').hidden=!['pl','vt'].includes(c.k);g('rzh').value=c.ph||1}
 RZF.push(rzChamps);
-/* tuiles d'ajout dans l'onglet Mobilier */
-{const tl=document.querySelector('section.tp[data-t="mobilier"] .tiles');if(tl&&!document.getElementById('rzab')){const ico={bn:'<rect x="3" y="9" width="18" height="5" rx="2"/><path d="M5 14v5M19 14v5M8 11.5h.01M12 11.5h.01M16 11.5h.01"/>',bm:'<path d="M3 9h18v4H3zM5 13v6M19 13v6"/>',pl:'<path d="M8 21V11h8v10M7 21h10"/><circle cx="12" cy="7" r="3"/>',tr:'<path d="M8 21h8l1-6H7zM12 15V9"/><circle cx="12" cy="6" r="4"/>',po:'<path d="M5 21V7M19 21V7M3 21h4M17 21h4M5 8q7 6 14 0"/>',dk:'<path d="M3 9h18v11H3zM3 12h18M15 4h4v5"/>',vt:'<path d="M6 11h12v10H6zM7 3h10v8H7z"/>'},
-  nm={bn:'Banc capitonné',bm:'Banc design',pl:'Socle + sculpture',tr:'Plante en pot',po:'Potelets à cordon',dk:'Banque d\'accueil',vt:'Vitrine'};
-  Object.keys(nm).forEach((k,i)=>{const b=document.createElement('button');b.className='tile';if(!i)b.id='rzab';b.title='Ajouter : '+nm[k];b.innerHTML=`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ico[k]}</svg><span>${nm[k]}</span>`;
-    b.onclick=()=>{const dd=k==='bn'||k==='bm'?2.2:k==='po'?1.2:k==='tr'?.8:1.4;const c={id:'c'+Date.now(),k,...placeDevantMur(dd),v:RZC[k].v};if(RZC[k].fr)c.f=k==='po'?'laiton':'chrome';poserMeuble(c)};tl.appendChild(b)})}}
+
 
