@@ -2,7 +2,7 @@
    Ils ne sont pas « contrôlés » au sens de React, pour deux raisons : une valeur refusée ou arrondie ne doit pas effacer ce qu'on est en train de taper
    (« 0 » doit pouvoir précéder « ,5 »), et React n'a pas l'événement « valeur validée » (Entrée, champ quitté) du navigateur. La valeur est donc écrite
    dans le champ quand la fiche est remplie, et les deux événements du navigateur sont branchés directement. */
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { codeRvb, lireCouleur, PALETTE } from './couleurs.ts';
 import { Icone, type Dessin } from './icones.tsx';
 
@@ -13,9 +13,12 @@ export type Champ =
     /** à chaque frappe */ readonly onFrappe?: Recevoir; /** Entrée, ou champ quitté */ readonly onValide?: Recevoir; readonly onEntree?: () => void })
   | (Base & { readonly type: 'choix'; readonly valeur: string; readonly options: readonly (readonly [valeur: string, nom: string])[]; readonly onValide: Recevoir })
   | (Base & { readonly type: 'couleur'; readonly valeur: string; readonly onFrappe: Recevoir })
-  | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly onClic: () => void })
+  | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly titre?: string; readonly onClic: () => void })
+  | (Base & { readonly type: 'case'; readonly valeur: boolean; readonly onValide: (coche: boolean) => void })
+  /** aperçu d'un texte mis en forme, ligne par ligne ; le toucher ouvre l'éditeur */
+  | (Base & { readonly type: 'lignes'; readonly fond: string; readonly lignes: readonly { readonly texte: string; readonly style: CSSProperties }[]; readonly onClic: () => void })
   /** bouton qui ouvre le choix d'une image ; « fichier » : nom du champ caché */
-  | (Base & { readonly type: 'image'; readonly fichier: string; readonly onImage: (image: File) => void })
+  | (Base & { readonly type: 'image'; readonly fichier: string; /** formats proposés ; absent : toutes les images */ readonly formats?: string; readonly onImage: (image: File) => void })
   /** place laissée vide : l'ancien code y range ses propres réglages */
   | (Base & { readonly type: 'place' });
 type De<T extends Champ['type']> = Extract<Champ, { type: T }>;
@@ -48,6 +51,16 @@ const Choix = ({ c }: { readonly c: De<'choix'> }): ReactNode => {
   });
   return <Etiquette c={c}><select ref={ref} id={c.id}>{c.options.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Etiquette>;
 };
+const Case = ({ c }: { readonly c: De<'case'> }): ReactNode => {
+  const ref = useRemplir<HTMLInputElement>(c, (e) => {
+    e.checked = c.valeur;
+    e.onchange = () => { c.onValide(e.checked); };
+  });
+  return <Etiquette c={c} classe="ck"><input ref={ref} id={c.id} type="checkbox" /></Etiquette>;
+};
+const Lignes = ({ c }: { readonly c: De<'lignes'> }): ReactNode => (
+  <div id={c.id} hidden={c.cache}><div className="pv" title={c.nom} style={{ background: c.fond }} onClick={c.onClic}>{c.lignes.map((l, i) => <p key={i} style={l.style}>{l.texte || '\u00a0'}</p>)}</div></div>
+);
 /** carrés proposés, sélecteur du navigateur, codes hexadécimal et RVB */
 const Couleur = ({ c }: { readonly c: De<'couleur'> }): ReactNode => {
   const hexa = useRef<HTMLInputElement>(null), rvb = useRef<HTMLInputElement>(null), carres = useRef<HTMLDivElement>(null);
@@ -63,14 +76,15 @@ const Couleur = ({ c }: { readonly c: De<'couleur'> }): ReactNode => {
   });
   const poser = (v: string): void => {
     const e = ref.current;
-    if (!e || e.value === v) { accorder(v); return; }
+    if (!e) return;
     e.value = v;
     for (const t of ['input', 'change']) e.dispatchEvent(new Event(t, { bubbles: true }));
   };
   const valider = (e: HTMLInputElement): void => {
     const v = lireCouleur(e.value);
-    if (v) { poser(v); return; }
+    if (v && v !== ref.current?.value) { poser(v); return; }
     accorder(ref.current?.value ?? '#000000');
+    if (v) return;
     e.classList.add('bad');
     setTimeout(() => { e.classList.remove('bad'); }, 700);
   };
@@ -99,15 +113,17 @@ const ChoixImage = ({ c }: { readonly c: De<'image'> }): ReactNode => {
       if (f) c.onImage(f);
     };
   });
-  return <><button type="button" id={c.id} hidden={c.cache} onClick={() => ref.current?.click()}><Icone nom="oeuvres" />{c.nom}</button><input ref={ref} id={c.fichier} type="file" accept="image/*" hidden /></>;
+  return <><button type="button" id={c.id} hidden={c.cache} onClick={() => ref.current?.click()}><Icone nom="oeuvres" />{c.nom}</button><input ref={ref} id={c.fichier} type="file" accept={c.formats ?? 'image/*'} hidden /></>;
 };
 export const ChampDeFiche = ({ c }: { readonly c: Champ }): ReactNode => {
   switch (c.type) {
     case 'nombre': return <Nombre c={c} />;
     case 'choix': return <Choix c={c} />;
+    case 'case': return <Case c={c} />;
+    case 'lignes': return <Lignes c={c} />;
     case 'couleur': return <Couleur c={c} />;
     case 'image': return <ChoixImage c={c} />;
-    case 'bouton': return <button type="button" id={c.id} className={c.danger ? 'dg' : undefined} hidden={c.cache} onClick={c.onClic}>{c.dessin && <Icone nom={c.dessin} />}{c.nom}</button>;
+    case 'bouton': return <button type="button" id={c.id} className={c.danger ? 'dg' : undefined} title={c.titre} hidden={c.cache} onClick={c.onClic}>{c.dessin && <Icone nom={c.dessin} />}{c.nom}</button>;
     case 'place': return <div id={c.id} hidden={c.cache} />;
   }
 };

@@ -17,8 +17,6 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;str
 .cd2 h4,.ph{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--tx)}
 #ed,#et,#eb{width:310px;border-radius:16px;padding:12px;gap:10px;top:68px;max-height:calc(100vh - 230px);overflow:auto;overflow-x:hidden;background:#fffffa}
 .ppn{display:grid;gap:10px}.ppn[hidden]{display:none!important}
-/* v109 : l'onglet actif est mémorisé sur le panneau (data-tab) : seule sa partie est visible, même si un rafraîchissement du panneau change l'attribut hidden */
-[data-tab]>.ppn{display:none!important}[data-tab="0"]>.ppn[data-pi="0"],[data-tab="1"]>.ppn[data-pi="1"],[data-tab="2"]>.ppn[data-pi="2"],[data-tab="3"]>.ppn[data-pi="3"],[data-tab="4"]>.ppn[data-pi="4"]{display:grid!important}
 #ed input:not([type=checkbox]):not([type=color]),#ed select,#ed textarea,#et input:not([type=checkbox]):not([type=color]),#et select,#eb input:not([type=checkbox]):not([type=color]),#sf input:not([type=checkbox]):not([type=color]):not([type=file]),#sf select{border:1px solid #cdd1da;border-radius:9px;padding:7px 8px;font:inherit;background:#fff;min-height:34px}
 #ed input:focus,#ed select:focus,#et input:focus,#et select:focus,#eb input:focus,#sf input:focus,#sf select:focus,.cwr input:focus{outline:2px solid #9bbcf5;border-color:var(--ac)}
 #sf label,#ed label,#et label,#eb label{grid-template-columns:1fr 120px}

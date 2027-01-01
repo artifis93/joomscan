@@ -31,6 +31,7 @@ export const DESSINS = {
   light: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',
   table: '<ellipse cx="12" cy="8" rx="9" ry="3.5"/><path d="M12 11.5V19M7 20h10"/>',
   floor: '<path d="M3 9l9-5 9 5-9 5zM3 14l9 5 9-5"/>',
+  pen: '<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>',
 } as const;
 export type Dessin = keyof typeof DESSINS;
 export const Icone = ({ nom }: { readonly nom: Dessin }): ReactNode => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true" {...html(DESSINS[nom])} />;

@@ -1,5 +1,6 @@
 /* Fiche de réglages d'un objet posé dans la salle (cube, fauteuil, table, meuble) : un titre, des onglets, des champs */
 import { useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { ChampDeFiche, type Champ } from '../react/champs.tsx';
 import { Icone, type Dessin } from '../react/icones.tsx';
 
@@ -17,7 +18,7 @@ export const PanneauFicheObjet = (p: FicheObjet): ReactNode => {
   return (
     <>
       <b className="ph" id={p.idTitre}><Icone nom={p.dessin} />{p.titre}</b>
-      <div className="ptabs">{p.onglets.map((o, i) => <button key={i} type="button" className={i === montre ? 'on' : undefined} hidden={o.cache} onClick={() => { choisir(i); }}><Icone nom={o.dessin} /><span>{o.nom}</span></button>)}</div>
+      <div className="ptabs">{p.onglets.map((o, i) => <button key={i} type="button" className={i === montre ? 'on' : undefined} hidden={o.cache} onClick={() => { /* affiché tout de suite : le reste de la page lit le volet montré */ flushSync(() => { choisir(i); }); }}><Icone nom={o.dessin} /><span>{o.nom}</span></button>)}</div>
       {p.onglets.map((o, i) => <div key={i} className="ppn" hidden={i !== montre}>{o.champs.map((c) => <ChampDeFiche key={c.id} c={c} />)}</div>)}
     </>
   );

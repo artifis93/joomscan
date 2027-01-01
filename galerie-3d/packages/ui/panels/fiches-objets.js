@@ -1,7 +1,34 @@
-/* ===== Fiches des objets posés dans la salle : cube, fauteuil, table, autres meubles. Même fenêtre pour tous (ui/edition/fiche-objet.tsx) ; ici, ce que chaque réglage lit et change ===== */
+/* ===== Fiches des objets posés dans la salle : texte, cube, fauteuil, table, autres meubles. Même fenêtre pour tous (ui/edition/fiche-objet.tsx) ; ici, ce que chaque réglage lit et change ===== */
 const MATIERES_COMMUNES=[['fabric','Tissu'],['leather','Cuir'],['wood','Bois'],['metal','Métal brossé'],['marble','Marbre'],['concrete','Béton']],UNIE_SEULE='Unie (couleur seule)',IMAGE_PERSO=['img','Image importée…'];
 const choisirImage=(image,suite)=>fileImg(image,768,.88,suite),entre=(v,mini,maxi,defaut)=>Math.max(mini,Math.min(maxi,+String(v).replace(',','.')||defaut));
-const actionsFiche=(p,copier,oter,nomOter='Supprimer')=>({nom:'Actions',dessin:'copy',champs:[{type:'bouton',id:p+'dup',nom:'Dupliquer',dessin:'copy',onClic:copier},{type:'bouton',id:p+'del',nom:nomOter,dessin:'trash',danger:true,onClic:oter}]});
+const actionsFiche=(p,copier,oter,nomOter='Supprimer',nomCopier='Dupliquer')=>({nom:'Actions',dessin:'copy',champs:[{type:'bouton',id:p+'dup',nom:nomCopier,dessin:'copy',onClic:copier},{type:'bouton',id:p+'del',nom:nomOter,dessin:'trash',danger:true,onClic:oter}]});
+
+/* -- texte ou affiche -- */
+{const vue=MODULES.monter($('et'),MODULES.PanneauFicheObjet),changer=f=>{if(CHOIX.texte){f(CHOIX.texte);buildTexts()}},
+ /* une décimale au plus (étiré à la souris, 142.46912 s'affichait en entier) */court=v=>Math.round(v*10)/10,
+ /* le champ montre la valeur gardée : 12 m au plus, et pas plus que le mur */
+ tenir=()=>{const t=CHOIX.texte;if(t){ajusterTexte(t);buildTexts();tenirLettres(t)}fillText()},editer=()=>{if(CHOIX.texte)rtOpenText(CHOIX.texte)},
+ /* une affiche garde ses proportions : l'autre côté suit */
+ cote=(a,b,autre)=>v=>{v=+v||10;changer(t=>{if((a==='h'||t.kind==='poster'||t.img)&&t.w>0&&t.h>0){const r=t[b]/t[a];t[a]=Math.min(v,1200/r);t[b]=t[a]*r;$(autre).value=Math.round(t[b])}else t[a]=v})},
+ coche=(t,id,nom,k)=>({type:'case',id,nom,valeur:!!t[k],onValide:v=>changer(t=>{t[k]=v})}),teinte=(t,id,nom,k)=>({type:'couleur',id,nom,valeur:t[k],onFrappe:v=>changer(t=>{t[k]=v})});
+ async function afficheDepuis(f){const l=await lireImg(f);if(!l)return;const c=fitCv(l.im,1400),png=/png/i.test(f.type),nw=!CHOIX.texte;if(nw)newText('poster');const t=CHOIX.texte;if(nw)t.text='';
+  t.kind='poster';t.img=c.toDataURL(png?'image/png':'image/jpeg',.9);t.nb=png;t.h=t.w*c.height/c.width;t._ar=1;ajusterTexte(t);buildTexts();fillText()}
+ const remplir=t=>{t.lines=t.lines||(t.text||'').split('\n').map(s=>({s}));const de=(l,k)=>l[k]!==undefined?l[k]:t[k],k=Math.min(2.2,22/Math.max(...t.lines.map(l=>l.size||t.size)));
+  vue.afficher({titre:'Texte / affiche',dessin:'text',onglets:[
+   {nom:'Texte',dessin:'text',champs:[
+    {type:'lignes',id:'etl',nom:'Cliquer pour éditer le texte',fond:(t.kind==='poster'||t.img)&&!t.nb?t.bg:'#fafafa',onClic:editer,lignes:t.lines.map(l=>({texte:l.s||'',style:{fontFamily:"'"+(l.font||t.font)+"',sans-serif",
+      fontSize:Math.max(9,(l.size||t.size)*k)+'px',color:l.color||t.color,textAlign:l.al||t.al||'center',fontWeight:de(l,'bo')?700:400,fontStyle:de(l,'it')?'italic':'normal'}}))},
+    {type:'bouton',id:'etl_add',nom:'Éditer le texte (mise en page)',dessin:'pen',titre:'Ouvrir l’éditeur de texte : police, taille, gras, couleur, alignement… par ligne',onClic:editer},
+    {type:'choix',id:'et_f',nom:'Police',options:FONTS.map(f=>[f,f]),valeur:t.font,onValide:v=>changer(t=>{t.font=v})},
+    {type:'nombre',id:'et_s',nom:'Taille (cm)',min:1,max:200,pas:.5,valeur:court(t.size),onFrappe:v=>changer(t=>{t.size=+v||1}),onValide:tenir},
+    teinte(t,'et_c','Couleur','color'),coche(t,'et_bo','Gras','bo'),coche(t,'et_it','Italique','it'),
+    {type:'choix',id:'et_al',nom:'Alignement',options:[['left','Gauche'],['center','Centré'],['right','Droite'],['justify','Justifié']],valeur:t.al||'center',onValide:v=>changer(t=>{t.al=v})}]},
+   {nom:'Mise en page',dessin:'layout',champs:[teinte(t,'et_b','Fond (affiche)','bg'),coche(t,'et_nb','Fond transparent','nb'),
+    {type:'nombre',id:'et_w',nom:'Largeur (cm)',min:10,max:1200,valeur:court(t.w),onFrappe:cote('w','h','et_hh'),onValide:tenir},
+    {type:'nombre',id:'et_hh',nom:'Hauteur affiche (cm)',min:10,max:1200,valeur:Math.round(t.h),onFrappe:cote('h','w','et_w'),onValide:tenir},
+    {type:'nombre',id:'et_y',nom:'Hauteur du centre (cm)',valeur:Math.round(t.y*100),onFrappe:v=>changer(t=>{t.y=bornerY((+v||0)/100,(t.h||0)/200)}),onValide:fillText}]},
+   {nom:'Actions',dessin:'copy',champs:[{type:'image',id:'et_im',fichier:'et_if',formats:'image/png,image/jpeg',nom:'Ajouter une image (PNG/JPEG)…',onImage:afficheDepuis},...actionsFiche('et_',dupText,retirerTexte,undefined,'Dupliquer (Ctrl+V)').champs]}]})};
+ remplir({text:'',font:'Georgia',size:8,color:'#000000',bg:'#000000',w:120,h:40,y:1.6});APRES.texte.push(remplir)}
 
 /* -- cube -- */
 const remplirCube=(()=>{const vue=MODULES.monter($('eb'),MODULES.PanneauFicheObjet);let avant=null;
