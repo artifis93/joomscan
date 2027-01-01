@@ -165,7 +165,7 @@
         {l:'X',v:v2(q.x),u:'m',dis:d,t:'X du coin bas-gauche',set:v=>fire('pxx',v)},{l:'Z',v:v2(q.z),u:'m',dis:d,t:'Z du coin bas-gauche',set:v=>fire('pxz',v)},
         fmN(polyArea(P))+' m² · '+P.length+' points'+(d?' · verrouillée':'')]}
     else if(nT&&!nS){if(nT===1){const t=PX.ss[0];s='Emplacement de tableau';key='t';parts=[egal(),'mur '+((t.wall|0)+1)+' · à '+fmN(+t.a||0)+' m du milieu du mur'+(t.y!=null?' · hauteur '+fmN(+t.y)+' m':'')]}else{s=nT+' emplacements de tableaux';key='t';parts=[egal()]}}
-    else if(w&&!nS){const g=A.seg(w),P=A.poly(),d=!!PX.lk.sh;let o=0;if(g&&P){const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];o=deg(Math.atan2(n[0],n[1]))}
+    else if(w&&!nS){const g=A.seg(w),P=A.poly(),d=!!PX.lk.sh;let o=0;if(g&&P){const n=versDedans(P,g);o=deg(Math.atan2(n[0],n[1]))}
       s=(w.o?'Ouverture ':'Fenêtre ')+(A.WS+1);key='w'+A.WS;parts=[{l:'Largeur',v:v2(g?g.ww:+w.w||1.2),u:'m',dis:d,set:v=>fire('pxww',v)},{l:'Position',v:v2(g?g.ac:+w.a||0),u:'m',dis:d,t:'Décalage depuis le milieu du mur',set:v=>fire('pxwa',v)},
         ...(w.o?[]:[{l:'Hauteur',v:v2(+w.hh||1.4),u:'m',dis:d,set:v=>fire('pxwh',v)},{l:'Allège',v:v2(+w.y||.9),u:'m',dis:d,set:v=>fire('pxwy',v)}]),'mur '+((w.e|0)+1)+' · orientation '+o+'°'+(d?' · verrouillée':'')]}
     if(s===null){if(nS)return;s='Aucune sélection';key='0';parts=[hauteur(false)]}

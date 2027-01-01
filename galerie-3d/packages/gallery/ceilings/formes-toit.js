@@ -1,4 +1,6 @@
 /* ===== Formes de toit : chaque fonction construit une forme ou un élément de charpente ; toitDeBase (toit.js) les appelle ===== */
+/* surface de toit à partir de ses points et triangles ; normales selon le sens des triangles, sinon l'éclairage s'inverse */
+function surfaceToit(ps,ix,uvs,mat){const nm=[],vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('roof',scene);BABYLON.VertexData.ComputeNormals(ps,ix,nm);vd.positions=ps;vd.indices=ix;vd.normals=nm;if(uvs)vd.uvs=uvs;vd.applyToMesh(m);m.material=mat;return m}
 /* v97 : ombres douces du plafond, dans les angles avec les murs et le long des poutres */
 function ombresPlafond({P3,Pu,R,band,inP,pts,ub,y0}){/* v98 : dégradé très doux (courbe progressive, 10 % d'ombre au maximum le long du mur, 6 % le long des poutres) */
         const gc=cnv(4,64),gx=gc.getContext('2d');for(let y=0;y<64;y++){gx.fillStyle='rgba(0,0,0,'+Math.pow(y/63,2.4).toFixed(3)+')';gx.fillRect(0,y,4,1)}
@@ -51,18 +53,18 @@ function toitPentes({arba,lignes,P3,Pu,Pv,R,T,W,Yg,Ys,add,along,bay,beam,bw,cx,c
     if(R.sk)for(const u of ub){const um=u+bay/2;(gb?[-1,1]:[1]).forEach(sg=>{const v=gb?vc+sg*T*.5:vmin+(vmax-vmin)*.5,w=W(um,v);if(um>umax||!inP(w[0],w[1]))return;const dv=gb?sg:1,dy=gb?-rise/T:rise/((vmax-vmin)||1),dd=along?V(0,dy,dv):V(dv,dy,0),b=Box({width:1.0,height:.04,depth:1.7});
       b.position.set(w[0],Y(v)-.03,w[1]);b.lookAt(b.position.add(dd));b.material=mL;add(b)})}}
 /* voûte en berceau */
-function toitVoute({lignes,P3,Pu,Pv,R,T,W,add,beam,bw,inP,mPn,mS,rise,ub,umax,umin,vc,vmax,vmin,y0}){const Yv=v=>y0+rise*Math.sqrt(Math.max(0,1-((v-vc)/T)**2)),ds=.5,ps=[],ix=[],uv=[],nm=[];let c=0;
+function toitVoute({lignes,P3,Pu,Pv,R,T,W,add,beam,bw,inP,mPn,mS,rise,ub,umax,umin,vc,vmax,vmin,y0}){const Yv=v=>y0+rise*Math.sqrt(Math.max(0,1-((v-vc)/T)**2)),ds=.5,ps=[],ix=[],uv=[];let c=0;
     for(let u=umin;u<umax-1e-6;u+=ds)for(let v=vmin;v<vmax-1e-6;v+=ds){const w=W(u+ds/2,v+ds/2);if(!inP(w[0],w[1]))continue;[[u,v],[u+ds,v],[u+ds,v+ds],[u,v+ds]].forEach(([a,b])=>{const q=W(a,b);ps.push(q[0],Yv(b),q[1]);uv.push(a/2.4,b/2.4)});ix.push(c,c+1,c+2,c,c+2,c+3);c+=4}
-    if(c){BABYLON.VertexData.ComputeNormals(ps,ix,nm);const vd=new BABYLON.VertexData(),mm=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(mm);mm.material=mPn;add(mm)}
+    if(c){add(surfaceToit(ps,ix,uv,mPn))}
     if(R.st!=='none'){lignes.sousArba=.06+bw*.85;lignes.sousPanne=.03+bw*.3;const ar=Math.max(8,Math.round(T*2/.45));for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{let pv=a;for(let k=1;k<=ar;k++){const v=a+(b-a)*k/ar;beam(P3(u,pv,Yv(pv)-.06),P3(u,v,Yv(v)-.06),bw,bw*1.7,mS);pv=v}});
       const m=Math.max(3,Math.round(T*2/1.0));for(let j=1;j<m;j++){const v=vmin+(vmax-vmin)*j/m;lignes.v.push(v);coupeP(Pv,v).forEach(([a,b])=>beam(P3(a,v,Yv(v)-.03),P3(b,v,Yv(v)-.03),bw*.4,bw*.6,mS))}}}
 /* plafond à caissons */
 function toitCaissons({P3,Pu,Pv,R,W,add,beam,bw,inP,mP,mSky,pts,rise,umax,umin,vmax,vmin,y0}){const {cs,rb,dp,nU,nV,uA,vA,centres}=caissonsToit({R,rise,bw,umin,umax,vmin,vmax,W,inP}),yb=y0,yt=y0+dp;
-    roofPoly(pts,()=>yt+.05,mP);const ps=[],ix=[],nm=[],uvs=[];let c=0;const quad=(A,B,C,D)=>{[A,B,C,D].forEach(p=>{ps.push(p[0],p[1],p[2]);uvs.push(p[0]/2.4,p[2]/2.4)});ix.push(c,c+1,c+2,c,c+2,c+3);c+=4};
+    roofPoly(pts,()=>yt+.05,mP);const ps=[],ix=[],uvs=[];let c=0;const quad=(A,B,C,D)=>{[A,B,C,D].forEach(p=>{ps.push(p[0],p[1],p[2]);uvs.push(p[0]/2.4,p[2]/2.4)});ix.push(c,c+1,c+2,c,c+2,c+3);c+=4};
     for(const [cu,cv] of centres){const hi=cs/2-rb/2,ht=hi*.55,P=(du,dv,y)=>P3(cu+du,cv+dv,y);
       quad(P(-hi,-hi,yb),P(hi,-hi,yb),P(ht,-ht,yt),P(-ht,-ht,yt));quad(P(hi,-hi,yb),P(hi,hi,yb),P(ht,ht,yt),P(ht,-ht,yt));quad(P(hi,hi,yb),P(-hi,hi,yb),P(-ht,ht,yt),P(ht,ht,yt));quad(P(-hi,hi,yb),P(-hi,-hi,yb),P(-ht,-ht,yt),P(-ht,ht,yt));
       const q=[[-ht,-ht],[ht,-ht],[ht,ht],[-ht,ht]].map(([a,b])=>P(a,b,yt-.01)),pp=[],vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('rcl',scene);q.forEach(p=>pp.push(p[0],p[1],p[2]));vd.positions=pp;vd.indices=[0,1,2,0,2,3];vd.normals=[0,-1,0,0,-1,0,0,-1,0,0,-1,0];vd.applyToMesh(m);m.material=mSky;add(m)}
-    if(c){BABYLON.VertexData.ComputeNormals(ps,ix,nm);const vd=new BABYLON.VertexData(),mm=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uvs;vd.applyToMesh(mm);mm.material=mP;add(mm)}
+    if(c){add(surfaceToit(ps,ix,uvs,mP))}
     for(let i=0;i<=nU;i++){const u=uA+i*cs;coupeP(Pu,u).forEach(([a,b])=>beam(P3(u,a,yb+.2),P3(u,b,yb+.2),rb,.4,mP))}
     for(let j=0;j<=nV;j++){const v=vA+j*cs;coupeP(Pv,v).forEach(([a,b])=>beam(P3(a,v,yb+.2),P3(b,v,yb+.2),rb,.4,mP))}}
 /* plafond à lanterne : partie centrale surélevée et vitrée */
@@ -72,8 +74,8 @@ function ouvertureLanterne(pts){const {x0,x1,z0,z1}=bboxOf(pts),cx=(x0+x1)/2,cz=
     const aire=Math.abs(pts.reduce((s,p,i)=>{const q=pts[(i+1)%pts.length];return s+p[0]*q[1]-q[0]*p[1]},0))/2,base=aire>(x1-x0)*(z1-z0)*.88?[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]:pts;
     return base.map(p=>[cx+(p[0]-cx)*f,cz+(p[1]-cz)*f])}
 /* surface horizontale percée d'une ouverture : triangles à plat, sans pli ni ombre parasite */
-function planPerce(pts,trou,y,mat){const flat=[],ps=[],uv=[],nm=[];pts.concat(trou).forEach(p=>{flat.push(p[0],p[1]);ps.push(p[0],y,p[1]);uv.push(p[0]/2.4,p[1]/2.4)});
-    const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('roof',scene);const ix=earcut(flat,[pts.length],2);BABYLON.VertexData.ComputeNormals(ps,ix,nm);/* normales selon le sens des triangles, sinon l'éclairage s'inverse */vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
+function planPerce(pts,trou,y,mat){const flat=[],ps=[],uv=[];pts.concat(trou).forEach(p=>{flat.push(p[0],p[1]);ps.push(p[0],y,p[1]);uv.push(p[0]/2.4,p[1]/2.4)});
+    return surfaceToit(ps,earcut(flat,[pts.length],2),uv,mat)}
 function toitLanterne({add,glaze,mP,mS,pts,rise,y0}){const inner=ouvertureLanterne(pts),haut=Math.max(.3,rise),yl=y0+haut,cost=Math.min(.22,haut*.28);
     add(planPerce(pts,inner,y0,mP));
     /* relevé plein au bord du trou, puis le vitrage dans son cadre, puis le toit du lanterneau bordé d'une corniche */
@@ -81,9 +83,9 @@ function toitLanterne({add,glaze,mP,mS,pts,rise,y0}){const inner=ouvertureLanter
     glaze(inner,y0+cost,yl,1.2);roofPoly(inner,()=>yl,mP);cadreRive(inner,.02,.07,yl-.09,yl-.05,mP,add)}
 /* pyramide ou dôme */
 function toitPointe({R,add,beam,cx,cz,mP,mS,pts,rise,y0}){const N=R.t==='dome'?8:1,rings=[];for(let k=0;k<=N;k++){const a=k/N*Math.PI/2,f=R.t==='dome'?Math.cos(a):1-k/N,y=R.t==='dome'?y0+rise*Math.sin(a):y0+rise*k/N;rings.push(pts.map(p=>[cx+(p[0]-cx)*f,y,cz+(p[1]-cz)*f]))}
-    const ps=[],ix=[],nm=[],uv=[],n=pts.length;rings.forEach(r=>r.forEach(p=>{ps.push(p[0],p[1],p[2]);uv.push(p[0]/2.4,p[2]/2.4)}));
+    const ps=[],ix=[],uv=[],n=pts.length;rings.forEach(r=>r.forEach(p=>{ps.push(p[0],p[1],p[2]);uv.push(p[0]/2.4,p[2]/2.4)}));
     for(let k=0;k<N;k++)for(let i=0;i<n;i++){const j=(i+1)%n,a=k*n+i,b=k*n+j,c=(k+1)*n+i,d=(k+1)*n+j;ix.push(a,b,c,b,d,c)}
-    BABYLON.VertexData.ComputeNormals(ps,ix,nm);const vd=new BABYLON.VertexData(),mm=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(mm);mm.material=mP;add(mm);
+    add(surfaceToit(ps,ix,uv,mP));
     if(R.st!=='none'){const step=Math.max(1,Math.round(n/16));for(let i=0;i<n;i+=step)for(let k=0;k<N;k++){const A=rings[k][i],B=rings[k+1][i];beam([A[0],A[1]-.06,A[2]],[B[0],B[1]-.06,B[2]],.1,.14,mS)}}}
 /* v99 : épaisseur du toit, posée sur l'épaisseur des murs : dessous, chant extérieur, dessus */
 function dalleToit({R,add,inP,matS,pts,th,y0}){const yb=y0+.006,out=.2,n=pts.length,Nn=[];
@@ -92,7 +94,7 @@ function dalleToit({R,add,inP,matS,pts,th,y0}){const yb=y0+.006,out=.2,n=pts.len
     const mE=matS(R.c,1.2);mE.backFaceCulling=false;mE.twoSidedLighting=true;const ps=[],ix=[];let c=0;const q4=(A,B,C,D)=>{ps.push(...A,...B,...C,...D);ix.push(c,c+1,c+2,c,c+2,c+3);c+=4};
     for(let i=0;i<n;i++){const j=(i+1)%n,a=pts[i],b=pts[j],A=O[i],B=O[j];q4([a[0],yb,a[1]],[b[0],yb,b[1]],[B[0],yb,B[1]],[A[0],yb,A[1]]);q4([A[0],yb,A[1]],[B[0],yb,B[1]],[B[0],yb+th,B[1]],[A[0],yb+th,A[1]])}
     /* le dessus de la dalle laisse le lanterneau ouvert */
-    const nm=[];BABYLON.VertexData.ComputeNormals(ps,ix,nm);const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.applyToMesh(m);m.material=mE;add(m);
+    add(surfaceToit(ps,ix,null,mE));
     if(R.t==='lantern')add(planPerce(O,ouvertureLanterne(pts),yb+th,mE));else roofPoly(O,()=>yb+th,mE)}
 /* où accrocher un luminaire, selon la forme du toit : aux poutres, aux pannes ou aux meneaux s'il y en a, sinon au plafond (voir luminaires) */
 function supportsToit({R,T,Y,along,bw,lignes,occupe,pts,rb,ub,uA,vA,cs,y0,yl}){const pres=(L,v,l)=>L.some(q=>Math.abs(q-v)<l),uv=f=>(x,z)=>along?f(x,z):f(z,x),pris=(x,z)=>occupe.some(([a,b,c,d])=>x>a&&x<b&&z>c&&z<d);

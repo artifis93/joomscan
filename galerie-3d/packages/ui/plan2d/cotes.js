@@ -31,7 +31,7 @@
         both(c,ln,d.a-q,d.a+q,feats(ln,s=>drag.some(z=>skm(s,z)),()=>false),E.n[0],-E.n[1],92)})}
     /* fenêtre en cours de déplacement ou d'élargissement */
     const A=window._winAPI;if(A&&A.DR&&A.DR.w){const w=A.DR.w,g=A.seg(w),P=A.poly();if(g&&P){const ln={m:g.m,d:g.d,L:g.L};
-      const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];
+      const n=versDedans(P,g);
       both(c,ln,g.ac-g.ww/2,g.ac+g.ww/2,feats(ln,()=>false,z=>z===w),n[0],-n[1],70)}}
   }catch(e){signale('cotes',e)}});
 }

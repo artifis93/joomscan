@@ -36,8 +36,10 @@ $('pxsre').onclick=()=>{slotApply(true)};
 $('pxsst').onclick=()=>{if(PX.ss.length)slotStart(PX.ss[0])};
 $('pxsdel').onclick=()=>slotDel(PX.ss);
 $('pxssp').onclick=slotSpaceSel;$('pxsev').onclick=slotEntre;
-$('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=SALLE.geo.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
-$('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(SALLE.hauteur-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
+/* change l'emplacement choisi (s'il est seul) : f(emplacement, ce qui y est accroché, valeur tapée) */
+const changerEmplacement=f=>e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;f(c,slotMatches(c),+e.target.value);PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
+$('pxsa').onchange=changerEmplacement((c,m,v)=>{const ed=SALLE.geo.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,v||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a});
+$('pxsy').onchange=changerEmplacement((c,m,v)=>{const y=Math.max(.6,Math.min(SALLE.hauteur-.4,v||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y});$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
 $('pxcg').onclick=()=>{if(!(S.guides||[]).length)return;S.guides=[];pxDraw()};
 $('pxzm').onchange=e=>{const v=e.target.value;if(v==='fit')pxFit();else if(v){PX.v.ps=40*(+v)/100;pxStatus();pxDraw()}e.target.value=''};
 $('pxpan').onclick=()=>{$('pxside').classList.toggle('hid');$('pxpan').classList.toggle('on',!$('pxside').classList.contains('hid'));pxSize();pxDraw()};

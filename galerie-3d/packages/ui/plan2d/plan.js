@@ -5,6 +5,8 @@ function doorEnd(av){if(!av)return;suivreMurs(av,aretes().E);pxApply()}
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
 /* état du plan, pour l'historique Annuler / Rétablir (_PXH, plus bas) */
 const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:EXPO.tableaux.map(w=>[w.wall,w.a,w.y,w.id,w.pile||null]),t:EXPO.textes.map(t=>[t.wall,t.a,t.y]),m:EXPO.meubles.map(({_n,...c})=>c)});
+/* direction perpendiculaire au mur g (milieu m, direction d), tournée vers l'intérieur du contour P */
+function versDedans(P,g){const C=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);let n=[-g.d[1],g.d[0]];if((C[0]-g.m[0])*n[0]+(C[1]-g.m[1])*n[1]<0)n=[-n[0],-n[1]];return n}
 /* mobilier vu dans le plan, rempli par mobilier.js : familles, teintes {mix, lum}, dessiner(cx) */
 const MOBILIER2D={familles:[],teintes:null,dessiner(){}};
 const PX={v:{x:0,z:0,ps:40},sel:null,ms:[],mode:null,st:null,dirty:0,tool:'sel',grid:true,mag:true,rul:true,space:false,mx:0,mz:0,mi:false,open:true,la:'sh',
