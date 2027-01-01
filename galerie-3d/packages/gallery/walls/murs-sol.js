@@ -83,43 +83,27 @@ function murRond({A,E,circ,kh,li,loopStart,p}){if(!circ[li])return;const {x0,x1,
    Les faces perpendiculaires au sens sont percées, à 20 cm au moins de leurs bouts (l'épaisseur des faces voisines). Trous rectangulaires seulement */
 /* une face peut être faite de plusieurs pans alignés (formes réunies, point ajouté) : ils comptent pour une seule face.
    segs : [{p (position de la face sur l'axe percé), lo, hi (étendue en travers)}] */
-function facesAlignees(segs){const F=[];segs.slice().sort((a,b)=>a.p-b.p||a.lo-b.lo).forEach(s=>{const f=F.find(f=>Math.abs(f.p-s.p)<.01&&s.lo<=f.hi+.01&&s.hi>=f.lo-.01);
-  if(f){f.lo=Math.min(f.lo,s.lo);f.hi=Math.max(f.hi,s.hi);f.segs.push(s)}else F.push({p:s.p,lo:s.lo,hi:s.hi,segs:[s]})});return F}
-/* ce qu'un trou traverse dans une forme : ses faces percées, rangées par position, et la hauteur vraiment percée (hh<.05 : aucune).
-   pts : contour de la forme ; cotes : ses côtés [{i,m,n,d,len}]. La 3D et le plan passent par ici : ils montrent les mêmes trous */
-function facesPercees(t,pts,cotes){const x=t.ax==='x',m=x?0:1,o=1-m,v=pts.map(p=>p[o]),pos=(Math.min(...v)+Math.max(...v))/2+t.d,g=pos-t.w/2,dr=pos+t.w/2,y=Math.max(SKH()+.02,Math.min(t.y,SALLE.hauteur-.2)),segs=[];
-  cotes.forEach(e=>{if(Math.abs(e.n[m])<.95)return;const d=Math.abs(e.d[o])*e.len/2;segs.push({i:e.i,p:e.m[m],lo:e.m[o]-d,hi:e.m[o]+d})});
-  return {x,o,pos,g,dr,y,hh:Math.min(t.h,SALLE.hauteur-.1-y),faces:facesAlignees(segs).filter(f=>!(g<f.lo+.2-1e-6||dr>f.hi-.2+1e-6))}}
-function trousEnTravers(E,LP,loopStart){const faces={},tunnels=[];if(S.solid||!Array.isArray(S.rects))return {faces,tunnels};
-  LP.forEach((pts,li)=>{const q=li&&S.rects[li];if(!q||!Array.isArray(q.tr)||q.t==='circle')return;const cotes=E.map((e,i)=>({...e,i})).filter(e=>!e.ol&&e.o===loopStart[li]);
-    q.tr.forEach(t=>{const {x,o,pos,g,dr,y,hh,faces:F}=facesPercees(t,pts,cotes),L=[];if(hh<.05)return;
-      F.forEach(f=>{f.segs.forEach(s=>{const u=Math.max(g,s.lo),v=Math.min(dr,s.hi);if(v-u<.005)return;const e=E[s.i];(faces[s.i]=faces[s.i]||[]).push({t:1,a:((u+v)/2-e.m[o])*e.d[o],w:v-u,y,hh})});L.push({i:f.segs[0].i,p:f.p})});
-      /* déjà rangées par position */for(let k=0;k+1<L.length;k+=2)tunnels.push({x,pos,y,hh,w:t.w,p0:L[k].p,p1:L[k+1].p,i:L[k].i})})});
-  return {faces,tunnels}}
+/* trous percés dans les formes posées dans la salle (gallery/openings/percages.ts) ; la 3D et le plan passent par ici : ils montrent les mêmes trous.
+   L : [[contour, trous, murs de ce contour (numéro i, mur e)]] */
+const percer=L=>MODULES.trousEnTravers(L.map(([pts,trous,cotes])=>({pts,trous,cotes})),{plinthe:SKH(),mur:SALLE.hauteur});
+const trousDesFormes=(E,LP,loopStart)=>percer(S.solid||!Array.isArray(S.rects)?[]:LP.flatMap((pts,li)=>{const q=li&&S.rects[li];
+  return q&&Array.isArray(q.tr)&&q.t!=='circle'?[[pts,q.tr,E.map((e,i)=>({e,i})).filter(({e})=>!e.ol&&e.o===loopStart[li])]]:[]}));
 /* les quatre parois du tunnel, d'une face à l'autre : on ne voit pas l'intérieur creux de la forme */
 function percerParois({x,pos,y,hh,w,p0,p1,i},A){const long=p1-p0-.004,mid=(p0+p1)/2,ep=.006,
   paroi=(l,ht,dp,yy)=>{const b=A(Box(x?{width:long,height:ht,depth:l}:{width:l,height:ht,depth:long},'trou'));b.position.set(x?mid:pos+dp,yy,x?pos+dp:mid);b.material=wmat(i);b.isPickable=false;b.receiveShadows=true};
   paroi(w,ep,0,y+ep/2);paroi(w,ep,0,y+hh-ep/2);[-1,1].forEach(s=>paroi(ep,hh,s*(w/2-ep/2),y+hh/2))}
-/* les murs, dans l'ordre de leurs numéros : les côtés du plan (celui de l'ouverture compte pour deux), puis les cloisons et volumes */
-function aretes(){const pts=PL(),E=[];
-  const LP=S.solid&&S.plan?HL():[pts,...HL()],circ=(S.rm&&S.rects&&(S.solid||(S.rects[0]&&S.rects[0].base)))?S.rects.map(q=>q.t==='circle'&&!q.base):[]/* v130 : une colonne ronde dans une salle est aussi un vrai cylindre lisse */,loopStart=[];LP.forEach((p,li)=>{loopStart[li]=E.length;const o=E.length,c=p.length;p.forEach((a,i)=>{const q=p[(i+1)%c],dx=q[0]-a[0],dz=q[1]-a[1],len=Math.hypot(dx,dz)||1e-6,d=[dx/len,dz/len];
-    E.push({m:[(a[0]+q[0])/2,(a[1]+q[1])/2],d,n:[-d[1],d[0]],len,o,c,i,circ:circ[li],ol:li===0&&!S.solid})})});
-  let gap=null,gapI=-1;
-  if(!S.solid){const di=Math.min(S.door.e,pts.length-1),e0=E[di],W0=Math.min(S.door.w||3.5,e0.len-.6);
-    if(W0>.5){const lim=e0.len/2-W0/2-.2,ag=Math.max(-lim,Math.min(lim,S.door.a)),mk=(t0,t1)=>{const mid=(t0+t1)/2;return {m:[e0.m[0]+e0.d[0]*mid,e0.m[1]+e0.d[1]*mid],d:e0.d,n:e0.n,len:t1-t0,circ:false,ol:true}},A1=mk(-e0.len/2,ag-W0/2),A2=mk(ag+W0/2,e0.len/2);
-      if(A1.len>.2&&A2.len>.2){E.splice(di,1,A1,A2);gap={e:e0,a:ag,W:W0};gapI=di+1;const cnt=pts.length+1;for(let k=0;k<cnt;k++){E[k].o=0;E[k].c=cnt;E[k].i=k}for(let k=cnt;k<E.length;k++)E[k].o+=1;for(let li=1;li<loopStart.length;li++)loopStart[li]+=1}}}
-  return {pts,LP,E,circ,loopStart,gap,gapI}}
-/* Déplacer l'ouverture change les numéros des murs (av, ap : murs avant et après). Ce qui est attaché à un mur le suit d'après sa vraie position */
-const memeLigne=(e,q)=>e.n[0]*q.n[0]+e.n[1]*q.n[1]>.999&&Math.abs((q.m[0]-e.m[0])*e.n[0]+(q.m[1]-e.m[1])*e.n[1])<.02;
-/* couleurs, matières, noms et tranches : chaque mur reprend ceux de l'ancien mur qu'il recouvre le plus ; avant (annuler) : celles d'un mur qui n'existait plus */
-function suivreCouleurs(av,ap,avant){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q,j)=>{if(!memeLigne(e,q))return;const t=surMur(e,q.m[0],q.m[1]),c=Math.min(e.len/2,t+q.len/2)-Math.max(-e.len/2,t-q.len/2);if(c>m){m=c;b=j}});return avant&&m<=1e-6?-1:b});
+/* les murs d'après le plan (gallery/walls/murs.ts) ; une colonne ronde posée dans une salle est aussi un vrai cylindre lisse */
+function aretes(){const pts=PL(),LP=S.solid&&S.plan?HL():[pts,...HL()],circ=S.rm&&S.rects&&(S.solid||(S.rects[0]&&S.rects[0].base))?S.rects.map(q=>q.t==='circle'&&!q.base):[];
+  return {pts,LP,circ,...MODULES.construireMurs(LP,circ,S.solid?null:S.door)}}
+/* Déplacer l'ouverture change les numéros des murs (av, ap : murs avant et après). Ce qui est attaché à un mur le suit d'après sa vraie position.
+   Couleurs, matières, noms et tranches : chaque mur reprend ceux de l'ancien mur qu'il recouvre le plus ; avant (annuler) : celles d'un mur qui n'existait plus */
+function suivreCouleurs(av,ap,avant){const de=MODULES.ancienMur(av,ap,!!avant);
   if(de.length===av.length&&de.every((j,i)=>i===j))return;
   [SF,S.wn,S.weW].forEach((o,n)=>{if(!o)return;const v={...o},a=avant&&avant[n]||{};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=j<0?a[i]:v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
 /* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
 function suivreMurs(av,ap){suivreCouleurs(av,ap);
-  [[blocs(),o=>hx(o).w],[EXPO.textes,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,demi])=>L.forEach(o=>{const q=av[o.wall];if(!q)return;const x=q.m[0]+q.d[0]*o.a,z=q.m[1]+q.d[1]*o.a,w=demi(o);let b=null;
-    ap.forEach((e,i)=>{if(!memeLigne(e,q))return;const t=surMur(e,x,z),c=Math.max(0,Math.abs(t)-bordMur(i,w,0,ap));if(!b||c<b.c-1e-6||(c<b.c+1e-6&&Math.abs(t)<Math.abs(b.t)))b={i,t,c}});
-    if(!b)return;o.wall=b.i;if(b.c>1e-6){const l=Math.max(0,bordMur(b.i,w,.2,ap));o.a=Math.max(-l,Math.min(l,b.t))}else if(Math.abs(b.t-o.a)>1e-6)o.a=b.t}));
+  [[blocs(),o=>hx(o).w],[EXPO.textes,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,large])=>L.forEach(o=>{const q=av[o.wall],w=large(o),b=q&&MODULES.memeEndroit(q,o.a,ap,(i,marge)=>bordMur(i,w,marge,ap));
+    if(b){o.wall=b.wall;if(b.a!==o.a)o.a=b.a}}));
   if(S.crosses)S.crossN=ap.length}
 /* hauteur du centre pour qu'un objet de demi-hauteur H tienne entre le sol et le haut du mur */
 const bornerY=(y,H)=>2*H>=SALLE.hauteur?SALLE.hauteur/2:Math.max(H,Math.min(SALLE.hauteur-H,y));
@@ -157,7 +141,7 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   VERRES.liberer();SALLE.geo.WIN=[];SALLE.geo.VIT=[];SALLE.geo.WLc=0;SALLE.geo.rOn=!!(S.roof&&S.roof.t&&S.roof.t!=='none');/* salle construite avec ou sans toit : règle le haut des fenêtres */const winsFor=(i,e)=>{if(S.solid||!e.ol||!Array.isArray(S.win))return[];const o=[];S.win.forEach((w,ix)=>{let k=w.e|0,dec=0;if(gapI>=0){const di=gapI-1;if(k===di){/* mur de l'ouverture principale, coupé en deux : seules les ouvertures ajoutées s'y reportent */if(!w.o||i!==di&&i!==di+1)return;dec=(e.m[0]-gap.e.m[0])*e.d[0]+(e.m[1]-gap.e.m[1])*e.d[1];k=i}else if(k>di)k+=1}if(k!==i)return;
     if(w.o){const l=Math.max(.3,+w.w||1.5),a0=Math.max(-e.len/2,(+w.a||0)-dec-l/2),a1=Math.min(e.len/2,(+w.a||0)-dec+l/2);if(a1-a0>=.2)o.push({ix,o:1,a:(a0+a1)/2,w:a1-a0,y:0,hh:SALLE.hauteur});return}const ww=Math.max(.3,Math.min(+w.w||1.2,e.len)),lim=Math.max(0,e.len/2-ww/2);o.push({ix,a:Math.max(-lim,Math.min(lim,+w.a||0)),w:ww,hh:Math.max(.3,+w.hh||1.4),y:Math.max(.1,+w.y||.9),c:w.c||'#2a2c30',f:Math.max(1,Math.min(30,+w.f||5))/100,li:w.li??60,tr:+w.tr||0})});return o};
   /* Chaque arête = dalle de 3 m d'épaisseur 20 cm, onglets droits ; plinthe grise de 10 cm en léger relief */
-  const percages=trousEnTravers(E,LP,loopStart);
+  const percages=trousDesFormes(E,LP,loopStart);
   E.forEach((e,i)=>{murArete({A,E,e,gapI,i,kh,winsFor:(i,e)=>[...winsFor(i,e),...percages.faces[i]||[]]})});percages.tunnels.forEach(t=>percerParois(t,A));
   /* v127 : pas de plinthe sur les formes pleines (le mur descend jusqu'au sol) */
   SALLE.geo.sol=A(poly(pts,0,fm,'floor'));SALLE.geo.sol.receiveShadows=true;

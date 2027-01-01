@@ -4,3 +4,6 @@ export type { Forme } from './layout/formes.ts';
 export { bordMur, calerSuite, creuxMur, suiteDe, surSuite, tropEtroit } from './walls/suites.ts';
 export { combiner } from './layout/pathfinder.ts';
 export { ECART, ecarter, encombrement, placeLibre, repartir, seGenent } from './artworks/placement.ts';
+export { ancienMur, construireMurs, memeEndroit, memeLigne } from './walls/murs.ts';
+export { facesAlignees, trousEnTravers } from './openings/percages.ts';
+export { raisonRefus } from './ceilings/convenance.ts';

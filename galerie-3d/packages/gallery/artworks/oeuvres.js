@@ -22,7 +22,7 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
 /* murs que la lumière d'un tableau atteint (tableau en a sur le mur i, portée de chaque côté) : le sien, les pans voisins d'un mur courbe, et tout mur dans le même
    plan, même au-delà d'une ouverture. Un pan oublié restait sombre à côté de son voisin éclairé, avec une limite nette */
 function mursEclaires(i,a,portee){const e=SALLE.geo.E[i],J=new Set([i]);suiteMur(i).pans.forEach(p=>{if(Math.abs(p.o-a)<SALLE.geo.E[p.j].len/2+portee)J.add(p.j)});
-  SALLE.geo.E.forEach((f,j)=>{if(memeLigne(e,f)&&Math.abs(surMur(e,f.m[0],f.m[1])-a)<f.len/2+portee)J.add(j)});return [...J]}
+  SALLE.geo.E.forEach((f,j)=>{if(MODULES.memeLigne(e,f)&&Math.abs(surMur(e,f.m[0],f.m[1])-a)<f.len/2+portee)J.add(j)});return [...J]}
 function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);const r=.01+creuxMur(k.wall,k.a,hx(k).w);k._r.position.set(px+n[0]*r,py,pz+n[1]*r);k._r.rotation.y=Math.atan2(-n[0],-n[1])}
 function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
