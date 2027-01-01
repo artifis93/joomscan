@@ -26,6 +26,9 @@ const dir=await p.evaluate(async()=>{const m=BABYLON.MeshBuilder.CreateBox('piqu
       lire=(u,v)=>d[(Math.min(hh-1,Math.max(0,Math.round(((v-o.cz)/o.p+.5)*hh)))*w+Math.min(w-1,Math.max(0,Math.round(((u-o.cx)/o.l+.5)*w))))*4+3],s=.12;
     R.push({oppose:lire(-x/n*s,-z/n*s),vers:lire(x/n*s,z/n*s),cotes:Math.max(lire(z/n*s,-x/n*s),lire(-z/n*s,x/n*s))});o.mat.dispose(false,true)}m.dispose();return R});
 ok('l’ombre d’un pied part à l’opposé de la lumière, sans rond autour',dir.every(r=>r.oppose>70&&r.vers<=3&&r.cotes<=3),dir);
+/* près d'un mur : l'ombre se fond jusqu'à lui. Elle s'arrêtait net 22 cm avant (01/01/2027) */
+const mur=await p.evaluate(()=>{const e=GE.E.find(e=>!e.op&&e.len>3),a=e.len/2-1,lieu=n=>[e.m[0]+e.d[0]*a+e.n[0]*n,e.m[1]+e.d[1]*a+e.n[1]*n],[x,z]=lieu(.5),E=ombreScene(x,z,BABYLON.Matrix.Translation(x,0,z));return [.3,.15,.03,-.05].map(n=>{const q=lieu(n);return E.dedans(q[0]-x,q[1]-z)})});
+ok('près d’un mur : l’ombre va jusqu’à lui, et pas au-delà',mur.join()==='true,true,true,false',mur);
 const lampes=await p.evaluate(()=>{const e=GE.gap.e,at=n=>[e.m[0]+e.d[0]*GE.gap.a+e.n[0]*n,e.m[1]+e.d[1]*GE.gap.a+e.n[1]*n],L=lumieresSol(...at(2));return {n:L.length,porte:L.some(q=>Math.hypot(q.x-at(0)[0],q.z-at(0)[1])<.01),max:Math.max(...L.map(q=>q.f))}});
 ok('l’ouverture de la salle compte parmi les lumières, trois au plus',lampes.porte&&lampes.n<=3&&lampes.max<=.7,lampes);
 const vt=await p.evaluate(()=>{chairs.push({k:'vt',x:3,z:0,ry:0});buildChairs();sunList();const M=chN[chN.length-1].getChildMeshes(),l=sunSG.getShadowMap().renderList,r={verre:M.filter(m=>m.material&&m.material.alpha<.5&&!['cs','ds'].includes(m.name)).map(m=>l.includes(m)),

@@ -2,6 +2,10 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Ombres près d'un mur
+
+- Corrigé : l'ombre d'un objet placé près d'un mur s'arrêtait net 22 cm avant lui. Elle se fond maintenant jusqu'au pied du mur, et s'arrête toujours derrière une cloison.
+
 ## 01/01/2027 — Ombres réalistes dans les anciens projets
 
 - « Réalisme renforcé » est coché à l'ouverture d'un projet enregistré avant ce réglage. Décoché exprès, il le reste. Un site déjà en ligne ne change pas.

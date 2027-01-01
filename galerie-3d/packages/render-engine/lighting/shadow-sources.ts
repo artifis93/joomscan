@@ -70,6 +70,21 @@ export function presDuBord(x: number, z: number, dansLaSalle: (x: number, z: num
   return false;
 }
 
+/** Sol qui peut recevoir l'ombre d'un objet posé en (x, z) : jusqu'au pied du mur, mais pas juste derrière une cloison placée devant l'objet.
+    auSol : ce point est dans la salle. Une ouverture libre laisse passer l'ombre */
+export function solDevant(E: readonly PanDeMur[], x: number, z: number, auSol: (x: number, z: number) => boolean): (x: number, z: number) => boolean {
+  const murs = E.filter((e) => e.len > 1e-4 && devant(e, x, z) >= 0), ouvert = (e: PanDeMur, a: number): boolean => {
+    const o = e['op'] as { readonly a: number; readonly w: number } | null | undefined;
+    return !!o && Math.abs(a - o.a) < o.w / 2;
+  };
+  return (u, w) => auSol(u, w) && murs.every((e) => {
+    const n = devant(e, u, w), a = lelong(e, u, w);
+    return n >= 0 || n < -DERRIERE || Math.abs(a) > e.len / 2 || ouvert(e, a);
+  });
+}
+/** profondeur, derrière un mur, où l'ombre est arrêtée */
+const DERRIERE = 0.6;
+
 /* pied des murs : [distance au mur, force]. Ombre de quelques centimètres, fondue sur 30 cm. Plus fin qu'un pixel dès qu'on s'éloigne, l'ancien liseré
    de 5 mm n'apparaissait qu'en pointillé */
 const PIED = [[0, 0.3], [0.012, 0.24], [0.035, 0.13], [0.09, 0.07], [0.18, 0.03], [0.3, 0]] as const;

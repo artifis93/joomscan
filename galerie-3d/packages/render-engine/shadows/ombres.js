@@ -13,9 +13,9 @@ const RESERVE=MODULES.creerReserve();
 const ombreContact=(meshes,repere,lum,centre,dedans)=>MODULES.peindreOmbre(scene,MODULES.ombreAuSol(MODULES.triangles(meshes,repere),lum,centre,dedans,MODULES.NIVEAUX[DEVQ()].points),MODULES.SOL.force);
 /* tout ce dont dépend l'ombre d'un objet posé en (x, z), repère W : lumières dans son repère (arrondies : deux meubles voisins et identiques peuvent
    partager leur image), limite de la salle si un mur est assez près pour couper l'ombre ; cle : à ajouter à celle de sa forme */
-function ombreScene(x,z,W){const inv=BABYLON.Matrix.Invert(W),d=sun.direction,m=W.m,pres=MODULES.presDuBord(x,z,inRoom),
+function ombreScene(x,z,W){const inv=BABYLON.Matrix.Invert(W),d=sun.direction,m=W.m,pres=MODULES.presDuBord(x,z,inRoom),trous=HL(),/* jusqu'au pied du mur : inRoom s'arrête 22 cm avant, c'est la limite du visiteur */sol=pres&&MODULES.solDevant(SALLE.geo.E,x,z,(u,w)=>auSol(u,w,trous)),
     lum=MODULES.arrondirSources(lumieresSol(x,z).map(q=>{const p=BABYLON.Vector3.TransformCoordinates(V(q.x,q.y,q.z),inv);return {...q,x:p.x,y:p.y,z:p.z}}),BABYLON.Vector3.TransformNormal(V(d.x/-d.y,0,d.z/-d.y),inv));
-  return {lum,dedans:pres?(u,w)=>inRoom(u*m[0]+w*m[8]+m[12],u*m[2]+w*m[10]+m[14]):null,cle:DEVQ()+JSON.stringify([lum,pres?[x.toFixed(2),z.toFixed(2),SALLE.geo.pts,S.rects||0]:0])}}
+  return {lum,dedans:pres?(u,w)=>sol(u*m[0]+w*m[8]+m[12],u*m[2]+w*m[10]+m[14]):null,cle:DEVQ()+JSON.stringify([lum,pres?[x.toFixed(2),z.toFixed(2),SALLE.geo.pts,S.rects||0]:0])}}
 const ombreCadre=(l,t,e)=>MODULES.peindreOmbre(scene,MODULES.ombreDeCadre(l,t,e),MODULES.CADRE.force);
 /* beaucoup d'objets d'un coup : les premiers tout de suite, les autres par petits lots entre deux images, pour ne pas bloquer l'écran.
    En attendant la sienne, un objet n'a pas d'ombre au sol (surtout pas l'ancienne tache ronde) */

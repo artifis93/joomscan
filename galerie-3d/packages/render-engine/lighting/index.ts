@@ -5,6 +5,6 @@ export { carteSoleil, carteTableau, soleilRenforce, soleilSimple } from './shado
 export { niveauAuto, occlusion } from './shadow-quality.ts';
 export { figerOmbres } from './shadow-rest.ts';
 export { creerLumieres, laisseJour, reglerAmbiance, reglerSoleil } from './eclairage.ts';
-export { arrondirSources, cadreDuSoleil, lampesDuSol, piedDesMurs, presDuBord } from './shadow-sources.ts';
+export { arrondirSources, cadreDuSoleil, lampesDuSol, piedDesMurs, presDuBord, solDevant } from './shadow-sources.ts';
 export { creerReserve, peindreOmbre, poserOmbre, triangles } from './shadow-planes.ts';
 export type { Niveau } from './shadow-config.ts';

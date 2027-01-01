@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PanDeMur } from '../../core/index.ts';
 import { ambiance, laisseJour } from './eclairage.ts';
-import { arrondirSources, cadreDuSoleil, lampesDuSol, piedDesMurs, presDuBord, type Lieu } from './shadow-sources.ts';
+import { arrondirSources, cadreDuSoleil, lampesDuSol, piedDesMurs, presDuBord, solDevant, type Lieu } from './shadow-sources.ts';
 
 /* salle carrée de 8 m, centrée, normales vers l'intérieur : murs du fond (z = 4), droit, avant, gauche */
 const pan = (m: [number, number], n: [number, number]): PanDeMur => ({ m, n, d: [-n[1], n[0]], len: 8 });
@@ -42,6 +42,22 @@ describe('sources des ombres du sol', () => {
   });
   it('sait si un mur est assez près pour couper une ombre', () => {
     expect([presDuBord(0, 0, dedans), presDuBord(3.5, 0, dedans), presDuBord(9, 0, dedans)]).toEqual([false, true, false]);
+  });
+});
+
+describe('sol qui reçoit l’ombre d’un objet', () => {
+  it('va jusqu’au pied du mur, pas au-delà', () => {
+    const sol = solDevant(E, 0, 3.5, dedans);
+    expect([sol(0, 3.8), sol(0, 3.99), sol(0, 4.05)]).toEqual([true, true, false]);
+  });
+  it('s’arrête à une cloison placée devant l’objet, sans gêner celui de l’autre côté', () => {
+    const cloison = { ...pan([0, 2], [0, -1]), len: 2 }, avec = [...E, cloison];
+    expect([solDevant(avec, 0, 1.5, dedans)(0, 1.95), solDevant(avec, 0, 1.5, dedans)(0, 2.3), solDevant(avec, 0, 1.5, dedans)(1.5, 2.3)]).toEqual([true, false, true]);
+    expect(solDevant(avec, 0, 2.6, dedans)(0, 2.2)).toBe(true);
+  });
+  it('passe par une ouverture libre', () => {
+    const porte = { ...pan([0, 2], [0, -1]), op: { a: 0, w: 1 } };
+    expect([solDevant([porte], 0, 1.5, dedans)(0.2, 2.3), solDevant([porte], 0, 1.5, dedans)(1, 2.3)]).toEqual([true, false]);
   });
 });
 
