@@ -11,29 +11,29 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Texte d’introduction et bouton Entrer | Présentation avant la visite, avec jauge | `ui/dialogs/` intro | introduction |
 | Menu du haut et commandes | Fichier, Ajouter, Espace ; clavier | `ui/menus/` menu-haut ; `ui/components/` onglets-couleurs | menu-haut, menu-bas, commandes-visibles, boutons-actifs, touches, mode-sombre, champs-limites, saisies-hors-limites, une-fiche |
 | Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos ; `ui/components/` editeur-texte | T08, justifier |
-| Choisir un espace | Catalogue de salles, aperçus, maquette | `gallery/rooms/` choisir-espace, formes | E02, catalogue, changer-salle, couleur-espace |
-| Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs-sol ; `ui/panels/` texture-perso, matieres-salle, reglages-salle | E04, E05, plinthes, murs-courbes, murs-suivis, salle-abimee |
-| Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` fenetres ; `render-engine/materials/` verres (TypeScript), verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
-| Toits et plafonds | Verrières, halle, lanterneau, puits, poutres, raccords | `gallery/ceilings/` toit, halle, formes-realistes, plafonds-matieres, plafonds-puits, plafonds-halle, plafonds-detailles, plafonds-poutres, raccord ; `vendor/` earcut ; `ui/panels/` reglages-toit | E06, etat-toit, toits-plan, reglages-plafonds, lanterneau, raccord-toit, raccord-mur-toit |
+| Choisir un espace | Catalogue de salles, aperçus, maquette | `gallery/rooms/` choisir-espace, formes, refaire | E02, catalogue, changer-salle, couleur-espace |
+| Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs, suites (TypeScript), mesures, murs-sol, tenir, reperes ; `ui/panels/` texture-perso, matieres-salle, reglages-salle | E04, E05, plinthes, murs-courbes, murs-suivis, salle-abimee |
+| Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` percages (TypeScript), fenetres ; `render-engine/materials/` verres (TypeScript), verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
+| Toits et plafonds | Verrières, halle, lanterneau, puits, poutres, raccords | `gallery/ceilings/` convenance (TypeScript), toit, etat-toit, halle, formes-realistes, plafonds-matieres, plafonds-puits, plafonds-halle, plafonds-detailles, plafonds-poutres, raccord ; `vendor/` earcut ; `ui/panels/` reglages-toit | E06, etat-toit, toits-plan, reglages-plafonds, lanterneau, raccord-toit, raccord-mur-toit |
 | Luminaires et lumière du jour | Spots, rails, gorges, lignes, ciel | `render-engine/lighting/` plafonds-luminaires, lumieres-lineaires | lumieres-lignes, luminaires-accroches, lumiere-verrieres |
-| Tableaux | Import d’images, accrochage, cadre, passe-partout, ordre | `gallery/artworks/` oeuvres, emplacements ; `ui/panels/` fiche-oeuvre | T02, T04, import-images, depot-et-reprise, fiche-suit-tableau, tableaux-ecartes, tableau-immobile, noms-fichiers, fiche-telephone, copies |
+| Tableaux | Import d’images, accrochage, cadre, passe-partout, ordre | `gallery/artworks/` placement (TypeScript), oeuvres, emplacements, ajouter ; `assets/processors/` noms-fichiers (TypeScript) ; `ui/panels/` fiche-oeuvre | T02, T04, import-images, depot-et-reprise, fiche-suit-tableau, tableaux-ecartes, tableau-immobile, noms-fichiers, fiche-telephone, copies |
 | Tableaux superposés (piles) | Plusieurs tableaux au même emplacement | `gallery/artworks/` piles ; `ui/panels/` superposer | piles, superposer-passe-partout |
-| Œuvres vidéo | Vidéo au mur, lecteur flottant | `gallery/artworks/` videos | video |
+| Œuvres vidéo | Vidéo au mur, lecteur flottant | `gallery/artworks/` videos ; `interaction/navigation/` lecteur-video | video |
 | Parcours audio | Un MP3 par tableau, casque au mur | `gallery/artworks/` audio | audio |
 | Textes et affiches aux murs | Textes accrochés, polices, couleurs | `gallery/artworks/` textes | E08, textes-taille, fichier-piege |
 | Liste des tableaux et Excel | Tableur, import et export .xlsx, ordre | `ui/panels/` liste-oeuvres ; `assets/processors/` et `ui/panels/` fiches-excel | liste-oeuvres, liste-deplacer, liste-numerotee, fiches-excel |
-| Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` depart, chaises-tables, chaises-bois, table, fauteuil, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/panels/` familles-mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
+| Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` places (TypeScript), poses, depart, chaises-tables, chaises-bois, table, fauteuil, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/panels/` familles-mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
 | Plantes | Plantes et pots détaillés | `gallery/furniture/` plantes, plantes-detaillees | nouveaux-meubles |
-| Cubes, vitrine et objets 3D importés | GLB, OBJ, STL, 3DS, PLY… | `assets/loaders/` et `gallery/furniture/` formes-importees | formes-3d, vitrine, cube-enregistrement |
-| Déplacer à la souris en 3D | Choisir, glisser, tourner un objet | `interaction/selection/` souris-3d ; `interaction/manipulation/` deplacer | glisser-3d, objets-souris |
+| Cubes, vitrine et objets 3D importés | GLB, OBJ, STL, 3DS, PLY… | `gallery/furniture/` cubes ; `assets/loaders/` et `gallery/furniture/` formes-importees | formes-3d, vitrine, cube-enregistrement |
+| Déplacer à la souris en 3D | Choisir, glisser, tourner un objet | `gallery/rooms/` choix ; `interaction/selection/` souris-3d ; `interaction/manipulation/` deplacer | glisser-3d, objets-souris |
 | Visite et visite guidée | Marche, collisions, minimap, fiche visiteur | `interaction/navigation/` visite, boutons | T05, visite-guidee, marche-murs, visiteur-cadre |
 | Téléphone et tablette | Gestes tactiles, adaptation à l’écran | `platform/hardware/` appareils ; `interaction/controls/` tactile | M01, commandes-visibles, fiche-telephone |
 | Français et anglais | Bascule de langue, traduction à la publication | `export/site/` traduction | anglais, visiteur-langues, traduction |
-| Plan 2D : dessin | Formes, sélection, rotation, arrondis, combinaisons, calque image | `ui/plan2d/` plan, plan-dessin, souris, champs, panneaux, orientation, couleurs, cotes ; `gallery/layout/` pathfinder, modele | E09, selection-2d, rotation-arrondis, angle-droit, calque-pathfinder, arrondis-et-murs-courts, arrondis-et-numeros, couleurs-barre, murs-sens, unitaires-geometrie |
-| Plan 2D : emplacements | Répartition et espacement des tableaux | `gallery/layout/` plan-emplacements, plan-accrochage | emplacements-plan, espacement-voisins |
+| Plan 2D : dessin | Formes, sélection, rotation, arrondis, combinaisons, calque image | `ui/plan2d/` plan, plan-dessin, souris, champs, panneaux, orientation, couleurs, cotes, accrochage, modifier ; `gallery/layout/` formes, pathfinder (TypeScript), modele ; `core/geometry/` polygones (TypeScript) | E09, selection-2d, rotation-arrondis, angle-droit, calque-pathfinder, arrondis-et-murs-courts, arrondis-et-numeros, couleurs-barre, murs-sens, unitaires-geometrie |
+| Plan 2D : emplacements | Répartition et espacement des tableaux | `gallery/layout/` emplacements ; `ui/plan2d/` emplacements | emplacements-plan, espacement-voisins |
 | Plan 2D : mobilier | Placer et colorer les meubles vus de dessus | `ui/plan2d/` mobilier | mobilier-2d, mobilier-et-murs |
 | Plan 2D : menus, onglets, aperçu 3D | Barre de menus, outils groupés, historique | `ui/plan2d/` barre-menus, onglets, outils-familles, historique | menu-plan, onglets-plan, apercu-3d |
-| Enregistrer, ouvrir | Fichier .json numéroté, réparé, migré | `core/types/` projet (TypeScript) ; `projects/serialization/` format (TypeScript), projet ; `projects/persistence/` enregistrer-sous, ouvrir | E11, E12, format-seul, format-projet, enregistrer-fichier, fichier-incomplet, autre-projet, chargements-croises |
+| Enregistrer, ouvrir | Fichier .json numéroté, réparé, migré | `core/types/` projet (TypeScript) ; `projects/serialization/` format (TypeScript), projet ; `projects/persistence/` enregistrer-sous, ouvrir ; `core/lifecycle/` exposition-neuve | E11, E12, format-seul, format-projet, enregistrer-fichier, fichier-incomplet, autre-projet, chargements-croises |
 | Sauvegarde automatique et reprise | Par onglet, dans le navigateur | `projects/persistence/` sauvegarde-auto | E13, reprise-auto, sauvegarde-images, deux-onglets, dernier-projet, ouvrir-sans-perdre |
 | Annuler (Ctrl+Z) | Défait la dernière action | `core/application/` annuler | annuler |
 | Publier sur un site | Dossier ZIP, WordPress, Joomla, page visiteur | `export/site/` publier | E14, V01, publication |
@@ -88,16 +88,16 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | plan2d/fenetres | ui/plan2d/fenetres |
 | plan2d/historique | ui/plan2d/historique |
 | plan2d/mobilier | ui/plan2d/mobilier |
-| plan2d/modele | gallery/layout/modele |
+| plan2d/modele | gallery/layout/modele (calculs), ui/plan2d/modifier |
 | plan2d/onglets | ui/plan2d/onglets |
 | plan2d/orientation | ui/plan2d/orientation |
 | plan2d/outils-familles | ui/plan2d/outils-familles |
 | plan2d/panneaux | ui/plan2d/panneaux |
-| plan2d/pathfinder | gallery/layout/pathfinder |
+| plan2d/pathfinder | gallery/layout/pathfinder.ts |
 | plan2d/plan | ui/plan2d/plan |
-| plan2d/plan-accrochage | gallery/layout/plan-accrochage |
+| plan2d/plan-accrochage | ui/plan2d/accrochage |
 | plan2d/plan-dessin | ui/plan2d/plan-dessin |
-| plan2d/plan-emplacements | gallery/layout/plan-emplacements |
+| plan2d/plan-emplacements | gallery/layout/emplacements (calculs), ui/plan2d/emplacements |
 | plan2d/renfoncements | ui/plan2d/renfoncements |
 | plan2d/souris | ui/plan2d/souris |
 | projet/annuler | projects/history/annuler |

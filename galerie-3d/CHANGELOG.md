@@ -2,6 +2,13 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Calculs de la galerie en TypeScript
+
+- Rien ne change à l'écran : 20 vues identiques au point près, et plus de 700 000 calculs comparés à l'ancien code sans différence.
+- Murs, trous percés, formes du plan et leurs combinaisons, accrochage sans chevauchement, choix des toits, place des meubles et lecture des noms de
+  fichiers sont des modules typés et testés sans navigateur (`packages/gallery/`, `packages/core/geometry/`, `packages/assets/`).
+- La galerie n'appelle plus l'interface : elle annonce ce qui a changé, et les panneaux suivent.
+
 ## 01/01/2027 — Moteur 3D en TypeScript
 
 - Rien ne change à l'écran : 20 vues comparées point par point à la version d'avant (fenêtres à reflets, sol, tableaux, trois qualités), aucune différence.

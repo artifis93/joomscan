@@ -2,16 +2,17 @@
 
 ## Aujourd'hui
 
-99 fichiers JavaScript rangés par domaine dans `packages/` et collés par `scripts/assembler.sh` dans une seule portée. L'ordre de la liste est
+120 fichiers JavaScript et les modules TypeScript rangés par domaine dans `packages/` et collés par `scripts/assembler.sh` dans une seule portée. L'ordre de la liste est
 l'ordre d'exécution. La page livrée est un seul fichier `index.html`, moteur 3D compris, qui ne demande rien à Internet.
 
 Les liens entre ces fichiers sont mesurés par `outils/verifier-page.mts` et notés dans `outils/etat-architecture.json` :
 
-| Mesure | Départ de la refonte | But |
-|---|---|---|
-| Plus grande boucle de fichiers qui dépendent les uns des autres | 46 | 0, à l'étape 4 |
-| Variables modifiées depuis un autre fichier que le leur | 46 | 0, à l'étape 4 |
-| Noms posés sur `window` pour relier des fichiers | 56 | 0, à l'étape 9 |
+| Mesure | Départ de la refonte | Après l'étape 6 | But |
+|---|---|---|---|
+| Plus grande boucle de fichiers qui dépendent les uns des autres | 46 | 7 | 0, aux étapes 7 et 8 |
+| Variables modifiées depuis un autre fichier que le leur | 46 | 0 | 0 |
+| Noms posés sur `window` pour relier des fichiers | 56 | 51 | 0, à l'étape 9 |
+| Appels d'un domaine vers un domaine placé au-dessus de lui | 63, comptés à partir de l'étape 5 | 0 | 0 |
 
 L'état commun passe morceau par morceau dans `packages/core/` (étape 4). Fait : la sélection. Tous la lisent dans `CHOIX` (`CHOIX.meuble`) et ne la
 changent que par `CHOIX.choisir`, `oublier` et `oublierSi`. De même pour la marche et le regard : `VISITE.but`, changés par `VISITE.changer`, `arreter` et `regarderDroit`. Le contenu : `EXPO.tableaux`, `meubles`, `cubes`, `textes`, changés par `EXPO.remplacer` et `retirer`. Le geste en cours en 3D : `EDITION`. La salle construite : `SALLE.hauteur` et `SALLE.geo` ; les étapes du toit : `TOIT`.
