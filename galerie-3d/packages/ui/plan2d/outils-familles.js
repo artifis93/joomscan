@@ -11,7 +11,6 @@
     if(a&&b)a.w.after(b.w);if(o&&hr[1]){hr[1].after(o.w);if(e)o.w.after(e.w)}}
   const show=(g,t)=>{if(!g.t.includes(t))return;g.cur=t;g.bs.forEach(b=>b.classList.toggle('tgh',b.dataset.tool!==t));CUR[g.id]=t;try{localStorage.setItem('g3dToolGrp',JSON.stringify(CUR))}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}};
   groups.forEach(g=>show(g,g.t.includes(CUR[g.id])&&btn(CUR[g.id])?CUR[g.id]:g.bs[0].dataset.tool));
-  window.pxToolGroups=groups;
   let fly=null;const close=()=>{if(fly){fly.remove();fly=null}};
   const nameOf=b=>(b.title||b.dataset.tool).split(/ — | : /)[0].replace(/\s*\([^)]*\)\s*$/,'');
   const keyOf=b=>{const m=(b.title||'').match(/\(([A-Z]|Maj\+[A-Z])\)/);return m?m[1]:''};
@@ -19,7 +18,6 @@
     fly.innerHTML='<div class="h">'+g.n+'</div>'+g.bs.map(b=>'<button type="button" role="menuitem" data-t="'+b.dataset.tool+'" class="'+(b.dataset.tool===g.cur?'on':'')+'">'+(b.querySelector('svg')?b.querySelector('svg').outerHTML:'')+'<span>'+nameOf(b)+'</span><kbd>'+keyOf(b)+'</kbd></button>').join('');
     document.body.appendChild(fly);const R=g.w.getBoundingClientRect();fly.style.left=(R.right+4)+'px';fly.style.top=Math.max(6,Math.min(innerHeight-fly.offsetHeight-6,R.top-24))+'px';
     fly.addEventListener('click',e=>{const it=e.target.closest('[data-t]');if(!it)return;show(g,it.dataset.t);close();setTool(it.dataset.t)})};
-  window.pxToolFly=id=>{const g=groups.find(x=>x.id===id);if(g)open(g)};
   groups.forEach(g=>{let tm=0,lp=false,t0=0;
     g.w.addEventListener('pointerdown',e=>{if(e.button)return;lp=false;t0=performance.now();clearTimeout(tm);tm=setTimeout(()=>{lp=true;open(g)},380)});
     ['pointerup','pointerleave','pointercancel'].forEach(t=>g.w.addEventListener(t,()=>clearTimeout(tm)));

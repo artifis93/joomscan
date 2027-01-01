@@ -1,3 +1,5 @@
+/* texte d'introduction, rempli par ui/dialogs/intro.js : texte(), texteEn(), perimee(), cadreLire(), cadreCss(), enregistree() */
+const INTRO={};
 /* -- 14. Présentation de l'exposition : icône ⓘ à côté du titre + mini traitement de texte (grande fenêtre) dans l'édition -- */
 function rtClean(html){const d=new DOMParser().parseFromString(String(html||''),'text/html'),OK={P:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,H3:1,H4:1,UL:1,OL:1,LI:1,BLOCKQUOTE:1,A:1,SPAN:1,DIV:1,FONT:1,HR:1};
   const walk=n=>{[...n.childNodes].forEach(c=>{if(c.nodeType===3)return;if(c.nodeType!==1){c.remove();return}walk(c);
@@ -73,10 +75,10 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   /* texte d'introduction : même fenêtre ; vide, il commence par le titre de l'exposition et un paragraphe justifié */
   /* cadre général : montré pendant l'écriture, gardé à l'enregistrement */
   const reglage=k=>q('.pi [data-k='+k+']'),saisi=()=>reglage('t').value+'|'+(parseInt(reglage('e').value,10)||1)+'|'+reglage('c').value,
-    montrer=()=>{ed.style.border=window.introCadreCss(saisi())};
+    montrer=()=>{ed.style.border=INTRO.cadreCss(saisi())};
   ['t','e','c'].forEach(k=>reglage(k).oninput=montrer);
   window.rtOpenIntro=()=>{RT.mode='intro';RT.t=null;m.classList.remove('tmode');m.classList.add('imode');hdr.textContent='Texte d’introduction';dlg.setAttribute('aria-label',hdr.textContent);ed.removeAttribute('style');q('[data-c=szu]').textContent='px';ed.dataset.ph='Écrivez le texte affiché pendant le chargement…';
-    deuxLangues(window.introTexte()||'<h3 style="text-align:center">'+esc(S.title||'Titre de l’exposition')+'</h3><p style="text-align:justify"><br></p>',window.introTexteEn());const d=window.introCadreLire(S.introCadre);['t','e','c'].forEach(k=>reglage(k).value=d[k]);montrer();m.hidden=false;cnt();setTimeout(()=>{ed.focus();try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(_){/* normal : commande inconnue de ce navigateur */}st()},30)};
+    deuxLangues(INTRO.texte()||'<h3 style="text-align:center">'+esc(S.title||'Titre de l’exposition')+'</h3><p style="text-align:justify"><br></p>',INTRO.texteEn());const d=INTRO.cadreLire(S.introCadre);['t','e','c'].forEach(k=>reglage(k).value=d[k]);montrer();m.hidden=false;cnt();setTimeout(()=>{ed.focus();try{document.execCommand('defaultParagraphSeparator',false,'p')}catch(_){/* normal : commande inconnue de ce navigateur */}st()},30)};
   window.rtOpenText=t=>{if(!t)return;m.classList.remove('imode');RT.mode='text';RT.t=t;RT.bk={lines:JSON.parse(JSON.stringify(t.lines||(t.text||'').split('\n').map(s=>({s})))),text:t.text};
     m.classList.add('tmode');hdr.textContent=t.kind==='poster'||t.img?'Texte de l’affiche':'Texte mural';dlg.setAttribute('aria-label',hdr.textContent);q('[data-c=szu]').textContent='cm';ed.dataset.ph='Écrivez le texte à afficher sur le mur…';
     const bg=(t.kind==='poster'||t.img)&&!t.nb?t.bg:'#e9e7e2';ed.style.cssText="font-family:'"+t.font+"',sans-serif;font-size:"+t.size*RT.K+'px;color:'+t.color+';text-align:'+(t.al||'center')+';font-weight:'+(t.bo?700:400)+';font-style:'+(t.it?'italic':'normal')+';background:'+bg+';line-height:1.25';
@@ -113,7 +115,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
   ed.addEventListener('paste',e=>{const h=e.clipboardData&&e.clipboardData.getData('text/html'),t=e.clipboardData&&e.clipboardData.getData('text/plain');e.preventDefault();if(h)document.execCommand('insertHTML',false,rtClean(h));else if(t)document.execCommand('insertText',false,t);live()});
   q('[data-c=x]').onclick=()=>close();q('[data-c=cancel]').onclick=()=>close();m.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
   q('[data-c=save]').onclick=()=>{if(RT.mode==='text'&&RT.t){clearTimeout(RT.lt);const t=RT.t;t.lines=parseLines(t);t.text=t.lines.map(l=>l.s).join('\n');try{buildTexts();if(ajusterTexte(t))buildTexts();tenirLettres(t);fillText()}catch(e){signale('textes',e)}close(1);return}
-    const [{h,t},en]=versions();if(RT.mode==='intro'){S.intro=h;S.introEn=en.h;S.introCadre=saisi();window.introEnregistree();close(1);etatModifie();return}S.aboutEnH=en.h;S.aboutH=h;S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
+    const [{h,t},en]=versions();if(RT.mode==='intro'){S.intro=h;S.introEn=en.h;S.introCadre=saisi();INTRO.enregistree();close(1);etatModifie();return}S.aboutEnH=en.h;S.aboutH=h;S.about=t;pa.value=t.replace(/\s+/g,' ');close(1);try{updTitle()}catch(e){signale('titre',e)}};
   window._RT=RT;
   const sync=()=>{if(document.activeElement!==pa)pa.value=(S.about||'').replace(/\s+/g,' ')};APRES.etat.push(sync);sync()}}
 
@@ -125,25 +127,3 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
 /* ===== 16. v163 : galerie intégrée dans une page du site (iframe) en mode présentation : pas de bandeau du haut ===== */
 {let inF=false;try{inF=window.self!==window.top}catch(_){inF=true}
   if(inF)document.body.classList.add('embed')}
-
-/* ===== 17. v164 : taille de l'affiche dans l'éditeur — saisie en cm ou poignées à la souris ===== */
-{const m=document.getElementById('rte'),ed=m&&m.querySelector('.ed'),RT=window._RT;if(m&&ed&&RT&&!m.querySelector('.stage')){
-  const sg=document.createElement('div');sg.className='stage';const pw=document.createElement('div');pw.className='pgw';ed.parentNode.insertBefore(sg,ed);sg.appendChild(pw);pw.appendChild(ed);
-  pw.insertAdjacentHTML('beforeend','<i class="pgh r" title="Largeur de l’affiche (glisser)"></i><i class="pgh b" title="Hauteur de l’affiche (glisser)"></i><i class="pgh c" title="Taille de l’affiche (glisser : garde les proportions ; Maj : libre)"></i><span class="pgl"></span>');
-  const tb=m.querySelector('.tb');tb.insertAdjacentHTML('afterbegin','<span class="tmo" title="Taille de l’affiche sur le mur">Taille <input data-c="pw" type="number" min="10" max="2000" step="1" title="Largeur (cm)"><span class="hh">×</span><input class="hh" data-c="ph" type="number" min="10" max="2000" step="1" title="Hauteur (cm)"> cm</span><span class="sep tmo"></span>');
-  const iw=tb.querySelector('[data-c=pw]'),ih=tb.querySelector('[data-c=ph]'),lb=pw.querySelector('.pgl'),isP=t=>t.kind==='poster'||!!t.img;let bk=null,rb=0;
-  const lay=()=>{const t=RT.t;if(!t)return;const K=RT.K,P=isP(t);ed.classList.toggle('pst',P);ed.classList.toggle('pim',!!t.img);pw.classList.toggle('txt',!P);tb.querySelector('.tmo').classList.toggle('txt',!P);
-    ed.style.width=t.w*K+'px';ed.style.padding=(12/5.12*K).toFixed(1)+'px '+(24/5.12*K).toFixed(1)+'px';ed.style.height=P?t.h*K+'px':'';ed.style.minHeight=P?'':Math.max(40,2*t.size*K)+'px';
-    if(document.activeElement!==iw)iw.value=Math.round(t.w);if(document.activeElement!==ih)ih.value=Math.round(t.h);lb.textContent=P?Math.round(t.w)+' × '+Math.round(t.h)+' cm':'Largeur '+Math.round(t.w)+' cm'};
-  const reb=()=>{clearTimeout(rb);rb=setTimeout(()=>{try{buildTexts()}catch(e){signale('textes',e)}},60)};
-  const _o=window.rtOpenText;window.rtOpenText=function(t){if(!t)return;const P=isP(t);m.classList.add('tmode');m.hidden=false;const aw=Math.max(300,sg.clientWidth-90),ah=Math.max(220,sg.clientHeight-80);RT.K=Math.max(1.5,Math.min(10,Math.min(aw/t.w,P?ah/t.h:12)));_o.apply(this,arguments);bk={w:t.w,h:t.h,ar:t._ar};lay()};
-  const restore=()=>{if(RT.mode==='text'&&RT.t&&bk){RT.t.w=bk.w;RT.t.h=bk.h;if(bk.ar)RT.t._ar=bk.ar;else delete RT.t._ar}};
-  m.addEventListener('click',e=>{if(e.target.closest('[data-c=cancel],[data-c=x]'))restore()},true);m.addEventListener('keydown',e=>{if(e.key==='Escape')restore()},true);
-  m.addEventListener('click',e=>{if(e.target.closest('[data-c=save]'))setTimeout(()=>{try{fillText()}catch(e){signale('textes',e)}},0)},false);
-  const setW=(w,keep)=>{const t=RT.t;if(!t)return;w=Math.max(10,Math.min(2000,w));if(keep&&isP(t)&&t.w>0)t.h=Math.max(10,t.h*w/t.w);t.w=w;t._ar=1;lay();reb()};
-  const setH=h=>{const t=RT.t;if(!t||!isP(t))return;t.h=Math.max(10,Math.min(2000,h));t._ar=1;lay();reb()};
-  iw.oninput=()=>{const v=+String(iw.value).replace(',','.');if(v>=10)setW(v,false)};ih.oninput=()=>{const v=+String(ih.value).replace(',','.');if(v>=10)setH(v)};
-  pw.querySelectorAll('.pgh').forEach(h=>h.addEventListener('pointerdown',e=>{const t=RT.t;if(!t)return;e.preventDefault();h.setPointerCapture(e.pointerId);const x0=e.clientX,y0=e.clientY,w0=t.w,h0=t.h,K=RT.K,k=h.classList[1];
-    const mv=ev=>{const dw=(ev.clientX-x0)/K,dh=(ev.clientY-y0)/K;if(k==='r')setW(Math.round(w0+dw),false);else if(k==='b')setH(Math.round(h0+dh));else if(ev.shiftKey){setW(Math.round(w0+dw),false);setH(Math.round(h0+dh))}else{const f=Math.max((w0+dw)/w0,(h0+dh)/h0);t.w=Math.max(10,Math.round(w0*f));t.h=Math.max(10,Math.round(h0*f));t._ar=1;lay();reb()}};
-    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up);try{buildTexts()}catch(e){signale('textes',e)}};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)}))}}
-

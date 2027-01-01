@@ -81,10 +81,10 @@
       else if(cnt!==NP){let nb=null;P.forEach((a,k)=>{if(k===di&&!w.o)return;const b=P[(k+1)%cnt],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)return;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L];if(Math.abs(d[0]*c.d[0]+d[1]*c.d[1])<.95)return;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=(c.c[0]-m[0])*d[0]+(c.c[1]-m[1])*d[1],tc=Math.max(-L/2,Math.min(L/2,t)),dd=Math.hypot(c.c[0]-m[0]-d[0]*tc,c.c[1]-m[1]-d[1]*tc);if(!nb||dd<nb.dd)nb={k,t:tc,dd}});if(nb){w.e=nb.k;w.a=Math.round(nb.t*1000)/1000}}});
     SIG=sig;NP=cnt}catch(e){signale('fenêtres sync',e)}finally{memo()}};
   const memo=()=>{wins().forEach(w=>{const g=seg(w);if(g)WC.set(w,{c:[(g.p0[0]+g.p1[0])/2,(g.p0[1]+g.p1[1])/2],d:g.d})})};
-  window._winMemo=()=>{const P=poly();if(P){SIG=sigOf(P);NP=P.length}memo()};
+  const memoriser=()=>{const P=poly();if(P){SIG=sigOf(P);NP=P.length}memo()};
   
   PLAN.fenetresSuivent=sync;
-  window._winMemo();
-  window._winDesel=()=>{WS=-1;DR=null;fill()};
-  window._winAPI={get WS(){return WS},get DR(){return DR},seg,wins,poly};
+  memoriser();
+  const choisirAucune=()=>{WS=-1;DR=null;fill()};
+  window._winAPI={get WS(){return WS},get DR(){return DR},seg,wins,poly,memoriser,choisirAucune};
   APRES.etat.push(()=>{if(!$w('plx').hidden)fill()});fill()}}

@@ -69,10 +69,10 @@
   /* la salle finit de se mettre en place juste après (plan rouvert, tableaux décalés) : la référence est prise 0,4 s plus tard, ou juste avant
      le premier geste s'il vient plus tôt, sinon cette modification passait pour déjà enregistrée */
   let refT=0;const reference=()=>{if(!refT)return;clearTimeout(refT);refT=0;fileT=now();tick(true,fileT)};
-  OUVRIR.apres.push(()=>{clearTimeout(refT);refT=window._autoRestoring?0:setTimeout(reference,400)});
+  OUVRIR.apres.push(()=>{clearTimeout(refT);refT=OUVRIR.reprise?0:setTimeout(reference,400)});
   ['pointerdown','keydown','input','change','drop'].forEach(ev=>addEventListener(ev,reference,true));
   /* au démarrage : proposer de reprendre une exposition non enregistrée */
-  const restore=rec=>{window._autoRestoring=true;try{loadProject(rec.j);etapes('reprise');if(rec.perdues)notify(rec.perdues+' image(s) de la sauvegarde automatique n’ont pas pu être relues.')}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');signale('reprise',e)}finally{window._autoRestoring=false}
+  const restore=rec=>{OUVRIR.reprise=true;try{loadProject(rec.j);etapes('reprise');if(rec.perdues)notify(rec.perdues+' image(s) de la sauvegarde automatique n’ont pas pu être relues.')}catch(e){notify('La sauvegarde automatique n’a pas pu être relue.');signale('reprise',e)}finally{OUVRIR.reprise=false}
     fileT='';setTimeout(()=>{ready=true;tick(true)},600)};
   const boot=async()=>{const base=now();fileT=base;
     /* places sans onglet ouvert : les expositions non enregistrées qui s'y trouvent sont à proposer ; les autres sauvegardes n'ont plus d'utilité */

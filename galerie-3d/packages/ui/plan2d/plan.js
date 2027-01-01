@@ -5,6 +5,8 @@ function doorEnd(av){if(!av)return;suivreMurs(av,aretes().E);pxApply()}
 const doorMut=(f)=>{const sn=doorBegin();f();doorEnd(sn)};
 /* état du plan, pour l'historique Annuler / Rétablir (_PXH, plus bas) */
 const pxState=()=>JSON.stringify({r:S.rects||[],g:S.guides||[],d:S.door||null,c:S.crosses||null,o:S.off||0,sg:S.slotGap||0,w:EXPO.tableaux.map(w=>[w.wall,w.a,w.y,w.id,w.pile||null]),t:EXPO.textes.map(t=>[t.wall,t.a,t.y]),m:EXPO.meubles.map(({_n,...c})=>c)});
+/* mobilier vu dans le plan, rempli par mobilier.js : familles, teintes {mix, lum}, dessiner(cx) */
+const MOBILIER2D={familles:[],teintes:null,dessiner(){}};
 const PX={v:{x:0,z:0,ps:40},sel:null,ms:[],mode:null,st:null,dirty:0,tool:'sel',grid:true,mag:true,rul:true,space:false,mx:0,mz:0,mi:false,open:true,la:'sh',
   lv:{gd:1,sl:1,sh:1,or:1,mb:1},lk:{gd:0,sl:0,sh:0,im:0,or:1,mb:0},hv:null,ss:[],sw:-1},pxc=$('plxc'),pxx=pxc.getContext('2d');
 const RUL=22,fmN=v=>(Math.round(v*100)/100).toString().replace('.',','),

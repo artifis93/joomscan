@@ -21,6 +21,7 @@ gallery/rooms/refaire
 gallery/artworks/audio
 gallery/openings/fenetres
 gallery/ceilings/toit
+gallery/ceilings/formes-toit
 gallery/ceilings/etat-toit
 gallery/walls/murs-sol
 gallery/walls/tenir
@@ -33,6 +34,7 @@ gallery/furniture/cubes
 gallery/artworks/oeuvres
 interaction/selection/souris-3d
 ui/panels/reglages-salle
+gallery/rooms/vignettes-espaces
 gallery/rooms/choisir-espace
 interaction/manipulation/deplacer
 ui/panels/edition-mobilier
@@ -96,6 +98,7 @@ gallery/furniture/formes-importees
 gallery/ceilings/halle
 interaction/navigation/boutons
 ui/components/editeur-texte
+ui/components/taille-affiche
 gallery/furniture/canapes-design
 ui/panels/familles-mobilier
 ui/components/diagnostic
@@ -136,4 +139,5 @@ export/video/cartons
 export/video/export
 export/video/panneau
 gallery/rooms/apercu-3d
+ui/plan2d/panneau-formes
 ui/plan2d/barre-menus

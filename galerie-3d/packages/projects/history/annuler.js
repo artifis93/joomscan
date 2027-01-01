@@ -4,7 +4,7 @@
    Limites : pas de « rétablir » ; annuler la suppression d'une vidéo ne rend que son image fixe. */
 {const bouton=$('undo'),MAX=30,IMG=new Map(),IMK=new Map(),L=[];let n=0,attente=0,calme=0;
   const cliche=()=>{try{return JSON.stringify(projet(),(_,v)=>{if(typeof v!=='string'||v.length<2000)return v;let k=IMK.get(v);if(!k){k='\u0001a'+(++n);IMK.set(v,k);IMG.set(k,v)}return k})}catch(e){signale('annuler',e);return null}};
-  const actif=()=>EDITION.mode==='edit'&&!document.body.classList.contains('pub')&&!window._autoRestoring;
+  const actif=()=>EDITION.mode==='edit'&&!document.body.classList.contains('pub')&&!OUVRIR.reprise;
   const montrer=()=>{bouton.disabled=L.length<2};
   const noter=()=>{clearTimeout(attente);attente=0;if(!actif()||performance.now()<calme)return;const s=cliche();if(s&&s!==L[L.length-1]){L.push(s);if(L.length>MAX)L.shift()}montrer()};
   const bientot=()=>{clearTimeout(attente);attente=setTimeout(noter,500)};

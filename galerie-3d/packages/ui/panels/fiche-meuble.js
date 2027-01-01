@@ -22,7 +22,6 @@
   remplir({},true);
   /* les réglages de modèle (Modèle, Structure, Longueur…), écrits par chaque famille de meubles dans la barre du bas, prennent leur place dans la fiche */
   {const op=$e('rzop');if(op)$e('erz_m').appendChild(op)}
-  window.pxFicheFill=fill;
   APRES.panneau.push(fill);APRES.matieres.push(c=>{if(c===cur())fill()});
   setTimeout(()=>{try{syncPanel()}catch(e){signale('panneau',e)}},0);
 }

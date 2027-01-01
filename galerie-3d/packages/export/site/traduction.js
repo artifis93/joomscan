@@ -11,7 +11,7 @@ function textesATraduire(){const L=[];
   champ(S,'titleEn',S.title);
   if((S.aboutH||S.about||'').trim())champ(S,'aboutEnH',aboutHTML(),true);
   /* introduction : le texte d'origine a déjà sa traduction */
-  if(S.intro!==undefined||window.introPerimee())champ(S,'introEn',window.introTexte(),true,window.introPerimee());
+  if(S.intro!==undefined||INTRO.perimee())champ(S,'introEn',INTRO.texte(),true,INTRO.perimee());
   EXPO.tableaux.filter(k=>k.wall>=0).forEach(k=>{champ(k,'descEn',k.desc);champ(k,'mediumEn',partsTechnique(k.medium)[0]);
     const p=String(k.price??'').trim();if(typeof ecrirePrix(p)==='string'&&!estParticuliere(p)&&!PRIX_EN[normeTxt(p)])champ(k,'priceEn',p)});
   EXPO.textes.filter(t=>t.wall>=0).forEach(t=>{const lignes=francaisMural(t),fr=lignes.join('\n');if(!fr.trim()||t.linesEn&&t.trad===fr)return;const en=[...lignes];
