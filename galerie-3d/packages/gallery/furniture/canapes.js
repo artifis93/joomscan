@@ -23,7 +23,7 @@ function rzSofa(r,c){const L=Math.max(1.3,Math.min(3.6,c.L||RZC.sf.L)),D=.88,AW=
     const ct=Math.cos(ra),st=Math.sin(ra),pt=(yy,zz)=>V(0,by+yy*ct-zz*st,bz+yy*st+zz*ct);const p1=pt(bh/2-.03,-bt/2+.01);wl(V(x-hx,p1.y,p1.z),V(x+hx,p1.y,p1.z))}
   add(pgMesh(A,r,c,mt));add(pgMesh(W,r,c,mt));
   /* pieds fins en fuseau, légèrement inclinés, sous les accoudoirs */
-  const fm=f==='chene'?rzMat('sfoak',()=>{const q=rzP('#b08a5a',.55,0);const t=PC.wood||(PC.wood=PRE.wood());q.albedoTexture=TT(t[0],.3,1);return q}):rzFrame(f==='laiton'?'laiton':f==='noir'?'noir':'chrome'),LG=pgAcc(),lx=L/2-.075,lz=D/2-.09,xs=n===3?[-lx,0,lx]:[-lx,lx];
+  const fm=matPietement(f),LG=pgAcc(),lx=L/2-.075,lz=D/2-.09,xs=n===3?[-lx,0,lx]:[-lx,lx];
   xs.forEach(x=>[-lz,lz].forEach(z=>{const sg=Math.sign(x)||0;pgTube(LG,[V(x,leg+.004,z),V(x+sg*.014,.004,z+Math.sign(z)*.012)],t=>(f==='chene'?.02:.011)*(1-.4*t),12)}));add(pgMesh(LG,r,c,fm))}
 RZK.sf=rzSofa;
 /* tuile Mobilier + réglages (couleur libre) */

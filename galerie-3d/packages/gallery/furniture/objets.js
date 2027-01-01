@@ -13,6 +13,9 @@ const rzL=c=>c.L||(RZC[c.k]||{}).L||1,RZT={bn:c=>[rzL(c),.56,.45],bm:c=>[rzL(c),
   pl:c=>{const d=c.pf==='cylf'?.34:c.pf==='cyll'?.66:.5;return [d,d,1.5]}};
 function RZD(c){const f=RZT[c.k];return f?f(c):[.5,.5,.9]}
 const rzFrame=f=>rzMat('fr'+f,()=>f==='laiton'?rzP('#c9a45c',.28,1):f==='noir'?rzP('#202124',.4,.8):rzP('#e4e6e9',.12,1));
+/* piètement d'un canapé : chêne ou métal ; terreau des pots */
+const matPietement=f=>f==='chene'?rzMat('sfoak',()=>{const q=rzP('#b08a5a',.55,0);const t=PC.wood||(PC.wood=PRE.wood());q.albedoTexture=TT(t[0],.3,1);return q}):rzFrame(f==='laiton'?'laiton':f==='noir'?'noir':'chrome');
+const matTerreau=()=>rzMat('soil',()=>{const q=rzP('#3a2d22',1,0);q.albedoTexture=TT(grain('#3b2e24',3000,.5,1),3,3);return q});
 function rzTube(r,c,a,b,s,m){const d=b.subtract(a),L=d.length(),bx=Box({width:s,height:L,depth:s},'rzt');bx.parent=r;bx.position=a.add(b).scale(.5);const u=d.normalize(),ax=BABYLON.Vector3.Cross(V(0,1,0),u);
   bx.rotationQuaternion=ax.length()<1e-6?BABYLON.Quaternion.Identity():BABYLON.Quaternion.RotationAxis(ax.normalize(),Math.acos(Math.max(-1,Math.min(1,u.y))));bx.material=m;bx.metadata={chair:c};return bx}
 function rzMesh(r,c,P,I,mat,uv){const m=new BABYLON.Mesh('rzm',scene),vd=new BABYLON.VertexData(),n=[];BABYLON.VertexData.ComputeNormals(P,I,n);vd.positions=P;vd.indices=I;vd.normals=n;if(uv)vd.uvs=uv;vd.applyToMesh(m);m.parent=r;m.material=mat;m.metadata={chair:c};return m}
@@ -51,7 +54,7 @@ function rzLeafTex(kind){return rzMat('leaf'+kind,()=>{const N=128,c=cnv(N,N),x=
     m.subSurface.isTranslucencyEnabled=true;m.subSurface.translucencyIntensity=.4;return m})}
 function rzTree(r,c){const R=rzRand(c.seed||(c.seed=(Math.random()*1e9)|0)),kind=c.v||'olivier',pot=rzMat('pot',()=>{const q=rzP('#9d9a94',.85,0);const t=PC.concrete||(PC.concrete=PRE.concrete());q.albedoTexture=TT(t[0],.5,.5);q.albedoColor=col('#b4b0a9');return q});
   const p=BABYLON.MeshBuilder.CreateCylinder('rzb',{diameterTop:.62,diameterBottom:.48,height:.62,tessellation:48},scene);p.parent=r;p.position.y=.31;p.material=pot;p.metadata={chair:c};
-  const so=BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:.56,height:.01,tessellation:40},scene);so.parent=r;so.position.y=.58;so.material=rzMat('soil',()=>{const q=rzP('#3a2d22',1,0);q.albedoTexture=TT(grain('#3b2e24',3000,.5,1),3,3);return q});so.metadata={chair:c};
+  const so=BABYLON.MeshBuilder.CreateCylinder('rzb',{diameter:.56,height:.01,tessellation:40},scene);so.parent=r;so.position.y=.58;so.material=matTerreau();so.metadata={chair:c};
   const bark=rzMat('bark',()=>{const q=rzP('#8a8174',.9,0);const B=rzN(256,4,3,1,14);q.albedoTexture=TT(gry(256,B,120,210),1,2);q.albedoColor=col('#b3a998');q.bumpTexture=TT(nrm(gry(256,B,0,255),2),1,2);return q});
   const ends=[];const branch=(a,dir,len,rad,dep)=>{const pts=[a];let p0=a.clone(),d=dir.clone();const n=8;for(let i=1;i<=n;i++){d=d.add(V((R()-.5)*.35,(R()-.25)*.1,(R()-.5)*.35)).normalize();p0=p0.add(d.scale(len/n));pts.push(p0.clone())}
     const t=BABYLON.MeshBuilder.CreateTube('rzb',{path:pts,radiusFunction:(i)=>rad*(1-.55*i/n),tessellation:10,cap:BABYLON.Mesh.CAP_END},scene);t.parent=r;t.material=bark;t.metadata={chair:c};

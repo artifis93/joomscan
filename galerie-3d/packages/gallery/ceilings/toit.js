@@ -19,6 +19,10 @@ function repereToit(R){let pts=SALLE.geo.pts;if(S.solid&&SALLE.geo.H){const a=[]
     umin=Math.min(...us),umax=Math.max(...us),vmin=Math.min(...vs),vmax=Math.max(...vs),vc=(vmin+vmax)/2,T=(vmax-vmin)/2||1;
   const Yg=v=>y0+rise*(1-Math.abs(v-vc)/T),Ys=v=>y0+rise*(v-vmin)/(vmax-vmin||1),bay=Math.max(.6,+R.by||2.6),u0=umin+(((umax-umin)%bay)||bay)/2,ub=[];for(let u=u0;u<umax-.2;u+=bay)ub.push(u);
   return {pts,x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,rise,band,y0,along,W,Pu,Pv,umin,umax,vmin,vmax,vc,T,Yg,Ys,bay,ub,bw:Math.max(.03,(+R.bw||11)/100)}}
+/* caissons : côté (cs), largeur des nervures (rb), profondeur (dp), premier coin (uA, vA) et milieu de ceux qui sont dans la salle */
+function caissonsToit({R,rise,bw,umin,umax,vmin,vmax,W,inP}){const cs=Math.max(1.2,+R.by||2.4),nU=Math.ceil((umax-umin)/cs),nV=Math.ceil((vmax-vmin)/cs),uA=umin+((umax-umin)-nU*cs)/2,vA=vmin+((vmax-vmin)-nV*cs)/2,centres=[];
+  for(let i=0;i<nU;i++)for(let j=0;j<nV;j++){const cu=uA+(i+.5)*cs,cv=vA+(j+.5)*cs,w=W(cu,cv);if(inP(w[0],w[1]))centres.push([cu,cv])}
+  return {cs,rb:Math.max(.2,bw*3),dp:Math.max(.25,rise),nU,nV,uA,vA,centres}}
 /* Toit : une seule fonction, toujours appelée par ce nom ; ses étapes sont ci-dessous, dans l'ordre.
    Chaque section du logiciel fournit la sienne (TOIT.x = …). Une étape absente est sautée ; une étape en panne est signalée et n'arrête pas les suivantes. */
 function buildRoof(){const T=TOIT,avant=new Set(scene.materials),etape=(n,...a)=>{try{return T[n]&&T[n](...a)}catch(e){signale('toit, étape « '+n+' »',e)}};
@@ -92,9 +96,9 @@ function toitVoute({lignes,P3,Pu,Pv,R,T,W,add,beam,bw,inP,mPn,mS,rise,ub,umax,um
     if(R.st!=='none'){lignes.sousArba=.06+bw*.85;lignes.sousPanne=.03+bw*.3;const ar=Math.max(8,Math.round(T*2/.45));for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>{let pv=a;for(let k=1;k<=ar;k++){const v=a+(b-a)*k/ar;beam(P3(u,pv,Yv(pv)-.06),P3(u,v,Yv(v)-.06),bw,bw*1.7,mS);pv=v}});
       const m=Math.max(3,Math.round(T*2/1.0));for(let j=1;j<m;j++){const v=vmin+(vmax-vmin)*j/m;lignes.v.push(v);coupeP(Pv,v).forEach(([a,b])=>beam(P3(a,v,Yv(v)-.03),P3(b,v,Yv(v)-.03),bw*.4,bw*.6,mS))}}}
 /* plafond à caissons */
-function toitCaissons({P3,Pu,Pv,R,W,add,beam,bw,inP,mP,mSky,pts,rise,umax,umin,vmax,vmin,y0}){const cs=Math.max(1.2,+R.by||2.4),rb=Math.max(.2,bw*3),dp=Math.max(.25,rise),yb=y0,yt=y0+dp,nU=Math.ceil((umax-umin)/cs),nV=Math.ceil((vmax-vmin)/cs),uA=umin+((umax-umin)-nU*cs)/2,vA=vmin+((vmax-vmin)-nV*cs)/2;
+function toitCaissons({P3,Pu,Pv,R,W,add,beam,bw,inP,mP,mSky,pts,rise,umax,umin,vmax,vmin,y0}){const {cs,rb,dp,nU,nV,uA,vA,centres}=caissonsToit({R,rise,bw,umin,umax,vmin,vmax,W,inP}),yb=y0,yt=y0+dp;
     roofPoly(pts,()=>yt+.05,mP);const ps=[],ix=[],nm=[],uvs=[];let c=0;const quad=(A,B,C,D)=>{[A,B,C,D].forEach(p=>{ps.push(p[0],p[1],p[2]);uvs.push(p[0]/2.4,p[2]/2.4)});ix.push(c,c+1,c+2,c,c+2,c+3);c+=4};
-    for(let i=0;i<nU;i++)for(let j=0;j<nV;j++){const cu=uA+(i+.5)*cs,cv=vA+(j+.5)*cs,w=W(cu,cv);if(!inP(w[0],w[1]))continue;const hi=cs/2-rb/2,ht=hi*.55,P=(du,dv,y)=>P3(cu+du,cv+dv,y);
+    for(const [cu,cv] of centres){const hi=cs/2-rb/2,ht=hi*.55,P=(du,dv,y)=>P3(cu+du,cv+dv,y);
       quad(P(-hi,-hi,yb),P(hi,-hi,yb),P(ht,-ht,yt),P(-ht,-ht,yt));quad(P(hi,-hi,yb),P(hi,hi,yb),P(ht,ht,yt),P(ht,-ht,yt));quad(P(hi,hi,yb),P(-hi,hi,yb),P(-ht,ht,yt),P(ht,ht,yt));quad(P(-hi,hi,yb),P(-hi,-hi,yb),P(-ht,-ht,yt),P(-ht,ht,yt));
       const q=[[-ht,-ht],[ht,-ht],[ht,ht],[-ht,ht]].map(([a,b])=>P(a,b,yt-.01)),pp=[],vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('rcl',scene);q.forEach(p=>pp.push(p[0],p[1],p[2]));vd.positions=pp;vd.indices=[0,1,2,0,2,3];vd.normals=[0,-1,0,0,-1,0,0,-1,0,0,-1,0];vd.applyToMesh(m);m.material=mSky;add(m)}
     if(c){BABYLON.VertexData.ComputeNormals(ps,ix,nm);const vd=new BABYLON.VertexData(),mm=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uvs;vd.applyToMesh(mm);mm.material=mP;add(mm)}
@@ -177,7 +181,7 @@ function toitDeBase(){viderToit(m=>m._commun);const R=Object.assign({t:'none',r:
   const flatT=R.t==='flat'||R.t==='light'||R.t==='glass';
   const lignes={u:[],v:[],sousArba:bw*.9+.08,sousPanne:.1},occupe=[];
   const ctx={lignes,occupe,C3,P3,Pu,Pv,R,T,W,Yg,Ys,add,along,band,bay,beam,arba,bw,cx,cz,frost,glaze,inP,isG,isV,mL,mP,mPn,mS,mSky,matS,pts,rise,ub,umax,umin,vc,vmax,vmin,x0,x1,y0,z0,z1};
-  if(R.t==='coffer'){const cs=Math.max(1.2,+R.by||2.4),nU=Math.ceil((umax-umin)/cs),nV=Math.ceil((vmax-vmin)/cs);ctx.caissons={cs,rb:Math.max(.2,bw*3),uA:umin+((umax-umin)-nU*cs)/2,vA:vmin+((vmax-vmin)-nV*cs)/2}}
+  if(R.t==='coffer')ctx.caissons=caissonsToit(ctx);
   if(flatT){toitPlat(ctx)}
   else if(isG||R.t==='shed'){toitPentes(ctx)}
   else if(isV){toitVoute(ctx)}

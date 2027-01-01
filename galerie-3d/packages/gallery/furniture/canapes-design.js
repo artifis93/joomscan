@@ -4,7 +4,6 @@
   window.SFS=SFS;
   const TY=(x,y,z,ry,rx,rz)=>BABYLON.Matrix.RotationYawPitchRoll(ry||0,rx||0,rz||0).multiply(BABYLON.Matrix.Translation(x,y,z));
   const sL=c=>Math.max(1.3,Math.min(3.6,c.L||RZC.sf.L));
-  const fMat=f=>f==='chene'?rzMat('sfoak',()=>{const q=rzP('#b08a5a',.55,0);const t=PC.wood||(PC.wood=PRE.wood());q.albedoTexture=TT(t[0],.3,1);return q}):rzFrame(f==='laiton'?'laiton':f==='noir'?'noir':'chrome');
   const fin=(r,c,A,mt)=>{const m=pgMesh(A,r,c,mt);if(m)m.receiveShadows=true;return m};
   const nSeat=w=>w>2.2?3:w>1.25?2:1;
   /* coussin d'assise + coussin de dossier passepoilés, répétés */
@@ -19,19 +18,19 @@
     const n=L>2.5?2:1;cushions(A,W,-L/2+AW,L/2-AW,n,PH+.22+.07,.15,-.07,D-.16,PH+.22+.14+.17,.36,.2,D/2-.16-.1,-.2,.05,.012);
     const PL=pgAcc();[-1,1].forEach(s=>rbox(PL,TY(s*(L/2-AW-.26),PH+.22+.15+.19,D/2-.4,s*.18,-.22,s*.06),.4,.38,.11,.05,.03));
     {const b=BABYLON.Color3.FromHexString((c.cc||(RZC.sf.vs[c.v||'beige']||RZC.sf.vs.beige)[0])),lum=b.r*.3+b.g*.59+b.b*.11,k=lum>.45?.62:1.7,h='#'+[b.r,b.g,b.b].map(v=>Math.round(Math.min(1,v*k)*255).toString(16).padStart(2,'0')).join('');fin(r,c,PL,sfMat({v:'gris',cc:h}))}
-    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,F,fMat(c.f||'noir'))};
+    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,F,matPietement(c.f||'noir'))};
   /* Scandinave : bras arrondis, coussins séparés, pieds fuselés en chêne inclinés */
   const scandi=(r,c)=>{const L=sL(c),D=.86,AW=.1,leg=.2,mt=sfMat(c),A=pgAcc(),W=pgAcc(),LG=pgAcc();
     rbox(A,TY(0,leg+.07,0),L-.01,.14,D-.01,.035,0);rbox(A,TY(0,leg+.29,D/2-.06),L-2*AW+.02,.44,.12,.04,.003);
     [-1,1].forEach(s=>rbox(A,TY(s*(L/2-AW/2),leg+.24,0),AW,.34,D,.05,.004));
     const n=nSeat(L-2*AW);cushions(A,W,-L/2+AW,L/2-AW,n,leg+.14+.065,.13,-.05,D-.13,leg+.14+.13+.2,.4,.15,D/2-.12-.08,-.1,.045,.01);
     const lx=L/2-.09,lz=D/2-.1;[[-lx,-lz],[lx,-lz],[-lx,lz],[lx,lz]].forEach(([x,z])=>pgTube(LG,[V(x,leg+.002,z),V(x+Math.sign(x)*.035,.003,z+Math.sign(z)*.03)],t=>.022*(1-.45*t),12));
-    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,LG,fMat(c.f||'chene'))};
+    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,LG,matPietement(c.f||'chene'))};
   /* Modulaire : modules sans accoudoirs posés au sol, gros coussins */
   const modu=(r,c)=>{const L=sL(c),D=1.04,mt=sfMat(c),A=pgAcc(),W=pgAcc(),F=pgAcc(),n=Math.max(2,Math.round(L/.92)),wi=L/n;
     for(let i=0;i<n;i++){const x=-L/2+wi*(i+.5),cw=wi-.012;rbox(F,TY(x,.012,0),cw-.04,.024,D-.06,.006,0);rbox(A,TY(x,.024+.1,0),cw,.2,D,.04,.004);
       rbox(A,TY(x,.224+.1,-.08),cw-.01,.2,D-.17,.085,.022);rbox(A,TY(x,.224+.3,D/2-.15,0,-.16),cw-.01,.42,.28,.11,.03)}
-    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,F,fMat('noir'))};
+    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,F,matPietement('noir'))};
   /* Angle : canapé + méridienne à droite (vu de face) */
   const angle=(r,c)=>{const L=Math.max(2,sL(c)),DC=1.62,D=.9,AW=.14,leg=.1,WC=.92,mt=sfMat(c),A=pgAcc(),W=pgAcc(),LG=pgAcc(),zb=DC/2,zm=zb-D/2;
     rbox(A,TY(-WC/2,leg+.08,zm),L-WC+.01,.16,D-.01,.02,0);rbox(A,TY(L/2-WC/2,leg+.08,0),WC,.16,DC,.02,0);
@@ -39,7 +38,7 @@
     const n=nSeat(L-WC-AW);cushions(A,W,-L/2+AW,L/2-WC,n,leg+.16+.07,.14,zm-.07,D-.15,leg+.16+.14+.17,.38,.19,zb-.15-.11,-.14,.045,.01);
     rbox(A,TY(L/2-WC/2,leg+.16+.07,-.07),WC-.01,.14,DC-.15,.045,.01);rbox(A,TY(L/2-WC/2,leg+.16+.14+.17,zb-.15-.11,0,-.14),WC-.01,.38,.19,.055,.015);
     [[-L/2+.06,-zb+DC-D+.06],[-L/2+.06,zb-.06],[L/2-.06,-zb+.06],[L/2-.06,zb-.06],[L/2-WC+.06,-zb+.06]].forEach(([x,z])=>rbox(LG,TY(x,leg/2,z),.05,leg,.05,.008,0));
-    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,LG,fMat(c.f||'noir'))};
+    fin(r,c,A,mt);fin(r,c,W,mt);fin(r,c,LG,matPietement(c.f||'noir'))};
   /* Cube & tube : coussins cubiques maintenus par un cadre tubulaire chromé */
   const cube=(r,c)=>{const L=sL(c),D=.78,AW=.22,y0=.2,H=.68,mt=sfMat(c),A=pgAcc(),TB=pgAcc(),R=.012,tube=(a,b)=>pgTube(TB,[a,b],()=>R,10);
     rbox(A,TY(0,y0+.09,0),L-2*AW,.18,D-.04,.03,.002);const n=nSeat(L-2*AW);
@@ -48,7 +47,7 @@
     const X=L/2+R,Z=D/2+R,ya=y0-.005,yt=H-.03;[-1,1].forEach(s=>{tube(V(s*X,ya,-Z),V(s*X,ya,Z));tube(V(s*X,yt-.04,-Z),V(s*X,yt-.04,Z))});
     tube(V(-X,ya,-Z),V(X,ya,-Z));tube(V(-X,ya,Z),V(X,ya,Z));tube(V(-X,yt,Z),V(X,yt,Z));
     [[-X,-Z],[X,-Z],[-X,Z],[X,Z]].forEach(([x,z])=>tube(V(x,.012,z),V(x,(z>0?yt:yt-.04)+R,z)));
-    fin(r,c,A,mt);fin(r,c,TB,fMat(c.f||'chrome'))};
+    fin(r,c,A,mt);fin(r,c,TB,matPietement(c.f||'chrome'))};
   const ST={lounge,scandi,modu,angle,cube};const _box=RZK.sf;
   RZK.sf=function(r,c){const f=ST[c.st];if(f){try{return f(r,c)}catch(e){signale('canapé '+c.st,e)}}return _box(r,c)};
   RZT.sf=c=>{const d=SFD[c.st]||SFD.box;return [c.st==='angle'?Math.max(2,sL(c)):sL(c),d[0],d[1]]};

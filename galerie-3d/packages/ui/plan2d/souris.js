@@ -56,7 +56,7 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
 pxc.onpointermove=e=>{const X=e.offsetX,Y=e.offsetY;PX.mx=wx(X);PX.mz=wz(Y);PX.mi=true;const st=PX.st,gx=snapV(PX.mx,'x'),gz=snapV(PX.mz,'z');
   if(!PX.mode){let cur=null;if(PX.tool==='sel'||PX.tool==='dsel'){const g=guideHit(X,Y);if(g)cur=g.o==='v'?'ew-resize':'ns-resize'}
     if(PX.tool==='dsel'||PX.tool==='pen'){const vh=vtxHit(X,Y),o=PX.hv;PX.hv=vh;if((vh&&vh.q)!==(o&&o.q)||(vh&&vh.i)!==(o&&o.i)||(vh&&vh.ext)!==(o&&o.ext))pxRedraw();if(vh)cur='pointer'}
-    pxc.style.cursor=cur||(PX.space||PX.tool==='hand'?'grab':PX.tool==='zoom'?'zoom-in':PX.tool==='zoomout'?'zoom-out':PX.tool==='sel'||PX.tool==='dsel'?'default':PX.tool==='slot'||PX.tool==='start'?'pointer':'crosshair');$('pxco').textContent='X '+fmN(PX.mx)+' m   Z '+fmN(PX.mz)+' m';pxRedraw();return}
+    pxCursor(cur);$('pxco').textContent='X '+fmN(PX.mx)+' m   Z '+fmN(PX.mz)+' m';pxRedraw();return}
   const r=PX.sel;
   if(PX.mode==='pan'){PX.v.x=st.vx-(X-st.X)/PX.v.ps;PX.v.z=st.vz+(Y-st.Y)/PX.v.ps}
   else if(PX.mode==='guide'||PX.mode==='gmove'){const g=st.g;g.v=rd2(g.o==='v'?PX.mx:PX.mz)}

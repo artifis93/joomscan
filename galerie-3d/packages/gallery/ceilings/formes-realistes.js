@@ -84,9 +84,9 @@
         [-1,1].forEach(e=>{flasques(u,[[vc+e*(dv+.1),ax(vc+dv+.1)+dh*.7],[vc+e*(dv-.1),ax(vc+dv-.1)+dh*.7],[vc+e*(dv-.1),yt-dh*1.1],[vc+e*(dv+.1),yt-dh*1.1]]);rod(P3(u,vc+e*(dv-.06),yt),P3(u,vc+e*(dv-.2),yt),.02)});rod(P3(u,vc-.11,yt),P3(u,vc+.11,yt),.02)});
       const sg=aireP(Pu)>0?1:-1;Pu.forEach((p,i)=>{const q=Pu[(i+1)%Pu.length],L=Math.abs(q[0]-p[0]);if(L<.3||Math.abs(q[1]-p[1])>.02)return;const v=p[1]+(q[0]>p[0]?sg:-sg)*.045;box(P3((p[0]+q[0])/2,v,Yv(p[1])-.05),along?L:.09,.1,along?.09:L,sabliere)})}
     /* 6. caissons : lèvre biseautée autour de chaque puits de lumière et diffuseur dépoli */
-    if(R.t==='coffer'){const cs=Math.max(1.2,+R.by||2.4),rb=Math.max(.2,bw*3),dp=Math.max(.25,rise),yt=y0+dp,nU=Math.ceil((umax-umin)/cs),nV=Math.ceil((vmax-vmin)/cs),uA=umin+((umax-umin)-nU*cs)/2,vA=vmin+((vmax-vmin)-nV*cs)/2,
+    if(R.t==='coffer'){const {cs,rb,dp,centres}=caissonsToit({R,rise,bw,umin,umax,vmin,vmax,W,inP}),yt=y0+dp,
         lip=mat('dlip',()=>{const q=pbr('#bfc2bd',.85,0);q.maxSimultaneousLights=12;return q});
-      for(let i=0;i<nU;i++)for(let j=0;j<nV;j++){const cu=uA+(i+.5)*cs,cv=vA+(j+.5)*cs,w=W(cu,cv);if(!inP(w[0],w[1]))continue;const ht=(cs/2-rb/2)*.55;
+      for(const [cu,cv] of centres){const ht=(cs/2-rb/2)*.55;
         [[0,-ht],[0,ht]].forEach(([du,dv])=>box(P3(cu+du,cv+dv,yt-.03),along?ht*2+.08:.05,.06,along?.05:ht*2+.08,lip));[[-ht,0],[ht,0]].forEach(([du,dv])=>box(P3(cu+du,cv+dv,yt-.03),along?.05:ht*2+.08,.06,along?ht*2+.08:.05,lip))}}
     try{sunList()}catch(e){signale('ombres',e)}}
   setTimeout(()=>{try{buildRoof()}catch(e){signale('toit',e)}},0)}

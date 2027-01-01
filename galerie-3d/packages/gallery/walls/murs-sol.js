@@ -4,8 +4,7 @@ function prismeMur({L0,L1,R,cum,e,kh,ne,pe}){return (mat,q0,q1,y0,y1,Z0=0,Z1=.2,
           X=(x,t)=>Math.abs(x-L0)<1e-6?-(e.len/2+t*kB):Math.abs(x-L1)<1e-6?(e.len/2-t*kA):x,a0=X(q0,Z0),a1=X(q1,Z0),bb=(()=>{let u=X(q0,T),v=X(q1,T);if((v-u)*(a1-a0)<=0)u=v=(u+v)/2;return [u,v]})(),b0=bb[0],b1=bb[1],
           pos=[],ind=[],nor=[],uv=[],U=met?x=>-x:x=>(cum+e.len/2-x)/e.wl,Hh=met?1:Math.max(.5,SALLE.hauteur-kh),Vv=met?y=>y:y=>(y-kh)/Hh,sU=met?1:1/e.wl,
           quad=(Pq,N,UV)=>{const o=pos.length/3;Pq.forEach(p=>pos.push(p[0],p[1],p[2]));UV.forEach(t=>uv.push(t[0],t[1]));for(let k=0;k<4;k++)nor.push(N[0],N[1],N[2]);
-            const e1=[Pq[1][0]-Pq[0][0],Pq[1][1]-Pq[0][1],Pq[1][2]-Pq[0][2]],e2=[Pq[2][0]-Pq[0][0],Pq[2][1]-Pq[0][1],Pq[2][2]-Pq[0][2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],dt=cr[0]*N[0]+cr[1]*N[1]+cr[2]*N[2];
-            ind.push(...(dt<0?[o,o+1,o+2,o,o+2,o+3]:[o,o+2,o+1,o,o+3,o+2]))},
+            ind.push(...(sensTriangle(Pq[0],Pq[1],Pq[2],N)<0?[o,o+1,o+2,o,o+2,o+3]:[o,o+2,o+1,o,o+3,o+2]))},
           cx=(a0+a1+b0+b1)/4,side=(xa,xb)=>{let px=-(T-Z0),pz=xb-xa;const mx=(xa+xb)/2-cx;if(px*mx<0||(Math.abs(mx)<1e-9&&px<0)){px=-px;pz=-pz}const l=Math.hypot(px,pz)||1;return [px/l,0,pz/l]};
         quad([[a0,y0,Z0],[a1,y0,Z0],[a1,y1,Z0],[a0,y1,Z0]],[0,0,-1],[[U(a0),Vv(y0)],[U(a1),Vv(y0)],[U(a1),Vv(y1)],[U(a0),Vv(y1)]]);
         quad([[b0,y0,T],[b1,y0,T],[b1,y1,T],[b0,y1,T]],[0,0,1],[[U(b0),Vv(y0)],[U(b1),Vv(y0)],[U(b1),Vv(y1)],[U(b0),Vv(y1)]]);

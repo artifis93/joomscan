@@ -146,7 +146,7 @@ function sprEar(P){const idx=P.map((_,i)=>i),tri=[],ar=(a,b,c)=>(b[0]-a[0])*(c[1
       if(idx.some(j=>j!==ia&&j!==ib&&j!==ic&&inT(P[j],a,b,c)))continue;tri.push([ia,ib,ic]);idx.splice(i,1);ok=true;break}if(!ok)break}if(idx.length===3)tri.push(idx.slice());return tri}
 function sprMesh(scene,name,quads,mat,uvS){const pos=[],ind=[],nor=[],uv=[];quads.forEach(([Q,N])=>{const o=pos.length/3;Q.forEach(p=>{pos.push(p[0],p[1],p[2]);nor.push(N[0],N[1],N[2]);
     const u=Math.abs(N[1])>.5?[p[0],p[2]]:Math.abs(N[0])>Math.abs(N[2])?[p[2],p[1]]:[p[0],p[1]];uv.push(u[0]*(uvS||1),u[1]*(uvS||1))});
-    for(let k=1;k<Q.length-1;k++){const e1=[Q[k][0]-Q[0][0],Q[k][1]-Q[0][1],Q[k][2]-Q[0][2]],e2=[Q[k+1][0]-Q[0][0],Q[k+1][1]-Q[0][1],Q[k+1][2]-Q[0][2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],dt=cr[0]*N[0]+cr[1]*N[1]+cr[2]*N[2];ind.push(...(dt<0?[o,o+k,o+k+1]:[o,o+k+1,o+k]))}});
+    for(let k=1;k<Q.length-1;k++)ind.push(...(sensTriangle(Q[0],Q[k],Q[k+1],N)<0?[o,o+k,o+k+1]:[o,o+k+1,o+k]))});
   const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;vd.normals=nor;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
 /* prisme vertical sur une base convexe (x,z), de y0 à y1 */
 function sprPrism(B,y0,y1){const Q=[],c=B.reduce((t,p)=>[t[0]+p[0]/B.length,t[1]+p[1]/B.length],[0,0]);

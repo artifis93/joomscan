@@ -58,7 +58,7 @@ const HINT={door:'Ouverture : cliquez sur un mur pour ajouter une ouverture ; gl
 const TOOLN={door:'Ouverture',slot:'Emplacements',start:'Carré de début',zoomout:'Zoom arrière',sel:'Sélection',dsel:'Sélection directe',pen:'Plume',hand:'Main',zoom:'Zoom',rect:'Rectangle',wall:'Mur droit',circle:'Rond / ellipse',L:'Angle L',T:'Té',Lr:'L arrondi'};
 let pxMsgT=0;function pxMsg(t,bad){const e=$('pxht');e.textContent=t;e.classList.toggle('bad',!!bad);clearTimeout(pxMsgT);pxMsgT=setTimeout(()=>pxStatus(),bad?7000:3500)}
 function pxStatus(){const e=Date.now()-(PX._orT||0)<5000?document.createElement('i'):$('pxht');e.classList.remove('bad');e.textContent=TOOLN[PX.tool]+' — '+(HINT[PX.tool]||HINT.shape);$('pxco').textContent=PX.mi?'X '+fmN(PX.mx)+' m   Z '+fmN(PX.mz)+' m':'';$('pxzt').textContent=Math.round(PX.v.ps/40*100)+' %'}
-const pxCursor=()=>{pxc.style.cursor=PX.space||PX.tool==='hand'?'grab':PX.tool==='zoom'?'zoom-in':PX.tool==='zoomout'?'zoom-out':PX.tool==='sel'||PX.tool==='dsel'?'default':PX.tool==='slot'||PX.tool==='start'?'pointer':'crosshair'};
+const pxCursor=c=>{pxc.style.cursor=c||(PX.space||PX.tool==='hand'?'grab':PX.tool==='zoom'?'zoom-in':PX.tool==='zoomout'?'zoom-out':PX.tool==='sel'||PX.tool==='dsel'?'default':PX.tool==='slot'||PX.tool==='start'?'pointer':'crosshair')};
 function setTool(t){PX.tool=t;PX.hv=null;pxCursor();pxFill();pxDraw();pxEtapes('outil')}
 /* v81 : outil « + Ajouter un tableau » : clic sur un mur = nouveau tableau à cet endroit (décalé si un voisin est trop proche) */
 /* v84 : le menu visiteur (☰, plein écran, aide…) n'apparaît pas dans le plan 2D */
