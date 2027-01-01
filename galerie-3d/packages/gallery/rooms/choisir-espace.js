@@ -116,7 +116,7 @@ function poserEspace(){const s=cur;if(!s)return;const keep=$('sp3k').checked,xs=
   try{planChanged()}catch(e){signale('salle',e)}
   if(keep)try{blocs().forEach(k=>{if(k.wall<0)return;try{placeFree(k)}catch(e){signale('placement',e)}});buildWorks()}catch(e){signale('salle',e)}
   try{const ph=$('pwh');if(ph)ph.value=String(S.wh).replace('.',',')}catch(e){signale('hauteur des murs',e)}
-  if(col)try{SALLE.geo.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});if(typeof loadSurf==='function')loadSurf()}catch(e){signale('salle',e)}
+  if(col)try{SALLE.geo.E.forEach((_,k)=>{const q=sf(k);q.c=col;applySurf(k)});etapes('surfaces')}catch(e){signale('salle',e)}
   sp3Close();if(typeof notify==='function')notify('Espace « '+s.n+' » appliqué : vous pouvez le modifier dans Plan 2D.')}
 function sp3Open(){M.classList.add('on');redraw();setTimeout(()=>{const c=M.querySelector('.cd.on')||M.querySelector('.cd');if(c)c.focus()},50)}
 function sp3Close(){fermerTsl('tslc');M.classList.remove('on');VIGNETTES.oublier(()=>false);VIGNETTES.fermer()}

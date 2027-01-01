@@ -29,12 +29,8 @@ function rzAmb(key){const A=RZA[key];if(!A||!SALLE.geo)return;if(window._autoSav
     if(k==='tr'){for(const p of SALLE.geo.pts){const dx=C.cx-p[0],dz=C.cz-p[1],d=Math.hypot(dx,dz)||1;x=p[0]+dx/d*.95;z=p[1]+dz/d*.95;if(rzFree(x,z,1)){ok=true;break}}}
     else if(k==='pl'){for(const s of [1,-1]){x=C.cx+Math.cos(C.ry)*s*Math.min(3,L*.25);z=C.cz-Math.sin(C.ry)*s*Math.min(3,L*.25);if(rzFree(x,z,.8)){ok=true;break}}}
     else ok=rzFree(x,z,1);if(!ok)return;EXPO.meubles.push({id:'c'+Date.now()+k,k,x,z,ry:C.ry,v:RZC[k].v,L:k==='bn'?1.6:k==='bm'?1.8:undefined,f:k==='bn'?(A.cove?'laiton':'chrome'):undefined})});buildChairs()}
-  applyAll();buildRoof();rzCove();rzFloor();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex;setTimeout(rzEnvRefresh,120);rzUI();try{fillSurf()}catch(e){signale('surfaces',e)}notify('Ambiance « '+A.n+' » appliquée. Sols, murs, plafond et éclairage restent modifiables un par un ; « Annuler » revient en arrière.')}
+  applyAll();buildRoof();rzCove();rzFloor();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex;setTimeout(rzEnvRefresh,120);etapes('surfaces');notify('Ambiance « '+A.n+' » appliquée. Sols, murs, plafond et éclairage restent modifiables un par un ; « Annuler » revient en arrière.')}
 
-/* -- 9. Interface : carte « Ambiance & rendu photo » (onglet Murs) et réglages des nouveaux objets -- */
-function rzUI(){const g=$;if(!g('rzon'))return;const ae=document.activeElement;
-  g('rzon').checked=RZ.on;g('rzrr').checked=!!S.rr;g('rzrr').disabled=!RZ.on;if(ae!==g('rzrf'))g('rzrf').value=Math.round((S.rf??1)*100);if(ae!==g('rzex'))g('rzex').value=Math.round((S.ex??1.35)*100);
-  const C=S.cove||{};g('rzcv').checked=!!C.on;g('rzcc').value=C.c||'#ffd6a0';if(ae!==g('rzci'))g('rzci').value=Math.round((C.i??.9)*100);g('rzq').value=S.q||'auto';g('rzam').value=rzAmbCourante()}
 /* Réinitialiser : retour à la version enregistrée (dernier fichier enregistré ou ouvert ; sinon l'exposition de départ).
    Les réglages de cette carte toujours ; sol, murs, toit et mobilier ajouté seulement si une ambiance les a changés depuis, pour ne rien effacer d'autre */
 let rzAmbDepuis=null;/* version enregistrée au moment où une ambiance a été appliquée */
@@ -44,28 +40,7 @@ function rzReset(){const A=window._autoSave,v=(A&&A.enregistre())||JSON.parse(OU
     /* murs : seulement si le plan est le même, sinon leurs numéros ne correspondent plus */
     new Set([...Object.keys(SF),...Object.keys(v.SF||{})]).forEach(k=>{if(k!=='f'&&!plan)return;if(v.SF&&v.SF[k])SF[k]=v.SF[k];else delete SF[k]});
     const avant=new Set((v.chairs||[]).map(c=>c.id));for(let i=EXPO.meubles.length;i--;)if(/^c\d+(bn|bm|pl|tr)$/.test(EXPO.meubles[i].id)&&!avant.has(EXPO.meubles[i].id)){CHOIX.oublierSi('meuble',EXPO.meubles[i]);EXPO.meubles.splice(i,1)}
-    buildChairs();syncPanel();applyAll();buildRoof();setTimeout(rzEnvRefresh,120);try{fillSurf()}catch(e){signale('surfaces',e)}}
+    buildChairs();syncPanel();applyAll();buildRoof();setTimeout(rzEnvRefresh,120)}
   MIROIR.liberer();rzSet();rzCove();if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex??1.35;
   notify(decor?'Retour à la version enregistrée : rendu, sol, murs, toit et mobilier de l’ambiance.':'Rendu remis comme dans la version enregistrée.')}
-function rzSet(){RZ.on=S.rz!==0;rzShadows();rzPipe();rzFloor();PROFILS.revoir();rzCanvases();rzUI()}
-{const sec=document.querySelector('section.tp[data-t="murs"]');if(sec&&!document.getElementById('rzon')){const d=document.createElement('div');d.className='cd2';d.id='rzcard';
-  d.innerHTML='<h4><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/></svg>Ambiance &amp; rendu photo</h4>'+
-   '<label title="Sol, murs, plafond, éclairage, plinthes et mobilier assorti, d\'un seul coup">Ambiance<select id="rzam"><option value="" disabled>Choisir…</option>'+
-   [...new Set(Object.values(RZA).map(a=>a.g))].map(g=>`<optgroup label="${g}">`+Object.entries(RZA).filter(([,a])=>a.g===g).map(([k,a])=>`<option value="${k}">${esc(a.n)}</option>`).join('')+'</optgroup>').join('')+'</select></label>'+
-   '<label title="Reflets du sol, ombres de contact dans les angles, tonalité filmique, halo des lumières, grain d\'objectif">Rendu photo<input type="checkbox" id="rzon"></label>'+
-   '<label title="Lumière plus contrastée, ombres dans les angles et reflets du sol plus marqués. Demande « Rendu photo »">Réalisme renforcé<input type="checkbox" id="rzrr"></label>'+
-   '<label title="Ombres, reflets et effets : automatique selon l\'appareil et sa carte graphique. En mode Économique, la visite est plus fluide">Qualité<select id="rzq"><option value="auto">Automatique</option><option value="high">Ultra</option><option value="mid">Élevée</option><option value="low">Économique</option></select></label>'+
-   '<label title="Intensité des reflets dans un sol poli (béton ciré, marbre, terrazzo…)">Reflets du sol<input type="range" id="rzrf" min="0" max="200" step="5"></label>'+
-   '<label title="Luminosité générale de l\'image">Exposition<input type="range" id="rzex" min="70" max="200" step="1"></label>'+
-   '<label title="Bandeau LED caché au plafond qui éclaire le haut des murs">Gorges lumineuses<input type="checkbox" id="rzcv"></label>'+
-   '<label>Teinte des gorges<input type="color" id="rzcc"></label><label>Intensité des gorges<input type="range" id="rzci" min="20" max="150" step="5"></label>'+
-   '<button type="button" id="rzreset" title="Revenir à la version enregistrée : rendu, reflets, exposition, gorges, et ce qu\'une ambiance a changé">Réinitialiser</button>';
-  const p=sec.querySelector('p.ds');p?p.after(d):sec.prepend(d);
-  $('rzam').onchange=e=>rzAmb(e.target.value);
-  const g=$;g('rzreset').onclick=rzReset;
-  g('rzon').onchange=e=>{S.rz=e.target.checked?1:0;rzSet()};
-  g('rzrr').onchange=e=>{S.rr=e.target.checked?1:0;rzSet()};
-  g('rzq').onchange=e=>{S.q=e.target.value==='auto'?undefined:e.target.value;MIROIR.liberer();rzSet()};
-  g('rzrf').oninput=e=>{S.rf=+e.target.value/100;rzFloor()};
-  g('rzex').oninput=e=>{S.ex=+e.target.value/100;try{if(window._PP&&RZ.on)window._PP.imageProcessing.exposure=S.ex}catch(e){signale('effets d’image',e)}};
-  const cv=()=>{S.cove={on:g('rzcv').checked?1:0,c:g('rzcc').value,i:+g('rzci').value/100};rzCove()};g('rzcv').onchange=cv;g('rzcc').oninput=cv;g('rzci').onchange=cv}}
+function rzSet(){RZ.on=S.rz!==0;rzShadows();rzPipe();rzFloor();PROFILS.revoir();rzCanvases();etapes('surfaces')}

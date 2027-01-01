@@ -1,6 +1,5 @@
 /* Toits détaillés 1/5 : parquet, matières et formes de base */
 /* ===== v146 : toits détaillés des espaces du catalogue (plafond à puits de lumière, lanterneau, halle métallique), fidèles aux images proposées ===== */
-{const sel=$('sft');if(sel&&![...sel.options].some(o=>o.value==='oak')){const o=document.createElement('option');o.value='oak';o.textContent='Parquet chêne (lames)';sel.insertBefore(o,sel.querySelector('option[value="chevron"]'))}}
 
 /* dalle horizontale percée (dessous, dessus, chants extérieurs et parois des trémies) */
 function ctSlab(outer,holes,y0,y1,mat,wmat){const flat=[],hi=[];outer.forEach(p=>flat.push(p[0],p[1]));holes.forEach(h=>{hi.push(flat.length/2);h.forEach(p=>flat.push(p[0],p[1]))});

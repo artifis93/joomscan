@@ -1,22 +1,3 @@
-const sk=()=>{const k=$('sfs').value;return k==='f'||k==='d'?k:+k};
-const ks=()=>{const k=sk();return typeof k==='number'&&$('sfall').checked?SALLE.geo.E.map((_,i)=>i):[k]};
-$('sfs').onchange=()=>{loadSurf();faceSurface($('sfs').value);buildWallLabels()};
-/* Clic sur un mur en édition : il devient la surface active (nom affiché, prêt pour une couleur ou une texture) */
-function selWall(i){const el=$('sfs');if(![...el.options].some(o=>o.value===String(i)))return;el.value=String(i);$('sfall').checked=false;loadSurf();buildWallLabels()}
-APRES.mur.push(selWall);
-$('wnm').oninput=e=>{const k=$('sfs').value;if(k==='f'||k==='d')return;S.wn=S.wn||{};S.wn[+k]=e.target.value;$('sfs').selectedOptions[0].textContent=wallName(+k);buildWallLabels()};
-$('sfc').oninput=e=>ks().forEach(k=>{sf(k).c=e.target.value;applySurf(k)});
-$('sft').onchange=e=>ks().forEach(k=>{const q=sf(k);q.t=e.target.value;q.img=null;q.c=({plaster:'#e2e2e2',murblanc:'#e2e2e2',whitewall:'#e2e2e2',concrete:'#e4e4e4',none:'#e2e2e2'})[q.t]||'#ffffff';$('sfc').value=q.c;applySurf(k)});
-$('sfz').onchange=e=>ks().forEach(k=>{sf(k).z=Math.max(0,+e.target.value||0);applySurf(k)});
-$('sfi').onclick=()=>$('sff').click();
-/* v77 : couleur de la tranche des murs (dessus des murs et chants de l'ouverture) ; sans réglage, la tranche garde l'aspect du mur */
-/* v79 : une couleur de tranche par mur (S.weW[n° de mur]) ; une cloison ou un volume posé dans la salle forme un tout ; « Sol » ou « Ouverture » choisis = couleur par défaut de tous les murs */
-let weT=0;const weRe=()=>{clearTimeout(weT);weT=setTimeout(()=>{buildRoom();buildWorks()},120)};
-const weSet=c=>{const k=$('sfs').value;if(k==='f'||k==='d'){if(c)S.we=c;else delete S.we}else ks().forEach(i=>{const e=SALLE.geo.E[i];if(!e)return;const L=e.ol?[i]:[...Array(e.c).keys()].map(j=>e.o+j);S.weW=S.weW||{};L.forEach(j=>{if(c)S.weW[j]=c;else delete S.weW[j]})});weRe()};
-$('wec').oninput=e=>weSet(e.target.value);
-$('wer').onclick=()=>{weSet(null);setTimeout(loadSurf,200)};
-$('sff').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;const u=l.u;
-  ks().forEach(k=>{const q=sf(k);q.img=u;q.z=0;q.c='#ffffff';$('sfc').value=q.c;$('sfz').value=0;$('sft').value='';applySurf(k)})};
 [['dw','w'],['dwe','e'],['dwa','a']].forEach(([id,k])=>$(id).onchange=e=>{let v=+e.target.value||0;if(k==='e')v=Math.max(1,Math.min(PL().length,Math.round(v)))-1;if(k==='w')v=Math.max(1,v);const av=aretes().E;S.door[k]=v;
   /* largeur et décalage tapés : ce qui tient vraiment dans le mur (avant : 99999 accepté et affiché) */
   if(k!=='e'){const p=PL(),i=Math.min(S.door.e,p.length-1),q=p[(i+1)%p.length],L=Math.hypot(q[0]-p[i][0],q[1]-p[i][1]),lar=()=>Math.min(S.door.w||3.5,L-.6);if(k==='w')S.door.w=Math.max(1,rd2(lar()));const lim=Math.max(0,L/2-lar()/2-.2);S.door.a=rd2(Math.max(-lim,Math.min(lim,S.door.a||0)))}
@@ -30,15 +11,8 @@ $('svf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
   const oc=p=>$('ortho').checked?ortho(p):p,q2=oc(pts.outer);S.plan=q2;if($('solid').checked){const sl=pts.solids.map(oc),{x0,x1,z0,z1}=bboxOf(sl.flat()),mg=.06*Math.max(x1-x0,z1-z0),sp=x1-x0||1;
     S.plan=[[x0-mg,z0-mg],[x1+mg,z0-mg],[x1+mg,z1+mg],[x0-mg,z1+mg]];S.holes=sl;S.solid=true;S.rm=false;S.planW=(+$('pw').value||12)*(sp+2*mg)/sp}
   else{S.plan=q2;S.holes=pts.holes.map(oc);S.solid=false;S.rm=false;S.planW=+$('pw').value||12}EXPO.tableaux.forEach(w=>w.wall=-1);CHOIX.oublier('texte');planChanged()};
-$('pbc').oninput=e=>{S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.c=e.target.value;applyPlinth()};
-$('pbt').onchange=e=>{if(e.target.value===''){/* « Image perso » : comme pour les murs, on choisit l'image ; si l'on renonce, rien ne change */e.target.value=S.pb&&!S.pb.img?S.pb.t||'none':S.pb?'':'none';$('pbf').click();return}
-  S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
-$('pbi').onclick=()=>$('pbf').click();
-$('pbf').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;S.pb=S.pb||{c:'#ffffff',t:''};S.pb.img=l.u;S.pb.t='';S.pb.c='#ffffff';$('pbc').value='#ffffff';$('pbt').value='';applyPlinth()};
 $('stb').onclick=()=>{const c=CAMERA.lieu();S.start={x:c.x,z:c.z,ry:c.cap};buildStartMarker()};$('str').onclick=()=>{S.start=null;buildStartMarker()};
 $('sfxb').onclick=()=>{const k=EXPO.tableaux.filter(x=>x.wall>=0)[Math.max(1,+$('sfx').value||1)-1];if(!k){notify('Aucun tableau ne porte ce numéro.');return}const q=SL().find(z=>slotMatch(z,k));if(!q){notify('Ce tableau n’est pas sur une croix : placez-le sur une croix puis réessayez.');return}S.off=(S.off||SL.ao)+q.n-1;S.ordAuto=true;buildWorks();syncPanel()};$('sfxr').onclick=()=>{S.off=0;S.ordAuto=true;buildWorks();syncPanel()};
-$('pbr').onclick=()=>{S.pb=null;$('pbc').value='#d2d2d2';$('pbt').value='none';applyPlinth();if(SKH()!==.1){delete S.pbh;$('pbh').value=10;rebuildAll()}};
-$('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>=0&&v<=30)){e.target.value=Math.round(SKH()*100);if(typeof notify==='function')notify('Hauteur des plinthes : entre 0 (sans plinthe) et 30 cm.');return}S.pbh=Math.round(v)/100;try{rebuildAll()}catch(err){signale('salle',err)}});
 /* Champs chiffrés sans contrôle propre : la limite annoncée (min, max) est appliquée avant les réglages (avant : « 1200 » tapé en cm dans la largeur du plan donnait une salle de 1,2 km).
    Les autres champs ont déjà leur règle (valeur refusée, arrondie, angle qui reboucle…) : ne pas les ajouter ici.
    En cours de frappe seul le maximum compte : « 0 » doit pouvoir précéder « ,5 ».

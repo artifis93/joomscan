@@ -20,6 +20,8 @@ export interface EtatEdition {
   readonly mouvements: number;
   /** où accrocher la prochaine image ajoutée ; null : première place libre */
   readonly emplacement: Emplacement | null;
+  /** sol ou numéro du mur que règle l'onglet « Murs » */
+  readonly surface: 'f' | number;
   readonly unite: Unite;
   /** tableau dont la taille est en cours de frappe, et ses dimensions d'avant */
   readonly saisie: { readonly k: Oeuvre; readonly av: Readonly<Record<string, unknown>> } | null;
@@ -33,13 +35,14 @@ export interface Edition extends EtatEdition {
 }
 
 export function creerEdition(): Edition {
-  const e: { -readonly [K in keyof EtatEdition]: EtatEdition[K] } = { mode: 'visit', auMur: null, auSol: null, mouvements: 0, emplacement: null, saisie: null, unite: CM };
+  const e: { -readonly [K in keyof EtatEdition]: EtatEdition[K] } = { mode: 'visit', auMur: null, auSol: null, mouvements: 0, emplacement: null, saisie: null, surface: 'f', unite: CM };
   return {
     get mode() { return e.mode; },
     get auMur() { return e.auMur; },
     get auSol() { return e.auSol; },
     get mouvements() { return e.mouvements; },
     get emplacement() { return e.emplacement; },
+    get surface() { return e.surface; },
     get unite() { return e.unite; },
     get saisie() { return e.saisie; },
     changer: (valeurs) => { Object.assign(e, valeurs); },

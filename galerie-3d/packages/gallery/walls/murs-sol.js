@@ -111,7 +111,7 @@ function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-des
   LP.forEach((p,li)=>{if(circ[li]||!li&&!S.solid)return;const aire=p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0),c=A(poly(aire<0?p.slice().reverse()/* le découpage en triangles attend ce sens */:p,SALLE.hauteur-.002,edgeM(edgeCol(loopStart[li])),'dessus'));c.isPickable=false});
   /* plinthes réglées à 0 : aucune, ni son liseré sombre */
   if(!kh)room.forEach(n=>[n,...(n.getDescendants?n.getDescendants(false):[])].forEach(m=>{if(m.material&&(m.material===skirt||m.material===skD))m.dispose()}));
-  bakeFloor(pts,LP,A);fillSurf();applyAll()}
+  bakeFloor(pts,LP,A);applyAll();etapes('surfaces')}
 /* Ombre de contact précuite : empreinte des murs vue de dessus, floutée en deux passes (large + serrée), plaquée sur le sol */
 function bakeFloor(pts,LP,A){const B=bboxOf(pts),mg=2,X0=B.x0-mg,X1=B.x1+mg,Z0=B.z0-mg,Z1=B.z1+mg,W=X1-X0,Dp=Z1-Z0,
   ppm=Math.min(2048/W,2048/Dp,90),c=cnv(Math.max(8,Math.round(W*ppm)),Math.max(8,Math.round(Dp*ppm))),x=c.getContext('2d');

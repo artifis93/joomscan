@@ -4,7 +4,7 @@ const IC=MODULES.DESSINS,I=n=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="
 const rtabs=$('rtabs'),setRT=t=>{rtabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.rt===t));$('cat').hidden=t!=='oeuvres';$('sf').hidden=t==='oeuvres';document.querySelectorAll('#sf .tp').forEach(p=>p.hidden=p.dataset.t!==t)};
 rtabs.onclick=e=>{const b=e.target.closest('button');if(b)setRT(b.dataset.rt)};setRT('oeuvres');
 $('tab1').innerHTML=I('oeuvres')+'<span>Informations</span>';$('tab2').innerHTML=I('frame')+'<span>Affichage 3D</span>';$('tab3').innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="8" rx="1"/><rect x="5" y="13.5" width="14" height="8" rx="1"/></svg><span>Superposer</span>';
-const deco={sfi:'oeuvres',pbi:'oeuvres',rtxi:'oeuvres',rsxi:'oeuvres',svb:'plan',stb:'pin',str:'x',sfxb:'target',sfxr:'reset',pbr:'reset',rc:'reset',cd:'trash'};
+const deco={svb:'plan',stb:'pin',str:'x',sfxb:'target',sfxr:'reset',rc:'reset',cd:'trash'};
 Object.entries(deco).forEach(([id,ic])=>{const b=$(id);if(b)b.insertAdjacentHTML('afterbegin',I(ic))});
 {const b=$('cd');if(b){b.classList.add('dg');b.style.background='';b.style.color='';b.style.borderColor=''}}['stb','sfxb','svb'].forEach(id=>{const b=$(id);if(b)b.classList.add('pri')});
 document.querySelectorAll('#sf label,#ed label').forEach(l=>{if(l.querySelector('input[type=checkbox]'))l.classList.add('ck')});

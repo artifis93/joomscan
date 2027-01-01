@@ -2,7 +2,7 @@
 // Usage : node e2e/ambiances.js ../index.html
 const {ouvrir,ok}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{viewport:{width:900,height:700},pause:1000});
-await p.evaluate(()=>{loadProject({S:{title:'Ambiances'},works:[],chairs:[],blocks:[],texts:[]});if(mode!=='edit')$('mode').click();rzUI();eng.stopRenderLoop()});await p.waitForTimeout(600);
+await p.evaluate(()=>{loadProject({S:{title:'Ambiances'},works:[],chairs:[],blocks:[],texts:[]});if(mode!=='edit')$('mode').click();etapes('surfaces');eng.stopRenderLoop()});await p.waitForTimeout(600);
 const menu=await p.evaluate(()=>({n:[...$('rzam').options].filter(o=>o.value).length,noms:new Set([...$('rzam').options].map(o=>o.textContent)).size,familles:[...$('rzam').querySelectorAll('optgroup')].map(g=>g.label),courante:$('rzam').value,tuiles:document.querySelectorAll('[data-rza]').length}));
 ok('un seul menu, 17 ambiances rangées par famille, aucune choisie au départ',menu.n===17&&menu.noms===18&&menu.familles.length===4&&menu.courante===''&&!menu.tuiles,menu);
 /* choisie dans le menu : chaque réglage est bien celui de l'ambiance */
@@ -12,7 +12,7 @@ ok('chaque ambiance est appliquée en entier et reste affichée dans le menu',Ob
 /* le résultat ne dépend pas de l'ambiance d'avant */
 const suite=await p.evaluate(()=>{const etat=()=>JSON.stringify([S.roof,S.cove.on,S.rf,S.ex,S.pb,sf('f'),sf(0)]);rzAmb('cube');const a=etat();rzAmb('noir');rzAmb('cube');return [a,etat()]});ok('revenir à une ambiance redonne exactement le même décor',suite[0]===suite[1],suite);
 /* couleur changée à la main : le menu ne prétend plus que l'ambiance est en place */
-ok('réglage changé à la main : plus d’ambiance affichée',await p.evaluate(()=>{sf('f').c='#123456';applyAll();rzUI();return $('rzam').value===''}));
+ok('réglage changé à la main : plus d’ambiance affichée',await p.evaluate(()=>{sf('f').c='#123456';applyAll();etapes('surfaces');return $('rzam').value===''}));
 /* annuler */
 await p.evaluate(()=>loadProject({S:{title:'Retour',ex:1.5,pb:{c:'#aabbcc',t:'none'}},SF:{f:{t:'tiles',c:'#ddeeff',z:1}},works:[],chairs:[],blocks:[],texts:[]}));await p.waitForTimeout(2500);
 const lire=()=>p.evaluate(()=>{const j=JSON.parse(projectText());return JSON.stringify([j.S.roof??null,j.S.cove??null,j.S.rf??null,j.S.ex,j.S.pb,j.SF.f,j.SF[0]??null,j.chairs.length])});

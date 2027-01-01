@@ -8,4 +8,4 @@
   scene.onBeforeRenderObservable.add(()=>{const c=CHOIX.meuble;if(c===SR.c&&(!SR.m||!SR.m.isDisposed()))return;SR.c=c;if(SR.m){SR.m.dispose();SR.m=null}if(!c||!c._n||c._n.isDisposed())return;
     let w=.55,d=.55;try{if(RZK&&RZK[c.k]){const D=RZD(c);w=D[0];d=D[1]}else if(c.k==='t'){w=c.tw;d=c.sh==='round'?c.tw:c.td}else if(c.k==='f'){w=.72;d=.8}}catch(e){signale('taille du meuble',e)}w+=.14;d+=.14;const t=.025,P=[];
     [[0,-d/2,w,t],[0,d/2,w,t],[-w/2,0,t,d],[w/2,0,t,d]].forEach(([x,z,a,b])=>{const k=Box({width:a,height:.004,depth:b},'selr');k.position.set(x,.006,z);P.push(k)});const m=BABYLON.Mesh.MergeMeshes(P,true,true);m.parent=c._n;m.material=ringM();m.isPickable=false;SR.m=m})}
-rzShadows();{const o=document.getElementById('rzon');if(o)o.addEventListener('change',()=>setTimeout(rzShadows,0))}
+rzShadows();

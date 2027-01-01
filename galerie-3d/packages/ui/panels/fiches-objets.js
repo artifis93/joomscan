@@ -41,7 +41,7 @@ const remplirCube=(()=>{const vue=MODULES.monter($('eb'),MODULES.PanneauFicheObj
  vue.afficher({titre:'Cube',dessin:'cube',onglets:[
   {nom:'Dimensions',dessin:'dim',champs:[cote('eb_w','Largeur (cm)','w',2000),cote('eb_h','Hauteur (cm)','h',1200),cote('eb_d','Profondeur (cm)','d',2000)]},
   {nom:'Position',dessin:'plan',champs:[place('eb_x','Position X (m)','x'),place('eb_z','Position Z (m)','z'),{type:'nombre',id:'eb_r',nom:'Rotation (°)',pas:5,valeur:Math.round((b.ry||0)*180/Math.PI),onFrappe:v=>changer(c=>{c.ry=(+v||0)*Math.PI/180})},
-   {type:'bouton',id:'eb_rl',nom:'↺ 15°',onClic:()=>rot(-Math.PI/12)},{type:'bouton',id:'eb_rr',nom:'↻ 15°',onClic:()=>rot(Math.PI/12)}]},
+   {type:'bouton',id:'eb_rg',nom:'↺ 15°',onClic:()=>rot(-Math.PI/12)},{type:'bouton',id:'eb_rr',nom:'↻ 15°',onClic:()=>rot(Math.PI/12)}]},
   {nom:'Style',dessin:'style',champs:[{type:'couleur',id:'eb_c',nom:'Couleur',valeur:b.c,onFrappe:v=>changer(c=>{c.c=v})},
    {type:'choix',id:'eb_t',nom:'Matière',options:[['',UNIE_SEULE],...MATIERES_COMMUNES,IMAGE_PERSO],valeur:b.t==='none'?'':b.t||'',onValide:v=>{puis(c=>{c.t=v||undefined});if(v==='img'&&CHOIX.cube&&!CHOIX.cube.im)$('eb_if').click()}},
    {type:'nombre',id:'eb_s',nom:'Répétition par mètre',min:.2,max:40,pas:.2,valeur:b.s||1,cache:!b.t||b.t==='none',onValide:v=>puis(c=>{c.s=entre(v,.2,40,1)})},

@@ -3,9 +3,9 @@
 const {ouvrir,ok}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{viewport:{width:900,height:600},pause:2000});
 const lire=()=>p.evaluate(()=>({coche:$('rzrr').checked,soleil:sun.intensity,ambiante:+(hemi.intensity*hemi.diffuse.r).toFixed(3)/* celle que reçoit le sol */,contraste:_PP.imageProcessing.contrast,rr:S.rr}));
-const cocher=v=>p.evaluate(v=>{$('rzrr').checked=v;$('rzrr').onchange({target:$('rzrr')})},v);
+const cocher=v=>p.evaluate(v=>{$('rzrr').checked=v;$('rzrr').dispatchEvent(new Event('change',{bubbles:true}))},v);
 const n=await lire();ok('exposition neuve : cochée et appliquée',n.coche&&n.rr===1&&n.soleil===1.3&&n.contraste===1.34,n);
-await p.evaluate(()=>{$('rzrr').checked=false;$('rzrr').onchange({target:$('rzrr')});rzReset()});const r=await lire();ok('exposition neuve : « Réinitialiser » la recoche',r.coche&&r.soleil===1.3,r);
+await p.evaluate(()=>{$('rzrr').checked=false;$('rzrr').dispatchEvent(new Event('change',{bubbles:true}));rzReset()});const r=await lire();ok('exposition neuve : « Réinitialiser » la recoche',r.coche&&r.soleil===1.3,r);
 const ouvre=rr=>p.evaluate(rr=>{loadProject({S:{title:'Ancien',...(rr===undefined?{}:{rr})},works:[],chairs:[],blocks:[],texts:[]})},rr);
 await ouvre(1);ok('projet enregistré avec la case cochée : cochée',(await lire()).coche);
 await ouvre();const s=await lire();ok('projet enregistré avant ce réglage : cochée et appliquée',s.coche&&s.rr===1&&s.soleil===1.3&&s.contraste===1.34,s);

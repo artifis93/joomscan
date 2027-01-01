@@ -77,10 +77,10 @@ ui/panels/fiches-objets
 export/site/traduction
 export/site/publier
 render-engine/lighting/gorges
-ui/panels/matieres-salle
 render-engine/shadows/ombres
 gallery/furniture/objets
 ui/panels/ambiances
+ui/panels/reglages-murs
 ui/panels/reglages-objet
 gallery/furniture/banc
 core/lifecycle/branchements
@@ -113,7 +113,7 @@ gallery/ceilings/plafonds-poutres
 ui/plan2d/fenetres
 ui/plan2d/historique
 ui/plan2d/renfoncements
-ui/panels/texture-perso
+ui/components/titre-ouverture
 gallery/walls/proportions-image
 interaction/controls/tactile
 projects/persistence/sauvegarde-auto

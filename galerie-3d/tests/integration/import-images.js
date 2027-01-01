@@ -16,7 +16,7 @@ await p.setInputFiles('#f',F('casse2.jpg'));await attendre(p,()=>MSG.length>0);c
 for(const [id,nom] of [['sff','texture de mur'],['pbf','texture de plinthe'],['et_if','affiche'],['rtf','texture de toit']]){
   const av=await p.evaluate(()=>projectText());await p.setInputFiles('#'+id,F('casse.jpg'));await attendre(p,()=>MSG.length>0);const g=await msg();
   ok(nom+' : fichier illisible → message, rien ne change',g.length===1&&/casse\.jpg/.test(g[0])&&av===await p.evaluate(()=>projectText()),g)}
-await p.setInputFiles('#sff',F('mur.jpg'));ok('texture de mur : une bonne image est appliquée',await attendre(p,()=>/^data:image/.test((sf(ks()[0])||{}).img||'')));
+await p.setInputFiles('#sff',F('mur.jpg'));ok('texture de mur : une bonne image est appliquée',await attendre(p,()=>/^data:image/.test((sf(EDITION.surface)||{}).img||'')));
 await p.setInputFiles('#pbf',F('plinthe.jpg'));ok('texture de plinthe : une bonne image est appliquée',await attendre(p,()=>S.pb&&/^data:image/.test(S.pb.img||'')));
 await p.setInputFiles('#et_if',F('affiche.jpg'));ok('affiche : une bonne image est posée',await attendre(p,()=>texts.some(t=>t.kind==='poster'&&t.img)));
 const m2=await msg();ok('aucun message pour les bonnes images',!m2.length,m2);

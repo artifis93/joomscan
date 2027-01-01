@@ -10,12 +10,12 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Outils communs, messages, journal, diagnostic | Notifications, erreurs, « Copier le diagnostic » | `core/application/` outils | diagnostic, erreurs-muettes, signal-etat |
 | Projecteurs des tableaux | Deux par tableau, sur les rails, et leur lueur sur le mur | `gallery/artworks/` spots-tableaux, `render-engine/lighting/` spots | spots-tableaux, luminaires-accroches |
 | Cadres des tableaux | 20 moulures en 3D, finitions, reflets, patine, relief | `gallery/artworks/` cadres (formes), cadres-matieres ; `ui/panels/` cadres, `ui/edition/` choix-cadre | cadres |
-| Ambiances prêtes à l’emploi | Menu de 17 décors : sol, murs, plafond, éclairage, plinthes, mobilier | `ui/panels/` ambiances | ambiances, reinitialiser-rendu |
+| Ambiances prêtes à l’emploi | Menu de 17 décors : sol, murs, plafond, éclairage, plinthes, mobilier | `ui/panels/` ambiances, reglages-murs | ambiances, reinitialiser-rendu |
 | Texte d’introduction et bouton Entrer | Présentation avant la visite, avec jauge | `ui/dialogs/` intro | introduction |
 | Menu du haut et commandes | Fichier, Ajouter, Espace ; clavier | `ui/menus/` menu-haut ; `ui/components/` onglets-couleurs | menu-haut, menu-bas, commandes-visibles, boutons-actifs, touches, mode-sombre, champs-limites, saisies-hors-limites, une-fiche |
 | Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos, `ui/visiteur/` a-propos (React) ; `ui/components/` editeur-texte, taille-affiche | T08, justifier |
 | Choisir un espace | Catalogue de salles, aperçus, maquette | `gallery/rooms/` choisir-espace, vignettes-espaces, formes, salles-toutes-faites (TypeScript), refaire | E02, catalogue, changer-salle, couleur-espace |
-| Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs, suites (TypeScript), mesures, murs-sol, tenir, reperes ; `ui/panels/` texture-perso, matieres-salle, reglages-salle | E04, E05, plinthes, murs-courbes, murs-suivis, salle-abimee |
+| Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs, suites, surfaces (TypeScript), mesures, murs-sol, tenir, reperes ; `ui/edition/` reglages-murs (TypeScript) ; `ui/panels/` reglages-murs | E04, E05, identifiants, plinthes, murs-courbes, murs-suivis, salle-abimee |
 | Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` percages (TypeScript), fenetres ; `render-engine/materials/` verres (TypeScript), verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
 | Toits et plafonds | Verrières, halle, lanterneau, puits, poutres, raccords | `gallery/ceilings/` convenance, reglages (TypeScript), toit, formes-toit, etat-toit, formes-realistes, plafonds-matieres, plafonds-puits, plafonds-halle, plafonds-detailles, plafonds-poutres, raccord ; `vendor/` earcut ; `ui/panels/` reglages-toit | E06, etat-toit, toits-plan, reglages-plafonds, lanterneau, raccord-toit, raccord-mur-toit |
 | Luminaires et lumière du jour | Spots, rails, gorges, lignes, ciel | `render-engine/lighting/` plafonds-luminaires, lumieres-lineaires | lumieres-lignes, luminaires-accroches, lumiere-verrieres |
@@ -128,11 +128,11 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | salle/geometrie | gallery/architecture/geometrie |
 | salle/murs-sol | gallery/walls/murs-sol |
 | salle/reglages | ui/panels/reglages-salle |
-| salle/texture-perso | ui/panels/texture-perso |
+| salle/texture-perso | ui/edition/reglages-murs (TypeScript) |
 | salle/verre | render-engine/materials/verre |
 | toit/earcut | `vendor/earcut` |
 | toit/formes-realistes | gallery/ceilings/formes-realistes |
-| toit/halle | gallery/ceilings/halle |
+| toit/halle | ui/edition/reglages-toit (TypeScript) |
 | toit/lumieres-lineaires | render-engine/lighting/lumieres-lineaires |
 | toit/plafonds-detailles | gallery/ceilings/plafonds-detailles |
 | toit/plafonds-halle | gallery/ceilings/plafonds-halle |

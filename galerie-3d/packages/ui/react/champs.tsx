@@ -13,13 +13,13 @@ export type Champ =
     /** à chaque frappe */ readonly onFrappe?: Recevoir; /** Entrée, ou champ quitté */ readonly onValide?: Recevoir; readonly onEntree?: () => void })
   | (Base & { readonly type: 'curseur'; readonly valeur: number; readonly min: number; readonly max: number; readonly pas: number; /** sans la valeur écrite à côté */ readonly sansNombre?: boolean; readonly onFrappe: Recevoir; /** curseur lâché */ readonly onValide?: () => void })
   /** « large » : sous son nom, sur toute la largeur ; « propositions » : mots proposés à la frappe */
-  | (Base & { readonly type: 'texte'; readonly valeur: string; /** adresse e-mail */ readonly email?: boolean; readonly large?: boolean; readonly invite?: string; readonly langue?: string; readonly propositions?: readonly string[]; readonly onFrappe: Recevoir })
+  | (Base & { readonly type: 'texte'; readonly valeur: string; /** adresse e-mail */ readonly email?: boolean; readonly inactif?: boolean; /** pas réécrit pendant qu'on y tape */ readonly tenir?: boolean; readonly large?: boolean; readonly invite?: string; readonly langue?: string; readonly propositions?: readonly string[]; readonly onFrappe: Recevoir })
   /** texte de plusieurs lignes ; « gras » : bouton qui entoure la sélection de ** */
   | (Base & { readonly type: 'texteLong'; readonly valeur: string; readonly langue?: string; readonly gras?: boolean; readonly onFrappe: Recevoir })
-  | (Base & { readonly type: 'choix'; readonly valeur: string; /** « inactif » : ni montré ni possible */ readonly options: readonly (readonly [valeur: string, nom: string, inactif?: boolean])[]; readonly onValide: Recevoir })
+  | (Base & { readonly type: 'choix'; readonly valeur: string; /** « inactif » : ni montré ni possible */ readonly options: readonly (readonly [valeur: string, nom: string, inactif?: boolean])[]; /** choix rangés sous un titre, après les autres */ readonly familles?: readonly { readonly nom: string; readonly options: readonly (readonly [valeur: string, nom: string])[] }[]; readonly onValide: Recevoir })
   | (Base & { readonly type: 'couleur'; readonly valeur: string; readonly onFrappe: Recevoir })
   | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly titre?: string; readonly onClic: () => void })
-  | (Base & { readonly type: 'case'; readonly valeur: boolean; readonly onValide: (coche: boolean) => void })
+  | (Base & { readonly type: 'case'; readonly valeur: boolean; readonly inactif?: boolean; readonly onValide: (coche: boolean) => void })
   /** aperçu d'un texte mis en forme, ligne par ligne ; le toucher ouvre l'éditeur */
   | (Base & { readonly type: 'lignes'; readonly fond: string; readonly lignes: readonly { readonly texte: string; readonly style: CSSProperties }[]; readonly onClic: () => void })
   /** bouton qui ouvre le choix d'une image ; « fichier » : nom du champ caché */
@@ -51,10 +51,10 @@ const Nombre = ({ c }: { readonly c: De<'nombre'> }): ReactNode => {
 };
 const Texte = ({ c }: { readonly c: De<'texte'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {
-    e.value = c.valeur;
+    if (!c.tenir || document.activeElement !== e) e.value = c.valeur;
     e.oninput = () => { c.onFrappe(e.value); };
   }), liste = c.propositions ? `${c.id}_p` : undefined;
-  return <><Etiquette c={c} classe={c.large ? 'w1' : undefined}><input ref={ref} id={c.id} placeholder={c.invite} lang={c.langue} list={liste} {...(c.email && { type: 'email', autoCapitalize: 'off', spellCheck: false })} /></Etiquette>{c.propositions && <datalist id={liste}>{c.propositions.map((m) => <option key={m}>{m}</option>)}</datalist>}</>;
+  return <><Etiquette c={c} classe={c.large ? 'w1' : undefined}><input ref={ref} id={c.id} placeholder={c.invite} lang={c.langue} list={liste} disabled={c.inactif} {...(c.email && { type: 'email', autoCapitalize: 'off', spellCheck: false })} /></Etiquette>{c.propositions && <datalist id={liste}>{c.propositions.map((m) => <option key={m}>{m}</option>)}</datalist>}</>;
 };
 const TexteLong = ({ c }: { readonly c: De<'texteLong'> }): ReactNode => {
   const ref = useRemplir<HTMLTextAreaElement>(c, (e) => {
@@ -85,14 +85,14 @@ const Choix = ({ c }: { readonly c: De<'choix'> }): ReactNode => {
     e.value = c.valeur;
     e.onchange = () => { c.onValide(e.value); };
   });
-  return <Etiquette c={c}><select ref={ref} id={c.id}>{c.options.map(([v, n, non]) => <option key={v} value={v} hidden={non} disabled={non}>{n}</option>)}</select></Etiquette>;
+  return <Etiquette c={c}><select ref={ref} id={c.id}>{c.options.map(([v, n, non]) => <option key={v} value={v} hidden={non} disabled={non}>{n}</option>)}{c.familles?.map((f) => <optgroup key={f.nom} label={f.nom}>{f.options.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</optgroup>)}</select></Etiquette>;
 };
 const Case = ({ c }: { readonly c: De<'case'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {
     e.checked = c.valeur;
     e.onchange = () => { c.onValide(e.checked); };
   });
-  return <Etiquette c={c} classe="ck"><input ref={ref} id={c.id} type="checkbox" /></Etiquette>;
+  return <Etiquette c={c} classe="ck"><input ref={ref} id={c.id} type="checkbox" disabled={c.inactif} /></Etiquette>;
 };
 const Lignes = ({ c }: { readonly c: De<'lignes'> }): ReactNode => (
   <div id={c.id} hidden={c.cache}><div className="pv" title={c.nom} style={{ background: c.fond }} onClick={c.onClic}>{c.lignes.map((l, i) => <p key={i} style={l.style}>{l.texte || '\u00a0'}</p>)}</div></div>

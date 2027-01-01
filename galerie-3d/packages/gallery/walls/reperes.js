@@ -14,7 +14,7 @@ function buildStartMarker(){(stM||[]).forEach(m=>m.dispose());stM=[];if(EDITION.
 /* Étiquettes des murs (mode édition) : le mur actif est surligné */
 var wlab=[];
 function buildWallLabels(){(wlab||[]).forEach(n=>n.dispose(false,true));wlab=[];if(EDITION.mode!=='edit'||T.hide||!SALLE.geo)return;
-  SALLE.geo.E.forEach((e,i)=>{if(e.circ||e.len<.9)return;const nm=wallName(i),c=cnv(256,64),x=c.getContext('2d');x.fillStyle=String(i)===$('sfs').value?'#ffe9a8':'rgba(255,255,255,.88)';x.fillRect(0,8,256,48);x.strokeStyle='#999';x.strokeRect(.5,8.5,255,47);
+  SALLE.geo.E.forEach((e,i)=>{if(e.circ||e.len<.9)return;const nm=wallName(i),c=cnv(256,64),x=c.getContext('2d');x.fillStyle=i===EDITION.surface?'#ffe9a8':'rgba(255,255,255,.88)';x.fillRect(0,8,256,48);x.strokeStyle='#999';x.strokeRect(.5,8.5,255,47);
     x.fillStyle='#222';x.font='600 26px system-ui';x.textAlign='center';x.fillText(nm.length>14?nm.slice(0,13)+'…':nm,128,43);
     const t=new BABYLON.Texture(c.toDataURL(),scene),m=new BABYLON.StandardMaterial('wl',scene);t.hasAlpha=true;m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.backFaceCulling=false;
     const pl=BABYLON.MeshBuilder.CreatePlane('wlb',{width:.9,height:.225},scene),q=pos(i,0,2.6);pl.position.set(q[0]+e.n[0]*.03,2.6,q[2]+e.n[1]*.03);pl.rotation.y=Math.atan2(-e.n[0],-e.n[1]);pl.material=m;pl.isPickable=false;wlab.push(pl)})}

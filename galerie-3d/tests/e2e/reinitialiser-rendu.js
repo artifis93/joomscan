@@ -7,7 +7,7 @@ const r=await p.evaluate(async()=>{const att=()=>new Promise(z=>setTimeout(z,250
     lire=()=>({on:$('rzon').checked,q:$('rzq').value,rf:$('rzrf').value,ex:$('rzex').value,cv:$('rzcv').checked,cc:$('rzcc').value,ci:$('rzci').value,expo:+(window._PP?window._PP.imageProcessing.exposure:0).toFixed(2)}),
     enregistrer=async()=>{const x=JSON.stringify(projet());APRES.enregistre.forEach(f=>f(x,'Galerie 3D'));await att()},
     casser=()=>{mettre('rzrf','180','input');mettre('rzex','90','input');mettre('rzq','low','change');mettre('rzcc','#ff0000','input');mettre('rzci','150','change');mettre('rzcv',false,'change');mettre('rzon',false,'change')},o={};
-  if(mode!=='edit')$('mode').click();rzUI();await att();
+  if(mode!=='edit')$('mode').click();await att();
   /* version enregistrée : des réglages choisis, différents de ceux de départ */
   mettre('rzrf','60','input');mettre('rzex','150','input');mettre('rzcv',true,'change');mettre('rzcc','#aaccff','input');sf('f').c='#ccbbaa';applyAll();await enregistrer();
   o.voulu=lire();o.net0=!_autoSave.state().dirty;
