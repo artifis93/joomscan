@@ -12,7 +12,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Menu du haut et commandes | Fichier, Ajouter, Espace ; clavier | `ui/menus/` menu-haut ; `ui/components/` onglets-couleurs | menu-haut, menu-bas, commandes-visibles, boutons-actifs, touches, mode-sombre, champs-limites, saisies-hors-limites, une-fiche |
 | Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos ; `ui/components/` editeur-texte | T08, justifier |
 | Choisir un espace | Catalogue de salles, aperçus, maquette | `gallery/rooms/` choisir-espace, formes | E02, catalogue, changer-salle, couleur-espace |
-| Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs-sol ; `assets/textures/` texture-perso ; `ui/panels/` reglages-salle | E04, E05, plinthes, murs-courbes, murs-suivis, salle-abimee |
+| Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs-sol ; `ui/panels/` texture-perso, matieres-salle, reglages-salle | E04, E05, plinthes, murs-courbes, murs-suivis, salle-abimee |
 | Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` fenetres ; `render-engine/materials/` verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
 | Toits et plafonds | Verrières, halle, lanterneau, puits, poutres, raccords | `gallery/ceilings/` toit, halle, formes-realistes, plafonds-matieres, plafonds-puits, plafonds-halle, plafonds-detailles, plafonds-poutres, raccord ; `vendor/` earcut ; `ui/panels/` reglages-toit | E06, etat-toit, toits-plan, reglages-plafonds, lanterneau, raccord-toit, raccord-mur-toit |
 | Luminaires et lumière du jour | Spots, rails, gorges, lignes, ciel | `render-engine/lighting/` plafonds-luminaires, lumieres-lineaires | lumieres-lignes, luminaires-accroches, lumiere-verrieres |
@@ -21,10 +21,10 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Œuvres vidéo | Vidéo au mur, lecteur flottant | `gallery/artworks/` videos | video |
 | Parcours audio | Un MP3 par tableau, casque au mur | `gallery/artworks/` audio | audio |
 | Textes et affiches aux murs | Textes accrochés, polices, couleurs | `gallery/artworks/` textes | E08, textes-taille, fichier-piege |
-| Liste des tableaux et Excel | Tableur, import et export .xlsx, ordre | `ui/panels/` liste-oeuvres ; `assets/processors/` fiches-excel | liste-oeuvres, liste-deplacer, liste-numerotee, fiches-excel |
+| Liste des tableaux et Excel | Tableur, import et export .xlsx, ordre | `ui/panels/` liste-oeuvres ; `assets/processors/` et `ui/panels/` fiches-excel | liste-oeuvres, liste-deplacer, liste-numerotee, fiches-excel |
 | Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` depart, chaises-tables, chaises-bois, table, fauteuil, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/panels/` familles-mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
 | Plantes | Plantes et pots détaillés | `gallery/furniture/` plantes, plantes-detaillees | nouveaux-meubles |
-| Cubes, vitrine et objets 3D importés | GLB, OBJ, STL, 3DS, PLY… | `assets/loaders/` formes-importees | formes-3d, vitrine, cube-enregistrement |
+| Cubes, vitrine et objets 3D importés | GLB, OBJ, STL, 3DS, PLY… | `assets/loaders/` et `gallery/furniture/` formes-importees | formes-3d, vitrine, cube-enregistrement |
 | Déplacer à la souris en 3D | Choisir, glisser, tourner un objet | `interaction/selection/` souris-3d ; `interaction/manipulation/` deplacer | glisser-3d, objets-souris |
 | Visite et visite guidée | Marche, collisions, minimap, fiche visiteur | `interaction/navigation/` visite, boutons | T05, visite-guidee, marche-murs, visiteur-cadre |
 | Téléphone et tablette | Gestes tactiles, adaptation à l’écran | `platform/hardware/` appareils ; `interaction/controls/` tactile | M01, commandes-visibles, fiche-telephone |
@@ -38,7 +38,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Annuler (Ctrl+Z) | Défait la dernière action | `core/application/` annuler | annuler |
 | Publier sur un site | Dossier ZIP, WordPress, Joomla, page visiteur | `export/site/` publier | E14, V01, publication |
 | Exporter en vidéo | Montage, génériques, 21 polices, logos, MP4 | `export/video/` montage, cartons, polices, export, panneau | export-video, video-textes, video-montage |
-| Rendu réaliste | Ombres, reflets, ambiances, effets, réflexion du sol | `render-engine/scene/` scene, photo ; `render-engine/shadows/` ombres ; `render-engine/lighting/` ambiances | realisme, ombres, reinitialiser-rendu, miroir-sol, reflets-salle, reflets-reseau |
+| Rendu réaliste | Ombres, reflets, ambiances, effets, réflexion du sol | `render-engine/scene/` scene, photo ; `render-engine/shadows/` ombres ; `ui/panels/` ambiances | realisme, ombres, reinitialiser-rendu, miroir-sol, reflets-salle, reflets-reseau |
 | Fluidité et mémoire | Rendu au repos, résolution adaptée, grandes photos | `render-engine/performance/` repos, lissage, grandes-photos | rendu-repos, lissage-3d, grandes-photos, memoire-3d, ressources, performances |
 
 ## Anciens chemins
@@ -65,7 +65,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | mobilier/fauteuil | gallery/furniture/fauteuil |
 | mobilier/fauteuils-chaises-v188 | gallery/furniture/fauteuils-chaises-v188 |
 | mobilier/fiche | ui/panels/fiche-meuble |
-| mobilier/formes-importees | assets/loaders/formes-importees |
+| mobilier/formes-importees | assets/loaders/formes-importees (lecture), gallery/furniture/formes-importees (meubles) |
 | mobilier/objets | gallery/furniture/objets |
 | mobilier/plantes | gallery/furniture/plantes |
 | mobilier/plantes-detaillees | gallery/furniture/plantes-detaillees |
@@ -73,7 +73,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | oeuvres/audio | gallery/artworks/audio |
 | oeuvres/emplacements | gallery/artworks/emplacements |
 | oeuvres/fiche | ui/panels/fiche-oeuvre |
-| oeuvres/fiches-excel | assets/processors/fiches-excel |
+| oeuvres/fiches-excel | assets/processors/fiches-excel (lecture), ui/panels/fiches-excel |
 | oeuvres/liste-oeuvres | ui/panels/liste-oeuvres |
 | oeuvres/oeuvres | gallery/artworks/oeuvres |
 | oeuvres/piles | gallery/artworks/piles |
@@ -100,7 +100,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | plan2d/plan-emplacements | gallery/layout/plan-emplacements |
 | plan2d/renfoncements | ui/plan2d/renfoncements |
 | plan2d/souris | ui/plan2d/souris |
-| projet/annuler | core/application/annuler |
+| projet/annuler | projects/history/annuler |
 | projet/enregistrer-sous | projects/persistence/enregistrer-sous |
 | projet/format | projects/serialization/format |
 | projet/ouvrir | projects/persistence/ouvrir |
@@ -108,7 +108,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | projet/publier | export/site/publier |
 | projet/sauvegarde-auto | projects/persistence/sauvegarde-auto |
 | projet/traduction | export/site/traduction |
-| rendu/ambiances | render-engine/lighting/ambiances |
+| rendu/ambiances | ui/panels/ambiances, ui/panels/reglages-objet |
 | rendu/branchements | core/lifecycle/branchements |
 | rendu/grandes-photos | render-engine/performance/grandes-photos |
 | rendu/lissage | render-engine/performance/lissage |
@@ -122,7 +122,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | salle/geometrie | gallery/architecture/geometrie |
 | salle/murs-sol | gallery/walls/murs-sol |
 | salle/reglages | ui/panels/reglages-salle |
-| salle/texture-perso | assets/textures/texture-perso |
+| salle/texture-perso | ui/panels/texture-perso |
 | salle/verre | render-engine/materials/verre |
 | toit/earcut | `vendor/earcut` |
 | toit/formes-realistes | gallery/ceilings/formes-realistes |

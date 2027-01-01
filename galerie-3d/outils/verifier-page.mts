@@ -4,13 +4,15 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import globals from 'globals';
-import { analyser, boucles, listeDAssemblage } from './portee.mts';
+import { analyser, boucles, listeDAssemblage, montants } from './portee.mts';
 
 interface Etat {
   readonly passerelles: readonly string[];
   /** signalements examinés un par un et sans danger, à faire disparaître pendant la refonte */
   readonly connus: readonly string[];
   readonly boucles: readonly number[];
+  /** « fichier → fichier d'un étage plus haut » : noms utilisés */
+  readonly montants: Readonly<Record<string, readonly string[]>>;
   readonly modifiees: Readonly<Record<string, readonly string[]>>;
 }
 
@@ -29,6 +31,7 @@ const etat: Etat = {
   passerelles: a.passerelles,
   connus: [...new Set(signale.map((e) => e.cle))].sort(),
   boucles: boucles(a.dependances).map((g) => g.length),
+  montants: Object.fromEntries(montants(a.noms).map((m) => [m.lien, m.noms] as const)),
   modifiees: Object.fromEntries([...a.modifiees].map(([v, m]) => [`${m.chez} : ${v}`, m.par] as const).sort(([x], [y]) => x.localeCompare(y))),
 };
 /* ce que l'ancien code demande au nouveau (MODULES.nom) doit être écrit dans apps/web/modules.ts */
@@ -46,11 +49,15 @@ if (process.argv.includes('--noter')) {
     const neufs = par.filter((f) => !avant.modifiees[v]?.includes(f));
     if (neufs.length) problemes.push(`variable modifiée depuis un autre fichier (${v}), par : ${neufs.join(', ')}. Ajouter une fonction dans le fichier qui la possède`);
   }
+  for (const [lien, noms] of Object.entries(etat.montants)) {
+    const neufs = noms.filter((n) => !avant.montants[lien]?.includes(n));
+    if (neufs.length) problemes.push(`appel vers un étage plus haut (${lien}) : ${neufs.join(', ')}. Ajouter une étape (APRES…) ou déplacer la fonction`);
+  }
   const grande = etat.boucles[0] ?? 0, ancienne = avant.boucles[0] ?? 0;
   if (grande > ancienne) problemes.push(`la plus grande boucle de fichiers passe de ${ancienne} à ${grande}`);
 } else problemes.push('outils/etat-architecture.json absent');
 
-console.log(`${fichiers.length} fichiers · plus grande boucle : ${etat.boucles[0] ?? 0} fichiers · variables modifiées à distance : ${Object.keys(etat.modifiees).length} · passerelles window : ${etat.passerelles.length}`);
+console.log(`${fichiers.length} fichiers · plus grande boucle : ${etat.boucles[0] ?? 0} fichiers · variables modifiées à distance : ${Object.keys(etat.modifiees).length} · appels vers un étage plus haut : ${Object.keys(etat.montants).length} · passerelles window : ${etat.passerelles.length}`);
 problemes.forEach((p) => { console.log(`ÉCHEC ${p}`); });
 if (!problemes.length) console.log('OK  aucune erreur certaine, aucun nouveau lien entre fichiers');
 process.exit(problemes.length ? 1 : 0);

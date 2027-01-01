@@ -45,9 +45,6 @@ Object.assign(PRE,{
 /* dimension conseillée d'un motif (m) et brillance du sol pour chaque matière */
 const RZZ={polished:5,terrazzo:1.6,chevron:1.8,tiles:1.2,marblep:2.4,travertin:2.4,chaux:3,banche:2.4,marble:2,wood:2,concrete:3},
   RZG={polished:.55,terrazzo:.45,marblep:.6,marble:.5,tiles:.4,travertin:.22,chevron:.25,wood:.22,concrete:.2,none:.12,whitewall:.1,plaster:.1,murblanc:.1,metal:.3,brick:.05,chaux:.1,banche:.12};
-{const sel=$('sft');if(sel){const add=(v,t,before)=>{if([...sel.options].some(o=>o.value===v))return;const o=document.createElement('option');o.value=v;o.textContent=t;sel.insertBefore(o,before||sel.querySelector('option[value=""]'))};
-  add('polished','Béton ciré poli');add('terrazzo','Terrazzo');add('marblep','Marbre poli (dalles)');add('chevron','Parquet point de Hongrie');add('tiles','Grand carrelage gris');add('travertin','Travertin');add('chaux','Enduit à la chaux');add('banche','Béton banché');
-  const o0=sel.onchange;sel.onchange=e=>{o0&&o0(e);const t=e.target.value;if(RZZ[t]){ks().forEach(k=>{const q=sf(k);q.z=RZZ[t];if(['polished','terrazzo','marblep','chevron','tiles','travertin','banche','chaux'].includes(t))q.c='#ffffff';applySurf(k)});$('sfz').value=RZZ[t]}rzFloor()}}}
 
 /* -- 2. Reflets du sol (miroir flouté selon la brillance de la matière) -- */
 function rzFloorGloss(){const s=sf('f');return s.img?.15:(RZG[s.t]??.15)}
@@ -100,6 +97,8 @@ function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe)
     pr.cubeTexture.onBeforeBindObservable.add(()=>{av=scene.environmentTexture;if(av===pr.cubeTexture)scene.environmentTexture=vide});pr.cubeTexture.onAfterUnbindObservable.add(()=>{scene.environmentTexture=av})}
   const {x0,x1,z0,z1}=bboxOf(SALLE.geo.pts);RZ.probe.position.set((x0+x1)/2,Math.min(1.7,SALLE.hauteur*.55),(z0+z1)/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){signale('environnement',e)}}
 
+/* la salle a changé : reprendre la vue qui sert de reflets */
+function rzEnvRefresh(){try{if(RZ.probe){rzEnv()}}catch(e){signale('reflets',e)}}
 /* -- 5. Gorges lumineuses : bandeau LED caché au plafond qui lave le haut des murs -- */
 function rzCove(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(e){signale('libération de mémoire',e)}});const n0=room.length;rzGorge();RZ.cv=room.slice(n0)}/* libère l'ancienne gorge lumineuse avant de la refaire */
 function rzGorge(){try{const C=S.cove;if(!C||!C.on||!SALLE.geo)return;const c=BABYLON.Color3.FromHexString(C.c||'#ffd6a0'),I=Math.max(.1,Math.min(1.5,C.i??.9)),dh=Math.min(1.6,SALLE.hauteur*.45);

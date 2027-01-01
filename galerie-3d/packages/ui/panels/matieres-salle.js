@@ -1,0 +1,4 @@
+/* Matières haute définition dans la liste « Texture » du panneau Murs ; en choisir une donne aussi la dimension conseillée de son motif */
+{const sel=$('sft');if(sel){const add=(v,t,before)=>{if([...sel.options].some(o=>o.value===v))return;const o=document.createElement('option');o.value=v;o.textContent=t;sel.insertBefore(o,before||sel.querySelector('option[value=""]'))};
+  add('polished','Béton ciré poli');add('terrazzo','Terrazzo');add('marblep','Marbre poli (dalles)');add('chevron','Parquet point de Hongrie');add('tiles','Grand carrelage gris');add('travertin','Travertin');add('chaux','Enduit à la chaux');add('banche','Béton banché');
+  const o0=sel.onchange;sel.onchange=e=>{o0&&o0(e);const t=e.target.value;if(RZZ[t]){ks().forEach(k=>{const q=sf(k);q.z=RZZ[t];if(['polished','terrazzo','marblep','chevron','tiles','travertin','banche','chaux'].includes(t))q.c='#ffffff';applySurf(k)});$('sfz').value=RZZ[t]}rzFloor()}}}

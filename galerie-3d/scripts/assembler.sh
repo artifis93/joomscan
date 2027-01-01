@@ -12,8 +12,11 @@ cd "$(dirname "$0")/.." && python3 - <<'P'
 import glob,sys,os,subprocess
 A='''
 core/application/outils
+core/geometry/lieux
 render-engine/materials/verre
 render-engine/scene/scene
+render-engine/scene/objets-construits
+render-engine/materials/formes-matieres
 gallery/architecture/geometrie
 gallery/artworks/audio
 gallery/ceilings/toit
@@ -46,6 +49,8 @@ ui/plan2d/souris
 ui/plan2d/champs
 gallery/artworks/videos
 platform/hardware/appareils
+interaction/navigation/gestes
+render-engine/performance/nettete
 render-engine/performance/repos
 ui/components/onglets-couleurs
 ui/menus/menu-haut
@@ -55,9 +60,11 @@ gallery/furniture/fauteuil
 export/site/traduction
 export/site/publier
 render-engine/scene/photo
+ui/panels/matieres-salle
 render-engine/shadows/ombres
 gallery/furniture/objets
-render-engine/lighting/ambiances
+ui/panels/ambiances
+ui/panels/reglages-objet
 gallery/furniture/banc
 core/lifecycle/branchements
 '''.split()
@@ -76,11 +83,13 @@ gallery/furniture/plantes
 gallery/furniture/chaises-bois
 gallery/furniture/canapes
 assets/loaders/formes-importees
+gallery/furniture/formes-importees
 gallery/ceilings/halle
 interaction/navigation/boutons
 ui/components/editeur-texte
 gallery/furniture/canapes-design
 ui/panels/familles-mobilier
+ui/components/diagnostic
 ui/dialogs/a-propos
 gallery/ceilings/formes-realistes
 render-engine/lighting/lumieres-lineaires
@@ -88,10 +97,10 @@ gallery/ceilings/plafonds-poutres
 ui/plan2d/fenetres
 ui/plan2d/historique
 ui/plan2d/renfoncements
-assets/textures/texture-perso
+ui/panels/texture-perso
 interaction/controls/tactile
 projects/persistence/sauvegarde-auto
-core/application/annuler
+projects/history/annuler
 ui/plan2d/cotes
 ui/plan2d/mobilier
 ui/plan2d/couleurs
@@ -105,6 +114,7 @@ projects/persistence/ouvrir
 gallery/ceilings/raccord
 render-engine/performance/grandes-photos
 assets/processors/fiches-excel
+ui/panels/fiches-excel
 ui/panels/liste-oeuvres
 ui/dialogs/intro
 '''.split()

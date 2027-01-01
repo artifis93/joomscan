@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyser, boucles, listeDAssemblage } from './portee.mts';
+import { analyser, boucles, listeDAssemblage, montants } from './portee.mts';
 
 describe('listeDAssemblage', () => {
   it('lit les quatre listes dans l’ordre', () => {
@@ -35,4 +35,12 @@ describe('boucles', () => {
     expect(boucles(g({ a: ['b'], b: ['a'], c: ['d', 'a'], d: ['e'], e: ['c'], f: ['a'] }))).toEqual([['c', 'd', 'e'], ['a', 'b']]);
   });
   it('aucune boucle dans une simple chaîne', () => { expect(boucles(g({ a: ['b', 'c'], b: ['c'], c: [] }))).toEqual([]); });
+});
+
+describe('montants', () => {
+  it('relève l’appel d’un domaine de base vers un domaine placé au-dessus, avec les noms', () => {
+    const a = analyser([{ nom: 'core/application/x', texte: 'const bas=1,appel=()=>haut();' }, { nom: 'ui/panels/y', texte: 'const haut=()=>bas;' }], []);
+    expect(montants(a.noms)).toEqual([{ lien: 'core/application/x → ui/panels/y', noms: ['haut'] }]);
+  });
+  it('refuse un domaine inconnu', () => { expect(() => montants(new Map([['ailleurs/x → ui/y', new Set(['a'])]]))).toThrow('ailleurs/x'); });
 });

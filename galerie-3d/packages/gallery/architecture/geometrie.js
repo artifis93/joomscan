@@ -1,8 +1,3 @@
-/* objets 3D de la salle (murs, sol, plinthes…), remplacés à chaque construction */
-const room=[],viderSalle=()=>{room.forEach(n=>n.dispose());room.length=0},oterDeLaSalle=L=>{L.forEach(m=>{const i=room.indexOf(m);if(i>=0)room.splice(i,1);if(!m.isDisposed())m.dispose()})};
-const HL=()=>{if(!(S.plan&&S.holes&&S.holes.length))return [];const xs=S.plan.map(p=>p[0]),k=(S.planW||12)/((Math.max(...xs)-Math.min(...xs))||1);return S.holes.map(q=>q.map(p=>[p[0]*k,p[1]*k]))};
-const PL=()=>{if(S.plan&&S.plan.length>2){const xs=S.plan.map(p=>p[0]),k=(S.planW||12)/((Math.max(...xs)-Math.min(...xs))||1);return S.plan.map(p=>[p[0]*k,p[1]*k])}return [[-6,-4],[6,-4],[6,4],[-6,4]]};
-const nO=w=>SALLE.geo.E[w%SALLE.geo.E.length].n,pos=(w,a,y)=>{const e=SALLE.geo.E[w%SALLE.geo.E.length];return [e.m[0]+e.d[0]*a,y,e.m[1]+e.d[1]*a]};
 /* ===== Murs courbes =====
    Une salle ronde ou un angle arrondi est une suite de pans droits presque alignés (moins de 21° d'un pan au suivant). Pour accrocher, ces pans
    forment un seul mur : un tableau peut déborder sur le pan voisin, et ce qui est accroché sur les pans voisins compte comme obstacle.
@@ -36,17 +31,6 @@ function tri(p){const idx=[],V2=p.map((_,i)=>i),cr=(a,b,c)=>(p[b][0]-p[a][0])*(p
 function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>{ps.push(p[0],y,p[1]);uv.push(p[0],p[1])});let idx=T;
   BABYLON.VertexData.ComputeNormals(ps,idx,nm);if(nm[1]<0){idx=[];for(let i=0;i<T.length;i+=3)idx.push(T[i],T[i+2],T[i+1]);BABYLON.VertexData.ComputeNormals(ps,idx,nm)}
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
-/* Étapes ajoutées après une fonction centrale : une section complète une fonction avec APRES.<nom>.push(…) au lieu de la remplacer.
-   Elles s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. (var : les premiers appels, pendant le chargement, précèdent cette ligne) */
-var APRES={etat:[],surface:[],salle:[],meubles:[],cubes:[],oeuvres:[],titre:[],panneau:[],visite:[],espace:[],enregistre:[]};
-function etapes(n,...a){if(APRES)APRES[n].forEach(f=>{try{f(...a)}catch(e){signale('étape « '+n+' »',e)}});if(n!=='etat')etatModifie()}
-/* Signal « état modifié » : un panneau qui doit suivre l'état s'abonne avec APRES.etat.push(…) au lieu de le relire toutes les secondes.
-   Émis après toute étape ci-dessus et tout remplissage du plan 2D ; un changement qui n'y passe pas appelle etatModifie(). Plusieurs changements
-   d'une même action ne donnent qu'un signal, une fois l'action finie. Un abonné ne fait qu'afficher : s'il modifiait l'état, il se rappellerait lui-même */
-var ETAT_T=0;
-function etatModifie(){if(!ETAT_T)ETAT_T=setTimeout(()=>{ETAT_T=0;etapes('etat')},0)}
-/* champ quitté : les panneaux n'écrivent jamais dans le champ en cours de saisie, ils y remettent alors la valeur gardée */
-addEventListener('focusout',etatModifie);
 function applySurf(key){habiller(key);etapes('surface',key)}
 function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?doorM:wmat(key),e=(isF||isD)?null:SALLE.geo.E[key];if(!isF&&!isD&&!e)return;
   const L=(isF||isD)?0:(e.wl||e.len+.2),sc=isD?(s.z?[.97/s.z,2.1/s.z]:[1,1]):isF?(s.z?[1/s.z,1/s.z]:[1/SALLE.geo.bw,1/SALLE.geo.bh]):(s.z?[L/s.z,SALLE.hauteur/s.z]:[1,1]);
@@ -63,9 +47,7 @@ function fillSurf(){const el=$('sfs'),v=el.value||'f';el.innerHTML='<option valu
 function loadSurf(){const k=$('sfs').value,s=sf(k==='f'||k==='d'?k:+k);$('wnm').disabled=(k==='f'||k==='d');$('wnm').value=(k==='f'||k==='d')?'':wallName(+k);$('sfc').value=s.c;$('sft').value=s.img?'':s.t;$('sfz').value=s.z;if($('wec'))$('wec').value=((k==='f'||k==='d')?S.we:edgeCol(+k))||'#e2e2e2'}
 function spawn(){if(S.start){cam.position.set(S.start.x,1.7,S.start.z);cam.rotation.set(0,S.start.ry,0);return}const L=[...SALLE.geo.E].sort((a,b)=>b.len-a.len);let e=L[0];/* pas dans une cloison ni une colonne */if(S.solid||S.holes)e=L.find(q=>inRoom(q.m[0]+q.n[0]*1.6,q.m[1]+q.n[1]*1.6))||e;cam.position.set(e.m[0]+e.n[0]*1.6,1.7,e.m[1]+e.n[1]*1.6);cam.rotation.set(0,Math.atan2(e.n[0],e.n[1]),0)}
 const ish=(w,h)=>{const t=h*.14,x=w/2,y=h/2,b=w*.05;return [[-x,y],[x,y],[x,y-t],[b,y-t],[b,-y+t],[x,-y+t],[x,-y],[-x,-y],[-x,-y+t],[-b,-y+t],[-b,y-t],[-x,y-t]].map(q=>V(q[0],q[1],0))};
-const aoMat=(()=>{const m=new BABYLON.StandardMaterial('aom',scene);m.diffuseColor=m.specularColor=m.emissiveColor=BABYLON.Color3.Black();m.disableLighting=true;m.backFaceCulling=false;m.zOffset=-2;return m})();
 const glowMat=(()=>{const m=new BABYLON.StandardMaterial('glm',scene);m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(1,1,1);m.disableLighting=true;m.backFaceCulling=false;return m})();
-function vaMesh(R,P,C,I,mat){const m=new BABYLON.Mesh('va',scene),vd=new BABYLON.VertexData(),n=[];BABYLON.VertexData.ComputeNormals(P,I,n);vd.positions=P;vd.indices=I;vd.normals=n;vd.colors=C;vd.applyToMesh(m);m.hasVertexAlpha=true;m.material=mat;m.parent=R;m.isPickable=false;return m}
 /* Angle intérieur : bande verticale de 70 cm, très légèrement assombrie, qui s'estompe en s'éloignant du coin */
 function aoStrip(R,x,dir){const x2=x+dir*.7,z=-.006,a=.09;vaMesh(R,[x,.1,z,x,SALLE.hauteur,z,x2,SALLE.hauteur,z,x2,.1,z],[0,0,0,a,0,0,0,a,0,0,0,0,0,0,0,0],[0,1,2,0,2,3],aoMat)}
 /* Ouverture, côté d’un mur à l’abscisse x (sens : vers le vide) : ombre nulle à l’angle avec la salle, qui fonce vers l’arrière du tableau.

@@ -1,5 +1,5 @@
 /* ===== Vidéos : tableau vidéo (texture vidéo sans éclairage) + lecteur flottant au bas de la vidéo (lecture / pause, progression, son) ===== */
-const VT={},VTS={},VB={k:null,vol:.8,drag:0},fmt=t=>{t=Math.floor(t||0);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const VTS={},VB={k:null,vol:.8,drag:0},fmt=t=>{t=Math.floor(t||0);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 /* adresses temporaires des vidéos choisies : chacune retient le fichier en mémoire. Rendues quand plus aucune œuvre ne s'en sert ; 2 s plus tard, car une ouverture de projet qui échoue remet les œuvres d'avant */
 const VADR=new Set();let vadrT=0;
 function libererVideos(){if(!VADR.size)return;clearTimeout(vadrT);vadrT=setTimeout(()=>VADR.forEach(u=>{if(!EXPO.tableaux.some(k=>k.vsrc===u)){URL.revokeObjectURL(u);VADR.delete(u)}}),2000)}

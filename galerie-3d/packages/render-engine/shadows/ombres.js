@@ -89,3 +89,5 @@ var OMBRES_PRET=1;/* avant cette ligne, la page se charge encore : rien à faire
 function ombresJour(){if(!OMBRES_PRET)return;try{ombreCadrer();
   /* taches des projecteurs sur les murs : bords fondus avec « Réalisme renforcé » */const on=rzRenforce();roofN.forEach(m=>{const t=m.material&&m.material._tache;if(t&&t!==(on?2:1))m.material=ctScallopM(on)});
   ombrePied();ombresMaj()}catch(e){signale('ombres',e)}}
+/* -- 3. Ombres portées plus marquées en mode photo (le « soleil » zénithal pèse plus, l'ambiance un peu moins) -- */
+function rzShadows(){try{lumiereJour();const rr=rzRenforce();sun.direction.set(rr?.55:.5,-1,rr?.4:.3);if(RZ.on){sun.intensity=.5;sunSG.setDarkness(.12);sunSG.contactHardeningLightSizeUVRatio=.08}else{sun.intensity=.22;sunSG.setDarkness(.65)}/* refait la liste de ce qui jette une ombre, puis ombresJour */sunList()}catch(e){signale('lumière',e)}}

@@ -11,6 +11,8 @@ export interface Analyse {
   readonly modifiees: ReadonlyMap<string, { readonly chez: string; readonly par: readonly string[] }>;
   /** fichier → fichiers dont il utilise au moins un nom */
   readonly dependances: ReadonlyMap<string, ReadonlySet<string>>;
+  /** « fichier → fichier utilisé » → noms utilisés */
+  readonly noms: ReadonlyMap<string, ReadonlySet<string>>;
   /** noms rendus visibles partout par « window.nom = … » : des liens qu'aucun outil ne vérifie */
   readonly passerelles: readonly string[];
 }
@@ -52,6 +54,7 @@ export function analyser(fichiers: readonly Fichier[], globales: readonly string
 
   const modifiees = new Map<string, { chez: string; par: string[] }>();
   const dependances = new Map<string, Set<string>>(fichiers.map((f) => [f.nom, new Set<string>()]));
+  const noms = new Map<string, Set<string>>();
   const relever = (variable: Scope.Variable): void => {
     const def = variable.defs[0]?.name as { loc?: { start: { line: number } } | null } | undefined;
     if (!def?.loc) return;
@@ -63,6 +66,8 @@ export function analyser(fichiers: readonly Fichier[], globales: readonly string
       const nom = ou(la.start.line).nom;
       if (nom === chez) continue;
       dependances.get(nom)?.add(chez);
+      const lien = `${nom} → ${chez}`;
+      noms.set(lien, (noms.get(lien) ?? new Set<string>()).add(variable.name));
       if (r.isWrite()) par.add(nom);
     }
     if (par.size) modifiees.set(variable.name, { chez, par: [...par].sort() });
@@ -86,7 +91,7 @@ export function analyser(fichiers: readonly Fichier[], globales: readonly string
     const p = ou(m.line);
     return { fichier: p.nom, ligne: p.ligne, message: m.message };
   });
-  return { erreurs, modifiees, dependances, passerelles };
+  return { erreurs, modifiees, dependances, noms, passerelles };
 }
 
 /** Groupes de fichiers qui dépendent les uns des autres en rond (deux fichiers ou plus), du plus grand au plus petit (Tarjan) */
@@ -111,4 +116,21 @@ export function boucles(dependances: ReadonlyMap<string, ReadonlySet<string>>): 
   };
   for (const n of dependances.keys()) if (!rang.has(n)) visiter(n);
   return groupes.sort((a, b) => b.length - a.length);
+}
+
+/** Étage de chaque domaine : un fichier ne devrait utiliser que des fichiers de son étage ou d'un étage plus bas. core/lifecycle démarre la page : tout en haut */
+const ETAGES: Readonly<Record<string, number>> = { vendor: 0, core: 0, platform: 1, assets: 2, 'render-engine': 2, projects: 2, gallery: 3, interaction: 4, ui: 5, export: 5, 'core/lifecycle': 6 };
+export const etage = (nom: string): number => {
+  const [domaine = '', dossier = ''] = nom.split('/');
+  const e = ETAGES[`${domaine}/${dossier}`] ?? ETAGES[domaine];
+  if (e === undefined) throw new Error(`domaine sans étage : ${nom}`);
+  return e;
+};
+
+/** Liens qui vont vers un étage plus haut, avec les noms en cause */
+export function montants(noms: Analyse['noms']): { readonly lien: string; readonly noms: readonly string[] }[] {
+  return [...noms].filter(([lien]) => {
+    const [de = '', vers = ''] = lien.split(' → ');
+    return etage(vers) > etage(de);
+  }).map(([lien, n]) => ({ lien, noms: [...n].sort() })).sort((a, b) => a.lien.localeCompare(b.lien));
 }

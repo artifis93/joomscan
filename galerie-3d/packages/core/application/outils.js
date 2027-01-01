@@ -36,13 +36,6 @@ signale.nb={};signale.vus=new Set();signale.journal=[];
 /* ce que rien n'a rattrapé entre aussi dans le journal */
 addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))signale('erreur non rattrapée',e.error||new Error(e.message))});
 addEventListener('unhandledrejection',e=>{if(!e.reason||e.reason.name!=='AbortError')signale('erreur non rattrapée',e.reason)});
-/* texte à envoyer pour demander de l'aide : appareil, taille de l'exposition, journal des erreurs. Ni image, ni texte, ni nom de l'exposition : un message de lecture de fichier cite son contenu, il est donc écarté */
-function diagnostic(){const g=eng.getGlInfo(),dit=e=>e instanceof SyntaxError?'fichier illisible':String(e&&e.message||e).replace(/(data|blob|file|https?):\S+/g,'$1:…').slice(0,160),ou=e=>{const m=/:(\d+):\d+\)?$/m.exec(e&&e.stack||'');return m?' (ligne '+m[1]+')':''};
-  return ['Galerie 3D v190, moteur '+BABYLON.Engine.Version+', '+new Date().toLocaleString('fr-FR'),'Navigateur : '+navigator.userAgent,'Carte graphique : '+g.renderer+' ; '+g.version,'Écran : '+innerWidth+' × '+innerHeight+', densité '+devicePixelRatio+', image calculée '+eng.getRenderWidth()+' × '+eng.getRenderHeight(),
-   'Exposition : '+EXPO.tableaux.length+' œuvres, '+EXPO.meubles.length+' meubles, '+EXPO.cubes.length+' cubes, '+EXPO.textes.length+' textes, '+SALLE.geo.E.length+' murs, toit '+((S.roof||{}).t||'aucun'),'Scène : '+scene.meshes.length+' objets, '+scene.materials.length+' matières, '+scene.textures.length+' textures, '+scene.lights.length+' lumières',
-   'Journal : '+(signale.journal.length?'':'aucune erreur'),...signale.journal.map(([d,o,e])=>'- '+d.toLocaleTimeString('fr-FR')+' '+o+(signale.nb[o]>1?' (×'+signale.nb[o]+')':'')+' : '+dit(e)+ou(e))].join('\n')}
-async function copierDiagnostic(){const t=diagnostic();try{await navigator.clipboard.writeText(t)}catch(_){const z=document.createElement('textarea');z.value=t;document.body.append(z);z.select();const fait=document.execCommand('copy');z.remove();if(!fait)return notify(t)}
-  notify('Diagnostic copié. Collez-le dans votre message de demande d’aide. Il ne contient ni vos images, ni vos textes.')}
 /* le navigateur peut refuser de lancer une vidéo sans geste, ou être interrompu par une pause : ce n'est pas une panne */
 function refusLecture(e){if(e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')signale('lecture de la vidéo',e)}
 const BASE=1/Math.min(window.devicePixelRatio||1,2),eng=new BABYLON.Engine($('c'),true,{antialias:true},false),scene=new BABYLON.Scene(eng);
@@ -106,3 +99,16 @@ function contour(c){const N=96,s=cnv(N,N),x=s.getContext('2d');x.drawImage(c,0,0
   const out=[];for(let q=0;q<72;q++){const th=q/72*2*Math.PI;let r=N/2-1;
     for(;r>0;r--){const px=Math.round(N/2+r*Math.cos(th)),py=Math.round(N/2+r*Math.sin(th));if(d[(py*N+px)*4+3]>128)break}
     out.push([(N/2+r*Math.cos(th))/N-.5,-((N/2+r*Math.sin(th))/N-.5)])}return out}
+/* Réglages de l'exposition (salle, toit, rendu, textes…) et habillage des surfaces : SF.f le sol, SF.d la porte, SF.0, SF.1… les murs */
+const S={fc:'#141414',door:{e:1,a:0,c:'#d2d5da',w:3.5},chW:'#8a5a45',chM:'#16171a',plan:null,planW:12},SF={};
+const sf=k=>SF[k]||(SF[k]=k==='f'?{c:'#f0f0f0',t:'none',z:4}:k==='d'?{c:'#d2d5da',t:'none',z:1}:{c:'#e2e2e2',t:'murblanc',z:2});
+/* Hauteur des plinthes réglable : S.pbh en mètres, de 0 (sans plinthe) à 30 cm (10 cm par défaut, valeur d'origine) */
+function SKH(){const v=S.pbh==null||S.pbh===''?NaN:+S.pbh;return v>=0&&v<=.3?v:.1}
+/* contour décalé de d, angles en onglet, du côté extérieur quel que soit le sens du contour */
+function ctOff(p,d){const s=aireP(p)>0?1:-1;return p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],n=(u,v)=>{const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz)||1;return [s*dz/L,-s*dx/L]},n1=n(pa,a),n2=n(a,pb),den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*d,a[1]+(n1[1]+n2[1])*k*d]})}
+/* Mode « visiteur » (version publiée) : outils d'édition masqués, exposition chargée depuis expo.json */
+const PUB=!!document.querySelector('meta[name=g3d-visiteur]');
+/* étapes ajoutées après une fonction centrale : APRES.salle.push(…) ; etatModifie() annonce un changement qui ne passe par aucune étape (core/events/etapes.ts) */
+const ETAPES=MODULES.creerEtapes(signale),APRES=ETAPES.suites,etapes=ETAPES.jouer,etatModifie=ETAPES.modifie;
+/* champ quitté : les panneaux n'écrivent jamais dans le champ en cours de saisie, ils y remettent alors la valeur gardée */
+addEventListener('focusout',etatModifie);

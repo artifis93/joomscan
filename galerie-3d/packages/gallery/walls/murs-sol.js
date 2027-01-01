@@ -110,8 +110,7 @@ function aretes(){const pts=PL(),E=[];
       if(A1.len>.2&&A2.len>.2){E.splice(di,1,A1,A2);gap={e:e0,a:ag,W:W0};gapI=di+1;const cnt=pts.length+1;for(let k=0;k<cnt;k++){E[k].o=0;E[k].c=cnt;E[k].i=k}for(let k=cnt;k<E.length;k++)E[k].o+=1;for(let li=1;li<loopStart.length;li++)loopStart[li]+=1}}}
   return {pts,LP,E,circ,loopStart,gap,gapI}}
 /* Déplacer l'ouverture change les numéros des murs (av, ap : murs avant et après). Ce qui est attaché à un mur le suit d'après sa vraie position */
-const memeLigne=(e,q)=>e.n[0]*q.n[0]+e.n[1]*q.n[1]>.999&&Math.abs((q.m[0]-e.m[0])*e.n[0]+(q.m[1]-e.m[1])*e.n[1])<.02,
- surMur=(e,x,z)=>(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];
+const memeLigne=(e,q)=>e.n[0]*q.n[0]+e.n[1]*q.n[1]>.999&&Math.abs((q.m[0]-e.m[0])*e.n[0]+(q.m[1]-e.m[1])*e.n[1])<.02;
 /* couleurs, matières, noms et tranches : chaque mur reprend ceux de l'ancien mur qu'il recouvre le plus ; avant (annuler) : celles d'un mur qui n'existait plus */
 function suivreCouleurs(av,ap,avant){const de=ap.map(e=>{let b=-1,m=-1e9;av.forEach((q,j)=>{if(!memeLigne(e,q))return;const t=surMur(e,q.m[0],q.m[1]),c=Math.min(e.len/2,t+q.len/2)-Math.max(-e.len/2,t-q.len/2);if(c>m){m=c;b=j}});return avant&&m<=1e-6?-1:b});
   if(de.length===av.length&&de.every((j,i)=>i===j))return;

@@ -7,15 +7,6 @@ PRE.oak=()=>{const S=1024,RH=64,PL=512,G=rzN(512,4,2,18,1),N=rzN(512,3,6),R=rzRa
           toC(S,i=>{const q=at(i),v=q.seam?14:130+G[q.v*512+q.u]*90;return [v,v,v]})]};
 RZZ.oak=3.2;RZG.oak=.22;
 {const sel=$('sft');if(sel&&![...sel.options].some(o=>o.value==='oak')){const o=document.createElement('option');o.value='oak';o.textContent='Parquet chêne (lames)';sel.insertBefore(o,sel.querySelector('option[value="chevron"]'))}}
-/* triangulation de polygones à trous (earcut) et normales orientées */
-let CTconv=0;function ctConv(){if(CTconv)return CTconv;const n=[];BABYLON.VertexData.ComputeNormals([0,0,0,1,0,0,0,0,1],[0,1,2],n);CTconv=n[1]<0?1:-1;return CTconv}
-function ctMesh(name,faces,mat,uvs){/* faces : [{P:[[x,y,z]...],T:[i,j,k,...],N:[nx,ny,nz]}] — enroulement corrigé selon la normale voulue */
-  const pos=[],ind=[],nor=[],uv=[],cv=ctConv();faces.forEach(f=>{const o=pos.length/3;f.P.forEach(p=>{pos.push(p[0],p[1],p[2]);nor.push(f.N[0],f.N[1],f.N[2]);
-    const a=Math.abs(f.N[1])>.5?[p[0],p[2]]:Math.abs(f.N[0])>Math.abs(f.N[2])?[p[2],p[1]]:[p[0],p[1]];uv.push(a[0]*(uvs||1),a[1]*(uvs||1))});
-    for(let k=0;k<f.T.length;k+=3){const A=f.P[f.T[k]],B=f.P[f.T[k+1]],C=f.P[f.T[k+2]],e1=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],e2=[C[0]-A[0],C[1]-A[1],C[2]-A[2]],cr=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],d=cv*(cr[0]*f.N[0]+cr[1]*f.N[1]+cr[2]*f.N[2]);
-      ind.push(...(d>=0?[o+f.T[k],o+f.T[k+1],o+f.T[k+2]]:[o+f.T[k],o+f.T[k+2],o+f.T[k+1]]))}});
-  const m=new BABYLON.Mesh(name,scene),vd=new BABYLON.VertexData();vd.positions=pos;vd.indices=ind;vd.normals=nor;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
-function ctOff(p,d){const s=aireP(p)>0?1:-1;return p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],n=(u,v)=>{const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz)||1;return [s*dz/L,-s*dx/L]},n1=n(pa,a),n2=n(a,pb),den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*d,a[1]+(n1[1]+n2[1])*k*d]})}
 
 /* dalle horizontale percée (dessous, dessus, chants extérieurs et parois des trémies) */
 function ctSlab(outer,holes,y0,y1,mat,wmat){const flat=[],hi=[];outer.forEach(p=>flat.push(p[0],p[1]));holes.forEach(h=>{hi.push(flat.length/2);h.forEach(p=>flat.push(p[0],p[1]))});
@@ -24,11 +15,7 @@ function ctSlab(outer,holes,y0,y1,mat,wmat){const flat=[],hi=[];outer.forEach(p=
   const side=(P,inward)=>{const s=aireP(P)>0?1:-1;P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;let n=[s*dz/L,0,-s*dx/L];if(inward)n=[-n[0],0,-n[2]];F.push({P:[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],T:[0,1,2,0,2,3],N:n})})};
   side(outer,false);const n0=F.length;holes.forEach(h=>side(h,true));if(!wmat)return ctMesh('roof',F,mat,.5);const W=F.splice(n0);return [ctMesh('roof',F,mat,.5),ctMesh('well',W,wmat,.5)]}
 function ctBeam(a,b,w,hh,mat,I){const d=b.subtract(a),L=d.length();if(L<.02)return null;let m;if(I){m=BABYLON.MeshBuilder.ExtrudeShape('ib',{shape:ish(w,hh),path:[a,b],closeShape:true,cap:BABYLON.Mesh.CAP_ALL},scene)}else{m=Box({width:w,height:hh,depth:L},'rfb');m.position=a.add(b).scale(.5);m.lookAt(b)}m.material=mat;return m}
-const CTM={};const ctMat=(k,f)=>CTM[k]&&CTM[k].getScene&&CTM[k].getScene()?CTM[k]:(CTM[k]=f());
 function ctPlaster(){return ctMat('pl',()=>{const m=pbr('#efeeeb',.92);m.environmentIntensity=.35;m.emissiveColor=new BABYLON.Color3(.36,.36,.355);m.maxSimultaneousLights=12;const q=PC.whitewall||(PC.whitewall=PRE.whitewall());m.albedoTexture=TT(q[0],.4,.4);m.albedoColor=new BABYLON.Color3(1.05,1.05,1.04);m.backFaceCulling=false;m.twoSidedLighting=true;return m})}
-/* matières recolorées sur place : une seule par usage, même si l'on essaie cent couleurs */
-const teinteToit=(c,def)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:def;
-function ctTeinte(k,c,f){const m=ctMat(k,f);if(m._teinte!==c){m._teinte=c;m.albedoColor=col(c)}return m}
 /* ferrures : platines, tirants, boulons, menuiseries (S.roof.fc) */
 const FERRURE='#1d1f22',ctBlack=()=>ctTeinte('bk',teinteToit((S.roof||{}).fc,FERRURE),()=>{const m=pbr('#1b1c1f',.45,.6);m.maxSimultaneousLights=12;return m});
 function ctGlowM(){return ctMat('gw',()=>{const m=new BABYLON.StandardMaterial('ctg',scene);m.disableLighting=true;m.diffuseColor=m.specularColor=BABYLON.Color3.Black();m.emissiveColor=new BABYLON.Color3(1,1,1);m.backFaceCulling=false;m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.zOffset=-2;return m})}

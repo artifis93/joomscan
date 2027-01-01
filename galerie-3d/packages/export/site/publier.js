@@ -96,7 +96,5 @@ $('pub').onclick=()=>{
   $$('pb_cp').onclick=async()=>{const t=$$('pb_code');try{await navigator.clipboard.writeText(t.value)}catch(_){t.select();document.execCommand('copy')}$$('pb_cp').textContent='Code copié ✓';setTimeout(()=>$$('pb_cp').textContent='2. Copier le code',2500)};
   $$('pb_zip').onclick=async()=>{try{await telechargerDossier({$$,folder,hr,url})}catch(e){signale('publication',e);notify('Le dossier à publier n’a pas pu être préparé : exposition trop lourde pour cet appareil ('+mb.toFixed(0)+' Mo). Cochez l’optimisation des images avec une taille plus petite, ou retirez des images.')}};
 };
-/* Mode « visiteur » (version publiée) : outils d'édition masqués, exposition chargée depuis expo.json */
-const PUB=!!document.querySelector('meta[name=g3d-visiteur]');
 if(PUB){document.body.classList.add('pub');window.__ldrAttente(true);fetch('expo.json',{cache:'no-cache'}/* le navigateur redemande au site s'il y a du nouveau */).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{loadProject(j);fillUI();spawn();try{eng.resize();menuAct.back()}catch(e){signale('projet',e)}window.__ldrAttente(false)}).catch(e=>{signale('exposition',e);window.__ldrPanne('L’exposition ne s’ouvre pas',location.protocol==='file:'?'Cette page doit être ouverte depuis votre site, pas depuis un fichier de l’ordinateur.':'Le fichier de l’exposition (expo.json) est absent, incomplet ou n’a pas pu être téléchargé. Vérifiez votre connexion, puis réessayez.')})}
 

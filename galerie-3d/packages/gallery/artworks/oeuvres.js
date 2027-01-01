@@ -2,8 +2,6 @@
 
 /* Plinthes : indépendantes des murs (gris #d2d2d2 par défaut) ; sinon couleur / texture choisies (la texture est teintée par la couleur, motif de 1 m) */
 const PIM={};
-/* Hauteur des plinthes réglable : S.pbh en mètres, de 0 (sans plinthe) à 30 cm (10 cm par défaut, valeur d'origine) */
-function SKH(){const v=S.pbh==null||S.pbh===''?NaN:+S.pbh;return v>=0&&v<=.3?v:.1}
 function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveTexture.dispose();m.emissiveTexture=null}
   if(!p){m.emissiveColor=BABYLON.Color3.FromHexString('#d2d2d2');return}
   let src=null;
@@ -14,7 +12,6 @@ function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveText
 function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
 function updTitle(){titre();etapes('titre')}
 function titre(){const t=$('ttl'),nom=document.documentElement.lang==='en'&&S.titleEn||S.title;t.innerHTML='<b>'+esc(nom||'Sans titre')+'</b><span>'+esc([S.artist,S.year].filter(Boolean).join(' · '))+'</span>';document.title=nom||'Galerie 3D'}
-const TX={},mkTex=u=>{const t=new BABYLON.Texture(u,scene,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.anisotropicFilteringLevel=16;return t};
 function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
   c.forEach(([x,y])=>pos.push(x*aw,y*ah,0,x*aw,y*ah,-t));
   for(let i=0;i<n;i++){const a=i*2,b=((i+1)%n)*2;idx.push(a,a+1,b,b,a+1,b+1)}

@@ -87,8 +87,7 @@ function table(r,c){const rd=c.sh==='round',W=c.tw,D=rd?c.tw:c.td,H=c.th,T=.035,
   else{const R=Math.max(.16,Math.min(.32,Math.min(W,D)*.27)),hc=H-T,P=[[0,0],[R,0],[R,.008],[R*.98,.016],[R*.84,.028],[R*.6,.045],[R*.38,.075],[.14,.13],[.065,.21],[.047,.32],[.045,Math.max(.4,hc*.6)],[.045,hc],[0,hc]].map(([x,y])=>V(x,y,0));
     put(MB.CreateLathe('tb',{shape:P,tessellation:56},scene),bM,0,0,0)}}
 function buildChairs(){meubles();etapes('meubles')}
-let chN=[];
-function meubles(){chN.forEach(n=>n.dispose());chN=[];
+function meubles(){chN.forEach(n=>n.dispose());vider(chN);
   EXPO.meubles.forEach(c=>{const r=new BABYLON.TransformNode('ch',scene);c._n=r;chN.push(r);const sg0=BABYLON.MeshBuilder.CreateGround('cs',{width:1.3,height:1.3},scene);sg0.parent=r;sg0.position.y=.004;sg0.isPickable=false;sg0.material=chSh2;if(c.k==='t')sg0.scaling.set((c.tw+.6)/1.3,1,((c.sh==='round'?c.tw:c.td)+.6)/1.3);
     const add=(m,mat,x,y,z)=>{m.parent=r;m.material=mat;m.metadata={chair:c};m.position.set(x,y,z);return m};
     if(RZK&&RZK[c.k])RZK[c.k](r,c);else if(c.k==='t')table(r,c);else if(c.k==='f')fauteuil(r,c);else{add(plate(.44,.40,.025,.08),chW,0,.43,0);const b=add(plate(.38,.22,.016,.05),chW,0,0,0);{const p0=V(0,.4,.215),p1=V(0,.8,.255),u=p1.subtract(p0).normalize(),f=BABYLON.Vector3.Cross(u,V(1,0,0));b.rotationQuaternion=BABYLON.Quaternion.RotationQuaternionFromAxis(V(1,0,0),f,u);b.position=p0.add(p1.subtract(p0).scale(.8)).add(f.scale(.013))}

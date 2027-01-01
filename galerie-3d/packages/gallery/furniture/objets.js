@@ -1,6 +1,4 @@
 /* -- 7. Mobilier et scénographie réalistes : banc capitonné, banc monolithe, socle + sculpture, olivier en pot, potelets à cordon, banque d'accueil, vitrine -- */
-const RZM={};const rzMat=(k,f)=>{if(!RZM[k]){RZM[k]=f();RZM[k]._piece=k/* sert à savoir de quelle pièce il s'agit (fiche.js) */}return RZM[k]};
-const rzP=(h,r,m,o)=>{const x=new BABYLON.PBRMaterial('rz',scene);x.albedoColor=col(h);x.roughness=r;x.metallic=m||0;x.environmentIntensity=.9;Object.assign(x,o||{});return x};
 function rzLeatherN(){return rzMat('lthN',()=>{const S=256,B=rzN(S,3,48),c=gry(S,B,0,255);return TT(nrm(c,1.2))})}
 const RZC={bn:{v:'noir',vs:{noir:['#18181a','Cuir noir'],cognac:['#7a3f1d','Cuir cognac'],gris:['#6d6a66','Cuir gris'],creme:['#d9ccb6','Cuir crème']},fr:{chrome:'Chrome',laiton:'Laiton',noir:'Acier noir'},L:1.6},
   bm:{v:'blanc',vs:{blanc:['#ecebe8','Blanc mat'],beton:['#b9b8b3','Béton'],chene:['#b48a5a','Chêne'],noir:['#1d1d1f','Noir']},L:1.8},
@@ -76,4 +74,9 @@ function rzDesk(r,c){const L=c.L||2.2,v=c.v||'blanc',bd=rzMat('desk'+v,()=>rzP(v
   const sc=Box({width:.5,height:.32,depth:.02},'rzb');sc.parent=r;sc.position.set(L*.18,1.3,.12);sc.rotation.x=.18;sc.material=rzMat('scr',()=>rzP('#0d0e10',.25,.4));sc.metadata={chair:c}}
 /* vitrine : construite dans formes-importees.js (vtConstruire), qui sait y poser une forme importée */
 RZK={bn:rzBench,bm:rzMono,pl:rzPlinth,tr:rzTree,po:rzPosts,dk:rzDesk};
-
+/* centre de la salle, face au plus long mur ; place libre autour de (x, z) */
+function rzCenter(){const {x0,x1,z0,z1}=bboxOf(SALLE.geo.pts);let cx=(x0+x1)/2,cz=(z0+z1)/2;const e=SALLE.geo.E.reduce((a,b)=>b.len>=a.len?b:a);return {cx,cz,ry:Math.atan2(-e.n[0],-e.n[1]),e}}
+function rzFree(x,z,r){try{if(!inRoom(x,z))return false}catch(e){signale('place libre',e)}return !EXPO.meubles.some(c=>Math.hypot(c.x-x,c.z-z)<r)&&!EXPO.tableaux.some(k=>{try{const p=pos(k.wall,k.a,0);return k.wall>=0&&Math.hypot(p[0]-x,p[2]-z)<r*.8}catch(_){return false}})}
+/* Réglages du meuble sélectionné : champs communs, puis ceux de chaque type (RZF.push(c => …)) */
+const RZF=[];
+function rzSel(){RZF.forEach(f=>{try{f(CHOIX.meuble)}catch(e){signale('réglages du meuble',e)}})}

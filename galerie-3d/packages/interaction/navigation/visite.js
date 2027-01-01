@@ -36,11 +36,6 @@ function applyLibelles(){if(!LBO.length)document.querySelectorAll('[title],[aria
 let langueVue='fr';
 function applyLang(){applyLibelles();/* titre et textes sur les murs : refaits seulement quand la langue change */if(langueVue!==LANG){langueVue=LANG;titre();buildTexts()}document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.classList.toggle('on',a.dataset.l===LANG)})}
-const solidHit=(x,z)=>SALLE.geo.H.some(p=>ptIn(x,z,p)||p.some((a,i)=>segDist(x,z,a,p[(i+1)%p.length]).d<.3));
-const inRoom=(x,z)=>{if(!ptIn(x,z,SALLE.geo.pts))return false;if(S.solid)return !solidHit(x,z);
-  /* v142 : à l'intérieur d'une colonne / d'un volume = hors salle ; la marge de 22 cm devant un mur ne vaut que près du mur (et non sur toute la bande derrière lui) */
-  const hl=SALLE.geo.__hl||(SALLE.geo.__hl=HL());for(const q of hl)if(ptIn(x,z,q))return false;
-  return SALLE.geo.E.every(e=>{if(e.len<1e-4)return true;/* mur sans longueur d'un ancien fichier : il n'a pas de direction, il ne barre rien */const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(inRoom(x,z))VISITE.changer({place:{x,z}});else if(VISITE.place){cam.position.x=VISITE.place.x;cam.position.z=VISITE.place.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({but:null})}else spawn();
   if(KR.q)cam.rotation.y-=.025;if(KR.e)cam.rotation.y+=.025;
@@ -166,4 +161,9 @@ const MMD={p:null,drag:0};
  ['pointerup','pointercancel'].forEach(t=>mm.addEventListener(t,e=>{if(MMD.p&&MMD.p.id===e.pointerId)MMD.p=null}));
  mm.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();VISITE.changer({cap:null});cam.rotation.y+=(e.deltaY||e.deltaX)*.004;mmT=0},{passive:false})}
 $('mm').onclick=e=>{if(MMD.drag){MMD.drag=0;return}const r=$('mm').getBoundingClientRect(),M=mmMap(),x=((e.clientX-r.left)*200/r.width-M.ox)/M.sc+M.x0,z=(150-M.oy-(e.clientY-r.top)*150/r.height)/M.sc+M.z0;if(inRoom(x,z))jumpTo(x,z)};
-
+/* prix affiché : un nombre devient « 1 250,00 € », un texte (« Vendu », « Sur demande ») reste tel quel */
+const PRIX_EN={vendu:'Sold',reserve:'Reserved','sur demande':'On request','prix sur demande':'Price on request'};
+function prixTexte(p){if(p==null||p==='')return '';if(typeof LANG==='string'&&LANG==='en'&&PRIX_EN[normeTxt(p)])return PRIX_EN[normeTxt(p)];if(estParticuliere(p))return tr('part');const n=ecrirePrix(p);
+  /* écrit à la façon de la langue du visiteur : « 1 250,00 € », « €1,250.00 », « 1.250,00 € » */
+  const L=typeof LANG==='string'&&LANG==='en'?'en-GB':'fr-FR';
+  return typeof n==='number'?n.toLocaleString(L,{style:'currency',currency:'EUR'}):n}

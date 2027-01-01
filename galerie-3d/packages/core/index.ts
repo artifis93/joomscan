@@ -1,4 +1,6 @@
 /* Ce que le domaine « core » donne aux autres : l'état commun. Il ne dépend d'aucun autre domaine */
+export { creerEtapes } from './events/etapes.ts';
+export type { Etape, Etapes, NomEtape } from './events/etapes.ts';
 export { choix, creerSelection } from './application/selection.ts';
 export { creerEdition, edition } from './application/edition.ts';
 export type { Edition, Emplacement, EtatEdition } from './application/edition.ts';

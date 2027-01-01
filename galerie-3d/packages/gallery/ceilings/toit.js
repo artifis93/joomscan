@@ -1,6 +1,4 @@
 /* ===== Bibliothèque de toits (optionnelle) : plafond, verrière, deux pentes, monopente, pyramide, dôme ===== */
-/* objets 3D du toit, remplacés à chaque construction. garder : matières partagées, à ne pas libérer avec l'objet */
-const roofN=[],viderToit=garder=>{roofN.forEach(m=>{try{m.dispose(false,!garder(m))}catch(e){signale('libération de mémoire',e)}});roofN.length=0};
 function roofPoly(pts,Y,mat){let ar=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];ar+=p[0]*q[1]-q[0]*p[1]});if(ar<0)pts=pts.slice().reverse();const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>{ps.push(p[0],Y(p[0],p[1]),p[1]);uv.push(p[0]/2.4,p[1]/2.4)});BABYLON.VertexData.ComputeNormals(ps,T,nm);
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=T;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;m.isPickable=false;roofN.push(m);return m}
 function clipHP(p,f){const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],fa=f(a),fb=f(b);if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o.filter((p,i)=>{const q=o[(i+1)%o.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-6})}
