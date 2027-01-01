@@ -146,13 +146,13 @@
       x0=Math.min(x0,a.x);x1=Math.max(x1,e.x);z0=Math.min(z0,a.z);z1=Math.max(z1,e.z);y1=Math.max(y1,e.y)}catch(e){signale('cadrage de l’aperçu',e)}});box(/^floor$/);if(!(x1>x0))box(/^wp$/);
     if(!(x1>x0))[x0,x1,z0,z1]=[-6,6,-4,4];c.target=new BABYLON.Vector3((x0+x1)/2,Math.min(1.2,y1/3),(z0+z1)/2);c.alpha=-Math.PI/2;c.beta=.85;
     const ext=Math.max(x1-x0,z1-z0,4);c.radius=ext/(2*Math.tan(c.fov/2))*.95+2;c.lowerRadiusLimit=.5;c.upperRadiusLimit=ext*6+20}
-  function pvCut(){const orb=pv.on&&!plx.hidden&&!pv.vis;if(orb&&pv.fog===undefined){pv.fog=scene.fogEnabled;scene.fogEnabled=false}else if(!orb&&pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}scene.clipPlane=pvCoupe()?new BABYLON.Plane(0,1,0,-((typeof h==='number'?h:3)+.004)):null}
+  function pvCut(){const orb=pv.on&&!plx.hidden&&!pv.vis;if(orb&&pv.fog===undefined){pv.fog=scene.fogEnabled;scene.fogEnabled=false}else if(!orb&&pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}scene.clipPlane=pvCoupe()?new BABYLON.Plane(0,1,0,-(SALLE.hauteur+.004)):null}
   /* « Coupe » : on voit le dessus des murs (leur épaisseur de 20 cm), comme sur une maquette. Le plan de coupe passe 4 mm au-dessus
      des murs (il tranche pignons et rives), et le toit (roofN : plafond, poutres, verrières, rails) est masqué pendant le dessin de
      l'aperçu seulement, puis remis à chaque image : un toit reconstruit pendant que l'aperçu est ouvert est masqué lui aussi.
      Les fenêtres (vitre, cadre, halo : GE.VIT) le sont toujours dans l'aperçu : on y voit des ouvertures vides, sans reflet. */
   const pvCoupe=()=>pv.on&&!plx.hidden&&!pv.vis&&pv.cut;let pvCache=null;
-  scene.onBeforeRenderObservable.add(()=>{if(!pv.on||plx.hidden)return;pvCache=[...(pvCoupe()&&typeof roofN!=='undefined'?roofN:[]),...(GE&&GE.VIT||[])].filter(m=>m&&!m.isDisposed()&&m.isVisible);pvCache.forEach(m=>{m.isVisible=false})});
+  scene.onBeforeRenderObservable.add(()=>{if(!pv.on||plx.hidden)return;pvCache=[...(pvCoupe()?roofN:[]),...(SALLE.geo&&SALLE.geo.VIT||[])].filter(m=>m&&!m.isDisposed()&&m.isVisible);pvCache.forEach(m=>{m.isVisible=false})});
   scene.onAfterRenderObservable.add(()=>{if(!pvCache)return;pvCache.forEach(m=>{if(!m.isDisposed())m.isVisible=true});pvCache=null});
   function rect(){const W=$('pxcw').getBoundingClientRect();if(pv.big)return {x:W.left+6,y:W.top+6,w:W.width-12,h:W.height-36};
     /* écran étroit : toute la largeur, en bas ; le plan reste visible au-dessus */if(!pv.r)pv.r=W.width<500?{w:W.width-12,h:W.height*.42,x:W.left+6}:{w:Math.min(400,W.width*.45),h:Math.min(270,W.height*.45)};const r=pv.r;if(r.y==null){r.x??=W.right-r.w-14;r.y=W.bottom-r.h-34}
@@ -246,7 +246,7 @@
     const t=F('ht').value,g=F('hg').checked,nc=g?Math.round(Math.max(1,Math.min(20,val('hc',1)))):1,nr=g?Math.round(Math.max(1,Math.min(20,val('hr',1)))):1,gx=val('hx',2),gz=val('hz',2),p={w:val('hw',.6),d:val('hd',.6),n:val('hn',6),s:32,rot:0},o=gen(t==='ell'?'ell':t==='poly'?'poly':'rect',p),L=[];
     for(let i=0;i<nc;i++)for(let j=0;j<nr;j++)L.push(at(o,cx+(i-(nc-1)/2)*gx,cz+(j-(nr-1)/2)*gz));return L}
   /* sens X ou Z : la forme vue de face (longueur de la face × hauteur des murs), avec les trous déjà faits et celui que l'on règle */
-  function travers(q,sens){const x=sens==='x',P=shapePoly(q),u=P.map(p=>x?p[1]:p[0]),long=Math.max(...u)-Math.min(...u),haut=typeof h==='number'?h:3,n=$('pxfmhn'),
+  function travers(q,sens){const x=sens==='x',P=shapePoly(q),u=P.map(p=>x?p[1]:p[0]),long=Math.max(...u)-Math.min(...u),haut=SALLE.hauteur,n=$('pxfmhn'),
     w=val('tw',.6),ht=val('th',.6),d=val('td',0),y=val('ty',1.2),rect=(d,y,w,ht)=>[[d-w/2,y],[d+w/2,y],[d+w/2,y+ht],[d-w/2,y+ht]];
     paint($('pxfmh'),[rect(0,0,long,haut),...(q.tr||[]).filter(t=>t.ax===sens).map(t=>rect(t.d,t.y,t.w,t.h)),rect(d,y,w,ht)],true);
     const refus=S.solid||q.base?'Choisissez une cloison ou un volume posé dans la pièce (pour un mur de la pièce : outil Fenêtre).':q.t==='circle'?'Une forme ronde ne se perce pas en travers.':w<.1||ht<.1?'Le trou est trop petit.':

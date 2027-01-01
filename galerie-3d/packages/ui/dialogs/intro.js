@@ -15,7 +15,7 @@
   const langues=(l,fr,en,vrai)=>{let z=l.querySelector('#ldrlg');const t=l.querySelector('#ldrin');if(!fr||!en||!t){if(z)z.remove();return}
     if(!z){z=document.createElement('div');z.id='ldrlg';t.before(z)}
     const poser=g=>{t.innerHTML=g==='en'?en:fr;t.lang=g;z.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.dataset.lg===g));if(!vrai)return;
-      window.__ldrLang=g;LANG=g;applyLang();const b=l.querySelector('button');if(b){b.textContent=g==='en'?'Enter the gallery':'Entrer dans la galerie';document.getElementById('ldrt').textContent=g==='en'?'The gallery is ready':'La galerie est prête'}};
+      window.__ldrLang=g;choisirLangue(g);const b=l.querySelector('button');if(b){b.textContent=g==='en'?'Enter the gallery':'Entrer dans la galerie';document.getElementById('ldrt').textContent=g==='en'?'The gallery is ready':'La galerie est prête'}};
     z.innerHTML='<a href="#" data-lg="fr">FR</a><a href="#" data-lg="en">EN</a>';z.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();poser(a.dataset.lg)});poser(vrai?LANG:'fr')};
   /* cadre autour de tout le texte : « style|épaisseur|couleur », gardé dans S.introCadre ; valeur illisible : trait fin gris */
   const lire=v=>{const m=/^(none|solid|double|dashed|dotted)\|(\d{1,2})\|(#[0-9a-f]{6})$/i.exec(v||'');return m?{t:m[1],e:Math.min(20,Math.max(1,+m[2])),c:m[3]}:{t:'solid',e:1,c:'#8f8c86'}},

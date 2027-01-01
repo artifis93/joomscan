@@ -51,10 +51,10 @@ const RZZ={polished:5,terrazzo:1.6,chevron:1.8,tiles:1.2,marblep:2.4,travertin:2
 
 /* -- 2. Reflets du sol (miroir flouté selon la brillance de la matière) -- */
 function rzFloorGloss(){const s=sf('f');return s.img?.15:(RZG[s.t]??.15)}
-function rzFloor(){try{if(!floor)return;const g=rzFloorGloss()*(S.rf??1)*(rzRenforce()?1.7:1),on=RZ.on&&g>.04&&DEVQ()!=='low';
+function rzFloor(){try{if(!SALLE.geo?.sol)return;const g=rzFloorGloss()*(S.rf??1)*(rzRenforce()?1.7:1),on=RZ.on&&g>.04&&DEVQ()!=='low';
   if(!on){if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}fm.environmentIntensity=0;fm.roughness=.4;return}
   if(!RZ.mir){const mr=new BABYLON.MirrorTexture('rzm',{ratio:DEVQ()==='high'?.6:.4},scene,true);mr.mirrorPlane=new BABYLON.Plane(0,-1,0,0);
-    mr.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&m!==floor&&m.name!=='gnd'&&m.name!=='dome'&&m.name!=='floor'&&!(m.material&&m.material.alpha<.05)&&!/^(cs|ds|sel|gd|gl[0-9])/.test(m.name);
+    mr.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&m!==SALLE.geo?.sol&&m.name!=='gnd'&&m.name!=='dome'&&m.name!=='floor'&&!(m.material&&m.material.alpha<.05)&&!/^(cs|ds|sel|gd|gl[0-9])/.test(m.name);
     /* seulement ce qui est dans le champ du miroir (le reste serait dessiné hors de l'image) : à ce moment, scene.frustumPlanes est celui de la vue réfléchie */
     const vus=[];mr.getCustomRenderList=(_,L,n)=>{const F=scene.frustumPlanes;vus.length=0;for(let i=0;i<n;i++){const m=L[i];if(m.alwaysSelectAsActiveMesh||m.isInFrustum(F))vus.push(m)}return vus};
     mr.clearColor=new BABYLON.Color4(1,1,1,1);RZ.mir=mr;fm.reflectionTexture=mr}
@@ -77,7 +77,8 @@ function rzProfils(){const on=rzRenforce();for(const m of scene.materials){try{
     const r0=m.roughness,e0=m.environmentIntensity,r1=r0*(metal?.85:.9),e1=e0*(metal?1.35:1.2);m.roughness=r1;m.environmentIntensity=e1;m._profil={r0,r1,e0,e1}}
  }catch(e){signale('matières',e)}}}
 /* une matière créée après coup (meuble ajouté, toit changé) reçoit son profil à l'image suivante, une fois ses réglages écrits */
-var PROFILS_VU=0;scene.onBeforeRenderObservable.add(()=>{if(!rzRenforce())return;const M=scene.materials,d=M.length?M[M.length-1].uniqueId:0;if(d!==PROFILS_VU){PROFILS_VU=d;rzProfils()}});
+/* var et function : la salle est construite une première fois avant la lecture de cette ligne */
+var PROFILS_VU=0;function revoirProfils(){PROFILS_VU=0}scene.onBeforeRenderObservable.add(()=>{if(!rzRenforce())return;const M=scene.materials,d=M.length?M[M.length-1].uniqueId:0;if(d!==PROFILS_VU){PROFILS_VU=d;rzProfils()}});
 function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.name==='pxpvCam');/* aussi la caméra de l'aperçu 3D du plan : sans ces effets, elle n'affichait rien en qualité haute */
   try{if(window._PP){window._PP.dispose();window._PP=null}}catch(e){signale('effets d’image',e)}try{if(RZ.ao){RZ.ao.dispose();RZ.ao=null}}catch(e){signale('effets d’image',e)}
   const oc=RZ.on&&MODULES.occlusion(q,rzRenforce(),DEV);if(oc){try{const ao=new BABYLON.SSAO2RenderingPipeline('rzao',scene,{ssaoRatio:.5,blurRatio:.5},cams);ao.radius=oc.rayon;ao.totalStrength=oc.force;ao.base=oc.base;ao.samples=oc.echantillons;ao.maxZ=60;ao.minZAspect=.4;ao.expensiveBlur=oc.flouFin;RZ.ao=ao}catch(e){signale('occlusion',e)}}
@@ -93,26 +94,26 @@ function rzPipe(){try{const q=DEVQ(),cams=scene.cameras.filter(c=>c===cam||c.nam
 
 /* -- 4. Environnement de reflets : la salle elle-même, captée une fois (chromes, verres, cuirs) -- */
 function rzEnv(){try{if(scene.environmentTexture&&!RZ.probe)return;if(!RZ.probe){const pr=new BABYLON.ReflectionProbe('rzp',128,scene,true,true,true/* lumière linéaire, comme la scène : lue autrement, la salle se reflétait bien plus sombre qu'elle n'est */);pr.refreshRate=BABYLON.RenderTargetTexture.REFRESHRATE_RENDER_ONCE;pr.position=V(0,1.6,0);RZ.probe=pr;
-    pr.renderList=null;pr.cubeTexture.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&(room.includes(m)||m.name==='floor'||(typeof roofN!=='undefined'&&roofN.includes(m))||(m.parent&&room.includes(m.parent)));scene.environmentTexture=pr.cubeTexture;scene.environmentIntensity=.6;
+    pr.renderList=null;pr.cubeTexture.renderListPredicate=m=>m.isEnabled()&&m.isVisible&&(room.includes(m)||m.name==='floor'||roofN.includes(m)||(m.parent&&room.includes(m.parent)));scene.environmentTexture=pr.cubeTexture;scene.environmentIntensity=.6;
     /* pendant la prise de vue, les matières lisent une image vide : une texture ne peut pas être lue et dessinée à la fois, les murs manquaient dans les reflets */
     const vide=new BABYLON.ReflectionProbe('rzv',128,scene,true,true,true).cubeTexture;vide.refreshRate=0;vide.renderList=[];let av=null;
     pr.cubeTexture.onBeforeBindObservable.add(()=>{av=scene.environmentTexture;if(av===pr.cubeTexture)scene.environmentTexture=vide});pr.cubeTexture.onAfterUnbindObservable.add(()=>{scene.environmentTexture=av})}
-  const {x0,x1,z0,z1}=bboxOf(GE.pts);RZ.probe.position.set((x0+x1)/2,Math.min(1.7,h*.55),(z0+z1)/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){signale('environnement',e)}}
+  const {x0,x1,z0,z1}=bboxOf(SALLE.geo.pts);RZ.probe.position.set((x0+x1)/2,Math.min(1.7,SALLE.hauteur*.55),(z0+z1)/2);RZ.probe.cubeTexture.resetRefreshCounter()}catch(e){signale('environnement',e)}}
 
 /* -- 5. Gorges lumineuses : bandeau LED caché au plafond qui lave le haut des murs -- */
 function rzCove(){(RZ.cv||[]).forEach(n=>{try{n.dispose(false,true)}catch(e){signale('libération de mémoire',e)}});const n0=room.length;rzGorge();RZ.cv=room.slice(n0)}/* libère l'ancienne gorge lumineuse avant de la refaire */
-function rzGorge(){try{const C=S.cove;if(!C||!C.on||!GE)return;const c=BABYLON.Color3.FromHexString(C.c||'#ffd6a0'),I=Math.max(.1,Math.min(1.5,C.i??.9)),dh=Math.min(1.6,h*.45);
+function rzGorge(){try{const C=S.cove;if(!C||!C.on||!SALLE.geo)return;const c=BABYLON.Color3.FromHexString(C.c||'#ffd6a0'),I=Math.max(.1,Math.min(1.5,C.i??.9)),dh=Math.min(1.6,SALLE.hauteur*.45);
   /* R2 : un seul matériau des gorges, réutilisé (avant : un de plus perdu à chaque reconstruction) */const mat=RZ.cvM&&scene.materials.includes(RZ.cvM)?RZ.cvM:(RZ.cvM=new BABYLON.StandardMaterial('rzcv',scene));mat.diffuseColor=mat.specularColor=BABYLON.Color3.Black();mat.emissiveColor=c;mat.disableLighting=true;mat.backFaceCulling=false;mat.zOffset=-3;mat.alphaMode=BABYLON.Engine.ALPHA_ADD;
   const led=new BABYLON.StandardMaterial('rzled',scene);led.disableLighting=true;led.emissiveColor=new BABYLON.Color3(c.r*3+1.5,c.g*3+1.5,c.b*3+1.5);
   const slot=pbr('#e9e7e3',.9);slot.environmentIntensity=0;
-  GE.E.forEach((e,i)=>{if(!e.ol||e.len<.3)return;const R=new BABYLON.TransformNode('rzc'+i,scene);R.position.set(e.m[0],0,e.m[1]);R.rotation.y=Math.atan2(-e.n[0],-e.n[1]);room.push(R);
+  SALLE.geo.E.forEach((e,i)=>{if(!e.ol||e.len<.3)return;const R=new BABYLON.TransformNode('rzc'+i,scene);R.position.set(e.m[0],0,e.m[1]);R.rotation.y=Math.atan2(-e.n[0],-e.n[1]);room.push(R);
     const L=e.len,nx=Math.max(2,Math.round(L/.5)),ny=10,P=[],Cc=[],Id=[];
-    for(let j=0;j<=ny;j++){const t=j/ny,y=h-.12-dh*t,a=I*Math.pow(1-t,2.2)*(.55+.45*Math.exp(-t*7));for(let k=0;k<=nx;k++){const x=-L/2+L*k/nx,edge=Math.min(1,Math.min(x+L/2,L/2-x)/.35);P.push(x,y,-.009);Cc.push(1,1,1,a*(.35+.65*edge))}}
+    for(let j=0;j<=ny;j++){const t=j/ny,y=SALLE.hauteur-.12-dh*t,a=I*Math.pow(1-t,2.2)*(.55+.45*Math.exp(-t*7));for(let k=0;k<=nx;k++){const x=-L/2+L*k/nx,edge=Math.min(1,Math.min(x+L/2,L/2-x)/.35);P.push(x,y,-.009);Cc.push(1,1,1,a*(.35+.65*edge))}}
     for(let j=0;j<ny;j++)for(let k=0;k<nx;k++){const a=j*(nx+1)+k;Id.push(a,a+nx+1,a+1,a+1,a+nx+1,a+nx+2)}
     const m=vaMesh(R,P,Cc,Id,mat);m.name='rzcove';
     /* retombée de faux plafond (caisson) et ruban LED visible en bas */
-    const b=Box({width:L+.02,height:.1,depth:.22},'rzsl');b.parent=R;b.position.set(0,h-.05,-.11-.01);b.material=slot;b.isPickable=false;room.push(b);
-    const l=Box({width:L,height:.012,depth:.02},'rzled');l.parent=R;l.position.set(0,h-.105,-.205);l.material=led;l.isPickable=false;room.push(l)})}catch(e){signale('gorges',e)}}
+    const b=Box({width:L+.02,height:.1,depth:.22},'rzsl');b.parent=R;b.position.set(0,SALLE.hauteur-.05,-.11-.01);b.material=slot;b.isPickable=false;room.push(b);
+    const l=Box({width:L,height:.012,depth:.02},'rzled');l.parent=R;l.position.set(0,SALLE.hauteur-.105,-.205);l.material=led;l.isPickable=false;room.push(l)})}catch(e){signale('gorges',e)}}
 
 /* -- 6. Toile des tableaux : trame de lin visible de près -- */
 let RZW=null;function rzWeave(){if(RZW)return RZW;const N=128,c=cnv(N,N),x=c.getContext('2d');x.fillStyle='#808080';x.fillRect(0,0,N,N);

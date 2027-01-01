@@ -30,9 +30,9 @@ $('vf').onchange=e=>{const F=[...e.target.files];e.target.value='';addVideos(F)}
 $('e_vr').onclick=()=>$('e_vf').click();
 $('e_vf').onchange=e=>{const f=e.target.files[0],k=cur();e.target.value='';if(f&&k)addVideos([f],k)};
 /* Lecteur : placé en bas de la vidéo la plus centrée à l'écran (à moins de 9 m) ; le son baisse avec la distance */
-function vpTick(){const bar=$('vp');if(EDITION.mode!=='visit'||!GE){bar.hidden=true;return}
+function vpTick(){const bar=$('vp');if(EDITION.mode!=='visit'||!SALLE.geo){bar.hidden=true;return}
   const rc=$('c').getBoundingClientRect(),rw=eng.getRenderWidth(),rh=eng.getRenderHeight(),sx=rc.width/rw,sy=rc.height/rh,tm=scene.getTransformMatrix(),vp=cam.viewport.toGlobal(rw,rh),fw=cam.getForwardRay(1).direction;let best=null,bd=1e9;
-  EXPO.tableaux.forEach(k=>{if(!k.video||k.wall<0||!VT[k.id])return;const q=pos(k.wall,k.a,k.y),E=GE.E[k.wall%GE.E.length],dist=Math.hypot(q[0]-cam.position.x,q[2]-cam.position.z),v=VT[k.id].video;
+  EXPO.tableaux.forEach(k=>{if(!k.video||k.wall<0||!VT[k.id])return;const q=pos(k.wall,k.a,k.y),E=SALLE.geo.E[k.wall%SALLE.geo.E.length],dist=Math.hypot(q[0]-cam.position.x,q[2]-cam.position.z),v=VT[k.id].video;
     v.volume=Math.max(0,Math.min(1,VB.vol*(1-(dist-1.5)/9)));if(dist>9)return;if(!(VB.hov===k||((bar.matches(':hover')||performance.now()-(VB.hovT||0)<500)&&VB.k===k)))return;
     if(BABYLON.Vector3.Dot(V(q[0]-cam.position.x,0,q[2]-cam.position.z),fw)<=.2)return;
     const hw=k.w/200,yb=k.y-k.h/200,P=g=>BABYLON.Vector3.Project(V(q[0]+E.d[0]*hw*g+E.n[0]*.03,yb,q[2]+E.d[1]*hw*g+E.n[1]*.03),BABYLON.Matrix.Identity(),tm,vp),L=P(-1),R=P(1),

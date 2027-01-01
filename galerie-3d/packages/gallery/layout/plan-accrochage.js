@@ -31,7 +31,7 @@ function vtxHit(X,Y){for(const q of [...PX.ms].reverse()){const p=shapePoly(q);l
 function coinDedans(P,i,mx,mz){const Q=P.map(p=>p.slice());let o=[0,0];for(let k=0;k<6;k++){Q[i]=[mx-o[0],mz-o[1]];const D=pxDehors(Q)[i];o=[D[0]-Q[i][0],D[1]-Q[i][1]]}return [mx-o[0],mz-o[1]]}
 function guideHit(X,Y){if(!PX.lv.gd||PX.lk.gd)return null;return (S.guides||[]).find(g=>g.o==='v'?Math.abs(sx(g.v)-X)<4:Math.abs(sz(g.v)-Y)<4)||null}
 /* Plan 3D d'origine : photographie de la pièce avant la première modification au plan 2D */
-function pxCapOrig(){if(S.rm)return;const g=GE&&GE.gap;let gp=null;if(g&&g.e){const e=g.e,a0=g.a-g.W/2,a1=g.a+g.W/2;gp=[[e.m[0]+e.d[0]*a0,e.m[1]+e.d[1]*a0],[e.m[0]+e.d[0]*a1,e.m[1]+e.d[1]*a1]]}
+function pxCapOrig(){if(S.rm)return;const g=SALLE.geo&&SALLE.geo.gap;let gp=null;if(g&&g.e){const e=g.e,a0=g.a-g.W/2,a1=g.a+g.W/2;gp=[[e.m[0]+e.d[0]*a0,e.m[1]+e.d[1]*a0],[e.m[0]+e.d[0]*a1,e.m[1]+e.d[1]*a1]]}
   S.orig={solid:!!S.solid,plan:PL().map(p=>p.slice()),holes:HL().map(h=>h.map(p=>p.slice())),gap:gp}}
 function lyImg(){const L=S.layer;if(!L||!L.src)return null;if(PX.lyS!==L.src){PX.lyS=L.src;PX.lyI=null;const i=new Image();i.onload=()=>{PX.lyI=i;if(!$('plx').hidden)pxDraw()};i.src=L.src}return PX.lyI}
 /* ---- Dessin ---- */

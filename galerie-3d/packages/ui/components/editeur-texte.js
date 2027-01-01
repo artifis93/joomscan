@@ -120,7 +120,7 @@ const aboutHTML=()=>S.aboutH?rtClean(S.aboutH):esc(S.about||'').replace(/\n/g,'<
 /* ===== 15. v163 : le panneau « Texte / affiche » utilise le même éditeur que la présentation ===== */
 {const PEN='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>';
   const ab=$('etl_add');if(ab){ab.innerHTML=PEN+'Éditer le texte (mise en page)';ab.title='Ouvrir l’éditeur de texte : police, taille, gras, couleur, alignement… par ligne';ab.onclick=()=>{if(CHOIX.texte)rtOpenText(CHOIX.texte)}}
-  renderLines=function(){const t=CHOIX.texte,box=$('etl');if(!box)return;box.innerHTML='';if(!t)return;t.lines=t.lines||(t.text||'').split('\n').map(s=>({s}));
+  EDITEUR.lignes=function(){const t=CHOIX.texte,box=$('etl');if(!box)return;box.innerHTML='';if(!t)return;t.lines=t.lines||(t.text||'').split('\n').map(s=>({s}));
     const pv=document.createElement('div');pv.className='pv';pv.title='Cliquer pour éditer le texte';pv.style.background=(t.kind==='poster'||t.img)&&!t.nb?t.bg:'#fafafa';
     const mx=Math.max(...t.lines.map(l=>l.size||t.size)),k=Math.min(2.2,22/mx);
     pv.innerHTML=t.lines.map(l=>{const s=["font-family:'"+(l.font||t.font)+"',sans-serif",'font-size:'+Math.max(9,(l.size||t.size)*k)+'px','color:'+(l.color||t.color),'text-align:'+(l.al||t.al||'center'),'font-weight:'+((l.bo!==undefined?l.bo:t.bo)?700:400),'font-style:'+((l.it!==undefined?l.it:t.it)?'italic':'normal')];return '<p style="'+esc(s.join(';'))+'">'+(l.s?esc(l.s):'&nbsp;')+'</p>'}).join('')||'<i class="e">(vide)</i>';

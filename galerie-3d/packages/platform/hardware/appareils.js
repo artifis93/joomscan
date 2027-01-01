@@ -57,7 +57,7 @@ const yeuxMarche=VISITE.regarderDroit;let appui=null;
 scene.onPointerObservable.add(pi=>{const ev=pi.event;if(PIN.on){appui=null;return}
   if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&appui&&Math.hypot(ev.clientX-appui.x,ev.clientY-appui.y)>5){appui=null;yeuxMarche()}else if(pi.type===BABYLON.PointerEventTypes.POINTERUP)appui=null;
   if(pi.type===BABYLON.PointerEventTypes.POINTERDOWN){if(EDITION.auMur||EDITION.auSol)return;const p=scene.pick(scene.pointerX,scene.pointerY);if(!(ev.pointerType==='touch'&&p.hit&&p.pickedMesh.metadata&&p.pickedMesh.metadata.work))appui={x:ev.clientX,y:ev.clientY};
-    if(ev.button===2||ev.shiftKey)VISITE.changer({glisse:{x:ev.clientX,y:ev.clientY,m:'pan'}});else if(p.hit&&p.pickedMesh===floor)VISITE.changer({glisse:{x:ev.clientX,y:ev.clientY,m:'floor'}});
+    if(ev.button===2||ev.shiftKey)VISITE.changer({glisse:{x:ev.clientX,y:ev.clientY,m:'pan'}});else if(p.hit&&p.pickedMesh===SALLE.geo?.sol)VISITE.changer({glisse:{x:ev.clientX,y:ev.clientY,m:'floor'}});
     if(VISITE.glisse){cam.detachControl($('c'));VISITE.arreter()}}
   else if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&VISITE.glisse){const dx=ev.clientX-VISITE.glisse.x,dy=ev.clientY-VISITE.glisse.y,f=cam.getDirection(V(0,0,1));VISITE.glisse.x=ev.clientX;VISITE.glisse.y=ev.clientY;f.y=0;f.normalize();
     if(VISITE.glisse.m==='floor'){cam.rotation.y+=dx*.004;cam.cameraDirection.addInPlace(f.scale(-dy*.0035))}
@@ -66,4 +66,4 @@ scene.onPointerObservable.add(pi=>{const ev=pi.event;if(PIN.on){appui=null;retur
 $('c').addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){VISITE.changer({champVoulu:cam.fov=Math.max(.3,Math.min(1.25,cam.fov*Math.exp(e.deltaY*.01)))});return}const f=cam.getDirection(V(0,0,1));f.y=0;f.normalize();cam.cameraDirection.addInPlace(f.scale(-e.deltaY*.0012));VISITE.changer({but:null,cap:null,hauteur:1.7})},{passive:false});
 $('c').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('resize',()=>{eng.resize();if(DEV!=='desktop'&&VISITE.tableau&&!VISITE.but)VISITE.changer({recentrage:1})});
-eng.setHardwareScalingLevel(BASE);let hs=1;setInterval(()=>{const f=eng.getFps();if(window._g3dRepos&&window._g3dRepos())return;if(f<28&&hs<1.6){hs+=.2;eng.setHardwareScalingLevel(BASE*hs)}else if(f>56&&hs>1){hs=Math.max(1,hs-.1);eng.setHardwareScalingLevel(BASE*hs)}},1000);
+eng.setHardwareScalingLevel(BASE);let hs=1;const netteteNormale=()=>{hs=1};setInterval(()=>{const f=eng.getFps();if(window._g3dRepos&&window._g3dRepos())return;if(f<28&&hs<1.6){hs+=.2;eng.setHardwareScalingLevel(BASE*hs)}else if(f>56&&hs>1){hs=Math.max(1,hs-.1);eng.setHardwareScalingLevel(BASE*hs)}},1000);

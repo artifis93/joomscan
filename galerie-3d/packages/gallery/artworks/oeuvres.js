@@ -22,11 +22,11 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
 
 /* murs que la lumière d'un tableau atteint (tableau en a sur le mur i, portée de chaque côté) : le sien, les pans voisins d'un mur courbe, et tout mur dans le même
    plan, même au-delà d'une ouverture. Un pan oublié restait sombre à côté de son voisin éclairé, avec une limite nette */
-function mursEclaires(i,a,portee){const e=GE.E[i],J=new Set([i]);suiteMur(i).forEach(p=>{if(Math.abs(p.o-a)<GE.E[p.j].len/2+portee)J.add(p.j)});
-  GE.E.forEach((f,j)=>{if(memeLigne(e,f)&&Math.abs(surMur(e,f.m[0],f.m[1])-a)<f.len/2+portee)J.add(j)});return [...J]}
+function mursEclaires(i,a,portee){const e=SALLE.geo.E[i],J=new Set([i]);suiteMur(i).forEach(p=>{if(Math.abs(p.o-a)<SALLE.geo.E[p.j].len/2+portee)J.add(p.j)});
+  SALLE.geo.E.forEach((f,j)=>{if(memeLigne(e,f)&&Math.abs(surMur(e,f.m[0],f.m[1])-a)<f.len/2+portee)J.add(j)});return [...J]}
 function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
-  [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});nodes=[];lights=[];gens=[];
+  [...nodes,...lights,...gens].forEach(n=>{if(n.getChildMeshes)n.getChildMeshes().forEach(m=>{if(m.material&&!m.material.metadata)m.material.dispose()});n.dispose()});vider(nodes,lights,gens);
   /* R1 : une vidéo dont l'œuvre n'est plus accrochée (supprimée, décrochée, autre exposition) est libérée, ce qui la met en pause. try : VT n'existe pas encore au premier appel */
   try{libererVideos();Object.keys(VT).forEach(id=>{if(!EXPO.tableaux.some(k=>k.id===id&&k.video&&k.vsrc&&k.wall>=0)){try{VT[id].dispose()}catch(e){signale('vidéo',e)}delete VT[id];delete VTS[id]}})}catch(e){if(!(e instanceof ReferenceError))signale('libérer les vidéos',e)}
   /* de même, l'image d'une œuvre supprimée est libérée (une œuvre seulement décrochée garde la sienne) */
@@ -48,9 +48,9 @@ function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();
     if(k.np&&EDITION.mode!=='edit'){cv.isPickable=false;fr.isPickable=false}
     {const fw=sh?aw:aw+2*(m+f),fh=sh?ah:ah+2*(m+f),ds=BABYLON.MeshBuilder.CreatePlane('ds',{width:fw*2,height:fh*2},scene);ds.parent=root;ds.position.set(.02,-.04,.006);ds.isPickable=false;ds.material=pdSh;pastilleSon(k,root,fw,fh)}
     if(k.id===CHOIX.tableau){fr.renderOutline=true;fr.outlineColor=new BABYLON.Color3(.16,.24,.61);fr.outlineWidth=.02}
-    {const d0=Math.max(.6,Math.min(1.5,h-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]],
+    {const d0=Math.max(.6,Math.min(1.5,SALLE.hauteur-.1-py)),lat=Math.max(.35,(sh?aw:aw+2*(m+f))/2+.25),dv=[n[1],-n[0]],
         /* jusqu'où va, de côté, la lumière d'un projecteur (cône de 57°, penché vers le tableau) */loin=d0*1.42,portee=loin*Math.tan(Math.min(1.2,Math.atan(lat/loin)+.5))-lat,
-        pans=mursEclaires(k.wall%GE.E.length,k.a,portee).flatMap(j=>WALLP[j]||[WALLM[j]]);
+        pans=mursEclaires(k.wall%SALLE.geo.E.length,k.a,portee).flatMap(j=>WALLP[j]||[WALLM[j]]);
       [-1,1].forEach((sg2,j)=>{const lp=V(px+n[0]*d0+dv[0]*sg2*lat,py+d0,pz+n[1]*d0+dv[1]*sg2*lat),sp=new BABYLON.SpotLight('s'+i+'_'+j,lp,V(px,py,pz).subtract(lp).normalize(),1,3,scene);
         sp.intensity=2.2;sp.range=8;sp.diffuse=new BABYLON.Color3(1,.98,.95);sp.includedOnlyMeshes=[cv,fr,...pans];lights.push(sp);sp._wi=i;sp._wp=V(px,py,pz);
         const sg=j===0&&MODULES.carteTableau(i,t=>new BABYLON.ShadowGenerator(t,sp));if(sg){sg.addShadowCaster(fr);gens.push(sg)}})}

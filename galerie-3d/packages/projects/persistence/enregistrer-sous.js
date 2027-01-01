@@ -1,5 +1,5 @@
 /* ===== v37 : enregistrer sous… (nom + emplacement) ===== */
-let lastSaveName='';
+let lastSaveName='';const nommerProjet=n=>{lastSaveName=n};
 function askName(def,desc){return new Promise(res=>{const o=document.createElement('div');o.className='nmd';
   o.innerHTML='<div class="bx" role="dialog" aria-modal="true"><h3>Enregistrer : '+desc+'</h3><label>Nom du fichier<input id="nmi" maxlength="80" spellcheck="false"></label><p>Le fichier est enregistré au format .json. Votre navigateur choisit l’emplacement : pour qu’il vous le demande à chaque fois, activez « Demander où enregistrer » dans ses réglages de téléchargement (Safari : Réglages › Général › Emplacement des téléchargements › Demander à chaque fois).</p><div class="rw2"><button type="button" id="nmc">Annuler</button><button type="button" class="pri" id="nmo">Enregistrer</button></div></div>';
   document.body.appendChild(o);const i=o.querySelector('#nmi');i.value=def;setTimeout(()=>{i.focus();i.select()},30);

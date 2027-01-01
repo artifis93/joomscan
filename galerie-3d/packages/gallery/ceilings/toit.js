@@ -1,5 +1,6 @@
 /* ===== Bibliothèque de toits (optionnelle) : plafond, verrière, deux pentes, monopente, pyramide, dôme ===== */
-let roofN=[];
+/* objets 3D du toit, remplacés à chaque construction. garder : matières partagées, à ne pas libérer avec l'objet */
+const roofN=[],viderToit=garder=>{roofN.forEach(m=>{try{m.dispose(false,!garder(m))}catch(e){signale('libération de mémoire',e)}});roofN.length=0};
 function roofPoly(pts,Y,mat){let ar=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];ar+=p[0]*q[1]-q[0]*p[1]});if(ar<0)pts=pts.slice().reverse();const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>{ps.push(p[0],Y(p[0],p[1]),p[1]);uv.push(p[0]/2.4,p[1]/2.4)});BABYLON.VertexData.ComputeNormals(ps,T,nm);
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('roof',scene);vd.positions=ps;vd.indices=T;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;m.isPickable=false;roofN.push(m);return m}
 function clipHP(p,f){const o=[];for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],fa=f(a),fb=f(b);if(fa>=0)o.push(a);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return o.filter((p,i)=>{const q=o[(i+1)%o.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>1e-6})}
@@ -15,8 +16,7 @@ const RJT={ombre:{g:.015,o:-.006,ombre:1},corniere:{g:.04,o:-.04,ombre:1},fin:{g
 function raccordDefaut(R){R=R||{};return {jt:RJT[R.jt]?R.jt:'fin',jc:/^#[0-9a-f]{6}$/i.test(R.jc||'')?R.jc:'#8f8c86'}}
 /* Toit : une seule fonction, toujours appelée par ce nom ; ses étapes sont ci-dessous, dans l'ordre.
    Chaque section du logiciel fournit la sienne (TOIT.x = …). Une étape absente est sautée ; une étape en panne est signalée et n'arrête pas les suivantes. */
-var TOIT;
-function buildRoof(){const T=TOIT||{},avant=new Set(scene.materials),etape=(n,...a)=>{try{return T[n]&&T[n](...a)}catch(e){signale('toit, étape « '+n+' »',e)}};
+function buildRoof(){const T=TOIT,avant=new Set(scene.materials),etape=(n,...a)=>{try{return T[n]&&T[n](...a)}catch(e){signale('toit, étape « '+n+' »',e)}};
   etape('ancienneForme');            /* formes retirées du menu → leur équivalent */
   if(!etape('detaille'))toitDeBase();/* modèles détaillés (cat*), sinon formes simples */
   etape('reglagesHalle');            /* panneau : réglages de la halle */
@@ -132,14 +132,14 @@ function supportsToit({R,T,Y,along,bw,lignes,occupe,pts,rb,ub,uA,vA,cs,y0,yl}){c
   const poutres=R.st!=='none';
   if(!Y){/* plafond plat, avec ou sans poutres apparentes */const b=y0-.245;return {plein:1,encastre:1,niv:poutres?b:y0,nivN:y0-.3,yl:y0,porteur:uv((u,v)=>{const w=along?[u,v]:[v,u];return pris(w[0],w[1])?null:poutres&&pres(ub,u,.13)?b:y0}),porteurSpot:uv((u,v)=>{const w=along?[u,v]:[v,u];return pris(w[0],w[1])||poutres&&pres(ub,u,.2)?null:y0})}}
   /* toits en pente et voûtes : luminaires suspendus, tous à la même hauteur */
-  const W=(u,v)=>along?[u,v]:[v,u],panne=v=>lignes.v.find(q=>Math.abs(q-v)<.022),barres=poutres||R.t==='truss',niv=Math.min(y0-.1,h+.3);
+  const W=(u,v)=>along?[u,v]:[v,u],panne=v=>lignes.v.find(q=>Math.abs(q-v)<.022),barres=poutres||R.t==='truss',niv=Math.min(y0-.1,SALLE.hauteur+.3);
   return {niv,yl:y0,porteur:uv((u,v)=>{if(!barres)return Y(v)-.01;if(pres(ub,u,bw*.35))return Y(v)-lignes.sousArba;const p=panne(v);return p==null?null:Y(p)-lignes.sousPanne}),centre:uv((u,v)=>{const p=barres&&!pres(ub,u,bw*.35)?panne(v):null;return p==null?W(u,v):W(u,p)})}}
-function toitDeBase(){roofN.forEach(m=>m.dispose(false,!m._commun));roofN=[];const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',sk:0,lu:0,bd:0,tx:'plaster',sx:'none',lt:'none',lc:'#f4f8ff',by:2.6,bw:11,pm:'solid',rg:0},S.roof||{});
+function toitDeBase(){viderToit(m=>m._commun);const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',sk:0,lu:0,bd:0,tx:'plaster',sx:'none',lt:'none',lc:'#f4f8ff',by:2.6,bw:11,pm:'solid',rg:0},S.roof||{});
   /* v96 : le champ en cours de saisie n'est plus réécrit pendant qu'on tape (taper « 0, » effaçait la virgule avant le « 1 ») */
   if($('rft')){champsToit({R})}
-  if(!GE||R.t==='none')return;
-  let pts=GE.pts;if(S.solid&&GE.H){const a=[].concat(...GE.H),{x0,x1,z0,z1}=bboxOf(a);pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}
-  const {x0,x1,z0,z1}=bboxOf(pts),cx=(x0+x1)/2,cz=(z0+z1)/2,rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=h+band;
+  if(!SALLE.geo||R.t==='none')return;
+  let pts=SALLE.geo.pts;if(S.solid&&SALLE.geo.H){const a=[].concat(...SALLE.geo.H),{x0,x1,z0,z1}=bboxOf(a);pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}
+  const {x0,x1,z0,z1}=bboxOf(pts),cx=(x0+x1)/2,cz=(z0+z1)/2,rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=SALLE.hauteur+band;
   const add=m=>{m.isPickable=false;/* v89 : seules les grandes surfaces reçoivent l'ombre (les poutres fines en « dents de scie » scintillaient) */m.receiveShadows=m.name==='roof';roofN.push(m);return m},C3=c=>BABYLON.Color3.FromHexString(c);
   /* v88 : matières de toit physiques (PBR) : le blanc est ramené à celui d'une vraie peinture (~84 %), le noir à un acier laqué gris anthracite ; très peu d'auto-éclairage, pour que poutres et panneaux prennent la lumière et l'ombre */
   const matS=(c,e)=>{const C=C3(c),L=.2126*C.r+.7152*C.g+.0722*C.b,k=L>.84?.84/L:1,f=v=>Math.min(1,Math.max(.15,v*k)),hx=new BABYLON.Color3(f(C.r),f(C.g),f(C.b)).toHexString(),q=pbr(hx,L<.3?.7:.8,0);
@@ -172,7 +172,7 @@ function toitDeBase(){roofN.forEach(m=>m.dispose(false,!m._commun));roofN=[];con
       });
     /* appui et traverse haute, d'un seul tenant */
     cadreRive(Pl,.03,appui,ya-.012,ya+.035,mS,add);cadreRive(Pl,.03,.03,yb-.045,yb-.002,mS,add)};
-  if(band>0)glaze(pts,h,y0,1.4,.12);
+  if(band>0)glaze(pts,SALLE.hauteur,y0,1.4,.12);
   const flatT=R.t==='flat'||R.t==='light'||R.t==='glass';
   const lignes={u:[],v:[],sousArba:bw*.9+.08,sousPanne:.1},occupe=[];
   const ctx={lignes,occupe,C3,P3,Pu,Pv,R,T,W,Yg,Ys,add,along,band,bay,beam,arba,bw,cx,cz,frost,glaze,inP,isG,isV,mL,mP,mPn,mS,mSky,matS,pts,rise,ub,umax,umin,vc,vmax,vmin,x0,x1,y0,z0,z1};
@@ -185,10 +185,10 @@ function toitDeBase(){roofN.forEach(m=>m.dispose(false,!m._commun));roofN=[];con
   else if(R.t==='pyr'||R.t==='dome'){toitPointe(ctx)}
   /* bandeau vitré : chaque poutre repose sur un potelet, lui-même posé sur le mur */
   if(band>0&&(R.st!=='none'||R.t==='truss')&&(isG||isV||R.t==='shed'||R.t==='flat'||R.t==='light')){const sous=v=>isG?Yg(v)-lignes.sousArba:R.t==='shed'?Ys(v)-lignes.sousArba:isV?y0+rise*Math.sqrt(Math.max(0,1-((v-vc)/T)**2))-lignes.sousArba:y0-.245,l=Math.max(.06,Math.min(.14,bw));
-    for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>[[a,1],[b,-1]].forEach(([m,e])=>{const v=m+e*(l/2+.005),yh=sous(v)+.03;if(yh-h<.1)return;beam(P3(u,v,h),P3(u,v,yh),l,l,mS);const w=W(l*1.7,l+.02);[h+.045,yh-.04].forEach(y=>{const c=P3(u,v,y),p=Box({width:Math.abs(w[0]),height:.014,depth:Math.abs(w[1])});p.position.set(...c);p.material=mS;add(p)})}))}
+    for(const u of ub)coupeP(Pu,u).forEach(([a,b])=>[[a,1],[b,-1]].forEach(([m,e])=>{const v=m+e*(l/2+.005),yh=sous(v)+.03;if(yh-SALLE.hauteur<.1)return;beam(P3(u,v,SALLE.hauteur),P3(u,v,yh),l,l,mS);const w=W(l*1.7,l+.02);[SALLE.hauteur+.045,yh-.04].forEach(y=>{const c=P3(u,v,y),p=Box({width:Math.abs(w[0]),height:.014,depth:Math.abs(w[1])});p.position.set(...c);p.material=mS;add(p)})}))}
   /* v99 : le toit a une épaisseur (dalle) qui vient se poser sur l'épaisseur des murs : dessous sur le haut des murs, chant extérieur, dessus */
   {const th=Math.max(0,+(R.ep??.3));if(th>0&&(flatT||R.t==='coffer'||R.t==='lantern')){dalleToit({R,add,inP,matS,pts,th,y0})}}
   /* ===== Éclairage : néons, spots encastrés, rails de spots (émissifs + halo lumineux) ===== */
   if(R.lt==='gorge'||R.lt==='lignes'){lumiereLineaire(R.lt,pts,y0,add,R.lc)}
-  else if(R.lt&&R.lt!=='none'){CTL={lt:R.lt,lc:teinteToit(R.lc,'#f4f8ff'),rc:R.rc};const Y=isG?Yg:R.t==='shed'?Ys:isV?v=>y0+rise*Math.sqrt(Math.max(0,1-((v-vc)/T)**2)):null;luminaires(pts,add,supportsToit({...ctx,Y,...ctx.caissons,yl:y0+Math.max(.3,rise)}))}
+  else if(R.lt&&R.lt!=='none'){reglerLuminaires({lt:R.lt,lc:teinteToit(R.lc,'#f4f8ff'),rc:R.rc});const Y=isG?Yg:R.t==='shed'?Ys:isV?v=>y0+rise*Math.sqrt(Math.max(0,1-((v-vc)/T)**2)):null;luminaires(pts,add,supportsToit({...ctx,Y,...ctx.caissons,yl:y0+Math.max(.3,rise)}))}
 }

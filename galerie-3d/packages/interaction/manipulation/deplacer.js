@@ -4,7 +4,7 @@ function unSeulChoisi(garde){if(garde!=='tableau'&&CHOIX.tableau!=null){CHOIX.ou
   if(garde!=='meuble'&&CHOIX.meuble){CHOIX.oublier('meuble');EXPO.meubles.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))}}
 function selChair(c){unSeulChoisi('meuble');CHOIX.choisir('meuble',c);tbLoad();efLoad();bN.forEach(m=>m.renderOutline=false);syncPanel()}
 /* dans la salle et pas dans un pilier (sans la marge de passage devant les murs) */
-const auSol=(x,z,trous=HL())=>ptIn(x,z,GE.pts)&&!trous.some(q=>ptIn(x,z,q));
+const auSol=(x,z,trous=HL())=>ptIn(x,z,SALLE.geo.pts)&&!trous.some(q=>ptIn(x,z,q));
 /* Plan 2D : déplace ensemble les objets L = [[objet, x, z]…]. Comme en 3D, un objet ne traverse pas les murs : visé trop loin, le groupe glisse le long du mur ou s'arrête. Déjà dehors, il reste libre, pour pouvoir rentrer. Rend faux si le déplacement est bloqué */
 function deplacerAuSol(L){const T=HL(),bon=(fx,fz)=>L.every(([o,x,z])=>{const nx=fx?x:o.x,nz=fz?z:o.z;return !auSol(o.x,o.z,T)||auSol(nx,nz,T)}),q=[[1,1],[1,0],[0,1]].find(([a,b])=>bon(a,b));if(!q)return false;
   L.forEach(([o,x,z])=>{if(q[0])o.x=x;if(q[1])o.z=z});return !!(q[0]&&q[1])}
@@ -13,10 +13,10 @@ function groundPt(){const r=scene.createPickingRay(scene.pointerX,scene.pointerY
 /* Déplacer l'objet saisi : les meubles à fiche (RZK) glissent par pas de 5 cm sans sortir de la salle ; chaises, tables simples et cubes suivent la règle d'origine */
 function moveChair(){const g=groundPt();if(!g||!EDITION.auSol)return;EDITION.compterMouvement();if(RZK&&RZK[EDITION.auSol.k]&&!EXPO.cubes.includes(EDITION.auSol))return glisserMeuble(EDITION.auSol,g);/* v145 : un objet est un cube seulement s'il est dans la liste des cubes (le banc cuir a aussi un champ w = liseré chêne, il était pris pour un cube et disparaissait) */const isB=EXPO.cubes.includes(EDITION.auSol);
   let x=Math.round((g.x+dragOff.x)*10)/10,z=Math.round((g.z+dragOff.z)*10)/10,best=null;
-  GE.E.forEach(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(dn>=-.1&&dn<.7&&Math.abs(da)<e.len/2&&(!best||dn<best.dn))best={e,dn,da}});
+  SALLE.geo.E.forEach(e=>{const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(dn>=-.1&&dn<.7&&Math.abs(da)<e.len/2&&(!best||dn<best.dn))best={e,dn,da}});
   let ry=EDITION.auSol.ry;if(best&&!isB){const e=best.e;x=e.m[0]+e.d[0]*best.da+e.n[0]*.4;z=e.m[1]+e.d[1]*best.da+e.n[1]*.4;ry=Math.atan2(-e.n[0],-e.n[1])}
   /* un objet ne traverse pas les murs : visé trop loin, il glisse le long du mur ou s'arrête (avant : il partait à 15 m derrière, invisible). Déjà dehors, il reste libre, pour pouvoir rentrer */
-  const dans=(x,z)=>ptIn(x,z,GE.pts);if(!dans(x,z)&&dans(EDITION.auSol.x,EDITION.auSol.z)){if(dans(x,EDITION.auSol.z))z=EDITION.auSol.z;else if(dans(EDITION.auSol.x,z))x=EDITION.auSol.x;else return}
+  const dans=(x,z)=>ptIn(x,z,SALLE.geo.pts);if(!dans(x,z)&&dans(EDITION.auSol.x,EDITION.auSol.z)){if(dans(x,EDITION.auSol.z))z=EDITION.auSol.z;else if(dans(EDITION.auSol.x,z))x=EDITION.auSol.x;else return}
   if(isB){EDITION.auSol.x=x;EDITION.auSol.z=z;EDITION.auSol._n.position.set(x,EDITION.auSol.h/200,z);if(EDITION.auSol._s)EDITION.auSol._s.position.set(x,.004,z);$('eb_x').value=x;$('eb_z').value=z;return}
   EDITION.auSol.ry=ry;EDITION.auSol.x=x;EDITION.auSol.z=z;placeChair(EDITION.auSol)}
 function glisserMeuble(c,g){const x=Math.round((g.x+dragOff.x)*20)/20,z=Math.round((g.z+dragOff.z)*20)/20;if(!isFinite(x)||!isFinite(z)||Math.hypot(x-c.x,z-c.z)>3)return;
@@ -35,7 +35,7 @@ addEventListener('keydown',e=>{if(EDITION.mode==='edit'&&(CHOIX.meuble||CHOIX.cu
 function uvMetres(m,b){const P=m.getVerticesData('position'),N=m.getVerticesData('normal'),U=[],k=b.s||1,W=b.w/200,H=b.h/200,D=b.d/200;
   for(let i=0;i<P.length;i+=3){const [x,y,z]=[P[i],P[i+1],P[i+2]],[nx,ny,nz]=[N[i],N[i+1],N[i+2]];U.push(k*(Math.abs(nx)>.5?D+z*nx:W+(Math.abs(ny)>.5?x:-x*nz)),k*(Math.abs(ny)>.5?D+z:H+y))}m.setVerticesData('uv',U)}
 function buildBlocks(){cubes();etapes('cubes')}
-function cubes(){bN.forEach(m=>m.dispose(false,m._propre));bN=[];/* rend d'abord au cube son ombre d'origine : celle de « Réalisme renforcé » est partagée entre cubes identiques, et l'autre restait en mémoire */bS.forEach(m=>{ombrePoser(m);m.dispose(false,true)});bS=[];
+function cubes(){bN.forEach(m=>m.dispose(false,m._propre));vider(bN);/* rend d'abord au cube son ombre d'origine : celle de « Réalisme renforcé » est partagée entre cubes identiques, et l'autre restait en mémoire */bS.forEach(m=>{ombrePoser(m);m.dispose(false,true)});vider(bS);
   EXPO.cubes.forEach(b=>{const m=Box({width:b.w/100,height:b.h/100,depth:b.d/100},'blk');m.position.set(b.x,b.h/200,b.z);m.rotation.y=b.ry||0;if(b.t){uvMetres(m,b);m.material=fmMat(b.c,b.t,false,b.im,1)}else m.material=pbr(b.c,.8);
     m._propre=!b.t;/* matière à lui seul : libérée avec lui ; les matières partagées le sont par la fiche des meubles */
     m.checkCollisions=true;m.receiveShadows=true;m.metadata={block:b};b._n=m;bN.push(m);
@@ -47,7 +47,7 @@ function selBlock(b){unSeulChoisi('cube');CHOIX.choisir('cube',b);buildBlocks();
 [['eb_w','w',1],['eb_h','h',1],['eb_d','d',1],['eb_x','x',1],['eb_z','z',1],['eb_r','ry',0],['eb_c','c',2]].forEach(([id,k,t])=>$(id).oninput=e=>{const b=CHOIX.cube;if(!b)return;
   b[k]=t===2?e.target.value:k==='ry'?(+e.target.value||0)*Math.PI/180:(+e.target.value||0);if(k==='w'||k==='h'||k==='d')b[k]=Math.max(5,b[k]);buildBlocks()});
 /* position tapée hors de la salle : le cube revient où il était (avant : « 500 » l'envoyait à 500 m, introuvable). Déjà dehors, il reste libre */
-{let av=null;const noter=()=>{av=CHOIX.cube&&{b:CHOIX.cube,x:CHOIX.cube.x,z:CHOIX.cube.z}};['eb_x','eb_z'].forEach(id=>{$(id).addEventListener('focus',noter);$(id).addEventListener('change',()=>{const b=CHOIX.cube,dans=q=>ptIn(q.x,q.z,GE.pts);
+{let av=null;const noter=()=>{av=CHOIX.cube&&{b:CHOIX.cube,x:CHOIX.cube.x,z:CHOIX.cube.z}};['eb_x','eb_z'].forEach(id=>{$(id).addEventListener('focus',noter);$(id).addEventListener('change',()=>{const b=CHOIX.cube,dans=q=>ptIn(q.x,q.z,SALLE.geo.pts);
   if(av&&av.b===b&&dans(av)&&!dans(b)){b.x=av.x;b.z=av.z;buildBlocks();fillBlock();notify('Cette position est hors de la salle : le cube reste où il était.')}noter()})})}
 $('eb_t').onchange=e=>{const b=CHOIX.cube;if(!b)return;b.t=e.target.value||undefined;buildBlocks();fillBlock();if(b.t==='img'&&!b.im)$('eb_if').click()};
 $('eb_s').onchange=e=>{const b=CHOIX.cube;if(!b)return;b.s=Math.max(.2,Math.min(40,+e.target.value||1));buildBlocks();fillBlock()};

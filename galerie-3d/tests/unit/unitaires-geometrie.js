@@ -10,13 +10,13 @@ const html=fs.readFileSync(lisible,'utf8');fs.rmSync(tmp,{recursive:true,force:t
 /* morceau de cet assemblage : de « debut » à « fin » non compris */
 const bout=(debut,fin)=>{const i=html.indexOf(debut),j=html.indexOf(fin,i+1);if(i<0||j<0)throw new Error('Introuvable dans la page : '+(i<0?debut:fin));return html.slice(i,j)};
 /* works : ancien nom de la liste des tableaux, gardé dans ce test */
-const EXPO={tableaux:[]},C=vm.createContext({console,S:{},EXPO,get works(){return EXPO.tableaux},set works(v){EXPO.tableaux=v},h:3,notify(){},RT0:null});
+const EXPO={tableaux:[]},C=vm.createContext({console,S:{},EXPO,get works(){return EXPO.tableaux},set works(v){EXPO.tableaux=v},h:3,notify(){},RT0:null,SALLE:{hauteur:3,geo:{E:[],WIN:[]}}});
 const ligne=d=>bout(d,'\n').replace(/,\s*$/,'').replace(/;\s*$/,'');
-vm.runInContext('let GE={E:[],WIN:[]};const '+ligne('ptIn=(x,z,P)')+';const '+ligne('aireP=P=>')+';'
+vm.runInContext('const '+ligne('ptIn=(x,z,P)')+';const '+ligne('aireP=P=>')+';'
  +bout('const SUITES=new WeakMap','function poly(pts,y,mat')+bout('const PF=(()=>','\n\n')
  +bout('class Bloc{','/* avant chaque construction')+'const '+ligne('bornerY=')+';'
  +bout('const GAP=.05','const TAILLE=')
- +';Object.assign(globalThis,{ptIn,aireP,tri,suiteMur,surSuite,calerSuite,bordMur,angleRentrant,creuxMur,PF,Bloc,blocs,bloc,hx,hits,freeA,voisinsEcartes,GAP,salle:P=>{GE={WIN:[],E:P.map((a,i)=>{const b=P[(i+1)%P.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/len,(b[1]-a[1])/len];return {len,d,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],n:[-d[1],d[0]]}})};return GE}})',C);
+ +';Object.assign(globalThis,{ptIn,aireP,tri,suiteMur,surSuite,calerSuite,bordMur,angleRentrant,creuxMur,PF,Bloc,blocs,bloc,hx,hits,freeA,voisinsEcartes,GAP,salle:P=>{SALLE.geo={WIN:[],E:P.map((a,i)=>{const b=P[(i+1)%P.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/len,(b[1]-a[1])/len];return {len,d,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],n:[-d[1],d[0]]}})};return SALLE.geo}})',C);
 const {ptIn,aireP,tri,PF,salle,suiteMur,calerSuite,surSuite,bordMur,angleRentrant,hx,hits,freeA,voisinsEcartes,blocs,GAP}=C;
 let g=20261225;const al=()=>{g=(g+0x6D2B79F5)|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296},ent=(a,b)=>a+Math.floor(al()*(b-a+1));
 /* formes : étoile quelconque ; rectangle, L ou triangle à coordonnées rondes (bords confondus, coins qui se touchent : les cas difficiles d'un plan) */

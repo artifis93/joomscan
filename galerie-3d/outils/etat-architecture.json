@@ -58,83 +58,11 @@
  ],
  "connus": [
   "gallery/artworks/piles — 'B.wall' is assigned to itself.",
-  "gallery/artworks/piles — 'b.wall' is assigned to itself.",
-  "ui/components/editeur-texte — 'renderLines' is a function."
+  "gallery/artworks/piles — 'b.wall' is assigned to itself."
  ],
  "boucles": [
   46,
   2
  ],
- "modifiees": {
-  "gallery/architecture/geometrie : floor": [
-   "gallery/walls/murs-sol"
-  ],
-  "gallery/architecture/geometrie : GE": [
-   "gallery/walls/murs-sol"
-  ],
-  "gallery/architecture/geometrie : room": [
-   "gallery/ceilings/raccord",
-   "gallery/walls/murs-sol"
-  ],
-  "gallery/artworks/textes : renderLines": [
-   "ui/components/editeur-texte"
-  ],
-  "gallery/ceilings/toit : roofN": [
-   "gallery/ceilings/plafonds-detailles"
-  ],
-  "gallery/ceilings/toit : TOIT": [
-   "gallery/ceilings/plafonds-detailles",
-   "ui/panels/reglages-toit"
-  ],
-  "gallery/furniture/chaises-tables : POSES": [
-   "projects/serialization/projet"
-  ],
-  "gallery/furniture/depart : bN": [
-   "interaction/manipulation/deplacer"
-  ],
-  "gallery/furniture/depart : bS": [
-   "interaction/manipulation/deplacer"
-  ],
-  "gallery/furniture/depart : chN": [
-   "gallery/furniture/chaises-tables"
-  ],
-  "gallery/furniture/depart : crossN": [
-   "gallery/artworks/emplacements"
-  ],
-  "gallery/furniture/depart : gens": [
-   "gallery/artworks/oeuvres"
-  ],
-  "gallery/furniture/depart : lights": [
-   "gallery/artworks/oeuvres"
-  ],
-  "gallery/furniture/depart : nodes": [
-   "gallery/artworks/oeuvres"
-  ],
-  "interaction/navigation/visite : LANG": [
-   "ui/dialogs/intro"
-  ],
-  "interaction/navigation/visite : mmT": [
-   "ui/plan2d/mobilier",
-   "ui/plan2d/onglets"
-  ],
-  "platform/hardware/appareils : hs": [
-   "render-engine/performance/lissage"
-  ],
-  "projects/persistence/enregistrer-sous : lastSaveName": [
-   "projects/serialization/projet"
-  ],
-  "render-engine/lighting/plafonds-luminaires : CTL": [
-   "gallery/ceilings/plafonds-detailles",
-   "gallery/ceilings/toit"
-  ],
-  "render-engine/scene/photo : PROFILS_VU": [
-   "gallery/architecture/geometrie"
-  ],
-  "render-engine/scene/scene : h": [
-   "gallery/walls/murs-sol"
-  ],
-  "ui/plan2d/panneaux : ordSig": [
-   "ui/plan2d/champs"
-  ]
- }
+ "modifiees": {}
 }

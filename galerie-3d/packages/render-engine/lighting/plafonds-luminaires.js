@@ -20,7 +20,7 @@ const ctCorps=(k,def)=>ctTeinte('corps-'+k,CTL.rc==='#1c1d20'?def:teinteToit(CTL
 function ctScallopM(doux=rzRenforce()){return ctLum(doux?'scal-doux':'scal',doux?.4:.46,()=>{const W=128,H=256,c=cnv(W,H),x=c.getContext('2d'),id=x.createImageData(W,H);for(let j=0;j<H;j++)for(let i=0;i<W;i++){const u=(i/(W-1))*2-1,v=j/(H-1),top=.08,cw=v<top?0:Math.min(1,Math.sqrt((v-top)/.5))*.92,e=cw>0?Math.max(0,1-Math.pow(Math.abs(u)/cw,2.4)):0,f=v<top?0:Math.pow(Math.min(1,(v-top)/.12),1.5)*Math.pow(1-v,1.2),a=(doux?e*e*(3-2*e)*Math.min(1,.25+e):e)*f*255;const k=(j*W+i)*4;id.data[k]=255;id.data[k+1]=255;id.data[k+2]=255;id.data[k+3]=a}x.putImageData(id,0,0);
   const t=new BABYLON.Texture(c.toDataURL(),scene);t.hasAlpha=true;t.wrapU=t.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;const m=new BABYLON.StandardMaterial('scal',scene);m.disableLighting=true;m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveTexture=t;m.diffuseColor=BABYLON.Color3.Black();m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.backFaceCulling=false;m.zOffset=-3;m._tache=doux?2:1;/* lu par ombresJour */return m})}
 /* éclairage du toit : type, couleur de la lumière et couleur des luminaires choisis dans « Éclairage du toit » */
-let CTL={lt:'rail',lc:'#fff0d6',rc:''};
+let CTL={lt:'rail',lc:'#fff0d6',rc:''};const reglerLuminaires=o=>{CTL=o};
 function ctHaloM(){return ctLum('halo',.13,()=>{const c=cnv(128,128),x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,128,128);
   const t=new BABYLON.Texture(c.toDataURL(),scene);t.hasAlpha=true;const m=new BABYLON.StandardMaterial('halo',scene);m.disableLighting=true;m.diffuseTexture=t;m.useAlphaFromDiffuseTexture=true;m.emissiveTexture=t;m.diffuseColor=BABYLON.Color3.Black();m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.backFaceCulling=false;m.disableDepthWrite=true;m.zOffset=-2;return m})}
 /* Luminaires de tous les toits (rails, spots, néons, gorge, lignes) : chacun est accroché à quelque chose de réel. o :
@@ -39,7 +39,7 @@ function luminaires(P,poser,o){const lt=CTL.lt;if(!lt||lt==='none')return;const 
     M=(L,mat)=>{const m=L.length&&BABYLON.Mesh.MergeMeshes(L,true,true);L.length=0;if(!m)return;m.name='luminaire';m.material=mat;add(m);faits3d.push(m);return m},
     corpsNoir=()=>M(noir,ctCorps('noir','#040405')),fondu=(L,mat)=>{const m=M(L,mat);if(m)m.receiveShadows=false},
     cyl=(L,d,hh,x,yy,z,t=16,d2)=>{const m=BABYLON.MeshBuilder.CreateCylinder('lum',{diameterTop:d,diameterBottom:d2||d,height:hh,tessellation:t},scene);m.position.set(x,yy,z);L.push(m);return m},
-    disque=(x,yy,z,r)=>{const m=BABYLON.MeshBuilder.CreateDisc('lum',{radius:r,tessellation:28},scene);m.rotation.x=yy<h/2?Math.PI/2:-Math.PI/2;m.position.set(x,yy,z);halo.push(m)},
+    disque=(x,yy,z,r)=>{const m=BABYLON.MeshBuilder.CreateDisc('lum',{radius:r,tessellation:28},scene);m.rotation.x=yy<SALLE.hauteur/2?Math.PI/2:-Math.PI/2;m.position.set(x,yy,z);halo.push(m)},
     /* barre le long de d, dessus à la hauteur yy */
     barre=(L,c,d,lg,w,hh,yy)=>{const m=Box({width:w,height:hh,depth:lg},'lum');m.position.set(c[0],yy-hh/2,c[1]);m.rotation.y=Math.atan2(d[0],d[1]);L.push(m)},
     axe=(x,z)=>o.centre?o.centre(x,z):[x,z],
@@ -50,7 +50,7 @@ function luminaires(P,poser,o){const lt=CTL.lt;if(!lt||lt==='none')return;const 
       for(const t of T){const x=c[0]+d[0]*t,z=c[1]+d[1]*t;if(!dans(x,z))return null;const s=o.porteur(x,z);if(s===false)continue;if(s!=null&&s>=yy-.006)A.push([t,s]);else if(o.plein||s!=null)return null}
       const pres=v=>A.reduce((m,a)=>!m||Math.abs(a[0]-v)<Math.abs(m[0]-v)-1e-9?a:m,null),a=pres(-lg*.38),b=pres(lg*.38);return a&&b&&b[0]-a[0]>=lg*.35?[a,b]:null};
   /* rails : un tronçon par cimaise, à la distance du mur où il trouve un support, interrompu devant l'ouverture de la pièce */
-  if(lt==='rail'||lt==='galerie'){const s=aireP(P)>0?1:-1,G=!S.solid&&GE.gap,poses=[],/* deux rails ne se croisent ni ne se touchent */
+  if(lt==='rail'||lt==='galerie'){const s=aireP(P)>0?1:-1,G=!S.solid&&SALLE.geo.gap,poses=[],/* deux rails ne se croisent ni ne se touchent */
       gene=(c,d,lg)=>{for(let u=-lg/2;u<=lg/2;u+=.1)if(poses.some(q=>Math.hypot(q[0]-c[0]-d[0]*u,q[1]-c[1]-d[1]*u)<.35))return true;return false};
     P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<2)return;const d=[dx/L,dz/L],n=[-s*dz/L,s*dx/L],pt=(t,w)=>[a[0]+d[0]*t+n[0]*w,a[1]+d[1]*t+n[1]*w];
       const mg=Math.min(1,L*.2);let libres=[[mg,L-mg]];if(G&&G.e&&Math.hypot((a[0]+b[0])/2-G.e.m[0],(a[1]+b[1])/2-G.e.m[1])<.05){const tc=L/2+G.a*(G.e.d[0]*d[0]+G.e.d[1]*d[1]>=0?1:-1);libres=[[mg,tc-G.W/2-.25],[tc+G.W/2+.25,L-mg]]}
@@ -61,9 +61,9 @@ function luminaires(P,poser,o){const lt=CTL.lt;if(!lt||lt==='none')return;const 
       for(const [E,max,nb] of [[larges,2.4,9],[fines,2.4,9],[larges,2.4,1],[larges,3.2,1]]){if(mieux.length)break;for(const e of E){const r=essai(e,max,nb),v=r.filter(Boolean);if(v.length>mieux.length){mieux=v;w=e}if(r.length&&v.length===r.length)break}}
       mieux.forEach(({t,c,lg,A})=>{const y=o.niv;for(let u=-lg/2;u<=lg/2;u+=.1)poses.push([c[0]+d[0]*u,c[1]+d[1]*u]);barre(noir,c,d,lg,.034,.034,y);[-1,1].forEach(e=>barre(noir,[c[0]+d[0]*e*lg/2,c[1]+d[1]*e*lg/2],d,.016,.042,.042,y+.002));
         A.forEach(([u,ys])=>fixer(noir,c[0]+d[0]*u,c[1]+d[1]*u,y,ys));barre(noir,[c[0]+d[0]*lg*.44,c[1]+d[1]*lg*.44],d,.14,.05,.03,y-.012);/* alimentation */
-        const nsp=lg>2?3:2;for(let j=0;j<nsp;j++){const u=((j+.5)/nsp-.5)*lg*.82,p=[c[0]+d[0]*u,c[1]+d[1]*u],yy=y-.034;ctSpot(noir,verre,p,n,yy,V(-n[0]*w,-(yy-.13-h*.55),-n[1]*w));
-          if(S.solid)continue;const m=pt(t+u,.012),baie=(GE.WIN||[]).some(f=>{const E=GE.E[f.wall];return E&&Math.hypot(E.m[0]+E.d[0]*f.a-m[0],E.m[1]+E.d[1]*f.a-m[1])<f.hw+.3});if(baie)continue;/* pas de tache de lumière sur une vitre */
-          const sh=Math.min(h-.05,2.9),pl=BABYLON.MeshBuilder.CreatePlane('lum',{width:1.5,height:sh},scene);pl.position.set(m[0],h-.05-sh/2,m[1]);pl.rotation.y=Math.atan2(-n[0],-n[1]);taches.push(pl)}
+        const nsp=lg>2?3:2;for(let j=0;j<nsp;j++){const u=((j+.5)/nsp-.5)*lg*.82,p=[c[0]+d[0]*u,c[1]+d[1]*u],yy=y-.034;ctSpot(noir,verre,p,n,yy,V(-n[0]*w,-(yy-.13-SALLE.hauteur*.55),-n[1]*w));
+          if(S.solid)continue;const m=pt(t+u,.012),baie=(SALLE.geo.WIN||[]).some(f=>{const E=SALLE.geo.E[f.wall];return E&&Math.hypot(E.m[0]+E.d[0]*f.a-m[0],E.m[1]+E.d[1]*f.a-m[1])<f.hw+.3});if(baie)continue;/* pas de tache de lumière sur une vitre */
+          const sh=Math.min(SALLE.hauteur-.05,2.9),pl=BABYLON.MeshBuilder.CreatePlane('lum',{width:1.5,height:sh},scene);pl.position.set(m[0],SALLE.hauteur-.05-sh/2,m[1]);pl.rotation.y=Math.atan2(-n[0],-n[1]);taches.push(pl)}
         /* un objet par rail : ceux qu'on ne regarde pas ne sont pas dessinés */corpsNoir();M(verre,ctLens())});fondu(taches,ctScallopM());})}
   const {x0,x1,z0,z1}=bboxOf(P),lx=(x1-x0)>=(z1-z0);
   if(lt==='spot'||lt==='galerie'){const sp=lt==='galerie'?2.8:2.2,nx=Math.max(1,Math.round((x1-x0)/sp)),nz=Math.max(1,Math.round((z1-z0)/sp)),r=o.encastre?.075:.012,faits=[],

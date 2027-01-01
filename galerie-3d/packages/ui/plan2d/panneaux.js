@@ -22,7 +22,7 @@ function pxSetColor(c){const L=PX.ms;if(!L.length){pxMsg('Sélectionnez d’abor
 function colFill(){const q=PX.sel,c=q&&q.fill||'';const on=PX.ms.length>0,h=hexOk(c)||'#d6d6d6',rgb=toRGB(h);
   $('pxhex').value=c?h:'';$('pxhex').disabled=!on;$('pxcol').value=h;$('pxcol').disabled=!on;['pxcr','pxcg2','pxcb'].forEach((id,i)=>{$(id).value=c?rgb[i]:'';$(id).disabled=!on});
   $('pxc3').checked=!!(q&&q.c3);$('pxc3').disabled=!on||!c;document.querySelectorAll('#pxsw i').forEach(i=>i.classList.toggle('on',(i.dataset.c||'')===c&&!!c))}
-let ordSig='';
+let ordSig='';const refaireOrdre=()=>{ordSig=''};
 function ordFill(force){const L=$('pxord');if(!L)return;const sl=slotsNow(),hung=EXPO.tableaux.filter(k=>k.wall>=0),sig=hung.map(k=>k.id+':'+k.wall+':'+k.a).join('|')+'#'+PX.ss.map(s=>s.wall+':'+s.a).join('|');if(!force&&sig===ordSig)return;ordSig=sig;
   L.innerHTML=hung.map((k,i)=>{const q=sl.find(z=>slotMatch(z,k)),on=q&&PX.ss.some(s=>skm(s,q));return '<div class="or'+(on?' on':'')+'" draggable="true" data-id="'+esc(k.id)+'"><span class="rk">'+(i+1)+'</span><img src="'+esc(k.img)+'" alt=""><div class="ot"><b>'+esc(k.title||'Sans titre')+'</b><small>'+esc(k.h)+' × '+esc(k.w)+' cm · '+(q?'repère n° '+q.n:'hors repère')+'</small></div><button data-d="up" title="Monter dans la liste"'+(i?'':' disabled')+'>▲</button><button data-d="dn" title="Descendre dans la liste"'+(i<hung.length-1?'':' disabled')+'>▼</button><button data-d="go" class="gob" title="Repérer sur le plan">'+IC.target+'</button></div>'}).join('')||'<div class="lbl small">Aucune œuvre accrochée.</div>';
   $('pxordc').textContent=hung.length+' œuvre'+(hung.length>1?'s':'')+' · ordre = liste des visiteurs et visite guidée'}
@@ -65,8 +65,8 @@ $('plb').addEventListener('click',()=>{$('vm').hidden=true});
 document.querySelectorAll('#pxtools [data-tool=sel],#pxtools [data-tool=dsel]').forEach(b=>b.addEventListener('click',()=>{if(!PX.ss.length)return;PX.ss=[];pxFill();pxDraw()}));
 TOOLN.addw='Ajouter un tableau';HINT.addw='cliquez sur un mur à l’endroit où accrocher le tableau, puis choisissez une ou plusieurs images';
 ['pointerdown','mousedown'].forEach(t=>window.addEventListener(t,e=>{if(e.target!==pxc||PX.tool!=='addw'||$('plx').hidden)return;e.stopPropagation();e.preventDefault();if(t!=='pointerdown')return;
-  const r=pxc.getBoundingClientRect(),wa=wallAt(e.clientX-r.left,e.clientY-r.top,30);if(!wa||!GE.E[wa.wall]){pxMsg('Cliquez sur un mur pour y ajouter un tableau.',true);return}
-  const E=GE.E[wa.wall],lim=Math.max(0,E.len/2-.5);EDITION.changer({emplacement:{wall:wa.wall,a:rd2(Math.max(-lim,Math.min(lim,wa.a))),y:1.5}});$('f').click()},true));
+  const r=pxc.getBoundingClientRect(),wa=wallAt(e.clientX-r.left,e.clientY-r.top,30);if(!wa||!SALLE.geo.E[wa.wall]){pxMsg('Cliquez sur un mur pour y ajouter un tableau.',true);return}
+  const E=SALLE.geo.E[wa.wall],lim=Math.max(0,E.len/2-.5);EDITION.changer({emplacement:{wall:wa.wall,a:rd2(Math.max(-lim,Math.min(lim,wa.a))),y:1.5}});$('f').click()},true));
 /* v119 : Plume : cliquer dans le vide trace une nouvelle forme avec des segments droits (Maj = angles de 45°) ; on la ferme sur le premier point, par double-clic ou Entrée ; Échap annule */
 {const PD={P:null,m:null};/* v120 : bloc isolé (PD existe déjà pour les boutons de déplacement) */
 const pdPt=(X,Y,sh)=>{let x=snapV(wx(X),'x'),z=snapV(wz(Y),'z');const P=PD.P;if(sh&&P&&P.length){const a=P[P.length-1],dx=wx(X)-a[0],dz=wz(Y)-a[1],L=Math.hypot(dx,dz),an=Math.round(Math.atan2(dz,dx)/(Math.PI/4))*(Math.PI/4);x=rd2(a[0]+Math.cos(an)*L);z=rd2(a[1]+Math.sin(an)*L)}return [x,z]};

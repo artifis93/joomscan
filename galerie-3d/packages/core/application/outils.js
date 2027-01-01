@@ -4,6 +4,10 @@ const CHOIX=MODULES.choix;
 const VISITE=MODULES.visite;
 /* contenu de l'exposition (tableaux, meubles, cubes, textes) et geste en cours en 3D : les listes ne sont changées que par EXPO.remplacer et EXPO.retirer */
 const EXPO=MODULES.expo,EDITION=MODULES.edition;
+/* salle construite : SALLE.hauteur et SALLE.geo, remplacées seulement par la construction de la salle */
+const SALLE=MODULES.salle;
+/* étapes du toit, ajoutées par les fichiers de gallery/ceilings et appelées dans l'ordre par buildRoof */
+const TOIT={};
 const FICHIERS_MOTEUR=[['moteur3d','src','moteur/babylon-9.40.0.js'],['lecteur3d','data-src','moteur/lecteur-formes-9.40.0.js']];
 /* page d'origine, reprise par « Publier » : le fichier ne peut pas se relire lui-même quand il est ouvert depuis l'ordinateur. On n'en garde que ce que l'assemblage a écrit :
    ni l'avancement de l'écran de chargement, ni les classes d'appareil, ni ce que les extensions du navigateur ajoutent. L'état de l'exposition n'y est jamais : il est dans expo.json */
@@ -35,7 +39,7 @@ addEventListener('unhandledrejection',e=>{if(!e.reason||e.reason.name!=='AbortEr
 /* texte à envoyer pour demander de l'aide : appareil, taille de l'exposition, journal des erreurs. Ni image, ni texte, ni nom de l'exposition : un message de lecture de fichier cite son contenu, il est donc écarté */
 function diagnostic(){const g=eng.getGlInfo(),dit=e=>e instanceof SyntaxError?'fichier illisible':String(e&&e.message||e).replace(/(data|blob|file|https?):\S+/g,'$1:…').slice(0,160),ou=e=>{const m=/:(\d+):\d+\)?$/m.exec(e&&e.stack||'');return m?' (ligne '+m[1]+')':''};
   return ['Galerie 3D v190, moteur '+BABYLON.Engine.Version+', '+new Date().toLocaleString('fr-FR'),'Navigateur : '+navigator.userAgent,'Carte graphique : '+g.renderer+' ; '+g.version,'Écran : '+innerWidth+' × '+innerHeight+', densité '+devicePixelRatio+', image calculée '+eng.getRenderWidth()+' × '+eng.getRenderHeight(),
-   'Exposition : '+EXPO.tableaux.length+' œuvres, '+EXPO.meubles.length+' meubles, '+EXPO.cubes.length+' cubes, '+EXPO.textes.length+' textes, '+GE.E.length+' murs, toit '+((S.roof||{}).t||'aucun'),'Scène : '+scene.meshes.length+' objets, '+scene.materials.length+' matières, '+scene.textures.length+' textures, '+scene.lights.length+' lumières',
+   'Exposition : '+EXPO.tableaux.length+' œuvres, '+EXPO.meubles.length+' meubles, '+EXPO.cubes.length+' cubes, '+EXPO.textes.length+' textes, '+SALLE.geo.E.length+' murs, toit '+((S.roof||{}).t||'aucun'),'Scène : '+scene.meshes.length+' objets, '+scene.materials.length+' matières, '+scene.textures.length+' textures, '+scene.lights.length+' lumières',
    'Journal : '+(signale.journal.length?'':'aucune erreur'),...signale.journal.map(([d,o,e])=>'- '+d.toLocaleTimeString('fr-FR')+' '+o+(signale.nb[o]>1?' (×'+signale.nb[o]+')':'')+' : '+dit(e)+ou(e))].join('\n')}
 async function copierDiagnostic(){const t=diagnostic();try{await navigator.clipboard.writeText(t)}catch(_){const z=document.createElement('textarea');z.value=t;document.body.append(z);z.select();const fait=document.execCommand('copy');z.remove();if(!fait)return notify(t)}
   notify('Diagnostic copié. Collez-le dans votre message de demande d’aide. Il ne contient ni vos images, ni vos textes.')}

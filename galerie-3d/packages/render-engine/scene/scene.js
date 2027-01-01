@@ -1,4 +1,4 @@
-let h=3,B=.6;/* v136 : hauteur des murs variable (S.wh) */
+let B=.6;/* v136 : hauteur des murs variable (S.wh) */
 
 /* Caméra : collisions intégrées */
 const cam=new BABYLON.UniversalCamera('cam',V(0,1.7,-2.6),scene);

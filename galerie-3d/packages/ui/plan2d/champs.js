@@ -8,7 +8,7 @@ document.querySelectorAll('#plx [data-pt]').forEach(b=>b.onclick=()=>{document.q
 $('pxord').onclick=e=>{const b=e.target.closest('button'),r=e.target.closest('.or');if(!r)return;const id=r.dataset.id,hung=EXPO.tableaux.filter(k=>k.wall>=0),i=hung.findIndex(k=>k.id===id);
   if(b&&b.dataset.d==='up'&&i>0){ordMove(id,hung[i-1].id,true);return}
   if(b&&b.dataset.d==='dn'&&i<hung.length-1){ordMove(id,hung[i+1].id,false);return}
-  const k=hung[i];if(!k)return;const q=slotsNow().find(z=>slotMatch(z,k));if(q){PX.ss=[{wall:q.wall,a:q.a,y:q.y}];const g=slotPts(q);if(g){PX.v.ox+=W_()/2-sx(g.c[0]);PX.v.oy+=H_()/2-sz(g.c[1])}}ordSig='';pxFill();pxDraw()};
+  const k=hung[i];if(!k)return;const q=slotsNow().find(z=>slotMatch(z,k));if(q){PX.ss=[{wall:q.wall,a:q.a,y:q.y}];const g=slotPts(q);if(g){PX.v.ox+=W_()/2-sx(g.c[0]);PX.v.oy+=H_()/2-sz(g.c[1])}}refaireOrdre();pxFill();pxDraw()};
 let ordDrag=null;$('pxord').ondragstart=e=>{const r=e.target.closest('.or');if(r){ordDrag=r.dataset.id;e.dataTransfer.setData('text/plain',ordDrag)}};
 $('pxord').ondragover=e=>{if(ordDrag)e.preventDefault()};
 $('pxord').ondrop=e=>{e.preventDefault();const r=e.target.closest('.or');if(!ordDrag||!r||r.dataset.id===ordDrag){ordDrag=null;return}const hung=EXPO.tableaux.filter(k=>k.wall>=0),a=hung.findIndex(k=>k.id===ordDrag),b=hung.findIndex(k=>k.id===r.dataset.id);ordMove(ordDrag,r.dataset.id,a<b?false:true);ordDrag=null};
@@ -36,8 +36,8 @@ $('pxsre').onclick=()=>{slotApply(true)};
 $('pxsst').onclick=()=>{if(PX.ss.length)slotStart(PX.ss[0])};
 $('pxsdel').onclick=()=>slotDel(PX.ss);
 $('pxssp').onclick=slotSpaceSel;$('pxsev').onclick=slotEntre;
-$('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=GE.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
-$('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(h-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
+$('pxsa').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),ed=SALLE.geo.E[c.wall],lim=Math.max(0,ed.len/2-.4),a=Math.max(-lim,Math.min(lim,+e.target.value||0));m.w.forEach(w=>w.a=a);m.t.forEach(t=>t.a=a);c.a=a;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};
+$('pxsy').onchange=e=>{const s=PX.ss[0];if(!s||PX.ss.length!==1)return;pxSnap();xmat();const c=S.crosses.find(z=>skm(s,z));if(!c)return;const m=slotMatches(c),y=Math.max(.6,Math.min(SALLE.hauteur-.4,+e.target.value||1.5));m.w.forEach(w=>w.y=y);c.y=m.w[0]?m.w[0].y:y;PX.ss=[{wall:c.wall,a:c.a,y:c.y}];slotCommit()};$('pxrotr').onclick=()=>pxRot(3);$('pxrotl').onclick=()=>pxRot(1);$('pxfh').onclick=()=>pxFlip('h');$('pxfv').onclick=()=>pxFlip('v');
 $('pxcg').onclick=()=>{if(!(S.guides||[]).length)return;pxSnap();S.guides=[];pxDraw()};
 $('pxzm').onchange=e=>{const v=e.target.value;if(v==='fit')pxFit();else if(v){PX.v.ps=40*(+v)/100;pxStatus();pxDraw()}e.target.value=''};
 $('pxpan').onclick=()=>{$('pxside').classList.toggle('hid');$('pxpan').classList.toggle('on',!$('pxside').classList.contains('hid'));pxSize();pxDraw()};

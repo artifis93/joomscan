@@ -11,7 +11,7 @@ function applyRoofState(o,enDirect){S.roof=Object.assign({},S.roof||{t:'none'},o
   const direct=()=>applyRoofState(champs(),true),up=()=>applyRoofState(champs()),sur=(ids,ev,f)=>ids.forEach(id=>$(id).addEventListener(ev,f));
   $('rft').addEventListener('change',()=>{const o=cur(),p=ROOFPRE[$('rft').value];const garde=Object.fromEntries(['lt','lc','lj','ti','si','rc','fc','ep','tir'].filter(k=>o[k]!==undefined).map(k=>[k,o[k]]));S.roof=Object.assign({...garde,tx:'plaster',sx:'none',by:2.6,bw:11,pm:'solid',rg:0},{t:$('rft').value},p||{});applyRoofState()});
   /* curseur : la lumière change tout de suite, sans refaire le toit ; les reflets de la salle suivent quand on le lâche */
-  $('rlj').addEventListener('input',()=>{S.roof=Object.assign({},cur(),{lj:+$('rlj').value/100});lumiereJour()});$('rlj').addEventListener('change',rzEnvRefresh);TOIT=TOIT||{};TOIT.jour=lumiereJour;
+  $('rlj').addEventListener('input',()=>{S.roof=Object.assign({},cur(),{lj:+$('rlj').value/100});lumiereJour()});$('rlj').addEventListener('change',rzEnvRefresh);TOIT.jour=lumiereJour;
   $('rfs').addEventListener('change',()=>{const st=$('rfs').value;applyRoofState({st,sc:'',sx:st==='steel'?'metal':st==='wood'?'wood':'none'})});
   sur(['rfr','rfc','rfb','rfsc','rlc','rby','rbw','rrg'],'input',direct);sur(['rfk','rfl','rpm','rep'],'change',up);
   /* raccord mur / toit : gardé à part des autres champs, pour qu'il suive la forme du toit tant qu'on ne l'a pas réglé (rendu au réglage automatique à chaque changement de forme) */

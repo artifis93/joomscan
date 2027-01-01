@@ -4,6 +4,8 @@ export { creerEdition, edition } from './application/edition.ts';
 export type { Edition, Emplacement, EtatEdition } from './application/edition.ts';
 export { creerExposition, expo } from './application/exposition.ts';
 export type { Contenu, ContenuExposition, TypeContenu } from './application/exposition.ts';
+export { creerSalle, hauteurDesMurs, salle } from './application/salle.ts';
+export type { EtatSalle, Geometrie, PanDeMur, SalleConstruite } from './application/salle.ts';
 export { creerVisite, visite } from './application/visite.ts';
 export type { EtatVisite, Glisse, Place, Visite } from './application/visite.ts';
 export type { Choisis, Selection, TypeChoix } from './application/selection.ts';

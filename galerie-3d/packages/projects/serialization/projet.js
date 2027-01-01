@@ -14,7 +14,7 @@ async function ouvrirFichier(f){  const dire=(m,e)=>{signale('ouverture du proje
   if(window._autoSave&&_autoSave.state().ready&&_autoSave.state().dirty&&!await demander('Ouvrir « '+f.name+' » ?','L’exposition ouverte a des modifications qui ne sont pas enregistrées dans un fichier : elles seront perdues.','Ouvrir sans enregistrer'))return;
   try{loadProject(j)}catch(e){dire('« '+f.name+' » n’est pas un projet de la galerie, ou il est abîmé.',e);return}
   /* « Enregistrer » propose le nom du fichier ouvert (avant : celui du projet précédent, qu'on risquait d'écraser) */
-  lastSaveName=f.name.replace(/\.json$/i,'');if(window._autoSave)_autoSave.noterDernier(t);return true}
+  nommerProjet(f.name.replace(/\.json$/i,''));if(window._autoSave)_autoSave.noterDernier(t);return true}
 $('jf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)return ouvrirFichier(f)};
 /* Ouvrir un projet : une seule fonction, tout ou rien. Le format est dans format.ts. OUVRIR.depart : réglages d'une exposition neuve (ouvrir.js) ;
    OUVRIR.apres : ce qui suit une ouverture réussie. */
@@ -26,13 +26,13 @@ const remplacer=(o,n)=>{Object.keys(o).forEach(k=>delete o[k]);Object.assign(o,n
 /* chargement échoué en cours de route : l'exposition qui était ouverte revient comme avant */
 function remettre(a){try{remplacer(S,JSON.parse(a.S));remplacer(SF,JSON.parse(a.SF));EXPO.remplacer({tableaux:a.works,meubles:a.chairs,cubes:a.blocks,textes:a.texts});CHOIX.oublier('tableau');rebuildAll();syncPanel()}catch(e){signale('retour à l’exposition précédente',e)}}
 function chargerProjet(j){const lu=MODULES.lireFormat(j,Array.isArray(j)?{S,SF,chairs:EXPO.meubles}:JSON.parse(OUVRIR.depart));remplacer(S,lu.S);remplacer(SF,lu.SF);try{if(typeof PX!=='undefined'){PX.ms=[];PX.sel=null;PX.ss=[];PX.sw=-1}}catch(e){signale('projet',e)}
-  POSES=null;EXPO.remplacer({tableaux:lu.works,meubles:lu.chairs,cubes:lu.blocks,textes:lu.texts});verifierPiles();try{redresserPlan()}catch(e){signale('sens du plan',e)}Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
+  oublierPoses();EXPO.remplacer({tableaux:lu.works,meubles:lu.chairs,cubes:lu.blocks,textes:lu.texts});verifierPiles();try{redresserPlan()}catch(e){signale('sens du plan',e)}Object.keys(TX).forEach(k=>{try{TX[k].dispose()}catch(e){signale('libération de mémoire',e)}delete TX[k]});
   /* R3 (audit Babylon F3) : les œuvres ne sont construites qu'une fois (avant : rebuildAll() les construisait, puis TX était revidé et buildWorks() refait tout : images décodées et lumières créées deux fois) */CHOIX.oublier('tableau','texte');oublierTableau();rebuildAll();syncPanel()}
 $('cx').onclick=()=>$('card').hidden=true;
 $('fs').onclick=fsT;
 $('add').onclick=()=>{EDITION.changer({emplacement:null});$('f').click()};
 /* taille d'un tableau ajouté : 60 cm de large, sauf image si haute qu'elle dépasserait du mur (elle tient alors en hauteur, proportions gardées) ; jamais moins de 1 cm */
-const tailleDepart=(w,H)=>{const max=200*Math.min(1.5,h-1.5)-20,k=Math.min(60,max*w/H);return {w:Math.max(1,k===60?60:Math.round(k*10)/10),h:Math.max(1,k===60?Math.round(60*H/w):max)}};
+const tailleDepart=(w,H)=>{const max=200*Math.min(1.5,SALLE.hauteur-1.5)-20,k=Math.min(60,max*w/H);return {w:Math.max(1,k===60?60:Math.round(k*10)/10),h:Math.max(1,k===60?Math.round(60*H/w):max)}};
 /* image lue → champs de l'œuvre : JPEG, ou PNG avec son contour si elle est détourée */
 const imageOeuvre=im=>{const c=fitCv(im,3200),ct=contour(c);return ct?{cont:ct,t:1.5,img:c.toDataURL('image/png')}:{img:c.toDataURL('image/jpeg',.93)}};
 $('f').onchange=async e=>{let files=[...e.target.files];const rates=[],liste=listeNumerotee(files),depart=EDITION.emplacement,suite=[],neufs=[],ecarts=[];e.target.value='';if(liste){files=liste.map(o=>o.f);EDITION.changer({emplacement:null})}

@@ -39,7 +39,7 @@ function verifierPiles(){EXPO.tableaux.forEach(k=>{const P=k.pile;if(P===undefin
    en sortent ; une pile d'un seul tableau n'en est plus une */
 function tenirPiles(){EXPO.tableaux.forEach(k=>{if(k.pile&&k.wall<0)delete k.pile});const sortis=[];
   blocs().forEach(b=>{if(!(b instanceof Bloc))return;const saisie=RT0&&b.m.includes(RT0.k);/* taille en cours de frappe : on attend la valeur finale (ajusterTaille) */
-    while(!saisie&&b.h/100>h+1e-6&&b.m.length>1){const k=b.m.pop();delete k.pile;k.wall=-1;sortis.push(k)}
+    while(!saisie&&b.h/100>SALLE.hauteur+1e-6&&b.m.length>1){const k=b.m.pop();delete k.pile;k.wall=-1;sortis.push(k)}
     b.wall=b.wall;b.ranger();if(b.m.length<2)b.m.forEach(k=>delete k.pile)});
   if(sortis.length){sortis.forEach(placeFree);notify('Mur trop bas pour toute la pile : '+(sortis.length>1?sortis.length+' tableaux en sont sortis.':'un tableau en est sorti.'))}}
 /* emplacements vides cachés par une pile */
@@ -48,8 +48,8 @@ const metres=v=>(Math.round(v*100)/100).toFixed(2).replace('.',',')+' m';
 /* fait un changement f sur la pile de k ; les voisins s'écartent. S'il n'y a pas la place : tout est remis comme avant, avec la raison. Rend true si c'est fait */
 function changerPile(k,f){const av=EXPO.tableaux.map(w=>[w,w.wall,w.a,w.y,w.pile&&{...w.pile}]),cr=JSON.stringify(S.crosses||null),cn=S.crossN;
   dxBind(bloc(k));const c=DX.c;f();blocs();const B=bloc(k);let msg='';
-  if(B.h/200*2>h+1e-6)msg='Pile trop haute : '+metres(B.h/100)+' pour un mur de '+metres(h)+'. Retirez un tableau, réduisez-en un ou montez les murs.';
-  else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=GE.E[B.wall],lim=bordMur(B.wall,hx(B).w);
+  if(B.h/200*2>SALLE.hauteur+1e-6)msg='Pile trop haute : '+metres(B.h/100)+' pour un mur de '+metres(SALLE.hauteur)+'. Retirez un tableau, réduisez-en un ou montez les murs.';
+  else{B.wall=B.wall;if(B instanceof Bloc)B.ranger();const e=SALLE.geo.E[B.wall],lim=bordMur(B.wall,hx(B).w);
     if(!e.circ&&lim<0)msg='Ce mur est trop court pour cette pile.';
     else{if(!e.circ&&Math.abs(B.a)>lim)B.a=Math.max(-lim,Math.min(lim,B.a));
       const R=voisinsEcartes(B,{a:B.a,y:B.y,w:B.w,h:B.h,cont:1});
@@ -63,11 +63,11 @@ function empiler(k,o){if(!k||k.wall<0||k===o||(k.pile&&o.pile&&k.pile.id===o.pil
   return changerPile(k,()=>{const P=k.pile||(k.pile={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),g:10,al:'c',a:k.a,y:k.y||1.5}),B=bloc(k);
     o.wall=B.wall;o.y=Math.min(...B.m.map(w=>w.y))-1;o.pile=P;blocs();
     /* juste un peu trop haut : l'espace est réduit, sans descendre sous 5 cm */
-    const n=B.m.length-1,trop=B.h-h*100;if(trop>0&&P.g-trop/n>=5)P.g=Math.floor((P.g-trop/n)*10)/10})}
+    const n=B.m.length-1,trop=B.h-SALLE.hauteur*100;if(trop>0&&P.g-trop/n>=5)P.g=Math.floor((P.g-trop/n)*10)/10})}
 /* échange un tableau avec celui du dessus (s = -1) ou du dessous (s = 1) */
 function echanger(k,s){const m=bloc(k).m,i=m?m.indexOf(k):-1,o=i<0?null:m[i+s];if(!o)return;changerPile(k,()=>{const y=k.y;k.y=o.y;o.y=y})}
 /* pose un tableau à cet endroit du mur ou, si la place est prise, juste à côté ; sinon sur un autre mur. Rend true s'il est exactement là où on l'a demandé */
-function poserPres(k,wall,a,y){const e=GE.E[wall],A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ?(hits(k,wall,a,yk)?null:a):lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);
+function poserPres(k,wall,a,y){const e=SALLE.geo.E[wall],A=hx(k),lim=bordMur(wall,A.w),yk=bornerY(y,A.h),fa=e.circ?(hits(k,wall,a,yk)?null:a):lim<0?null:freeA(k,wall,Math.max(-lim,Math.min(lim,a)),yk,lim);
   if(fa===null){placeFree(k);return false}k.wall=wall;k.a=fa;k.y=yk;return Math.abs(fa-a)<.01}
 /* des tableaux quittent leur pile et vont à côté, sur le même mur si possible */
 function sortirDePile(L){const B=bloc(L[0]);if(!(B instanceof Bloc))return;const {wall,a,y}=B;L.forEach(k=>{delete k.pile;k.wall=-1});tenirPiles();

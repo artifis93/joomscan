@@ -35,7 +35,7 @@
   const famOf=c=>FAM.find(f=>f.k.includes(c&&c.k||''))||FAM[0];
   window.pxFurnFam=FAM;window.pxFurnFamOf=famOf;
   window.pxFurnCol=c=>{const f=typeof c==='string'?FAM.find(x=>x.id===c):famOf(c);return (f&&FCOL[f.id])||(f?f.c:'#8b5a2b')};
-  window.pxFurnSetCol=(id,hex)=>{if(hex)FCOL[id]=hex;else delete FCOL[id];try{localStorage.setItem('g3dFurnCol',JSON.stringify(FCOL))}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}try{pxDraw()}catch(e){signale('dessin du plan',e)}try{mmT=0}catch(e){signale('dessin du plan',e)}};
+  window.pxFurnSetCol=(id,hex)=>{if(hex)FCOL[id]=hex;else delete FCOL[id];try{localStorage.setItem('g3dFurnCol',JSON.stringify(FCOL))}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}try{pxDraw()}catch(e){signale('dessin du plan',e)}refaireMiniPlan()};
   const h2r=h=>{h=String(h).replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16)||0;return [n>>16&255,n>>8&255,n&255]};
   const mix=(h,m,a)=>{const A=h2r(h),B=h2r(m);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*a).toString(16).padStart(2,'0')).join('')};
   const lum=h=>{const [r,g,b]=h2r(h);return (.299*r+.587*g+.114*b)/255};
@@ -119,7 +119,7 @@
   /* rectangle de sélection : formes (inchangé) + meubles dont le centre est dedans + emplacements de tableaux */
   PXC.cadre.push((add,inB)=>{
     if(vis()){const inn=tous().filter(c=>inB(c.x,c.z));F.ms=add?[...new Set([...F.ms,...inn])]:inn}
-    if(PX.lv.sl)try{const ss=slotsNow().filter(t=>{const E=GE.E[t.wall];return E&&inB(E.m[0]+E.d[0]*t.a,E.m[1]+E.d[1]*t.a)}).map(t=>({wall:t.wall,a:t.a,y:t.y}));
+    if(PX.lv.sl)try{const ss=slotsNow().filter(t=>{const E=SALLE.geo.E[t.wall];return E&&inB(E.m[0]+E.d[0]*t.a,E.m[1]+E.d[1]*t.a)}).map(t=>({wall:t.wall,a:t.a,y:t.y}));
       PX.ss=add?[...PX.ss,...ss.filter(z=>!PX.ss.some(q=>skm(q,z)))]:ss}catch(e){signale('emplacements',e)}});
   /* flèches avec des formes : les meubles choisis avancent avec elles, avant que la salle soit refaite (sinon ils auraient avancé deux fois avec une salle entière) */
   F.avec=(dx,dz)=>{F.ms=F.ms.filter(live);if(!F.ms.length||lk())return;F.ms.forEach(c=>{c.x=rnd(c.x+dx);c.z=rnd(c.z+dz);move(c)});fini(F.ms);F.suivis=new Set(F.ms);F.fait=true};

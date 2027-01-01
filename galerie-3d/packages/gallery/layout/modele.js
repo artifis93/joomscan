@@ -9,7 +9,7 @@ function pxPlan(){const R=S.rects||[],bi=R.findIndex(q=>q.base);if(bi>0)R.unshif
 /* fige : l'historique remet lui-même meubles et cubes à leur place */
 function pxApply(fige){const suivre=fige===true?null:meublesEtSalle();pxEtapes('avant');S.rects.forEach(q=>{if(!q.base)numeroterForme(q)});pxPlan();
   S.rm=true;colors3D();
-  buildRoom();if(suivre)suivre();if(S.crosses)S.crossN=GE.E.length;tenirSurMurs();slotAdopt();
+  buildRoom();if(suivre)suivre();if(S.crosses)S.crossN=SALLE.geo.E.length;tenirSurMurs();slotAdopt();
   buildChairs();CHOIX.oublier('meuble','cube');buildBlocks();buildTexts();buildWorks();fillUI();VISITE.changer({place:null,but:null})}
 /* Plan ouvert depuis un fichier : la salle doit tourner dans un sens et les piliers dans l'autre, sinon leurs murs regardent du mauvais côté.
    Le contour est retourné ; œuvres, textes, repères, ouverture, fenêtres et couleurs restent exactement à leur place. Rend vrai si quelque chose a changé */
@@ -26,7 +26,7 @@ function redresserPlan(){const av=aretes().E,R=S.rm&&S.rects||[],o=!S.solid&&R[0
 const lieu=o=>({wall:o.wall,a:o.a,y:o.y||1.5});
 /* chaque œuvre et son propre repère : orph = sans repère à elle, ecart = [repère, œuvre] quand il n'est pas exactement derrière elle */
 function reperesAFaire(){const sl=slotsNow(),all=blocs().filter(k=>k.wall>=0),taken=new Set(),ecart=[],
-    orph=all.filter(o=>{if(!GE.E[o.wall])return false;const cand=sl.filter(z=>slotMatch(z,o)&&!taken.has(z)).sort((p,q)=>(Math.abs(p.a-o.a)+Math.abs((p.y||1.5)-(o.y||1.5)))-(Math.abs(q.a-o.a)+Math.abs((q.y||1.5)-(o.y||1.5))));if(!cand.length)return true;taken.add(cand[0]);if(!skm(cand[0],lieu(o)))ecart.push([cand[0],o]);return false});return {all,orph,ecart}}
+    orph=all.filter(o=>{if(!SALLE.geo.E[o.wall])return false;const cand=sl.filter(z=>slotMatch(z,o)&&!taken.has(z)).sort((p,q)=>(Math.abs(p.a-o.a)+Math.abs((p.y||1.5)-(o.y||1.5)))-(Math.abs(q.a-o.a)+Math.abs((q.y||1.5)-(o.y||1.5))));if(!cand.length)return true;taken.add(cand[0]);if(!skm(cand[0],lieu(o)))ecart.push([cand[0],o]);return false});return {all,orph,ecart}}
 function slotAdopt(){try{/* v85 : les textes et affiches n'ont plus de croix ; on retire celles qui ne servaient qu'à eux */if(S.crosses)S.crosses=S.crosses.filter(c=>EXPO.tableaux.some(w=>w.wall>=0&&slotMatch(c,w))||!EXPO.textes.some(t=>t.wall>=0&&slotMatch(c,t)));
   const {all,orph,ecart}=reperesAFaire();
   if(orph.length||ecart.length)xmat();
@@ -45,7 +45,7 @@ const DEFD={rect:[3,2],wall:[3,.2],circle:[2,2],L:[4,4],T:[4,3],Lr:[4,4]};
 /* Indices d'arêtes : on déplace les tableaux avec les murs quand un point est ajouté ou supprimé */
 /* Les murs changent de numéro (point ou forme ajouté, retiré, retourné) : rm(p) donne le nouveau numéro à p.wall. Œuvres, textes et repères suivent, et aussi
    couleurs, matières, noms et tranches des murs (avant, elles restaient sur l'ancien numéro et passaient au mur voisin). Un mur nouveau de la forme (n murs à partir de o) reprend l'aspect du mur précédent */
-function remapMurs(rm,o=0,n=0){wallHolders().forEach(rm);const va=GE.E.map((e,i)=>{const p={wall:i,a:0};rm(p);return p.wall});
+function remapMurs(rm,o=0,n=0){wallHolders().forEach(rm);const va=SALLE.geo.E.map((e,i)=>{const p={wall:i,a:0};rm(p);return p.wall});
   [SF,S.wn,S.weW].forEach(t=>{if(!t)return;const v={...t};Object.keys(t).forEach(k=>{if(+k>=0)delete t[k]});va.forEach((w,i)=>{if(w>=0&&v[i]!==undefined&&t[w]===undefined)t[w]=v[i]});
     if(t!==S.wn)for(let i=o+1;i<o+n;i++)if(!va.includes(i)&&t[i-1]!==undefined)t[i]=typeof t[i-1]==='object'?{...t[i-1]}:t[i-1]})}
 /* Coins arrondis : une forme a plus de murs que de côtés, et leur nombre change avec l'arrondi ou la taille. NUMEROS garde, pour chaque forme, le contour
@@ -72,13 +72,13 @@ const sansArrondi=q=>{const R=shapePoly(q);return {P:R,cote:R.map((_,i)=>[i,true
 const coinAjoute=(q,k)=>{['cr','ck'].forEach((c,i)=>{if(Array.isArray(q[c]))q[c].splice(k,0,[0,'a'][i])})},coinRetire=(q,k)=>{['cr','ck'].forEach(c=>{if(Array.isArray(q[c]))q[c].splice(k,1)})};
 function remapEdges(q,fn,newCount){const o=S.rects.slice(0,S.rects.indexOf(q)).reduce((t,p)=>t+pxN(p),0),c=pxN(q),dl=newCount-c;
   const rm=p=>{if(p.wall<o)return;if(p.wall<o+c)p.wall=o+fn(p.wall-o);else p.wall+=dl};remapMurs(rm,o,newCount)}
-function baseRemap(fnK,newN){const b=S.rects[0],n=b.P.length,gp=GE.gapI>=0,di=gp?GE.gapI-1:-1,cnt=n+(gp?1:0),newCnt=newN+(gp?1:0),nd=gp?fnK(di):-1;
+function baseRemap(fnK,newN){const b=S.rects[0],n=b.P.length,gp=SALLE.geo.gapI>=0,di=gp?SALLE.geo.gapI-1:-1,cnt=n+(gp?1:0),newCnt=newN+(gp?1:0),nd=gp?fnK(di):-1;
   remapMurs(p=>{if(p.wall<0)return;if(p.wall<cnt){const {k,pt}=baseK(p.wall,di,gp);p.wall=baseE(fnK(k),pt,nd,gp)}else p.wall+=newCnt-cnt},0,newCnt);
   if(S.door)S.door.e=fnK(Math.min(S.door.e|0,n-1))}
 /* points d'une forme pris à l'envers : ses arrondis aussi */
 const coinsRetournes=q=>['cr','ck'].forEach(c=>{if(Array.isArray(q[c]))q[c]=q[c].slice().reverse()});
 /* Point ajouté ou retiré : œuvres, textes, repères et ouverture gardent leur place dans la salle, même sur le mur coupé en deux ou recollé. À appeler avant ; la fonction rendue, après */
-function surPlace(){const L=wallHolders().filter(p=>p.wall>=0&&GE.E[p.wall]).map(p=>[p,pos(p.wall,p.a||0,0)]),g=GE.gap,po=g&&[g.e.m[0]+g.e.d[0]*g.a,g.e.m[1]+g.e.d[1]*g.a];
+function surPlace(){const L=wallHolders().filter(p=>p.wall>=0&&SALLE.geo.E[p.wall]).map(p=>[p,pos(p.wall,p.a||0,0)]),g=SALLE.geo.gap,po=g&&[g.e.m[0]+g.e.d[0]*g.a,g.e.m[1]+g.e.d[1]*g.a];
   return ()=>{pxPlan();if(po&&S.plan&&S.door){let b=null;S.plan.forEach((a,i)=>{const c=S.plan[(i+1)%S.plan.length],l=Math.hypot(c[0]-a[0],c[1]-a[1])||1e-6,d=[(c[0]-a[0])/l,(c[1]-a[1])/l],t=(po[0]-a[0])*d[0]+(po[1]-a[1])*d[1],k=Math.max(0,Math.min(l,t)),r=Math.hypot(po[0]-a[0]-d[0]*k,po[1]-a[1]-d[1]*k);if(!b||r<b.r-1e-6)b={i,r,a:t-l/2,l}});
       if(b&&b.r<.05&&b.l>=1.2){S.door.e=b.i;S.door.a=rd2(b.a)}}
     const E=aretes().E;L.forEach(([p,q])=>{const e=E[p.wall];if(!e)return;let i=p.wall,t=surMur(e,q[0],q[2]);

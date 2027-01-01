@@ -6,16 +6,16 @@ const HALW={tf:.32,f:.48,m:.7,l:1};
 function ctProfil(a,b,w,d,up){const dir=b.subtract(a),L=dir.length();if(L<.01)return [];dir.scaleInPlace(1/L);let sd=BABYLON.Vector3.Cross(dir,up);if(sd.length()<1e-4)sd=BABYLON.Vector3.Cross(dir,V(1,0,0));sd.normalize();
   const n=BABYLON.Vector3.Cross(dir,sd).normalize(),q=BABYLON.Quaternion.RotationQuaternionFromAxis(sd,n,dir),c=a.add(b).scale(.5),tf=Math.max(.009,d*.09),tw=Math.max(.007,w*.06);
   return [[w,tf,(d-tf)/2],[w,tf,-(d-tf)/2],[tw,d-2*tf,0]].map(([l,e,off])=>{const m=Box({width:l,height:e,depth:L},'ib');m.rotationQuaternion=q.clone();m.position=c.add(n.scale(off));return m})}
-function ctHalle(R,add){const P=GE.pts,{x0,x1,z0,z1}=bboxOf(P),
-    k=HALW[R.hw||'f']||.48,CL=Math.max(0,Math.min(3,R.cl==null?1.2:+R.cl)),E=h+CL,sx=(x1-x0)>=(z1-z0),a0=sx?x0:z0,a1=sx?x1:z1,c0=sx?z0:x0,c1=sx?z1:x1,mid=(c0+c1)/2,RISE=(c1-c0)*Math.max(0,Math.min(.4,R.hr==null?.12:+R.hr)),
+function ctHalle(R,add){const P=SALLE.geo.pts,{x0,x1,z0,z1}=bboxOf(P),
+    k=HALW[R.hw||'f']||.48,CL=Math.max(0,Math.min(3,R.cl==null?1.2:+R.cl)),E=SALLE.hauteur+CL,sx=(x1-x0)>=(z1-z0),a0=sx?x0:z0,a1=sx?x1:z1,c0=sx?z0:x0,c1=sx?z1:x1,mid=(c0+c1)/2,RISE=(c1-c0)*Math.max(0,Math.min(.4,R.hr==null?.12:+R.hr)),
     P3=(al,ac,y)=>sx?V(al,y,ac):V(ac,y,al),rz=ac=>E+RISE*(1-Math.abs(ac-mid)/((c1-c0)/2)),sc=R.hc||HALC,Pc=P.map(p=>sx?p:[p[1],p[0]]),Pl=Pc.map(p=>[p[1],p[0]]),
     st=ctMat('steel'+sc,()=>{const lt=col(sc).r+col(sc).g+col(sc).b>1.6,m=pbr(sc,lt?.5:.55,lt?.1:.55);m.maxSimultaneousLights=12;const B=rzN(256,4,6);m.bumpTexture=TT(nrm(gry(256,B,0,255),.6),2,2);m.bumpTexture.level=.2;return m}),
     gl=ctMat('cg',()=>{const m=new BABYLON.StandardMaterial('cg',scene);m.diffuseColor=new BABYLON.Color3(.8,.86,.92);m.emissiveColor=new BABYLON.Color3(1.25,1.3,1.38);m.specularColor=new BABYLON.Color3(.6,.6,.6);m.backFaceCulling=false;return m});
   /* bandeau vitré au-dessus des murs (hauteur réglable, 0 = aucun), meneaux fins */
   const s=aireP(P)>0?1:-1,mul=[];if(CL>.05)P.forEach((a,i)=>{const b=P[(i+1)%P.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<.1)return;const nout=[s*dz/L,-s*dx/L],c=[(a[0]+b[0])/2+nout[0]*.08,(a[1]+b[1])/2+nout[1]*.08],ry=Math.atan2(dx,dz);
-    const g=BABYLON.MeshBuilder.CreatePlane('cl',{width:L,height:CL},scene);g.position.set(c[0],h+CL/2,c[1]);g.rotation.y=ry+Math.PI/2;g.material=gl;g.isPickable=false;add(g);
-    const sill=Box({width:.16,height:.035,depth:L+.1},'sill');sill.position.set(c[0],h+.018,c[1]);sill.rotation.y=ry;mul.push(sill);const hd=Box({width:.09,height:.05,depth:L+.1},'sill');hd.position.set(c[0],E-.025,c[1]);hd.rotation.y=ry;mul.push(hd);
-    const nm=Math.max(1,Math.round(L/1.25));for(let j=0;j<=nm;j++){const t=j/nm,m=Box({width:.03,height:CL,depth:.05},'mu');m.position.set(a[0]+dx*t+nout[0]*.08,h+CL/2,a[1]+dz*t+nout[1]*.08);m.rotation.y=ry;mul.push(m)}});
+    const g=BABYLON.MeshBuilder.CreatePlane('cl',{width:L,height:CL},scene);g.position.set(c[0],SALLE.hauteur+CL/2,c[1]);g.rotation.y=ry+Math.PI/2;g.material=gl;g.isPickable=false;add(g);
+    const sill=Box({width:.16,height:.035,depth:L+.1},'sill');sill.position.set(c[0],SALLE.hauteur+.018,c[1]);sill.rotation.y=ry;mul.push(sill);const hd=Box({width:.09,height:.05,depth:L+.1},'sill');hd.position.set(c[0],E-.025,c[1]);hd.rotation.y=ry;mul.push(hd);
+    const nm=Math.max(1,Math.round(L/1.25));for(let j=0;j<=nm;j++){const t=j/nm,m=Box({width:.03,height:CL,depth:.05},'mu');m.position.set(a[0]+dx*t+nout[0]*.08,SALLE.hauteur+CL/2,a[1]+dz*t+nout[1]*.08);m.rotation.y=ry;mul.push(m)}});
   /* portiques : poteaux et arbalétriers en profilés H (ailes + âme), platines d'about boulonnées, jarrets soudés, plaques de tête et de pied */
   const fr=[];const step=Math.max(2,Math.min(12,+R.bs||4.5));const nfr=Math.max(1,Math.round((a1-a0)/step));for(let i=0;i<nfr;i++)fr.push(a0+(a1-a0)*(i+.5)/nfr);
   const steel=[],ins=.12+.08*k,cw=.24*k,cd=.3*k,rw=.2*k,rd=.36*k,cv=sx?V(0,0,1):V(1,0,0),av=sx?V(1,0,0):V(0,0,1),UP=V(0,1,0),cs=Math.cos(Math.atan(RISE/((c1-c0)/2))),
@@ -56,4 +56,4 @@ function ctHalle(R,add){const P=GE.pts,{x0,x1,z0,z1}=bboxOf(P),
     const f=croix.length&&BABYLON.Mesh.MergeMeshes(croix,true,true);if(f){f.material=st;add(f)}}
   /* luminaires suspendus aux arbalétriers et aux pannes, jamais à la couverture */
   const sous=(u,v)=>fr.some(al=>Math.abs(al-u)<rw*.4)?rz(v)-rd*.5/cs:pannes.some(p=>Math.abs(p-v)<.022)?rz(v)+rd*.5-.01:null;
-  luminaires(P,add,{porteur:(x,z)=>sx?sous(x,z):sous(z,x),centre:(x,z)=>{const v=sx?z:x,p=pannes.find(q=>Math.abs(q-v)<.022);return p==null?[x,z]:sx?[x,p]:[p,z]},niv:h-.2})}
+  luminaires(P,add,{porteur:(x,z)=>sx?sous(x,z):sous(z,x),centre:(x,z)=>{const v=sx?z:x,p=pannes.find(q=>Math.abs(q-v)<.022);return p==null?[x,z]:sx?[x,p]:[p,z]},niv:SALLE.hauteur-.2})}

@@ -1,10 +1,10 @@
 const HINT0=$('hint').textContent,cur=()=>EXPO.tableaux.find(k=>k.id===CHOIX.tableau);
 function place(k){const [px,py,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);const r=.01+creuxMur(k.wall,k.a,hx(k).w);k._r.position.set(px+n[0]*r,py,pz+n[1]*r);k._r.rotation.y=Math.atan2(-n[0],-n[1])}
 function dragMove(){const p=scene.pick(scene.pointerX,scene.pointerY,m=>m.metadata&&m.metadata.wall!==undefined);if(!p.hit)return;
-  const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=GE.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;EDITION.compterMouvement();
+  const wi=p.pickedMesh.metadata.wall,pt=p.pickedPoint;const E=SALLE.geo.E[wi];let a=(pt.x-E.m[0])*E.d[0]+(pt.z-E.m[1])*E.d[1],y=pt.y;EDITION.compterMouvement();
   if(T.snap){a=Math.round(a*10)/10;y=Math.round(y*10)/10;if(Math.abs(y-1.5)<.15)y=1.5}
   /* un tableau d'une pile emmène la pile entière */const w=EXPO.tableaux.includes(EDITION.auMur)?bloc(EDITION.auMur):null;if(w){a+=w.a-EDITION.auMur.a;y+=w.y-EDITION.auMur.y}
-  const A=EDITION.auMur.slotc?{w:EDITION.auMur.w/200,h:0}:w?hx(w):{w:EDITION.auMur.w/200,h:(EDITION.auMur.h||0)/200},lim=Math.max(0,bordMur(wi,A.w));a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(h-.4,y)),A.h);
+  const A=EDITION.auMur.slotc?{w:EDITION.auMur.w/200,h:0}:w?hx(w):{w:EDITION.auMur.w/200,h:(EDITION.auMur.h||0)/200},lim=Math.max(0,bordMur(wi,A.w));a=Math.max(-lim,Math.min(lim,a));y=bornerY(Math.max(.6,Math.min(SALLE.hauteur-.4,y)),A.h);
   if(EDITION.auMur.slotc){const c=EDITION.auMur.slotc;c.wall=wi;c.a=a;c.y=y;buildCrosses();return}const o=w||EDITION.auMur;if(w){const fa=freeA(w,wi,a,y,lim);if(fa===null)return;a=fa}if(w&&DX.w!==w)dxBind(w);if(DX.c&&DX.w===w){DX.c.wall=wi;DX.c.a=a;DX.c.y=y}o.wall=wi;o.a=a;o.y=y;(o.m instanceof Array?o.m:[o]).forEach(k=>{place(k);placeLbl(k)});if(EDITION.auMur.id===CHOIX.tableau)buildSelGuides();if(T.rulers){$('rul').hidden=false;$('rul').textContent=`Mur ${wi+1} · position ${a.toFixed(2)} m · hauteur du centre ${Math.round(y*100)} cm`}if(EDITION.auMur.id===CHOIX.tableau)$('e_y').value=Math.round(EDITION.auMur.y*100)}
 function syncPanel(){panneau();etapes('panneau')}
 function panneau(){const k=cur();$('ec').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble);$('etb').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='t');$('ef').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='f');$('et').hidden=!(EDITION.mode==='edit'&&CHOIX.texte);$('eb').hidden=!(EDITION.mode==='edit'&&CHOIX.cube);$('ed').hidden=!(EDITION.mode==='edit'&&k);if(!k||EDITION.mode!=='edit')return;
@@ -48,7 +48,7 @@ function changerOrdre(k,n){const H=EXPO.tableaux.filter(x=>x.wall>=0);n=Math.max
 function deplacerOeuvre(k,n){const auto=S.ordAuto!==false,U=()=>[...new Set(EXPO.tableaux.filter(x=>x.wall>=0).map(bloc))],avant=U(),P=avant.map(u=>({u,wall:u.wall,a:u.a,y:u.y||1.5}));changerOrdre(k,n);
   if(k.pile)return 'Ce tableau fait partie d’une pile : son numéro change, il reste dans la pile.';
   const voulu=EXPO.tableaux.map(x=>x.id).join('|'),bouges=U().map((u,i)=>[u,P[i]]).filter(([u,p])=>u!==p.u);if(!bouges.length)return '';
-  const lim=u=>GE.E[u.wall].circ?GE.E[u.wall].len/2:bordMur(u.wall,hx(u).w,0),tient=u=>Math.abs(u.a)<=lim(u)+1e-6&&!hits(u,u.wall,u.a,u.y||1.5),croix=JSON.stringify(S.crosses||null);
+  const lim=u=>SALLE.geo.E[u.wall].circ?SALLE.geo.E[u.wall].len/2:bordMur(u.wall,hx(u).w,0),tient=u=>Math.abs(u.a)<=lim(u)+1e-6&&!hits(u,u.wall,u.a,u.y||1.5),croix=JSON.stringify(S.crosses||null);
   bouges.forEach(([u,p])=>{u.wall=p.wall;u.a=p.a;u.y=bornerY(p.y,hx(u).h)});
   for(const [u] of bouges){if(tient(u))continue;const w=u.wall,L=surMemeMur(null,w).sort((p,q)=>p[1]-q[1]),B=bordMur(w,0),som=L.reduce((t,[o])=>t+2*hx(o).w,0),
      /* bords de la rangée d'avant, puis le mur entier */bords=P.flatMap(p=>{const x=surSuite(w,p.wall,p.a),l=hx(p.u).w;return x===null?[]:[x-l,x+l]}),essais=[[Math.min(...bords),Math.max(...bords),0],[-B,B,1]],

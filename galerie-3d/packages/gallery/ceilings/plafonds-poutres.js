@@ -10,7 +10,7 @@ function ctPoutre(a,b,larg,y0,y1,mat){const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hyp
     F=[{P:q.map(p=>[p[0],y0,p[1]]),T:[0,1,2,0,2,3],N:[0,-1,0]}];
   q.forEach((p,i)=>{const s=q[(i+1)%4],l=Math.hypot(...N[i])||1;F.push({P:[[p[0],y0,p[1]],[s[0],y0,s[1]],[s[0],y1,s[1]],[p[0],y1,p[1]]],T:[0,1,2,0,2,3],N:[N[i][0]/l,0,N[i][1]/l]})});
   return ctMesh('poutre',F,mat,.6)}
-function ctPoutres(mode,R,add){const P=GE.pts,y=h,{x0,x1,z0,z1}=bboxOf(P),lx=(x1-x0)>=(z1-z0),
+function ctPoutres(mode,R,add){const P=SALLE.geo.pts,y=SALLE.hauteur,{x0,x1,z0,z1}=bboxOf(P),lx=(x1-x0)>=(z1-z0),
     /* u : le long de la salle ; v : en travers */
     Pu=P.map(p=>lx?p:[p[1],p[0]]),W=(u,v)=>lx?[u,v]:[v,u],u0=lx?x0:z0,u1=lx?x1:z1,treillis=mode==='treillis',pas=Math.max(1.2,Math.min(6,+R.pe||(treillis?2.3:3.2))),ht=Math.max(.15,Math.min(.7,(+R.ph||(treillis?42:34))/100)),n=Math.max(1,Math.round((u1-u0)/pas)),
     teinte=/^#[0-9a-f]{6}$/i.test(R.pc||'')?R.pc:treillis?'#f0efec':'#b7a582';

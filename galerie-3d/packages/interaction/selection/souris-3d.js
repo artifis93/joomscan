@@ -36,7 +36,7 @@ scene.onPointerObservable.add(pi=>{
     const tx=p.pickedMesh.metadata&&p.pickedMesh.metadata.text;if(tx&&EDITION.mode==='edit'){selText(tx);return}
     if(w&&EDITION.mode==='edit')select(w);else if(w){
     if(VISITE.tableau===w&&!VISITE.but&&VISITE.cadre&&Math.hypot(cam.position.x-VISITE.cadre.x,cam.position.z-VISITE.cadre.z)<.7){if(w.video&&VT[w.id]){const v=VT[w.id].video;v.paused?v.play().catch(refusLecture):v.pause()}else if(pi.event.pointerType==='touch'){clearTimeout(LT.ct);LT.ct=setTimeout(()=>showCard(w),450)}else showCard(w)}else{tour(0);toWork(w)}}
-    else if(p.pickedMesh===floor){if(inRoom(p.pickedPoint.x,p.pickedPoint.z)){VISITE.changer({but:{x:p.pickedPoint.x,z:p.pickedPoint.z}});yeuxMarche()}}}});
+    else if(p.pickedMesh===SALLE.geo?.sol){if(inRoom(p.pickedPoint.x,p.pickedPoint.z)){VISITE.changer({but:{x:p.pickedPoint.x,z:p.pickedPoint.z}});yeuxMarche()}}}});
 scene.onKeyboardObservable.add(k=>{VISITE.changer({but:null});if([cam.keysUp,cam.keysDown,cam.keysLeft,cam.keysRight].some(t=>t.includes(k.event.keyCode)))yeuxMarche()});/* Entrée et Échap (fiche) ne bougent pas la vue */
 scene.onBeforeRenderObservable.add(()=>{if(!VISITE.but)return;const dx=VISITE.but.x-cam.position.x,dz=VISITE.but.z-cam.position.z,d=Math.hypot(dx,dz);
   if(d<.06){VISITE.changer({but:null});return}const dt=Math.min(.05,eng.getDeltaTime()/1000),s=Math.min(d,Math.max(.8,d*2.5)*dt)/d;cam.position.x+=dx*s;cam.position.z+=dz*s});

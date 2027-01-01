@@ -14,8 +14,8 @@
   const nearE=(x,z)=>{const q=base();if(!q)return null;const P=shapePoly(q),n=P.length;let b=null;P.forEach((a,k)=>{const c=P[(k+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.05)return;const d=[(c[0]-a[0])/L,(c[1]-a[1])/L],t=Math.max(0,Math.min(L,(x-a[0])*d[0]+(z-a[1])*d[1])),dd=Math.hypot(x-a[0]-d[0]*t,z-a[1]-d[1]*t);if(!b||dd<b.dd)b={k,a,c,d,L,t,dd}});return b};
   const outN=(P,e)=>{const nr=[-e.d[1],e.d[0]],m=ad(e.a,e.d,e.L/2),p=ad(m,nr,.05);return ptIn(p[0],p[1],P)?[-nr[0],-nr[1]]:nr};
   /* tableaux, textes, emplacements : position mémorisée, replacés sur le morceau de mur qui les contient */
-  const capH=()=>{try{return wallHolders().filter(h=>h&&h.wall>=0&&GE.E[h.wall]).map(h=>{const E=GE.E[h.wall];return {h,p:ad(E.m,E.d,+h.a||0),d:E.d}})}catch(_){return []}};
-  const fixH=L=>{let ch=0;try{L.forEach(o=>{let best=null;GE.E.forEach((E,i)=>{if(Math.abs(dot(E.d,o.d))<.999)return;const t=dot(sub(o.p,E.m),E.d),off=Math.abs((o.p[0]-E.m[0])*E.d[1]-(o.p[1]-E.m[1])*E.d[0]);if(off>.02||Math.abs(t)>E.len/2+.01)return;if(!best||Math.abs(t)<Math.abs(best.t))best={i,t}});
+  const capH=()=>{try{return wallHolders().filter(h=>h&&h.wall>=0&&SALLE.geo.E[h.wall]).map(h=>{const E=SALLE.geo.E[h.wall];return {h,p:ad(E.m,E.d,+h.a||0),d:E.d}})}catch(_){return []}};
+  const fixH=L=>{let ch=0;try{L.forEach(o=>{let best=null;SALLE.geo.E.forEach((E,i)=>{if(Math.abs(dot(E.d,o.d))<.999)return;const t=dot(sub(o.p,E.m),E.d),off=Math.abs((o.p[0]-E.m[0])*E.d[1]-(o.p[1]-E.m[1])*E.d[0]);if(off>.02||Math.abs(t)>E.len/2+.01)return;if(!best||Math.abs(t)<Math.abs(best.t))best={i,t}});
       if(best&&(o.h.wall!==best.i||Math.abs((+o.h.a||0)-best.t)>1e-3)){o.h.wall=best.i;o.h.a=rd3(best.t);ch=1}});if(ch)pxApply()}catch(e){signale('renfoncement œuvres',e)}};
   const done=()=>{try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();fill()};
   /* place libre devant (ou derrière) un mur, entre ta et tb le long de d : distance jusqu'au premier autre mur, moins 50 cm de passage. Avant, une avancée plus profonde que la salle la coupait en deux */

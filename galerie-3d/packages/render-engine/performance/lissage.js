@@ -7,6 +7,6 @@
   const moving=()=>performance.now()-lastMv<700;window._g3dMoving=moving;
   const set=eng.setHardwareScalingLevel.bind(eng);
   eng.setHardwareScalingLevel=function(v){if(!moving()&&v>FULL()+1e-3)return;return set(v)};
-  setInterval(()=>{try{if(!moving()){try{hs=1}catch(e){signale('résolution',e)}if(eng.getHardwareScalingLevel()>FULL()+1e-3)set(FULL())}}catch(e){signale('résolution',e)}},300);
+  setInterval(()=>{try{if(!moving()){netteteNormale();if(eng.getHardwareScalingLevel()>FULL()+1e-3)set(FULL())}}catch(e){signale('résolution',e)}},300);
 }
 

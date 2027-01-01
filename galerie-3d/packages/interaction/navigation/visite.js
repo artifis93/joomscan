@@ -14,7 +14,7 @@ scene.onBeforeRenderObservable.add(()=>{if(PD.l)cam.rotation.y-=.008;if(PD.r)cam
   if(PD.f||PD.b){const d=cam.getDirection(V(0,0,1));d.y=0;d.normalize();cam.cameraDirection.addInPlace(d.scale(PD.f?.0022:-.0022))}});
 document.querySelectorAll('#tb [data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;T[k]=T[k]?0:1;b.setAttribute('aria-pressed',!!T[k]);if(k==='hide')buildCrosses();if(k==='rulers')$('rul').hidden=!T[k]});
 var TWs=0;/* v141 : compteur de déplacements vers un tableau */
-let LANG='fr',tourT=null,tourI=0,focusW=null;const KR={q:0,e:0};
+let LANG='fr',tourT=null,tourI=0,focusW=null;const choisirLangue=l=>{LANG=l;applyLang()};const KR={q:0,e:0};
 const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Démarrer la visite guidée',stop:'Arrêter la visite guidée',list:'Liste des œuvres',about:'À propos de l’Exposition',how:'Comment ?',
  h1:'<b>cliquer et déplacer la souris</b> pour tourner la caméra',h2:'Utilisez les <b>touches fléchées</b> ou les <b>boutons à l’écran</b> pour naviguer',h3:'<b>cliquez sur l’œuvre</b> ou sur le sol pour vous rendre directement à cet endroit',
  h4:'<b>pincez / écartez deux doigts</b> pour zoomer · <b>un doigt</b> pour tourner · touchez le sol ou une œuvre pour y aller',
@@ -36,11 +36,11 @@ function applyLibelles(){if(!LBO.length)document.querySelectorAll('[title],[aria
 let langueVue='fr';
 function applyLang(){applyLibelles();/* titre et textes sur les murs : refaits seulement quand la langue change */if(langueVue!==LANG){langueVue=LANG;titre();buildTexts()}document.querySelectorAll('[data-i]').forEach(el=>el.innerHTML=tr(el.dataset.i));$('vm').querySelector('[data-a=tour] span').textContent=tr(tourT?'stop':'tour');
   document.querySelectorAll('#vm .lg a').forEach(a=>{a.classList.toggle('on',a.dataset.l===LANG)})}
-const solidHit=(x,z)=>GE.H.some(p=>ptIn(x,z,p)||p.some((a,i)=>segDist(x,z,a,p[(i+1)%p.length]).d<.3));
-const inRoom=(x,z)=>{if(!ptIn(x,z,GE.pts))return false;if(S.solid)return !solidHit(x,z);
+const solidHit=(x,z)=>SALLE.geo.H.some(p=>ptIn(x,z,p)||p.some((a,i)=>segDist(x,z,a,p[(i+1)%p.length]).d<.3));
+const inRoom=(x,z)=>{if(!ptIn(x,z,SALLE.geo.pts))return false;if(S.solid)return !solidHit(x,z);
   /* v142 : à l'intérieur d'une colonne / d'un volume = hors salle ; la marge de 22 cm devant un mur ne vaut que près du mur (et non sur toute la bande derrière lui) */
-  const hl=GE.__hl||(GE.__hl=HL());for(const q of hl)if(ptIn(x,z,q))return false;
-  return GE.E.every(e=>{if(e.len<1e-4)return true;/* mur sans longueur d'un ancien fichier : il n'a pas de direction, il ne barre rien */const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
+  const hl=SALLE.geo.__hl||(SALLE.geo.__hl=HL());for(const q of hl)if(ptIn(x,z,q))return false;
+  return SALLE.geo.E.every(e=>{if(e.len<1e-4)return true;/* mur sans longueur d'un ancien fichier : il n'a pas de direction, il ne barre rien */const dn=(x-e.m[0])*e.n[0]+(z-e.m[1])*e.n[1],da=(x-e.m[0])*e.d[0]+(z-e.m[1])*e.d[1];if(e.op&&Math.abs(da-e.op.a)<e.op.w/2)return true;return !(Math.abs(da)<=e.len/2+.2&&dn<.22&&dn>-.6)})};
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
   if(inRoom(x,z))VISITE.changer({place:{x,z}});else if(VISITE.place){cam.position.x=VISITE.place.x;cam.position.z=VISITE.place.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({but:null})}else spawn();
   if(KR.q)cam.rotation.y-=.025;if(KR.e)cam.rotation.y+=.025;
@@ -48,7 +48,7 @@ scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
 /* Cadrage : la caméra se place face au mur, à la distance où l'œuvre (ou le groupe d'œuvres voisines, à moins de 3 m sur le même mur, s'il tient) remplit ~94 % de l'écran ; le regard reste horizontal (image droite) et la hauteur des yeux s'ajuste au centre de l'œuvre */
 /* un autre tableau : l'étiquette et la fiche du précédent ne restent pas à l'écran, et une fiche sur le point de s'ouvrir (toucher) est annulée */
 /* où se placer devant le tableau k sur un écran de rapport asp ; large : élargir le champ de vision si la pièce empêche de reculer assez */
-function cadrage(k,asp,mg,large){const E=GE.E[k.wall%GE.E.length],n=E.n,T=1.0926;
+function cadrage(k,asp,mg,large){const E=SALLE.geo.E[k.wall%SALLE.geo.E.length],n=E.n,T=1.0926;
   const sh=!!k.cont,hw=(sh?k.w:k.w+2*((k.m||0)+(k.f||0)))/200,hh=(sh?k.h:k.h+2*((k.m||0)+(k.f||0)))/200,
     f={a:k.a,cy:k.y,W:2*hw,H:2*hh,d:Math.max(2*hh/(mg*T),2*hw/(mg*T*asp))};/* v73 : toujours un seul tableau, centré */if(k.video){f.d*=1.18;f.cy=k.y-.1}
   let d=Math.max(.8,Math.min(7,f.d)),x,z;const [px,,pz]=pos(k.wall,f.a,1.5);do{x=px+n[0]*d;z=pz+n[1]*d;d-=.3}while(!inRoom(x,z)&&d>.5);
@@ -96,7 +96,7 @@ const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au 
   back:()=>{tour(0);const k=EXPO.tableaux.find(k=>k.wall>=0);k?toWork(k):g3dCenter()},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false},
   about:()=>{$('ab2t').textContent=S.title||'Exposition';$('ab2p').innerHTML=(S.artist?'<b>'+esc(S.artist)+'</b>'+(S.year?' · '+esc(S.year):'')+'<br>':'')+esc(S.about||'')+'<br><small>'+EXPO.tableaux.filter(k=>k.wall>=0).length+' '+tr('works')+'</small>';$('ab2').hidden=false}};
 document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.dataset.a]();$('vm').hidden=true});
-document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{LANG=a.dataset.l;applyLang();etatModifie();if(VISITE.tableau&&!$('card').hidden)showCard(VISITE.tableau)});
+document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{choisirLangue(a.dataset.l);etatModifie();if(VISITE.tableau&&!$('card').hidden)showCard(VISITE.tableau)});
 $('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;$('vlx').onclick=()=>$('vl').hidden=true;$('hpx').onclick=()=>$('hp').hidden=true;$('ab2x').onclick=()=>$('ab2').hidden=true;
 $('pt').oninput=e=>{S.title=e.target.value;updTitle()};$('pa').oninput=e=>{S.about=e.target.value;etatModifie()};$('pn').oninput=e=>{S.artist=e.target.value;updTitle()};$('py').oninput=e=>{S.year=e.target.value;updTitle()};$('pe').oninput=e=>{S.contact=e.target.value.trim();etatModifie()};
 /* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
@@ -110,7 +110,7 @@ addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='q'||k==='e')KR[
 addEventListener('blur',()=>{KR.q=KR.e=0});
 applyLang();
 /* Retour au centre, plan de situation, caméra vers une surface */
-function centerPoint(){const p=GE.pts,{x0,x1,z0,z1}=bboxOf(p),c1={x:(x0+x1)/2,z:(z0+z1)/2},c2={x:p.reduce((a,q)=>a+q[0],0)/p.length,z:p.reduce((a,q)=>a+q[1],0)/p.length};
+function centerPoint(){const p=SALLE.geo.pts,{x0,x1,z0,z1}=bboxOf(p),c1={x:(x0+x1)/2,z:(z0+z1)/2},c2={x:p.reduce((a,q)=>a+q[0],0)/p.length,z:p.reduce((a,q)=>a+q[1],0)/p.length};
   return inRoom(c1.x,c1.z)?c1:inRoom(c2.x,c2.z)?c2:{x:cam.position.x,z:cam.position.z}}
 const freeNear=(x,z)=>{for(let r=0;r<=8;r+=.5)for(let k=0;k<(r?16:1);k++){const a=k/16*2*Math.PI,px=x+r*Math.cos(a),pz=z+r*Math.sin(a);if(inRoom(px,pz))return {x:px,z:pz}}return null};
 const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({place:{x:p.x,z:p.z},but:null,cap:null,hauteur:1.7})};
@@ -127,26 +127,26 @@ let yeux=cam.position.y;cam.onCollide=()=>{cam.position.y=yeux};
 const selRing=BABYLON.MeshBuilder.CreateDisc('ring',{radius:.5,tessellation:48},scene);selRing.rotation.x=Math.PI/2;selRing.isPickable=false;selRing.setEnabled(false);
 {const m=new BABYLON.StandardMaterial('rg',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.16,.24,.61);m.diffuseColor=BABYLON.Color3.Black();m.alpha=.35;m.backFaceCulling=false;m.zOffset=-6;selRing.material=m}
 scene.onBeforeRenderObservable.add(()=>{const on=EDITION.mode==='edit'&&CHOIX.meuble;selRing.setEnabled(!!on);if(on)selRing.position.set(CHOIX.meuble.x,.012,CHOIX.meuble.z)});
-function faceSurface(k){if(k==='f'){VISITE.changer({but:centerPoint()});return}const E=GE.E;let e,a=0;if(k==='d'){e=E[Math.min(S.door.e,E.length-1)];a=Math.max(-(e.len/2-1.2),Math.min(e.len/2-1.2,S.door.a))}else e=E[+k];if(!e)return;
+function faceSurface(k){if(k==='f'){VISITE.changer({but:centerPoint()});return}const E=SALLE.geo.E;let e,a=0;if(k==='d'){e=E[Math.min(S.door.e,E.length-1)];a=Math.max(-(e.len/2-1.2),Math.min(e.len/2-1.2,S.door.a))}else e=E[+k];if(!e)return;
   let d=Math.min(3.2,Math.max(1.5,e.len*.35)),x,z;do{x=e.m[0]+e.d[0]*a+e.n[0]*d;z=e.m[1]+e.d[1]*a+e.n[1]*d;d-=.3}while(!inRoom(x,z)&&d>.4);VISITE.changer({but:{x,z},cap:Math.atan2(-e.n[0],-e.n[1])})}
 function ortho(p){const n=p.length,q=[p[0].slice()];for(let i=1;i<n;i++){const a=p[i-1],b=p[i];q.push(Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?[b[0],q[i-1][1]]:[q[i-1][0],b[1]])}
   const a=p[n-1],b=p[0];if(Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1]))q[n-1][1]=q[0][1];else q[n-1][0]=q[0][0];
   const r=q.filter((c,i)=>{const pr=q[(i+n-1)%n],nx=q[(i+1)%n];return !((pr[0]===c[0]&&c[0]===nx[0])||(pr[1]===c[1]&&c[1]===nx[1]))&&(c[0]!==pr[0]||c[1]!==pr[1])});return r.length>=3?r:p}
-const mmc=$('mm').getContext('2d');let mmT=0;
-function mmMap(){const {x0,x1,z0,z1}=bboxOf(GE.pts),bw=x1-x0||1,bh=z1-z0||1,sc=Math.min(184/bw,134/bh),ox=8+(184-bw*sc)/2,oy=8+(134-bh*sc)/2;
+const mmc=$('mm').getContext('2d');let mmT=0;const refaireMiniPlan=()=>{mmT=0};
+function mmMap(){const {x0,x1,z0,z1}=bboxOf(SALLE.geo.pts),bw=x1-x0||1,bh=z1-z0||1,sc=Math.min(184/bw,134/bh),ox=8+(184-bw*sc)/2,oy=8+(134-bh*sc)/2;
   return {X:x=>ox+(x-x0)*sc,Z:z=>150-oy-(z-z0)*sc,sc,x0,z0,ox,oy}}
 scene.onAfterRenderObservable.add(()=>{const t=performance.now();if(t-mmT<100)return;mmT=t;const M=mmMap(),c=mmc;c.clearRect(0,0,200,150);c.fillStyle='rgba(255,255,255,.92)';c.fillRect(0,0,200,150);
   /* v132 : plan de navigation = toutes les structures 3D en plan simplifié (murs épais, ouverture, fenêtres, colonnes et volumes, socles, mobilier) */
   const poly=(p,close=true)=>{c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](M.X(q[0]),M.Z(q[1])));if(close)c.closePath()},WC='#3a3d42',WT=Math.max(2,.2*M.sc);
   const rr=(x,z,w,d,ry)=>{const C=Math.cos(ry||0),Sn=Math.sin(ry||0);return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[x+a*C+b*Sn,z-a*Sn+b*C])};
   c.save();c.lineJoin='miter';c.miterLimit=6;
-  if(S.solid&&S.plan){poly(GE.pts);c.fillStyle='#eef0f2';c.fill()}
-  else{poly(GE.pts);c.strokeStyle=WC;c.lineWidth=WT*2;c.stroke();
-    if(GE.gap){const g=GE.gap,e=g.e,P=t=>[e.m[0]+e.d[0]*t,e.m[1]+e.d[1]*t];c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=WT*2+3;poly([P(g.a-g.W/2),P(g.a+g.W/2)],false);c.stroke()}
-    poly(GE.pts);c.fillStyle='#eef0f2';c.fill()}
+  if(S.solid&&S.plan){poly(SALLE.geo.pts);c.fillStyle='#eef0f2';c.fill()}
+  else{poly(SALLE.geo.pts);c.strokeStyle=WC;c.lineWidth=WT*2;c.stroke();
+    if(SALLE.geo.gap){const g=SALLE.geo.gap,e=g.e,P=t=>[e.m[0]+e.d[0]*t,e.m[1]+e.d[1]*t];c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=WT*2+3;poly([P(g.a-g.W/2),P(g.a+g.W/2)],false);c.stroke()}
+    poly(SALLE.geo.pts);c.fillStyle='#eef0f2';c.fill()}
   /* v133 : toutes les formes construites (colonnes, cloisons, volumes ajoutés dans la salle ou formes pleines) d'après les murs réellement bâtis en 3D */
-  {const LO={};GE.E.forEach(e=>{if(e.ol)return;(LO[e.o]=LO[e.o]||[]).push([e.m[0]-e.d[0]*e.len/2,e.m[1]-e.d[1]*e.len/2])});Object.values(LO).forEach(p=>{if(p.length<2)return;poly(p);c.fillStyle=WC;c.fill();c.strokeStyle=WC;c.lineWidth=1;c.stroke()})}
-  (GE.WIN||[]).forEach(w=>{const e=GE.E[w.wall];if(!e||w.t)return;if(w.o){/* ouverture ajoutée : le mur est blanc à cet endroit */const Q=t=>[e.m[0]+e.d[0]*t,e.m[1]+e.d[1]*t];c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=WT*2+3;poly([Q(w.a-w.hw),Q(w.a+w.hw)],false);c.stroke();return}const P=t=>[e.m[0]+e.d[0]*t-e.n[0]*.1,e.m[1]+e.d[1]*t-e.n[1]*.1];c.lineCap='butt';c.strokeStyle='#8fcbef';c.lineWidth=Math.max(2,WT*.7);poly([P(w.a-w.hw),P(w.a+w.hw)],false);c.stroke()});
+  {const LO={};SALLE.geo.E.forEach(e=>{if(e.ol)return;(LO[e.o]=LO[e.o]||[]).push([e.m[0]-e.d[0]*e.len/2,e.m[1]-e.d[1]*e.len/2])});Object.values(LO).forEach(p=>{if(p.length<2)return;poly(p);c.fillStyle=WC;c.fill();c.strokeStyle=WC;c.lineWidth=1;c.stroke()})}
+  (SALLE.geo.WIN||[]).forEach(w=>{const e=SALLE.geo.E[w.wall];if(!e||w.t)return;if(w.o){/* ouverture ajoutée : le mur est blanc à cet endroit */const Q=t=>[e.m[0]+e.d[0]*t,e.m[1]+e.d[1]*t];c.lineCap='butt';c.strokeStyle='#fff';c.lineWidth=WT*2+3;poly([Q(w.a-w.hw),Q(w.a+w.hw)],false);c.stroke();return}const P=t=>[e.m[0]+e.d[0]*t-e.n[0]*.1,e.m[1]+e.d[1]*t-e.n[1]*.1];c.lineCap='butt';c.strokeStyle='#8fcbef';c.lineWidth=Math.max(2,WT*.7);poly([P(w.a-w.hw),P(w.a+w.hw)],false);c.stroke()});
   EXPO.cubes.forEach(b=>{poly(rr(b.x,b.z,b.w/100,b.d/100,b.ry));c.fillStyle='#a9adb3';c.fill();c.strokeStyle='#6b6f75';c.lineWidth=1;c.stroke()});
   EXPO.meubles.forEach(k=>{/* v186 : couleur de la famille du meuble (comme dans le plan 2D) */const _F=window.pxFurnCol?pxFurnCol(k):'#b98a6e',_S=window.pxFurnShade;c.fillStyle=_F;c.strokeStyle=_S?(_S.lum(_F)>.78?'#5c636a':_S.mix(_F,'#000',.45)):'#6e4a38';c.lineWidth=1.2;
     if((k.k==='t'&&k.sh==='round')||k.k==='tr'){const _r=k.k==='tr'?((RZK&&RZK.tr?RZD(k)[0]:.8)/2):(k.tw||.8)/2;c.beginPath();c.arc(M.X(k.x),M.Z(k.z),Math.max(2,_r*M.sc),0,7);c.fill();c.stroke();return}
