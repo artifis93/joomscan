@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Moteur 3D en TypeScript
+
+- Rien ne change à l'écran : 20 vues comparées point par point à la version d'avant (fenêtres à reflets, sol, tableaux, trois qualités), aucune différence.
+- Création du moteur, caméra, boucle d'affichage, lumières, matières calculées, reflets, vitres, effets d'image et ombres sont des modules typés et testés (`packages/render-engine/`).
+- Trois réglages de netteté superposés n'en font plus qu'un ; les effets d'image ne sont plus créés deux fois au démarrage.
+
 ## 31/12/2026 — Cube et hauteur des murs dans le plan 2D
 
 - **Cube** : c'est un meuble comme un autre. Dans le plan 2D, un seul outil pour tous : nom, poignée de rotation, choix à plusieurs, dimensions et orientation dans la barre du haut, ligne « Cubes » dans l'onglet Mobilier. En 3D : tourner de 15° (boutons, touche R) et dupliquer. Projets enregistrés inchangés.

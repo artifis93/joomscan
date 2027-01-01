@@ -9,8 +9,8 @@ Valable avec « Réalisme renforcé ». Sans cette case, un projet garde ses omb
 | Meuble, socle, sculpture sur le sol | Image calculée d'après la forme et les lumières proches (trois au plus, la plus forte domine) | `lighting/shadow-contact.ts` |
 | Objet sur le sol, les murs et certains meubles ; jour à travers une verrière | Carte d'ombre du soleil (PCF) | `lighting/shadow-manager.ts` |
 | Cadre sur le mur | Image calculée d'après ses dimensions ; cartes d'ombre des trois premiers tableaux, sauf en Économique | `lighting/shadow-contact.ts` |
-| Pied des murs | Bande dégradée | `shadows/ombres.js` |
-| Creux et angles | Occlusion (SSAO), selon la qualité | `scene/photo.js` |
+| Pied des murs | Bande dégradée | `lighting/shadow-sources.ts` |
+| Creux et angles | Occlusion (SSAO), selon la qualité | `effects/image.ts` |
 
 Tous ces fichiers sont dans `packages/render-engine/`.
 
@@ -22,6 +22,10 @@ Tous ces fichiers sont dans `packages/render-engine/`.
 | `shadow-quality.ts` | Niveau automatique, occlusion par niveau |
 | `shadow-manager.ts` | Création et réglage des cartes d'ombre ; détection d'un objet qui a bougé |
 | `shadow-contact.ts` | Calcul des ombres au sol et des cadres |
+| `shadow-sources.ts` | D'où vient la lumière du sol (fenêtres, ouvertures, projecteurs), cadre du soleil, pied des murs |
+| `shadow-planes.ts` | Images d'ombre posées sur les plans, partagées entre objets identiques, libérées |
+| `shadow-rest.ts` | Cartes d'ombre figées quand rien ne bouge |
+| `eclairage.ts` | Lumière ambiante et soleil : intensités selon le rendu et le toit |
 | `shadow-utils.ts` | Flou |
 | `index.ts` | Ce que les autres fichiers peuvent utiliser |
 

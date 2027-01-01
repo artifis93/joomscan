@@ -13,7 +13,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Présentation « À propos » | Éditeur de texte mis en forme et fenêtre visiteur | `ui/dialogs/` a-propos ; `ui/components/` editeur-texte | T08, justifier |
 | Choisir un espace | Catalogue de salles, aperçus, maquette | `gallery/rooms/` choisir-espace, formes | E02, catalogue, changer-salle, couleur-espace |
 | Murs et sol | Géométrie, textures, image personnelle, plinthes, couleurs | `gallery/architecture/` geometrie ; `gallery/walls/` murs-sol ; `ui/panels/` texture-perso, matieres-salle, reglages-salle | E04, E05, plinthes, murs-courbes, murs-suivis, salle-abimee |
-| Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` fenetres ; `render-engine/materials/` verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
+| Portes, fenêtres, ouvertures | Percements, vitrages, linteaux | `gallery/openings/` fenetres ; `render-engine/materials/` verres (TypeScript), verre ; `ui/plan2d/` fenetres, renfoncements | fenetre-et-reperes, ouvertures, linteaux, vitre-transparente, percer-glisser, percer-travers |
 | Toits et plafonds | Verrières, halle, lanterneau, puits, poutres, raccords | `gallery/ceilings/` toit, halle, formes-realistes, plafonds-matieres, plafonds-puits, plafonds-halle, plafonds-detailles, plafonds-poutres, raccord ; `vendor/` earcut ; `ui/panels/` reglages-toit | E06, etat-toit, toits-plan, reglages-plafonds, lanterneau, raccord-toit, raccord-mur-toit |
 | Luminaires et lumière du jour | Spots, rails, gorges, lignes, ciel | `render-engine/lighting/` plafonds-luminaires, lumieres-lineaires | lumieres-lignes, luminaires-accroches, lumiere-verrieres |
 | Tableaux | Import d’images, accrochage, cadre, passe-partout, ordre | `gallery/artworks/` oeuvres, emplacements ; `ui/panels/` fiche-oeuvre | T02, T04, import-images, depot-et-reprise, fiche-suit-tableau, tableaux-ecartes, tableau-immobile, noms-fichiers, fiche-telephone, copies |
@@ -38,8 +38,8 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Annuler (Ctrl+Z) | Défait la dernière action | `core/application/` annuler | annuler |
 | Publier sur un site | Dossier ZIP, WordPress, Joomla, page visiteur | `export/site/` publier | E14, V01, publication |
 | Exporter en vidéo | Montage, génériques, 21 polices, logos, MP4 | `export/video/` montage, cartons, polices, export, panneau | export-video, video-textes, video-montage |
-| Rendu réaliste | Ombres, reflets, ambiances, effets, réflexion du sol | `render-engine/scene/` scene, photo ; `render-engine/shadows/` ombres ; `ui/panels/` ambiances | realisme, ombres, reinitialiser-rendu, miroir-sol, reflets-salle, reflets-reseau |
-| Fluidité et mémoire | Rendu au repos, résolution adaptée, grandes photos | `render-engine/performance/` repos, lissage, grandes-photos | rendu-repos, lissage-3d, grandes-photos, memoire-3d, ressources, performances |
+| Rendu réaliste | Ombres, reflets, ambiances, effets, matières | `render-engine/` : `lighting/` et `reflections/`, `effects/`, `materials/` (TypeScript) ; `scene/` scene, photo et `shadows/` ombres les relient aux réglages ; `ui/panels/` ambiances | realisme, ombres, reinitialiser-rendu, miroir-sol, reflets-salle, reflets-reseau |
+| Moteur, caméra, fluidité et mémoire | Création, boucle d'affichage, repos, résolution adaptée, interruption de la carte graphique, grandes photos | `render-engine/engine/` et `camera/` (TypeScript) ; `render-engine/performance/` repos, nettete, grandes-photos | rendu-repos, lissage-3d, grandes-photos, memoire-3d, ressources, performances |
 
 ## Anciens chemins
 
@@ -111,7 +111,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | rendu/ambiances | ui/panels/ambiances, ui/panels/reglages-objet |
 | rendu/branchements | core/lifecycle/branchements |
 | rendu/grandes-photos | render-engine/performance/grandes-photos |
-| rendu/lissage | render-engine/performance/lissage |
+| rendu/lissage | render-engine/engine/nettete.ts |
 | rendu/ombres | render-engine/shadows/ombres |
 | rendu/photo | render-engine/scene/photo |
 | rendu/repos | render-engine/performance/repos |
