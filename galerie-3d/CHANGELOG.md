@@ -7,6 +7,7 @@ Du plus récent au plus ancien. Le détail technique de la migration est dans `M
 - Rien ne change à l'écran : 316 combinaisons de toits, de meubles et de salles et 35 plantes ont exactement la même géométrie et les mêmes matières qu'avant.
 - La page est assemblée par Vite ; elle reste un seul fichier, qui s'ouvre sans Internet.
 - Calculs écrits une seule fois : pose des meubles, repère et caissons des toits, souris et emplacements du plan 2D, formes de salle, matières communes.
+- Page allégée de 77 Ko, pour revenir sous la limite de 1,5 Mo dépassée avec React : textures mieux compressées (pixels identiques), module vidéo compacté dans la page.
 - Fichiers découpés : `toit`, `choisir-espace`, `barre-menus`, `editeur-texte`. Code inutilisé retiré ; 35 noms globaux au lieu de 51.
 
 ## 01/01/2027 — Interface séparée de la 3D, premiers panneaux en React

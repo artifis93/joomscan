@@ -80,7 +80,8 @@ export function assemblerPage(o: Options): string {
   // moteur 3D : écrit en dernier, son code ne doit être ni lu ni modifié par les étapes précédentes
   return poser(page, /\{\{(moteur\/[\w.-]+)\}\}/g, parNom('moteur', fichiersDe('vendor/*').filter((f) => !f.endsWith('.md') && !f.endsWith('/earcut.js'))), 'fichier du moteur', (f) => {
     if (!f.endsWith('.js')) return base64(f);
-    const t = lire(f);
+    // mp4-muxer est fourni sans compactage : il est réduit ici, dans la page seulement (vendor/ garde le fichier officiel)
+    const t = !o.lisible && f.includes('/mp4-muxer-') ? transformSync(lire(f), { loader: 'js', charset: 'utf8', minify: true }).code : lire(f);
     return /<\/script|<!--/i.test(t) ? arreter(`${f} ne peut pas être écrit dans la page (</script ou <!--)`) : t;
   });
 }
