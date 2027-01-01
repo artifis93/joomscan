@@ -8,9 +8,9 @@ Ensuite (demande du 01/01/2027) : continuer les tests, les réorganisations et l
 
 | Étape | Contenu | Critère pour la valider | Prévu | État |
 |---|---|---|---|---|
-| **0. Référence** | Version figée, batterie complète, images de référence, collection de projets anciens | Batterie complète relue, chaque échec expliqué | 1 h – 1 h 40 | en cours |
+| **0. Référence** | Version figée, batterie complète, images de référence, collection de projets anciens | Batterie complète relue, chaque échec expliqué | 1 h – 1 h 40 | fait le 31/12/2026 (images, projets anciens, batterie relue) |
 | **1. Outils** | TypeScript, ESLint, Vitest ; documentation de départ | Page identique à l'octet près ; contrôles lancés par une seule commande | 45 min – 1 h | faite le 31/12/2026, en 10 min |
-| **2. Rangement** | Déplacement des fichiers dans `packages/`, tests reclassés | Page identique à l'octet près ; suite express sans échec | 1 h – 1 h 30 | fait le 31/12/2026, en 5 min ; test express complet en cours |
+| **2. Rangement** | Déplacement des fichiers dans `packages/`, tests reclassés | Page identique à l'octet près ; suite express sans échec | 1 h – 1 h 30 | fait le 31/12/2026, en 5 min ; batteries entières réussies depuis |
 | **3. Données** | `projects` et types communs en TypeScript strict ; les modules indépendants d'abord | Anciens projets ouverts puis réenregistrés avec le même contenu ; aucun `any` dans ces modules | 1 h 30 – 2 h 30 | format des projets et types communs faits le 31/12/2026 ; enregistrement, ouverture et sauvegarde automatique lisent l'état de la page : ils passent en TypeScript avec l'étape 4 |
 | **4. État et événements** | État central, 46 réaffectations remplacées par des commandes, `commun` rendu indépendant | Boucle de 46 fichiers disparue ; tests d'enregistrement et d'annulation réussis | 4 – 8 h | en cours : sélection, caméra et visite, contenu de l'exposition faits (46 → 22 variables) ; ensuite salle et toit |
 | **5. Moteur 3D** | `render-engine` : création, scène, boucle, lumières, matières, destruction | Images comparées à la référence ; mémoire stable (`memoire-3d`) ; appels de dessin non augmentés | 3 – 5 h | à faire |

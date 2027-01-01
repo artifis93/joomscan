@@ -9,7 +9,8 @@ require('child_process').execFileSync('sh',[path.join(__dirname,'../../scripts/a
 const html=fs.readFileSync(lisible,'utf8');fs.rmSync(tmp,{recursive:true,force:true});
 /* morceau de cet assemblage : de « debut » à « fin » non compris */
 const bout=(debut,fin)=>{const i=html.indexOf(debut),j=html.indexOf(fin,i+1);if(i<0||j<0)throw new Error('Introuvable dans la page : '+(i<0?debut:fin));return html.slice(i,j)};
-const C=vm.createContext({console,S:{},works:[],h:3,notify(){},RT0:null});
+/* works : ancien nom de la liste des tableaux, gardé dans ce test */
+const EXPO={tableaux:[]},C=vm.createContext({console,S:{},EXPO,get works(){return EXPO.tableaux},set works(v){EXPO.tableaux=v},h:3,notify(){},RT0:null});
 const ligne=d=>bout(d,'\n').replace(/,\s*$/,'').replace(/;\s*$/,'');
 vm.runInContext('let GE={E:[],WIN:[]};const '+ligne('ptIn=(x,z,P)')+';const '+ligne('aireP=P=>')+';'
  +bout('const SUITES=new WeakMap','function poly(pts,y,mat')+bout('const PF=(()=>','\n\n')

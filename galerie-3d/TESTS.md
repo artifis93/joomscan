@@ -1156,3 +1156,9 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - 124 fichiers : 112 dans cette série (1399 contrôles OK), 12 juste avant (226 OK), test complet 54 OK.
 - 1 échec, `moteur-verifie` : le compactage avait coupé une ligne entre le guillemet et l'empreinte du lecteur 3D. Même valeur pour le navigateur. Assemblage corrigé, page
   identique à cette coupure près, relancé : 7 OK. 2 contrôles vidéo non vérifiables ici.
+
+## Étape 4, lot 3 : contenu de l'exposition (01/01/2027, Linux, Chromium à rendu logiciel)
+
+- Batterie entière sur la page livrée : 124 fichiers, test complet 54 OK, 55 tests de calcul OK, images de référence et projets anciens compris.
+- 1 fichier en échec, `unitaires-geometrie` : ce test fournit un faux contenu au code découpé, sous l'ancien nom `works`. Test adapté sans retirer de contrôle, relancé : 13 OK.
+- 2 contrôles vidéo non vérifiables ici (lecteur vidéo trop lent). Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
