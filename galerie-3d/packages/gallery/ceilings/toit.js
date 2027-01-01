@@ -7,7 +7,6 @@ const ROOFPRE={flat:{r:1.5,c:'#f2f2f0',st:'none',sk:0,lu:0,bd:0},light:{r:1.5,c:
   truss:{r:2.4,c:'#f5f5f3',st:'white',sk:0,lu:0,bd:0,by:3,bw:12,rg:1.4,lt:'rail',lc:'#fff0d6'},gablegl:{r:2,c:'#f2f2f0',st:'white',sk:0,lu:0,bd:0,by:2.6,bw:10,pm:'glass'},
   vault:{r:2.6,c:'#e8e8e6',st:'wood',sc:'#b8893f',by:2.4,bw:10,pm:'glass'},vaultp:{r:2.6,c:'#f0ece4',st:'steel',tx:'wood',by:1.6,bw:9},
   coffer:{r:.6,c:'#c6c9c4',st:'none',tx:'concrete',by:2.4,bw:11,bd:.3,lt:'rail',lc:'#fff0d6'},lantern:{r:.7,c:'#f6f6f4',st:'white',by:2.6,bw:10}};
-const defStC=R=>R.st==='wood'?'#8a6a49':R.st==='white'?R.c:'#1b1d20';
 /* Raccord mur / toit réglable (S.roof.jt, S.roof.jc). Sans réglage : trait fin de couleur #8f8c86, quel que soit le toit.
    jt : 'ombre' (joint de 1,5 cm et ombre douce), 'corniere' (4 cm et ombre douce), 'fin' (trait de 6 mm, sans ombre), 'aucun'. */
 const RJT={ombre:{g:.015,o:-.006,ombre:1},corniere:{g:.04,o:-.04,ombre:1},fin:{g:.006,o:-.003,ombre:0},aucun:{g:0,o:0,ombre:0}};
@@ -29,19 +28,14 @@ function buildRoof(){const T=TOIT,avant=new Set(scene.materials),etape=(n,...a)=
   etape('ancienneForme');            /* formes retirées du menu → leur équivalent */
   if(!etape('detaille'))toitDeBase();/* modèles détaillés (cat*), sinon formes simples */
   etape('projecteurs');              /* rails : deux projecteurs par tableau */
-  etape('reglagesHalle');            /* panneau : réglages de la halle */
   etape('reglages');                 /* panneau : réglages utiles à la forme choisie */
   etape('jour');                     /* lumière des verrières */
   etape('details');                  /* boulons, tirants, caissons */
   etape('matieres',avant);           /* libère les matières créées pour rien */
   etape('finitions')}                /* toits proposés, raccord des murs, linteau, positions figées */
-/* réglages du toit affichés dans le panneau ; v96 : le champ en cours de saisie n'est pas réécrit */
-function champsToit({R}){const _ae=document.activeElement,$=id=>{const e=document.getElementById(id);return e&&e===_ae?{}:e};$('rft').value=R.t;$('rfr').value=R.r;$('rfc').value=R.c;$('rfs').value=R.st;$('rfk').checked=!!R.sk;$('rfl').checked=!!R.lu;$('rfb').value=R.bd;$('rfsc').value=R.sc||defStC(R);$('rtx').value=R.tx;$('rsx').value=R.sx;$('rlt').value=R.lt;$('rlc').value=R.lc;$('rby').value=R.by;$('rbw').value=R.bw;$('rpm').value=R.pm;$('rrg').value=R.rg;if($('rlo'))$('rlo').checked=R.lt!=='none';if($('rrc'))$('rrc').value=R.rc||'#1c1d20';if($('rfm'))$('rfm').value=R.fc||FERRURE;if($('rep'))$('rep').value=R.ep??.3}
 /* cadre d'un seul tenant le long d'un contour, coupé d'onglet dans les angles : de o (dehors) à i (dedans), entre y0 et y1 */
 function cadreRive(P,o,i,y0,y1,mat,add){add(ctSlab(o?ctOff(P,o):P,[ctOff(P,-i)],y0,y1,mat)).name='cadre'}
 function toitDeBase(){viderToit(m=>m._commun);const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',sk:0,lu:0,bd:0,tx:'plaster',sx:'none',lt:'none',lc:'#f4f8ff',by:2.6,bw:11,pm:'solid',rg:0},S.roof||{});
-  /* v96 : le champ en cours de saisie n'est plus réécrit pendant qu'on tape (taper « 0, » effaçait la virgule avant le « 1 ») */
-  if($('rft')){champsToit({R})}
   if(!SALLE.geo||R.t==='none')return;
   const {pts,x0,x1,z0,z1,cx,cz,rise,band,y0,along,W,Pu,Pv,umin,umax,vmin,vmax,vc,T,Yg,Ys,bay,ub,bw}=repereToit(R);
   const add=m=>{m.isPickable=false;/* v89 : seules les grandes surfaces reçoivent l'ombre (les poutres fines en « dents de scie » scintillaient) */m.receiveShadows=m.name==='roof';roofN.push(m);return m},C3=c=>BABYLON.Color3.FromHexString(c);
@@ -50,7 +44,7 @@ function toitDeBase(){viderToit(m=>m._commun);const R=Object.assign({t:'none',r:
     q.emissiveColor=C3(hx).scale(e*.22);/* v89 : opaque forcé, plus de lumières prises en compte, anti-crénelage des reflets (scintillement des fines pièces) */q.maxSimultaneousLights=12;q.transparencyMode=0;q.alpha=1;q.enableSpecularAntiAliasing=true;
     Object.defineProperty(q,'diffuseTexture',{get(){return q.albedoTexture},set(v){q.albedoTexture=v},configurable:true});Object.defineProperty(q,'diffuseColor',{get(){return q.albedoColor},set(v){q.albedoColor=v},configurable:true});return q};
   const texFor=(k,img)=>{if(k==='img'&&img)return new BABYLON.Texture(img,scene);if(k==='murblanc')return new BABYLON.Texture(MURB,scene);if(PRE[k]){const q=PC[k]||(PC[k]=PRE[k]());return TT(q[0])}return null};
-  const stC=R.sc||defStC(R),mS=matS(stC,R.st==='steel'?.25:.45),mP=matS(R.c,/* plafond plat : blanc de galerie, pas gris */(R.t==='flat'||R.t==='light'||R.t==='lantern')?2.35:(R.lt&&R.lt!=='none')?1.8:1.5);/* v89 : le plafond garde une lumière propre (renvoyée par la salle et par les luminaires), il ne se confond plus avec le ciel *//* v88 : sous une verrière ou des lucarnes, la structure projette son ombre dans la salle */mS._cs=R.pm==='glass'||!!R.sk||['glass','gablegl','vault','lantern'].includes(R.t);setTimeout(()=>{try{sunList()}catch(_){signale('toit',_)}},0);mP.backFaceCulling=false;mP.twoSidedLighting=true;
+  const stC=R.sc||MODULES.couleurStructure(R),mS=matS(stC,R.st==='steel'?.25:.45),mP=matS(R.c,/* plafond plat : blanc de galerie, pas gris */(R.t==='flat'||R.t==='light'||R.t==='lantern')?2.35:(R.lt&&R.lt!=='none')?1.8:1.5);/* v89 : le plafond garde une lumière propre (renvoyée par la salle et par les luminaires), il ne se confond plus avec le ciel *//* v88 : sous une verrière ou des lucarnes, la structure projette son ombre dans la salle */mS._cs=R.pm==='glass'||!!R.sk||['glass','gablegl','vault','lantern'].includes(R.t);setTimeout(()=>{try{sunList()}catch(_){signale('toit',_)}},0);mP.backFaceCulling=false;mP.twoSidedLighting=true;
   {const tp=texFor(R.tx,R.ti),ts=texFor(R.sx,R.si);if(tp)mP.diffuseTexture=tp;if(ts)mS.diffuseTexture=ts}
   const mL=new BABYLON.StandardMaterial('rl',scene);mL.disableLighting=true;mL.emissiveColor=new BABYLON.Color3(1,1,1);mL.backFaceCulling=false;
   /* v90 : verre dépoli à petits carreaux (comme les verrières des photos) : vitrage laiteux lumineux, meneaux de la couleur de la structure */

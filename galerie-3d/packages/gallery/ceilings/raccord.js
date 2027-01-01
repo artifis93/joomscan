@@ -5,11 +5,6 @@ TOIT.matieres=before=>{const keep=new Set(),add=o=>{try{if(o instanceof Map)o.fo
     scene.materials.filter(m=>!before.has(m)&&!keep.has(m)).forEach(m=>{try{m.dispose(false,true)}catch(e){signale('libération de mémoire',e)}})};
 /* '' si ce toit convient au plan, sinon la raison, en clair (gallery/ceilings/convenance.ts) */
 const toitRefuse=t=>!SALLE.geo||S.solid?'':MODULES.raisonRefus(t,SALLE.geo.pts);
-/* Menu « Forme du toit » : les toits inadaptés n'y sont plus, sans message (le menu s'adapte seul au plan). Un toit déjà choisi (ancien fichier, plan modifié ensuite) est gardé, avec un avertissement. */
-function limiterToits(){const e=document.getElementById('rft'),d=document.getElementById('rfdesc');if(!e||!SALLE.geo)return;const t=(S.roof&&S.roof.t)||'none';
-  [...e.options].forEach(o=>{const r=toitRefuse(o.value),cache=!!r&&o.value!==t;if(o.disabled!==cache)o.disabled=o.hidden=cache});
-  let n=document.getElementById('rflim');if(!n&&d){n=document.createElement('p');n.id='rflim';n.style.cssText='margin:0 0 4px;font-size:12.5px;line-height:1.4;color:#8a5a00';d.after(n)}
-  if(!n)return;const ici=toitRefuse(t);n.hidden=!ici;n.textContent=ici?'Ce toit convient mal : '+ici+'. Un plafond plat, une verrière ou un puits de lumière suivra mieux les murs.':''}
 /* Raccord murs → toit : ce qui manque entre le haut des murs et la toiture. Une seule fonction pour toutes les formes de toit :
    1. pignons : le mur monte jusqu'à la pente (même matière, texture continue) ; au-dessus d'un bandeau vitré, le vitrage monte jusqu'à la pente ;
    2. rive : couvre l'épaisseur des murs et déborde de 6 cm dehors, bord de toit épais ;
@@ -34,7 +29,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
       if(l<1e-7){const w2=P[3].map((x,i)=>x-P[0][i]);c=[w[1]*w2[2]-w[2]*w2[1],w[2]*w2[0]-w[0]*w2[2],w[0]*w2[1]-w[1]*w2[0]];l=Math.hypot(...c);if(l<1e-7)return}
       const sg=c[0]*D[0]+c[1]*D[1]+c[2]*D[2]<0?-1:1,o=ps.length/3;P.forEach((p,i)=>{ps.push(...p);nm.push(...c.map(x=>x*sg/l));uv.push(...(U?U[i]:[0,0]))});ix.push(...(sg<0?[o,o+1,o+2,o,o+2,o+3]:[o,o+2,o+1,o,o+3,o+2]))},
     fin(nom,mat,ombre){if(!ps.length)return;const m=new BABYLON.Mesh(nom,scene),vd=new BABYLON.VertexData();vd.positions=ps;vd.indices=ix;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;m.isPickable=false;m.receiveShadows=!!ombre;out.push(m)}}};
-  const peint=c=>MT[c]||(MT[c]=(()=>{const m=pbr(c,.7,.1);m.maxSimultaneousLights=12;return m})()),stC=hall?(R.hc||HALC):R.sc||defStC(R),
+  const peint=c=>MT[c]||(MT[c]=(()=>{const m=pbr(c,.7,.1);m.maxSimultaneousLights=12;return m})()),stC=hall?(R.hc||HALC):R.sc||MODULES.couleurStructure(R),
     ombre=MT.ombre||(MT.ombre=(()=>{const c=cnv(4,64),g=c.getContext('2d');for(let y=0;y<64;y++){g.fillStyle='rgba(0,0,0,'+Math.pow(1-y/63,1.8).toFixed(3)+')';g.fillRect(0,y,4,1)}const m=new BABYLON.StandardMaterial('rombre',scene),x=new BABYLON.Texture(c.toDataURL(),scene);x.hasAlpha=true;x.wrapU=x.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
       m.diffuseTexture=x;m.useAlphaFromDiffuseTexture=true;m.diffuseColor=m.specularColor=m.emissiveColor=BABYLON.Color3.Black();m.disableLighting=true;m.alpha=.34;m.disableDepthWrite=true;return m})()),
     verre=hall&&CTM.cg||MT.verre||(MT.verre=(()=>{const m=new BABYLON.StandardMaterial('rverre',scene);m.disableLighting=true;m.emissiveColor=new BABYLON.Color3(.97,.98,1);m.backFaceCulling=false;return m})());
@@ -78,7 +73,7 @@ function raccord(){const R=Object.assign({t:'none',r:1.5,c:'#e8e8e6',st:'none',b
   /* dessous du linteau : même ombre que sur les côtés de l’ouverture */
   {const w=g.W/2,m=vaMesh(b,[-w,-.052,-.1,w,-.052,-.1,w,-.052,.1,-w,-.052,.1],[0,0,0,0,0,0,0,0,0,0,0,.36,0,0,0,.36],[0,1,2,0,2,3],aoMat);if(m)m.isPickable=false}
   b.material=wmat(wi);b.isPickable=false;b.receiveShadows=true;room.push(b);lint.push(b)};
- TOIT.finitions=()=>{if(!SALLE.geo)return;try{limiterToits()}catch(e){signale('toits proposés',e)}
+ TOIT.finitions=()=>{if(!SALLE.geo)return;
   const on=!!(S.roof&&S.roof.t&&S.roof.t!=='none');
   if(SALLE.geo.rOn!==on&&(SALLE.geo.WIN||[]).length){rebuildAll();return}/* toit mis ou enlevé : le haut des fenêtres change ; la salle refaite rappelle buildRoof */
   try{linteau(on);[...room,...roofN].forEach(figer)}catch(e){signale('raccord du toit',e)}}}

@@ -10,6 +10,8 @@ export { AffichageTableau } from './edition/choix-cadre.tsx';
 export { PanneauFicheObjet } from './edition/fiche-objet.tsx';
 export { codeRvb, lireCouleur, PALETTE } from './react/couleurs.ts';
 export { DESSINS } from './react/icones.tsx';
+export { voletToit } from './edition/reglages-toit.ts';
+export { VoletReglages } from './edition/volet.tsx';
 export { ReglagesExposition } from './edition/reglages-exposition.tsx';
 export { ListeCatalogue, ListeVignettes } from './edition/catalogue.tsx';
 export { BasTableau, InformationsTableau } from './edition/fiche-tableau.tsx';

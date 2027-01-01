@@ -25,6 +25,6 @@ await p.evaluate(()=>__toit('none'));await att();r=await p.evaluate(()=>__lire()
 ok('sans toit : réglage masqué, aucun raccord',!r.vuT&&!r.vuC&&r.corniere===0,r);
 r=await p.evaluate(async()=>{S.roof={t:'flat',jt:'fin',jc:'#123456'};buildRoof();const txt=projectText();S.roof={t:'none'};buildRoof();loadProject(JSON.parse(txt));for(let i=0;i<100&&!roofN.length;i++)await new Promise(z=>setTimeout(z,50));await new Promise(z=>setTimeout(z,300));return __lire()});
 ok('enregistré puis rouvert : réglage et couleur gardés',r.jt==='fin'&&r.jc==='#123456'&&r.champ==='fin'&&r.coul==='#123456'&&Math.abs(r.h-.006)<.002,r);
-r=await p.evaluate(()=>{S.roof={t:'flat',jt:'n’importe quoi',jc:'rouge'};buildRoof();rfVis();return __lire()});
+r=await p.evaluate(()=>{S.roof={t:'flat',jt:'n’importe quoi',jc:'rouge'};buildRoof();return __lire()});
 ok('valeurs abîmées dans un fichier : raccord automatique',r.champ==='fin'&&r.couleur==='#8f8c86'&&Math.abs(r.h-.006)<.002&&r.ombre===0,r);
 ok('aucune erreur JavaScript',!errs.length,errs);await b.close()})();

@@ -4,7 +4,7 @@ const {ok,ouvrir}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{console:'avert'});
 const att=()=>p.waitForTimeout(600);
 const toit=async t=>{await p.evaluate(t=>{const e=$('rft');e.value=t;e.dispatchEvent(new Event('change',{bubbles:true}))},t);await att()};
-const regle=async(id,v)=>{await p.evaluate(([id,v])=>{const e=$(id);e.value=v;e.dispatchEvent(new Event(id==='rlc'?'input':'change',{bubbles:true}))},[id,v]);await att()};
+const regle=async(id,v)=>{await p.evaluate(([id,v])=>{const e=$(id);e.value=v;for(const t of ['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))/* comme un navigateur */},[id,v]);await att()};
 const champs=()=>p.evaluate(()=>['pfl','pfp','pfn','pfh','pfe','pfc'].filter(i=>!$('pfop').hidden&&!$(i).closest('label').hidden));
 const mesure=()=>p.evaluate(()=>{const boite=n=>{const m=roofN.filter(m=>n(m));if(!m.length)return null;const b=m.map(x=>x.getBoundingInfo().boundingBox);return {bas:+Math.min(...b.map(x=>x.minimumWorld.y)).toFixed(2),haut:+Math.max(...b.map(x=>x.maximumWorld.y)).toFixed(2),large:+(Math.max(...b.map(x=>x.maximumWorld.x))-Math.min(...b.map(x=>x.minimumWorld.x))).toFixed(2)}};
   const P=roofN.find(m=>m._poutres);return {puits:roofN.filter(m=>m.name==='sky').length,ciel:boite(m=>m.name==='sky'),poutres:boite(m=>m._poutres),sommets:P?P.getTotalVertices():0,couleur:P?P.material.albedoColor.toHexString().toLowerCase():'',h}});

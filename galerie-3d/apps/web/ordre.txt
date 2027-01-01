@@ -100,7 +100,6 @@ gallery/furniture/chaises-bois
 gallery/furniture/canapes
 assets/loaders/formes-importees
 gallery/furniture/formes-importees
-gallery/ceilings/halle
 interaction/navigation/boutons
 ui/components/editeur-texte
 ui/components/taille-affiche

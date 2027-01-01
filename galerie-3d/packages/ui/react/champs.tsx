@@ -9,14 +9,14 @@ import { Icone, type Dessin } from './icones.tsx';
 interface Base { readonly id: string; readonly nom: string; readonly cache?: boolean; /** bulle montrée au survol */ readonly aide?: string }
 type Recevoir = (valeur: string) => void;
 export type Champ =
-  | (Base & { readonly type: 'nombre'; readonly valeur: number | string; readonly min?: number; readonly max?: number; readonly pas?: number | 'any'; readonly inactif?: boolean;
+  | (Base & { readonly type: 'nombre'; readonly valeur: number | string; readonly min?: number; readonly max?: number; readonly pas?: number | 'any'; readonly inactif?: boolean; /** pas réécrit pendant qu'on y tape : la fiche est remplie à chaque frappe */ readonly tenir?: boolean;
     /** à chaque frappe */ readonly onFrappe?: Recevoir; /** Entrée, ou champ quitté */ readonly onValide?: Recevoir; readonly onEntree?: () => void })
-  | (Base & { readonly type: 'curseur'; readonly valeur: number; readonly min: number; readonly max: number; readonly pas: number; readonly onFrappe: Recevoir })
+  | (Base & { readonly type: 'curseur'; readonly valeur: number; readonly min: number; readonly max: number; readonly pas: number; /** sans la valeur écrite à côté */ readonly sansNombre?: boolean; readonly onFrappe: Recevoir; /** curseur lâché */ readonly onValide?: () => void })
   /** « large » : sous son nom, sur toute la largeur ; « propositions » : mots proposés à la frappe */
   | (Base & { readonly type: 'texte'; readonly valeur: string; /** adresse e-mail */ readonly email?: boolean; readonly large?: boolean; readonly invite?: string; readonly langue?: string; readonly propositions?: readonly string[]; readonly onFrappe: Recevoir })
   /** texte de plusieurs lignes ; « gras » : bouton qui entoure la sélection de ** */
   | (Base & { readonly type: 'texteLong'; readonly valeur: string; readonly langue?: string; readonly gras?: boolean; readonly onFrappe: Recevoir })
-  | (Base & { readonly type: 'choix'; readonly valeur: string; readonly options: readonly (readonly [valeur: string, nom: string])[]; readonly onValide: Recevoir })
+  | (Base & { readonly type: 'choix'; readonly valeur: string; /** « inactif » : ni montré ni possible */ readonly options: readonly (readonly [valeur: string, nom: string, inactif?: boolean])[]; readonly onValide: Recevoir })
   | (Base & { readonly type: 'couleur'; readonly valeur: string; readonly onFrappe: Recevoir })
   | (Base & { readonly type: 'bouton'; readonly dessin?: Dessin; readonly danger?: boolean; readonly titre?: string; readonly onClic: () => void })
   | (Base & { readonly type: 'case'; readonly valeur: boolean; readonly onValide: (coche: boolean) => void })
@@ -42,7 +42,7 @@ const Etiquette = ({ c, classe, children }: { readonly c: Base; readonly classe?
 
 const Nombre = ({ c }: { readonly c: De<'nombre'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {
-    e.value = String(c.valeur);
+    if (!c.tenir || document.activeElement !== e) e.value = String(c.valeur);
     e.oninput = () => c.onFrappe?.(e.value);
     e.onchange = () => c.onValide?.(e.value);
     e.onfocus = () => c.onEntree?.();
@@ -75,15 +75,17 @@ const Curseur = ({ c }: { readonly c: De<'curseur'> }): ReactNode => {
     e.value = String(c.valeur);
     montrer();
     e.oninput = () => { montrer(); c.onFrappe(e.value); };
+    e.onchange = () => c.onValide?.();
   });
-  return <Etiquette c={c}><span className="cur"><input ref={ref} id={c.id} type="range" min={c.min} max={c.max} step={c.pas} /><output ref={dit} /></span></Etiquette>;
+  const barre = <input ref={ref} id={c.id} type="range" min={c.min} max={c.max} step={c.pas} />;
+  return <Etiquette c={c}>{c.sansNombre ? barre : <span className="cur">{barre}<output ref={dit} /></span>}</Etiquette>;
 };
 const Choix = ({ c }: { readonly c: De<'choix'> }): ReactNode => {
   const ref = useRemplir<HTMLSelectElement>(c, (e) => {
     e.value = c.valeur;
     e.onchange = () => { c.onValide(e.value); };
   });
-  return <Etiquette c={c}><select ref={ref} id={c.id}>{c.options.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Etiquette>;
+  return <Etiquette c={c}><select ref={ref} id={c.id}>{c.options.map(([v, n, non]) => <option key={v} value={v} hidden={non} disabled={non}>{n}</option>)}</select></Etiquette>;
 };
 const Case = ({ c }: { readonly c: De<'case'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {

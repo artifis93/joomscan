@@ -34,25 +34,3 @@ function ctPoutres(mode,R,add){const P=SALLE.geo.pts,y=SALLE.hauteur,{x0,x1,z0,z
   const poutre=(u,l=treillis?.12:.14)=>[...Array(n).keys()].some(i=>Math.abs(u-u0-(u1-u0)*(i+.5)/n)<l),des=treillis?y-.055-ht:y-ht;
   luminaires(P,add,{plein:1,encastre:1,yl:y,niv:des,nivN:treillis?y-Math.min(.3,ht):y,porteur:(x,z)=>poutre(lx?x:z,treillis?.02:.11)?des:poutre(lx?x:z)?false:y,porteurSpot:(x,z)=>poutre(lx?x:z)||treillis&&lisses.some(v=>Math.abs(v-(lx?z:x))<.12)?null:y,
     sens:lx,travees:n<2?[u0+(u1-u0)*.22,u0+(u1-u0)*.78]:[...Array(n-1).keys()].map(i=>u0+(u1-u0)*(i+1)/n)})}
-/* Réglages des plafonds détaillés (verrière encaissée, poutres, treillis), dans le même panneau que ceux des autres toits.
-   La couleur est rangée sous « pc » : « sc » est réécrit par les champs communs, qui auraient noirci les poutres. */
-const PFCH={/* champ : [clé de S.roof, toits, défaut, mini, maxi] */
-  pfl:['pl',['catpuits'],56,30,75],pfp:['pp',['catpuits'],1.1,.5,2.2],pfn:['pn',['catpuits'],0],
-  pfh:['ph',['catbeton','cattreillis'],0,15,70],pfe:['pe',['catbeton','cattreillis'],0,1.2,6],pfc:['pc',['catbeton','cattreillis'],'']};
-function reglagesPlafond(){const d=document.getElementById('pfop');if(!d)return;const R=S.roof||{},t=R.t,beton=t==='catbeton',actif=Object.values(PFCH).some(c=>c[1].includes(t));
-  d.hidden=!actif;d.style.display=actif?'':'none';if(!actif)return;
-  for(const [id,[cle,toits,def]] of Object.entries(PFCH)){const e=document.getElementById(id),l=e.closest('label'),oui=toits.includes(t);l.hidden=!oui;l.style.display=oui?'':'none';if(e===document.activeElement)continue;
-    const d0=cle==='ph'?(beton?34:42):cle==='pe'?(beton?3.2:2.3):cle==='pc'?(beton?'#b7a582':'#f0efec'):def;e.value=R[cle]==null||R[cle]===''?d0:R[cle]}}
-{const avant=document.getElementById('rfdesc');if(avant&&!document.getElementById('pfop')){const d=document.createElement('div');d.id='pfop';d.className='rfg';d.hidden=true;
-  d.innerHTML='<b>Réglages du plafond</b>'+
-   '<label title="Part de la salle occupée par la verrière">Taille de la verrière (%)<input id="pfl" type="number" min="30" max="75" step="1"></label>'+
-   '<label title="Épaisseur du plafond autour de la verrière">Profondeur du puits (m)<input id="pfp" type="number" min="0.5" max="2.2" step="0.1"></label>'+
-   '<label>Nombre de puits<select id="pfn"><option value="0">Automatique</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>'+
-   '<label title="Hauteur des poutres ou des fermes">Hauteur des poutres (cm)<input id="pfh" type="number" min="15" max="70" step="1"></label>'+
-   '<label title="Distance entre deux poutres ou deux fermes">Écartement (m)<input id="pfe" type="number" min="1.2" max="6" step="0.1"></label>'+
-   '<label>Couleur des poutres<input id="pfc" type="color"></label>';
-  avant.after(d);
-  for(const [id,[cle,,def,mini,maxi]] of Object.entries(PFCH)){const e=document.getElementById(id);e.addEventListener('change',()=>{let v=e.value;
-    if(cle!=='pc'){v=+String(v).replace(',','.');if(!isFinite(v)||String(e.value).trim()===''){reglagesPlafond();return}if(mini!==undefined)v=Math.max(mini,Math.min(maxi,v));e.value=v}
-    applyRoofState({[cle]:v})})}
-  reglagesPlafond()}}
