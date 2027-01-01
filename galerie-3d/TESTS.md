@@ -1192,3 +1192,10 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 
 - Batterie entière : 126 fichiers, 1643 contrôles ciblés OK, 0 en échec, test complet 54 OK, gestes tactiles simulés compris.
 - 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
+
+## Étape 8 : interface (01/01/2027, Linux, Chromium à rendu logiciel)
+
+- Batterie entière : 126 fichiers, 1642 contrôles ciblés OK, 1 en échec, test complet 54 OK, images de référence et projets anciens compris.
+- L'échec : page de 1,55 Mo sans le moteur 3D, pour une limite de 1,5 Mo (arrivée de React). Corrigé sans changer la limite : 1,47 Mo.
+  `performances`, `moteur-verifie`, `video` et `video-montage` relancés sur la page corrigée : 34 contrôles OK, 0 échec.
+- 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
