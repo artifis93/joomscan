@@ -25,6 +25,12 @@ Ensuite (demande du 01/01/2027) : continuer les tests, les réorganisations et l
 
 Un module n'est terminé que si ses tests passent, si sa documentation est à jour et si l'ancienne version du code est retirée.
 
+## La boucle de 46 fichiers
+
+Mesure du 01/01/2027 : 370 liens entre ces fichiers, dont 69 « montants » (un domaine de base qui appelle un domaine placé au-dessus de lui). Les couper ramène la plus grande
+boucle de 46 à 16 fichiers. Ils sont de deux sortes : une fonction rangée au mauvais endroit (à déplacer), ou un écran prévenu directement (à remplacer par un événement).
+Le critère de l'étape 4 n'est donc pas encore atteint ; chaque étape coupe les liens montants de son domaine : `render-engine` à l'étape 5, `gallery` à la 6, `interaction` à la 7.
+
 ## Risques et parades
 
 | Risque | Niveau | Parade |
