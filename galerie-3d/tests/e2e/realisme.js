@@ -1,4 +1,4 @@
-// Case « Réalisme renforcé » : cochée dans une exposition neuve, décochée dans un projet enregistré sans elle ; réglages appliqués puis retirés.
+// Case « Réalisme renforcé » : cochée dans une exposition neuve et dans un projet enregistré avant elle, décochée si on l'a voulu ; réglages appliqués puis retirés.
 // Usage : node e2e/realisme.js ../index.html
 const {ouvrir,ok}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{viewport:{width:900,height:600},pause:2000});
@@ -8,7 +8,8 @@ const n=await lire();ok('exposition neuve : cochée et appliquée',n.coche&&n.rr
 await p.evaluate(()=>{$('rzrr').checked=false;$('rzrr').onchange({target:$('rzrr')});rzReset()});const r=await lire();ok('exposition neuve : « Réinitialiser » la recoche',r.coche&&r.soleil===1.3,r);
 const ouvre=rr=>p.evaluate(rr=>{loadProject({S:{title:'Ancien',...(rr===undefined?{}:{rr})},works:[],chairs:[],blocks:[],texts:[]})},rr);
 await ouvre(1);ok('projet enregistré avec la case cochée : cochée',(await lire()).coche);
-await ouvre();const a=await lire();ok('projet enregistré sans ce réglage : décochée, rendu inchangé',!a.coche&&a.soleil===.5&&a.contraste===1.18,a);
+await ouvre();const s=await lire();ok('projet enregistré avant ce réglage : cochée et appliquée',s.coche&&s.rr===1&&s.soleil===1.3&&s.contraste===1.34,s);
+await ouvre(0);const a=await lire();ok('projet enregistré avec la case décochée : elle le reste, aussi une fois réenregistré',!a.coche&&a.soleil===.5&&a.contraste===1.18&&await p.evaluate(()=>projet().S.rr===0),a);
 await cocher(true);const c=await lire();ok('cochée : soleil plus fort, lumière ambiante plus faible, plus de contraste',c.rr===1&&c.soleil===1.3&&c.ambiante<a.ambiante&&c.contraste===1.34,c);
 await p.evaluate(()=>{$('rzon').checked=false;$('rzon').onchange({target:$('rzon')})});const d=await p.evaluate(()=>({soleil:sun.intensity,grise:$('rzrr').disabled}));ok('« Rendu photo » décoché : sans effet, case grisée',d.soleil===.22&&d.grise,d);
 await p.evaluate(()=>{$('rzon').checked=true;$('rzon').onchange({target:$('rzon')})});ok('« Rendu photo » recoché : de nouveau appliqué',(await lire()).soleil===1.3);

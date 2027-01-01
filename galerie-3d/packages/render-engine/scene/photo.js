@@ -3,7 +3,7 @@
 /* niveau de qualité : économique, élevé ou ultra (render-engine/lighting/shadow-quality.ts) */
 const CARTE3D=(()=>{try{return String(eng.getGlInfo().renderer||'')}catch(e){signale('carte graphique',e);return ''}})();
 function DEVQ(){return S.q||MODULES.niveauAuto(DEV,CARTE3D)}
-/* « Réalisme renforcé » (S.rr, coché dans une exposition neuve ; un projet qui ne le précise pas reste sans) : lumière plus dirigée, ombres de contact, contraste et reflets du sol plus marqués.
+/* « Réalisme renforcé » (S.rr, coché d'office, aussi pour un projet qui ne le précise pas : voir core/lifecycle/exposition-neuve.js) : lumière plus dirigée, ombres de contact, contraste et reflets du sol plus marqués.
    Sans effet si « Rendu photo » est décoché */
 const rzRenforce=()=>!!(RZ.on&&S.rr);
 const MIROIR=MODULES.creerMiroirDuSol(scene,fm,()=>SALLE.geo?.sol),EFFETS=MODULES.creerEffets(scene,signale),PROFILS=MODULES.suivreProfils(scene,fm,rzRenforce);

@@ -2,6 +2,10 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Ombres réalistes dans les anciens projets
+
+- « Réalisme renforcé » est coché à l'ouverture d'un projet enregistré avant ce réglage. Décoché exprès, il le reste. Un site déjà en ligne ne change pas.
+
 ## 01/01/2027 — Téléphone : ombres et ouverture d'un projet
 
 - Corrigé : en qualité Économique, choisie d'office sur téléphone, le bord des ombres était crénelé depuis le 31/12. Mêmes ombres que sur ordinateur.
