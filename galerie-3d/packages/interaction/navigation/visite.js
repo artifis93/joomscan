@@ -23,7 +23,7 @@ function pickVisible(){const f=cam.getDirection(V(0,0,1));let best=null,bd=.75;E
 const centerPoint=()=>MODULES.centreSalle(SALLE.geo.pts,inRoom)||{x:cam.position.x,z:cam.position.z},freeNear=(x,z)=>MODULES.libreAutour(x,z,inRoom);
 const jumpTo=(x,z)=>{const p=freeNear(x,z);if(!p)return;cam.position.x=p.x;cam.position.z=p.z;MODULES.arreterVisiteur(cam);VISITE.changer({place:{x:p.x,z:p.z},but:null,cap:null,hauteur:1.7})};
 const stepW=d=>{const L=EXPO.tableaux.filter(k=>k.wall>=0);if(!L.length)return;tour(0);toWork(L[MODULES.rangSuivant(L.indexOf(VISITE.tableau),d,L.length)])};
-scene.onBeforeRenderObservable.add(()=>{cam.rotation.x+=(VISITE.inclinaison-cam.rotation.x)*.12;cam.position.y+=(VISITE.hauteur-cam.position.y)*.12;yeux=cam.position.y;/* le volume reste entre le sol et 1,70 m, même quand les yeux montent ou descendent vers une œuvre */cam.ellipsoidOffset.y=1.7-yeux});
+scene.onBeforeRenderObservable.add(()=>{const p=MODULES.approche(.12,duree());cam.rotation.x+=(VISITE.inclinaison-cam.rotation.x)*p;cam.position.y+=(VISITE.hauteur-cam.position.y)*p;yeux=cam.position.y;/* le volume reste entre le sol et 1,70 m, même quand les yeux montent ou descendent vers une œuvre */cam.ellipsoidOffset.y=1.7-yeux});
 /* heurter un mur arrête ou fait longer le mur, sans jamais changer la hauteur des yeux */
 let yeux=cam.position.y;cam.onCollide=()=>{cam.position.y=yeux};
 const selRing=BABYLON.MeshBuilder.CreateDisc('ring',{radius:.5,tessellation:48},scene);selRing.rotation.x=Math.PI/2;selRing.isPickable=false;selRing.setEnabled(false);

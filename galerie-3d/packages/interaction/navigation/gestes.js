@@ -41,7 +41,7 @@
  /* trackpad : pincement (Chrome/Firefox = molette + Ctrl ; Safari = événements gesture) ; bloque aussi le zoom de la page sur iPhone/iPad */
  let gs=1;
  ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>{e.preventDefault();if(e.target!==cv)return;if(t==='gesturestart')gs=cam.fov;else if(t==='gesturechange'&&e.scale)VISITE.changer({champVoulu:cam.fov=clampF(gs/e.scale)})},{passive:false}));
- scene.onBeforeRenderObservable.add(()=>{if(!DOIGTS.pince&&VISITE.but)VISITE.changer({champVoulu:VISITE.champ});const d=VISITE.champVoulu-cam.fov;if(Math.abs(d)>.002)cam.fov+=d*.18;else if(d)cam.fov=VISITE.champVoulu});
+ scene.onBeforeRenderObservable.add(()=>{if(!DOIGTS.pince&&VISITE.but)VISITE.changer({champVoulu:VISITE.champ});const d=VISITE.champVoulu-cam.fov;if(Math.abs(d)>.002)cam.fov+=d*MODULES.approche(.18,duree());else if(d)cam.fov=VISITE.champVoulu});
 }
 
 /* devant un tableau, les yeux sont à la hauteur de son centre ; ils reviennent à 1,70 m quand le visiteur se remet à marcher ou à tourner, jamais sur un simple clic (le tableau descendait à l'écran quand on ouvrait sa fiche) */

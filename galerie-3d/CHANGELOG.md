@@ -2,6 +2,10 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Même allure sur tous les appareils
+
+- Flèches à l'écran, touches Q et E, regard, hauteur des yeux et zoom suivent le temps, et non le nombre d'images : plus de visite trois fois trop lente sur un téléphone chargé, ni deux fois trop rapide sur un écran à 120 images par seconde.
+
 ## 01/01/2027 — Le visiteur s'arrête net
 
 - Changé de place en marchant (plan, recentrage, autre exposition), le visiteur ne continue plus sur son élan.
