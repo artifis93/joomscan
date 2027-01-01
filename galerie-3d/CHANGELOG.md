@@ -2,6 +2,11 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Regard arrêté net, onglet « Affichage 3D » en React
+
+- Retour au départ, petit plan, bouton « centre », images de la vidéo : si l'on venait de faire tourner la vue, elle continuait d'environ 20 degrés. Elle s'arrête ; contre un mur, le regard reste libre.
+- L'onglet « Affichage 3D » d'un tableau (épaisseur, couleur, passe-partout, transparence, échelle) est passé en React, image identique au pixel près. Deux anciens champs de couleur invisibles retirés.
+
 ## 01/01/2027 — Même allure sur tous les appareils
 
 - Flèches à l'écran, touches Q et E, regard, hauteur des yeux et zoom suivent le temps, et non le nombre d'images : plus de visite trois fois trop lente sur un téléphone chargé, ni deux fois trop rapide sur un écran à 120 images par seconde.

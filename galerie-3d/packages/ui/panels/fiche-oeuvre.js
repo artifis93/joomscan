@@ -3,11 +3,11 @@ const HINT0=$('hint').textContent;
 APRES.panneau.push(panneau);
 function panneau(){const k=cur();$('ec').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble);$('etb').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='t');$('ef').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='f');$('et').hidden=!(EDITION.mode==='edit'&&CHOIX.texte);$('eb').hidden=!(EDITION.mode==='edit'&&CHOIX.cube);$('ed').hidden=!(EDITION.mode==='edit'&&k);if(!k||EDITION.mode!=='edit')return;
   ficheSon(k);
-  $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_px').value=k.price??'';$('e_ten').value=k.titleEn||'';$('e_men').value=k.mediumEn||'';$('e_sen').value=k.descEn||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_f').value=k.f;$('e_m').value=k.m;$('e_g').value=k.genre||'';$('e_tr').value=k.tr||0;$('e_sc').value=k.sc||1;$('e_np').checked=!!k.np;$('e_ch').value=k.fc||S.fc;$('e_mh').value=k.mc||'#f5f0e1';$('e_y').value=Math.round(k.y*100);$('e_c').value=k.fc||S.fc;$('e_mc').value=k.mc||'#f5f0e1';$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
+  $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_px').value=k.price??'';$('e_ten').value=k.titleEn||'';$('e_men').value=k.mediumEn||'';$('e_sen').value=k.descEn||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_g').value=k.genre||'';$('e_y').value=Math.round(k.y*100);$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
 
 function del(){const k=cur();if(k)oterOeuvre(k)}
-[['e_t','title'],['e_w','w'],['e_h','h'],['e_f','f'],['e_m','m'],['e_y','y'],['e_c','fc'],['e_mc','mc'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;
-  k[key]=(key==='title'||key==='fc'||key==='mc')?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);if(key==='t')k.t=Math.max(0,Math.min(100,k.t));/* 1 m au plus, quelle que soit l'unité affichée */buildWorks()});
+[['e_t','title'],['e_w','w'],['e_h','h'],['e_y','y'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;
+  k[key]=key==='title'?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);if(key==='t')k.t=Math.max(0,Math.min(100,k.t));/* 1 m au plus, quelle que soit l'unité affichée */buildWorks()});
 $('e_k').onchange=()=>syncPanel();
 [['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium'],['e_px','price'],['e_ten','titleEn'],['e_men','mediumEn'],['e_sen','descEn']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
 /* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
@@ -29,11 +29,7 @@ addEventListener('keydown',e=>{if(EDITION.mode==='edit'&&CHOIX.tableau&&(e.key==
 /* panneau Tableau : onglets, unités, valeurs 3D */
 const UN=()=>+$('e_un').value||1;
 $('e_un').onchange=()=>syncPanel();
-document.querySelectorAll('#ed .chips button[data-f]').forEach(b=>b.onclick=()=>{const k=cur();if(!k)return;retailler(k,k=>{k.f=+b.dataset.f});buildWorks();syncPanel()});
-[['e_c','e_ch','fc'],['e_mc','e_mh','mc']].forEach(([c,h,key])=>{$(h).oninput=e=>{const v=e.target.value.trim(),k=cur();if(k&&/^#[0-9a-fA-F]{6}$/.test(v)){k[key]=v;$(c).value=v;buildWorks()}};$(h).onchange=()=>{$(h).value=$(c).value};$(c).addEventListener('input',e=>{$(h).value=e.target.value})});
 $('e_g').oninput=e=>{const w=cur();if(w)w.genre=e.target.value};
-[['e_tr','tr'],['e_sc','sc']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;k[key]=+e.target.value||0;buildWorks()});
-$('e_np').onchange=e=>{const k=cur();if(!k)return;k.np=e.target.checked;buildWorks()};
 /* v71 : choisir le numéro d'ordre d'un tableau (passe en ordre manuel) ; la case remet l'ordre automatique gauche → droite */
 function changerOrdre(k,n){const H=EXPO.tableaux.filter(x=>x.wall>=0);n=Math.max(1,Math.min(H.length,Math.round(+n||1)));H.splice(H.indexOf(k),1);H.splice(n-1,0,k);EXPO.remplacer({tableaux:H.concat(EXPO.tableaux.filter(x=>x.wall<0))});S.ordAuto=false;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}}
 /* Ordre changé dans la liste : les tableaux changent aussi de place, le n° 3 occupe la 3e place de la visite. Les places ne bougent pas ; si un tableau plus large n'y tient pas,

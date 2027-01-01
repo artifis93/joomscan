@@ -1251,3 +1251,11 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Corrigé (`arreterVisiteur`). Le test fixe la durée d'image et a un contrôle de plus, qui échoue sur l'ancienne version et passe sur la nouvelle. 13 séries relancées sur la version corrigée : 133 contrôles OK.
 - Non testés : vrai téléphone, Safari, Firefox, vraie carte graphique.
 - Cadres et arrêt du visiteur réunis : 14 séries, 127 contrôles OK, 0 échec.
+
+## Même allure partout, regard arrêté, onglet « Affichage 3D » (01/01/2027, Chromium à rendu logiciel)
+
+- Mesuré avant correction, flèche à l'écran tenue une seconde : 0,31 m à 20 images par seconde, 0,95 m à 60, 1,90 m à 120. Après : 0,93 à 0,95 m partout (`e2e/rythme`, 12 contrôles, et 3 tests unitaires : 199 en tout).
+- 20 séries ciblées : 350 contrôles OK. `e2e/tableau-immobile` échouait d'abord : ses images simulées duraient 4 ms et non 1/60 s ; durée fixée dans le test, 6 passages sur 6, sur l'ancienne page comme sur la nouvelle.
+- Onglet « Affichage 3D » : image avant et après identique, ordinateur et téléphone simulé.
+- Environ 2 300 gestes au hasard : aucun défaut de la galerie. 24 ouvertures et 30 retouches avec les 20 cadres : aucun objet 3D laissé en mémoire.
+- Non testés : vrai téléphone, écran à 120 images par seconde, batterie entière sur cette version.
