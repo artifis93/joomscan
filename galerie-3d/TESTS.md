@@ -1237,3 +1237,9 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - `e2e/images-reference` : les 5 vues qui montrent des rails différaient, comme voulu ; références remplacées après accord, puis 9 contrôles OK.
 - `e2e/une-fiche` échouait déjà sur la version précédente : le test visait le centre du meuble, ombre comprise. Visée corrigée, 10 contrôles OK.
 - Batterie entière non relancée. Vrai téléphone non testé.
+
+## Cadres des tableaux : 20 modèles (01/01/2027, Chromium à rendu logiciel)
+
+- 18 séries ciblées : 334 contrôles OK, 0 échec (nouvelle série `e2e/cadres`, 14 contrôles, et 6 tests unitaires : 196 en tout).
+- Images des 20 modèles regardées. Images de référence inchangées : les projets existants gardent le cadre simple.
+- Non testés : vrai téléphone, fluidité avec beaucoup de cadres sculptés, batterie entière sur cette version.
