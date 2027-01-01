@@ -1243,3 +1243,10 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - 18 séries ciblées : 334 contrôles OK, 0 échec (nouvelle série `e2e/cadres`, 14 contrôles, et 6 tests unitaires : 196 en tout).
 - Images des 20 modèles regardées. Images de référence inchangées : les projets existants gardent le cadre simple.
 - Non testés : vrai téléphone, fluidité avec beaucoup de cadres sculptés, batterie entière sur cette version.
+
+## Batterie complète (01/01/2027, de 19 h 30 à 21 h 03, Chromium à rendu logiciel)
+
+- Version testée : projecteurs et ambiances, sans les cadres (commit 56acc30). Test complet : 54 contrôles OK. 129 séries ciblées : 1667 contrôles OK, 2 en échec, 2 non vérifiables ici.
+- Les 2 échecs, dans `e2e/marche-murs`, montraient un vrai défaut, intermittent : depuis Babylon.js 9.40, l'élan du visiteur n'était plus arrêté quand on le changeait de place (il glissait de 1 à 5 m).
+- Corrigé (`arreterVisiteur`). Le test fixe la durée d'image et a un contrôle de plus, qui échoue sur l'ancienne version et passe sur la nouvelle. 13 séries relancées sur la version corrigée : 133 contrôles OK.
+- Non testés : vrai téléphone, Safari, Firefox, vraie carte graphique.
