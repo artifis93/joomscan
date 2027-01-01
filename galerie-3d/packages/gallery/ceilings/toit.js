@@ -12,6 +12,13 @@ const defStC=R=>R.st==='wood'?'#8a6a49':R.st==='white'?R.c:'#1b1d20';
    jt : 'ombre' (joint de 1,5 cm et ombre douce), 'corniere' (4 cm et ombre douce), 'fin' (trait de 6 mm, sans ombre), 'aucun'. */
 const RJT={ombre:{g:.015,o:-.006,ombre:1},corniere:{g:.04,o:-.04,ombre:1},fin:{g:.006,o:-.003,ombre:0},aucun:{g:0,o:0,ombre:0}};
 function raccordDefaut(R){R=R||{};return {jt:RJT[R.jt]?R.jt:'fin',jc:/^#[0-9a-f]{6}$/i.test(R.jc||'')?R.jc:'#8f8c86'}}
+/* repère commun du toit : contour, hauteurs, axe long (u) et axe court (v), entraxe et place des poutres (ub) */
+function repereToit(R){let pts=SALLE.geo.pts;if(S.solid&&SALLE.geo.H){const a=[].concat(...SALLE.geo.H),{x0,x1,z0,z1}=bboxOf(a);pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}
+  const {x0,x1,z0,z1}=bboxOf(pts),rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=SALLE.hauteur+band;
+  const along=(x1-x0)>=(z1-z0),W=(u,v)=>along?[u,v]:[v,u],Pu=pts.map(p=>along?[p[0],p[1]]:[p[1],p[0]]),Pv=Pu.map(p=>[p[1],p[0]]),us=Pu.map(p=>p[0]),vs=Pu.map(p=>p[1]),
+    umin=Math.min(...us),umax=Math.max(...us),vmin=Math.min(...vs),vmax=Math.max(...vs),vc=(vmin+vmax)/2,T=(vmax-vmin)/2||1;
+  const Yg=v=>y0+rise*(1-Math.abs(v-vc)/T),Ys=v=>y0+rise*(v-vmin)/(vmax-vmin||1),bay=Math.max(.6,+R.by||2.6),u0=umin+(((umax-umin)%bay)||bay)/2,ub=[];for(let u=u0;u<umax-.2;u+=bay)ub.push(u);
+  return {pts,x0,x1,z0,z1,cx:(x0+x1)/2,cz:(z0+z1)/2,rise,band,y0,along,W,Pu,Pv,umin,umax,vmin,vmax,vc,T,Yg,Ys,bay,ub,bw:Math.max(.03,(+R.bw||11)/100)}}
 /* Toit : une seule fonction, toujours appelée par ce nom ; ses étapes sont ci-dessous, dans l'ordre.
    Chaque section du logiciel fournit la sienne (TOIT.x = …). Une étape absente est sautée ; une étape en panne est signalée et n'arrête pas les suivantes. */
 function buildRoof(){const T=TOIT,avant=new Set(scene.materials),etape=(n,...a)=>{try{return T[n]&&T[n](...a)}catch(e){signale('toit, étape « '+n+' »',e)}};
@@ -136,8 +143,7 @@ function toitDeBase(){viderToit(m=>m._commun);const R=Object.assign({t:'none',r:
   /* v96 : le champ en cours de saisie n'est plus réécrit pendant qu'on tape (taper « 0, » effaçait la virgule avant le « 1 ») */
   if($('rft')){champsToit({R})}
   if(!SALLE.geo||R.t==='none')return;
-  let pts=SALLE.geo.pts;if(S.solid&&SALLE.geo.H){const a=[].concat(...SALLE.geo.H),{x0,x1,z0,z1}=bboxOf(a);pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}
-  const {x0,x1,z0,z1}=bboxOf(pts),cx=(x0+x1)/2,cz=(z0+z1)/2,rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=SALLE.hauteur+band;
+  const {pts,x0,x1,z0,z1,cx,cz,rise,band,y0,along,W,Pu,Pv,umin,umax,vmin,vmax,vc,T,Yg,Ys,bay,ub,bw}=repereToit(R);
   const add=m=>{m.isPickable=false;/* v89 : seules les grandes surfaces reçoivent l'ombre (les poutres fines en « dents de scie » scintillaient) */m.receiveShadows=m.name==='roof';roofN.push(m);return m},C3=c=>BABYLON.Color3.FromHexString(c);
   /* v88 : matières de toit physiques (PBR) : le blanc est ramené à celui d'une vraie peinture (~84 %), le noir à un acier laqué gris anthracite ; très peu d'auto-éclairage, pour que poutres et panneaux prennent la lumière et l'ombre */
   const matS=(c,e)=>{const C=C3(c),L=.2126*C.r+.7152*C.g+.0722*C.b,k=L>.84?.84/L:1,f=v=>Math.min(1,Math.max(.15,v*k)),hx=new BABYLON.Color3(f(C.r),f(C.g),f(C.b)).toHexString(),q=pbr(hx,L<.3?.7:.8,0);
@@ -158,11 +164,8 @@ function toitDeBase(){viderToit(m=>m._commun);const R=Object.assign({t:'none',r:
   const beam=(A,B,w,hh,mat)=>{const a=V(A[0],A[1],A[2]),b=V(B[0],B[1],B[2]),len=BABYLON.Vector3.Distance(a,b);if(len<.05)return;const bx=Box({width:w,height:hh,depth:len});bx.position=a.add(b).scale(.5);bx.lookAt(b);bx.material=mat;add(bx)};
   /* poutre principale : profilé H en acier, pièce pleine en bois ou peinte */
   const arba=(A,B,w,hh,mat)=>{const L=R.st==='steel'?ctProfil(V(...A),V(...B),w*1.15,hh,V(0,1,0)):[],m=L.length&&BABYLON.Mesh.MergeMeshes(L,true,true);if(!m)return beam(A,B,w,hh,mat);m.material=mat;add(m)};
-  const along=(x1-x0)>=(z1-z0),W=(u,v)=>along?[u,v]:[v,u],Pu=pts.map(p=>along?[p[0],p[1]]:[p[1],p[0]]),Pv=Pu.map(p=>[p[1],p[0]]),us=Pu.map(p=>p[0]),vs=Pu.map(p=>p[1]),
-    umin=Math.min(...us),umax=Math.max(...us),vmin=Math.min(...vs),vmax=Math.max(...vs),vc=(vmin+vmax)/2,T=(vmax-vmin)/2||1;
-  const Yg=v=>y0+rise*(1-Math.abs(v-vc)/T),Ys=v=>y0+rise*(v-vmin)/(vmax-vmin||1),bay=Math.max(.6,+R.by||2.6),u0=umin+(((umax-umin)%bay)||bay)/2,ub=[];for(let u=u0;u<umax-.2;u+=bay)ub.push(u);
   const P3=(u,v,y)=>{const w=W(u,v);return [w[0],y,w[1]]};
-  const bw=Math.max(.03,(+R.bw||11)/100),isG=['gable','truss','gablegl'].includes(R.t),isV=R.t==='vault'||R.t==='vaultp';
+  const isG=['gable','truss','gablegl'].includes(R.t),isV=R.t==='vault'||R.t==='vaultp';
   /* bandeau vitré périphérique (lumière blanche, meneaux) */
   const mSky=new BABYLON.StandardMaterial('rgl',scene);mSky.disableLighting=true;mSky.emissiveColor=new BABYLON.Color3(.97,.98,1);mSky.backFaceCulling=false;
   const glaze=(Pl,ya,yb,sp,appui=.03)=>{const hb=yb-ya;Pl.forEach((p,i)=>{const q=Pl[(i+1)%Pl.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<.05)return;const ps=[p[0],ya,p[1],q[0],ya,q[1],q[0],yb,q[1],p[0],yb,p[1]],vd=new BABYLON.VertexData(),m=new BABYLON.Mesh('rgb',scene);vd.positions=ps;vd.indices=[0,1,2,0,2,3];vd.normals=[0,1,0,0,1,0,0,1,0,0,1,0];vd.applyToMesh(m);m.material=mSky;add(m);

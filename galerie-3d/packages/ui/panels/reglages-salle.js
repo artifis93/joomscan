@@ -54,10 +54,7 @@ const borner=e=>{const i=e.target;if(!i||!BORNES.includes(i.id))return;if(e.type
 /* salle de départ (aucun plan enregistré) : son rectangle devient le plan, sinon la largeur tapée resterait sans effet */
 /* les formes du plan 2D suivent aussitôt (avant : avec des murs pleins, rouvrir le plan 2D rendait l'ancienne largeur) */
 $('pw').onchange=e=>{if(!S.plan)S.plan=PL();const v=+e.target.value||12,k=v/(S.planW||12);S.planW=v;if(S.rects&&S.rects.length)echelleFormes(k);planChanged()};
-$('shp').onchange=e=>{const v=e.target.value,arc=(n,a0,a1)=>[...Array(n+1).keys()].map(i=>{const a=a0+(a1-a0)*i/n;return [Math.cos(a)*6,Math.sin(a)*6]});
-  const P={rect:null,sq:[[-4,-4],[4,-4],[4,4],[-4,4]],round:arc(36,0,2*Math.PI).slice(0,36),half:arc(18,0,Math.PI),
-   pil:[[-6,-4],[-3.4,-4],[-3.4,-3.4],[-2.6,-3.4],[-2.6,-4],[2.6,-4],[2.6,-3.4],[3.4,-3.4],[3.4,-4],[6,-4],[6,4],[3.4,4],[3.4,3.4],[2.6,3.4],[2.6,4],[-2.6,4],[-2.6,3.4],[-3.4,3.4],[-3.4,4],[-6,4]]};
-  poserPlan(P[v])};
+$('shp').onchange=e=>poserPlan(MODULES.formeSalle(e.target.value));
 $('rc').onclick=()=>{poserPlan(null)};
 /* dessin à main levée redressé : murs horizontaux ou verticaux */
 function ortho(p){const n=p.length,q=[p[0].slice()];for(let i=1;i<n;i++){const a=p[i-1],b=p[i];q.push(Math.abs(b[0]-a[0])>=Math.abs(b[1]-a[1])?[b[0],q[i-1][1]]:[q[i-1][0],b[1]])}

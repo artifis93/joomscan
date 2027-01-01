@@ -1,13 +1,18 @@
 /* ---- Souris ---- */
 let doorBegin0=null;
-function doorFromPoint2(X,Y){const b=S.rects[0],P=shapePoly(b),n=P.length,gx=wx(X),gz=wz(Y);let best=null;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],s=segDist(gx,gz,a,c);if(!best||s.d<best.d)best={i,t:s.t,d:s.d,len:Math.hypot(c[0]-a[0],c[1]-a[1])}}if(!best||best.d*PX.v.ps>60)return false;S.door.e=best.i;S.door.a=rd2((best.t-.5)*best.len);doorClamp();return true}
+/* mur de la pièce de base le plus proche du pointeur, puis ouverture posée dessus */
+function murDeBase(X,Y){const b=S.rects[0],P=shapePoly(b),n=P.length,gx=wx(X),gz=wz(Y);let best=null;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],s=segDist(gx,gz,a,c);if(!best||s.d<best.d)best={i,t:s.t,d:s.d,len:Math.hypot(c[0]-a[0],c[1]-a[1])}}return best}
+function porteSur(m){S.door.e=m.i;S.door.a=rd2((m.t-.5)*m.len);doorClamp()}
+function doorFromPoint2(X,Y){const m=murDeBase(X,Y);if(!m||m.d*PX.v.ps>60)return false;porteSur(m);return true}
 function doorClamp(){const b=S.rects[0],g=doorSeg(b);if(!g||g.closed)return;S.door.a=rd2(Math.max(-(g.lim-.03),Math.min(g.lim-.03,S.door.a)))}
-function doorFromPoint(X,Y){const b=S.rects[0],P=shapePoly(b),n=P.length,gx=wx(X),gz=wz(Y);let best=null;for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],s=segDist(gx,gz,a,c);if(!best||s.d<best.d)best={i,t:s.t,d:s.d,len:Math.hypot(c[0]-a[0],c[1]-a[1])}}
-  if(!best||best.d*PX.v.ps>30)return false;doorBegin0=doorBegin();S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'};if((S.door.w||3.5)<=.5)S.door.w=3.5;S.door.e=best.i;S.door.a=rd2((best.t-.5)*best.len);doorClamp();return true}
+function doorFromPoint(X,Y){const m=murDeBase(X,Y);if(!m||m.d*PX.v.ps>30)return false;doorBegin0=doorBegin();S.door=S.door||{e:0,a:0,w:3.5,c:'#d2d5da'};if((S.door.w||3.5)<=.5)S.door.w=3.5;porteSur(m);return true}
 function pxMarquee(add,zoomIt){const s=PX.st,X0=Math.min(s.X0,s.X1),X1=Math.max(s.X0,s.X1),Y0=Math.min(s.Y0,s.Y1),Y1=Math.max(s.Y0,s.Y1);
   if(zoomIt){if(X1-X0<6||Y1-Y0<6){zoomAt(1.6,s.X0,s.Y0);return}const w=(X1-X0)/PX.v.ps,h=(Y1-Y0)/PX.v.ps,cx=wx((X0+X1)/2),cz=wz((Y0+Y1)/2);PX.v.ps=Math.max(3,Math.min(400,Math.min(W_()/w,H_()/h)));PX.v.x=cx;PX.v.z=cz;return}
   const a=wx(X0),b=wx(X1),c=wz(Y1),d=wz(Y0),hit=(S.rects||[]).filter(q=>{if(!(q.x<=b&&q.x+q.w>=a&&q.z<=d&&q.z+q.d>=c))return false;if(!q.base)return true;const P=shapePoly(q);return P.some((p,i)=>{const o=P[(i+1)%P.length];for(let k=0;k<=20;k++){const x=p[0]+(o[0]-p[0])*k/20,z=p[1]+(o[1]-p[1])*k/20;if(x>=a&&x<=b&&z>=c&&z<=d)return true}return false})});
   PX.ms=add?[...new Set([...PX.ms,...hit])]:hit;PX.sel=PX.ms[PX.ms.length-1]||null;pxEtapes('cadre',add,(x,z)=>x>=a&&x<=b&&z>=c&&z<=d)}
+/* choisir un emplacement de tableau (Maj : plusieurs) et se préparer à le faire glisser */
+function prendreEmplacement(hs,X,Y,maj){PX.sw=hs.wall;const was=PX.ss.some(z=>skm(hs,z));if(maj){PX.ss=was?PX.ss.filter(z=>!skm(hs,z)):[...PX.ss,{wall:hs.wall,a:hs.a,y:hs.y}]}else if(!was)PX.ss=[{wall:hs.wall,a:hs.a,y:hs.y}];
+      if(PX.ss.some(z=>skm(hs,z))){xmat();const cs=PX.ss.map(z=>S.crosses.find(c=>skm(z,c))).filter(Boolean);PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:cs.map(c=>({c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y})),solo:cs.length===1}}pxFill();pxDraw()}
 pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.offsetY;PX.dirty=0;
   if(e.button===1||e.button===2||PX.tool==='hand'||PX.space){PX.mode='pan';PX.st={X,Y,vx:PX.v.x,vz:PX.v.z};pxc.style.cursor='grabbing';return}
   if(e.button!==0)return;
@@ -24,14 +29,12 @@ pxc.onpointerdown=e=>{pxc.setPointerCapture(e.pointerId);const X=e.offsetX,Y=e.o
   if(PX.tool==='slot'||PX.tool==='start'){if(!PX.lv.sl||PX.lk.sl){pxMsg('Le calque « Emplacements des tableaux » est masqué ou verrouillé.',true);return}
     const hs=slotHit(X,Y);
     if(PX.tool==='start'){if(hs)slotStart(hs);else pxMsg('Cliquez sur un emplacement numéroté.',true);return}
-    if(hs){PX.sw=hs.wall;const was=PX.ss.some(z=>skm(hs,z));if(e.shiftKey){PX.ss=was?PX.ss.filter(z=>!skm(hs,z)):[...PX.ss,{wall:hs.wall,a:hs.a,y:hs.y}]}else if(!was)PX.ss=[{wall:hs.wall,a:hs.a,y:hs.y}];
-      if(PX.ss.some(z=>skm(hs,z))){xmat();const cs=PX.ss.map(z=>S.crosses.find(c=>skm(z,c))).filter(Boolean);PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:cs.map(c=>({c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y})),solo:cs.length===1}}pxFill();pxDraw();return}
+    if(hs){prendreEmplacement(hs,X,Y,e.shiftKey);return}
     const wa=wallAt(X,Y,30);if(wa){const c=slotAdd(wa.wall,wa.a);if(c){PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:[{c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y}],solo:true,fresh:1}}pxFill();pxDraw()}
     else{if(!e.shiftKey)PX.ss=[];pxFill();pxDraw()}return}
   const onH=PX.tool==='sel'&&PX.sel&&PX.ms.length===1&&poigneeSous(PX.sel,X,Y),onV=PX.tool==='dsel'&&vtxHit(X,Y);
   /* v177 : flèche noire — clic sur un emplacement de tableau = le choisir, glisser = le déplacer (Maj : sélection multiple, Suppr : retirer) */
-  if(PX.tool==='sel'&&!onH&&PX.lv.sl&&!PX.lk.sl){const hs=slotHit(X,Y);if(hs){PX.ms=[];PX.sel=null;PX.sw=hs.wall;const was=PX.ss.some(z=>skm(hs,z));if(e.shiftKey){PX.ss=was?PX.ss.filter(z=>!skm(hs,z)):[...PX.ss,{wall:hs.wall,a:hs.a,y:hs.y}]}else if(!was)PX.ss=[{wall:hs.wall,a:hs.a,y:hs.y}];
-      if(PX.ss.some(z=>skm(hs,z))){xmat();const cs=PX.ss.map(z=>S.crosses.find(c=>skm(z,c))).filter(Boolean);PX.mode='sdrag';PX.st={gx:wx(X),gz:wz(Y),cs:cs.map(c=>({c,a:c.a,wall:c.wall,m:slotMatches(c),y:c.y})),solo:cs.length===1}}pxFill();pxDraw();return}
+  if(PX.tool==='sel'&&!onH&&PX.lv.sl&&!PX.lk.sl){const hs=slotHit(X,Y);if(hs){PX.ms=[];PX.sel=null;prendreEmplacement(hs,X,Y,e.shiftKey);return}
     if(!e.shiftKey)PX.ss=[]}
   const g=(PX.tool==='sel'||PX.tool==='dsel')&&!onH&&!onV&&guideHit(X,Y);if(g){PX.mode='gmove';PX.st={g};return}
   if(PX.tool==='pen'){const vh=vtxHit(X,Y),eh0=!vh&&edgeHit(X,Y,9);if((vh&&orLk([vh.q]))||(eh0&&orLk([eh0.q]))){orMsg();return}if(vh){if(delVertex(vh.q,vh.i)){PX.sel=vh.q;PX.ms=[vh.q];pxApply();pxFill();pxDraw()}return}

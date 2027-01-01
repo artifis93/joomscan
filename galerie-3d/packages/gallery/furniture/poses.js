@@ -18,6 +18,8 @@ function meublesEtSalle(){const P0=SALLE.geo.pts.map(p=>[...p]),L=[...EXPO.meubl
     if(n)notify(n>1?n+' meubles se trouvaient dans un mur ou hors de la salle : ils ont été déplacés à côté.':'Un meuble se trouvait dans un mur ou hors de la salle : il a été déplacé à côté.')}}
 /* Ajouter ou dupliquer un objet : toujours par ici. Près d'un mur, dans une salle étroite ou devant une colonne, il tombait dehors, invisible : il se pose alors à la place libre la plus proche */
 function poserMeuble(c){EXPO.meubles.push(c);ramenerDansLaSalle([c]);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}}
+/* place d'un meuble neuf : à d mètres du mur regardé, tourné vers lui */
+function placeDevantMur(d){const {e,a}=viewTarget();return {x:e.m[0]+e.d[0]*a+e.n[0]*d,z:e.m[1]+e.d[1]*a+e.n[1]*d,ry:Math.atan2(-e.n[0],-e.n[1])}}
 function poserCube(b){EXPO.cubes.push(b);ramenerDansLaSalle([b]);selBlock(b)}
 function dupliquerCube(b,d){const {_n,_s,...o}=b;poserCube({...structuredClone(o),id:'b'+Date.now(),x:+b.x+d,z:+b.z+d})}
 function dupliquerMeuble(c,d){const {_n,...o}=c,n=structuredClone(o);n.id='c'+Date.now();n.x=+c.x+d;n.z=+c.z+d;poserMeuble(n)}

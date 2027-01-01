@@ -58,9 +58,9 @@
   /* tuiles d'ajout dans l'onglet Mobilier (familles « assises » et « tables ») */
   const ICO={lf:'<path d="M4 20V8h16v12M4 14h16M7 14l2-6h7l1 6M4 20h16"/>',ct:'<path d="M8 4h8l-1 7H9zM7 11h10M8 11l-2 9M16 11l2 9M10 11l-1 9M14 11l1 9"/>',tv:'<path d="M2 9h20M4 9v11M20 9v11M4 12h16"/>',tb:'<path d="M2 9h20M5 9l-2 11M19 9l2 11M7 9l1 3h8l1-3"/>'};
   const NMT={lf:'Fauteuil lounge',ct:'Chaise coque',tv:'Table réfectoire',tb:'Table bois'};
-  window.g3dAddFurn=k=>{try{const VT=viewTarget(),e=VT.e,a=VT.a,dd=k==='tv'||k==='tb'?1.6:k==='lf'?1.4:1.1;let x=e.m[0]+e.d[0]*a+e.n[0]*dd,z=e.m[1]+e.d[1]*a+e.n[1]*dd;
+  window.g3dAddFurn=k=>{try{const dd=k==='tv'||k==='tb'?1.6:k==='lf'?1.4:1.1;let {x,z,ry}=placeDevantMur(dd);
       if(typeof rzFree==='function'&&!rzFree(x,z,.6)){const C=rzCenter();for(let i=0;i<40;i++){const X=C.cx+(Math.random()-.5)*5,Z=C.cz+(Math.random()-.5)*5;if(rzFree(X,Z,.8)){x=X;z=Z;break}}}
-      const c={id:'c'+Date.now(),k,x,z,ry:Math.atan2(-e.n[0],-e.n[1]),v:RZC[k].v,f:Object.keys(RZC[k].fr)[0]};if(k==='tv'||k==='tb')c.L=RZC[k].L;poserMeuble(c);return c}catch(err){signale('ajout meuble',err)}};
+      const c={id:'c'+Date.now(),k,x,z,ry,v:RZC[k].v,f:Object.keys(RZC[k].fr)[0]};if(k==='tv'||k==='tb')c.L=RZC[k].L;poserMeuble(c);return c}catch(err){signale('ajout meuble',err)}};
   const addTiles=()=>{const fam=id=>document.querySelector('#fams .fam[data-f="'+id+'"] .tiles');if(!fam('assises')||document.getElementById('nf_lf'))return !!document.getElementById('nf_lf');
     [['lf','assises','Fauteuil cadre bois, assise et dossier en bouclette (couleurs et bois réglables)'],['ct','assises','Chaise coque tissu ou laquée, pieds coniques (55,5 × 53 cm, assise à 44 cm)'],['tv','tables','Table de réfectoire, plateau blanc et pieds carrés (longueur réglable)'],['tb','tables','Table plateau bois, pieds acier fuselés (longueur réglable)']].forEach(([k,f,t])=>{
       const b=document.createElement('button');b.type='button';b.className='tile';b.id='nf_'+k;b.title='Ajouter : '+t;b.dataset.kw=NMT[k]+' '+t;b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg><span>'+NMT[k]+'</span>';b.onclick=()=>window.g3dAddFurn(k);fam(f).appendChild(b)});

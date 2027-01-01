@@ -8,3 +8,4 @@ export { ancienMur, construireMurs, memeEndroit, memeLigne } from './walls/murs.
 export { facesAlignees, trousEnTravers } from './openings/percages.ts';
 export { raisonRefus } from './ceilings/convenance.ts';
 export { glissement, rangerDansLaSalle } from './furniture/places.ts';
+export { formeSalle } from './rooms/salles-toutes-faites.ts';

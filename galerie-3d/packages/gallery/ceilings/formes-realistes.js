@@ -47,12 +47,9 @@
   TOIT.details=()=>roofDetails();
   let MC={};const mat=(k,f)=>MC[k]||(MC[k]=f());
   function roofDetails(){MC={};const R=Object.assign({t:'none',r:1.5,st:'none',bd:0,by:2.6,bw:11,pm:'solid',rg:0},S.roof||{});if(!SALLE.geo||!DET.includes(R.t))return;
-    let pts=SALLE.geo.pts;if(S.solid&&SALLE.geo.H){const a=[].concat(...SALLE.geo.H),{x0,x1,z0,z1}=bboxOf(a);pts=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}
-    const {x0,x1,z0,z1}=bboxOf(pts),rise=Math.max(.2,+R.r||1.5),band=Math.max(0,+R.bd||0),y0=SALLE.hauteur+band;
-    const along=(x1-x0)>=(z1-z0),W=(u,v)=>along?[u,v]:[v,u],Pu=pts.map(p=>along?[p[0],p[1]]:[p[1],p[0]]),Pv=Pu.map(p=>[p[1],p[0]]),us=Pu.map(p=>p[0]),vs=Pu.map(p=>p[1]),umin=Math.min(...us),umax=Math.max(...us),vmin=Math.min(...vs),vmax=Math.max(...vs),vc=(vmin+vmax)/2,T=(vmax-vmin)/2||1;
+    const {pts,x0,x1,z0,z1,rise,band,y0,along,W,Pu,Pv,umin,umax,vmin,vmax,vc,T,Yg,Ys,bay,ub,bw}=repereToit(R);
     const inP=(x,z)=>ptIn(x,z,pts);
-    const Yg=v=>y0+rise*(1-Math.abs(v-vc)/T),Ys=v=>y0+rise*(v-vmin)/(vmax-vmin||1),bay=Math.max(.6,+R.by||2.6),u0=umin+(((umax-umin)%bay)||bay)/2,ub=[];for(let u=u0;u<umax-.2;u+=bay)ub.push(u);
-    const P3=(u,v,y)=>{const w=W(u,v);return V(w[0],y,w[1])},bw=Math.max(.03,(+R.bw||11)/100),add=m=>{m.isPickable=false;roofN.push(m);return m};
+    const P3=(u,v,y)=>{const w=W(u,v);return V(w[0],y,w[1])},add=m=>{m.isPickable=false;roofN.push(m);return m};
     const stC=R.sc||defStC(R),blk=mat('dblk',()=>{const q=pbr(teinteToit(R.fc,FERRURE),.45,R.fc?.3:.8);q.maxSimultaneousLights=12;return q}),steel=blk;
     const rod=(a,b,r,m)=>{const L=BABYLON.Vector3.Distance(a,b);if(L<.03)return;const c=BABYLON.MeshBuilder.CreateCylinder('rdet',{height:L,diameter:r*2,tessellation:10},scene);c.position=a.add(b).scale(.5);const d=b.subtract(a).normalize(),ax=BABYLON.Vector3.Cross(V(0,1,0),d),an=Math.acos(Math.max(-1,Math.min(1,d.y)));if(ax.length()>1e-6)c.rotationQuaternion=BABYLON.Quaternion.RotationAxis(ax.normalize(),an);c.material=m||blk;add(c)};
     const box=(p,sx,sy,sz,m,ry)=>{const b=BABYLON.MeshBuilder.CreateBox('rdet',{width:sx,height:sy,depth:sz},scene);b.position=p;if(ry)b.rotation.y=ry;b.material=m||blk;add(b);return b};
