@@ -12,8 +12,11 @@ const bout=(debut,fin)=>{const i=html.indexOf(debut),j=html.indexOf(fin,i+1);if(
 /* works : ancien nom de la liste des tableaux, gardé dans ce test */
 const EXPO={tableaux:[]},C=vm.createContext({console,S:{},EXPO,get works(){return EXPO.tableaux},set works(v){EXPO.tableaux=v},h:3,notify(){},RT0:null,SALLE:{hauteur:3,geo:{E:[],WIN:[]}}});
 const ligne=d=>bout(d,'\n').replace(/,\s*$/,'').replace(/;\s*$/,'');
-vm.runInContext('const '+ligne('ptIn=(x,z,P)')+';const '+ligne('aireP=P=>')+';'
- +bout('const SUITES=new WeakMap','function poly(pts,y,mat')+bout('const PF=(()=>','\n\n')
+/* calculs déjà passés en TypeScript : les modules eux-mêmes, assemblés comme dans la page */
+const {outputFiles:[modules]}=require(path.join(__dirname,'../../node_modules/esbuild')).buildSync({stdin:{contents:"export * from './packages/core/geometry/polygones.ts';export * from './packages/gallery/walls/suites.ts'",resolveDir:path.join(__dirname,'../..')},
+  bundle:true,write:false,format:'iife',globalName:'MODULES',target:'es2022'});
+vm.runInContext(modules.text.replace(/^"use strict";/,'')+';const {dansPolygone:ptIn,aire:aireP,trianguler:tri}=MODULES,angleRentrant=i=>MODULES.angleRentrant(SALLE.geo.E,i);'
+ +bout('const suiteMur=i=>','/* formes du plan (gallery')+bout('const PF=(()=>','\n\n')
  +bout('class Bloc{','/* avant chaque construction')+'const '+ligne('bornerY=')+';'
  +bout('const GAP=.05','const TAILLE=')
  +';Object.assign(globalThis,{ptIn,aireP,tri,suiteMur,surSuite,calerSuite,bordMur,angleRentrant,creuxMur,PF,Bloc,blocs,bloc,hx,hits,freeA,voisinsEcartes,GAP,salle:P=>{SALLE.geo={WIN:[],E:P.map((a,i)=>{const b=P[(i+1)%P.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/len,(b[1]-a[1])/len];return {len,d,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],n:[-d[1],d[0]]}})};return SALLE.geo}})',C);
@@ -35,7 +38,7 @@ R('exclure : réunion moins partie commune, trou fermé refusé',essais(2000,()=
 
 /* murs */
 const cercle=(n,r)=>[...Array(n).keys()].map(i=>[Math.cos(i/n*2*Math.PI)*r,Math.sin(i/n*2*Math.PI)*r]);
-salle([[-6,-4],[6,-4],[6,4],[-6,4]]);ok('salle rectangulaire : quatre murs séparés, 20 cm gardés aux coins',[0,1,2,3].every(i=>suiteMur(i).length===1)&&pres(bordMur(0,1),4.8)&&pres(bordMur(1,1),2.8)&&bordMur(1,5)<0,[bordMur(0,1),bordMur(1,1)]);
+salle([[-6,-4],[6,-4],[6,4],[-6,4]]);ok('salle rectangulaire : quatre murs séparés, 20 cm gardés aux coins',[0,1,2,3].every(i=>suiteMur(i).pans.length===1)&&pres(bordMur(0,1),4.8)&&pres(bordMur(1,1),2.8)&&bordMur(1,5)<0,[bordMur(0,1),bordMur(1,1)]);
 const G=salle(cercle(36,6));R('salle ronde : une position le long du mur se retrouve sur le bon pan',essais(2000,()=>{const i=ent(0,35),x=al()*8-4,c=calerSuite(i,x);return c&&Math.abs(c.a)<=G.E[c.wall].len/2+1e-6&&pres(surSuite(i,c.wall,c.a),x)?0:{i,x,c}}));
 salle([[-6,-4],[2,-4],[2,0],[6,0],[6,4],[-6,4]].reverse());const rent=[0,1,2,3,4,5].map(i=>angleRentrant(i));ok('salle en L : seuls les deux murs de l’angle rentrant sont reconnus',rent.map(Number).join()==='0,0,1,1,0,0',rent);
 

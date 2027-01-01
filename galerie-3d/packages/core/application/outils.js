@@ -38,17 +38,8 @@ addEventListener('error',e=>{if(e.message&&!/ResizeObserver/.test(e.message))sig
 addEventListener('unhandledrejection',e=>{if(!e.reason||e.reason.name!=='AbortError')signale('erreur non rattrapée',e.reason)});
 /* le navigateur peut refuser de lancer une vidéo sans geste, ou être interrompu par une pause : ce n'est pas une panne */
 function refusLecture(e){if(e&&e.name!=='NotAllowedError'&&e.name!=='AbortError')signale('lecture de la vidéo',e)}
-/* point (x,z) dans le polygone P = [[x,z],…] (parité des croisements) */
-const ptIn=(x,z,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
-/* boîte qui entoure le contour P = [[x,z],…] */
-const bboxOf=P=>{let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;P.forEach(([x,z])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)});return {x0,x1,z0,z1}};
-/* distance du point (x,z) au segment a-b ; t : où tombe le point le plus proche (0 en a, 1 en b) */
-const segDist=(gx,gz,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((gx-a[0])*dx+(gz-a[1])*dz)/(dx*dx+dz*dz||1)));return {d:Math.hypot(gx-a[0]-t*dx,gz-a[1]-t*dz),t}};
-/* Géométrie du plan, commune à tout le logiciel : aire signée, point entre a et b, tranches d'un contour coupé par la droite x=val, contour décalé de o (angles en onglet) */
-const aireP=P=>{let s=0;for(let i=0,j=P.length-1;i<P.length;j=i++)s+=P[j][0]*P[i][1]-P[i][0]*P[j][1];return s/2},
- mixP=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],
- coupeP=(P,val)=>{const q=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];if((a[0]<=val&&b[0]>val)||(b[0]<=val&&a[0]>val))q.push(a[1]+(b[1]-a[1])*(val-a[0])/(b[0]-a[0]))}q.sort((p,r)=>p-r);const o=[];for(let i=0;i+1<q.length;i+=2)o.push([q[i],q[i+1]]);return o},
- decaleP=(p,o)=>p.map((a,i)=>{const pa=p[(i+p.length-1)%p.length],pb=p[(i+1)%p.length],d1=[a[0]-pa[0],a[1]-pa[1]],d2=[pb[0]-a[0],pb[1]-a[1]],l1=Math.hypot(...d1)||1,l2=Math.hypot(...d2)||1,n1=[d1[1]/l1,-d1[0]/l1],n2=[d2[1]/l2,-d2[0]/l2],den=1+n1[0]*n2[0]+n1[1]*n2[1],k=den>.2?1/den:5;return [a[0]+(n1[0]+n2[0])*k*o,a[1]+(n1[1]+n2[1])*k*o]});
+/* géométrie du plan (core/geometry/polygones.ts) */
+const {dansPolygone:ptIn,boite:bboxOf,distanceSegment:segDist,aire:aireP,entre:mixP,couper:coupeP,decaler:decaleP,trianguler:tri}=MODULES;
 /* l'événement clavier vient d'un champ de saisie (les raccourcis l'ignorent) */
 /* fenêtre (publier, choisir un espace, écrire un texte…) ouverte devant l'éditeur, s'il y en a une */
 const fenetreDevant=()=>[...document.querySelectorAll('[aria-modal="true"]')].find(x=>x.getClientRects().length);
@@ -59,7 +50,7 @@ addEventListener('keydown',e=>{const m=e.key==='Escape'&&fenetreDevant();if(m&&!
 /* libellé de la prochaine étape de l'historique du plan 2D (défini par l'historique, plus bas) */
 const pxAct=l=>{try{window._pxAct&&window._pxAct(l)}catch(e){signale('historique',e)}};
 /* nombre saisi (virgule décimale acceptée) ; arrondi au millimètre */
-const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000;
+const num=v=>parseFloat(String(v).replace(',','.')),rd3=v=>Math.round(v*1000)/1000,rd2=v=>Math.round(v*100)/100;
 /* image importée : null si le fichier n'est pas une image lisible (HEIC, PDF, fichier abîmé…), avec un message */
 const imgOf=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u}),badImg=f=>notify('« '+(f&&f.name||'Fichier')+' » n’est pas une image lisible (JPEG, PNG, WebP ou GIF).');
 /* Lecture d'un fichier choisi : l'éditeur attend qu'elle soit finie. Sinon l'image allait à ce qui était sélectionné à la fin, pas à ce qui l'était au moment du choix,

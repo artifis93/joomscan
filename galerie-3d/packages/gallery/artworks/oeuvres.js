@@ -19,7 +19,7 @@ function side(k,aw,ah,t,name){const c=k.cont,n=c.length,pos=[],idx=[],nm=[];
 
 /* murs que la lumière d'un tableau atteint (tableau en a sur le mur i, portée de chaque côté) : le sien, les pans voisins d'un mur courbe, et tout mur dans le même
    plan, même au-delà d'une ouverture. Un pan oublié restait sombre à côté de son voisin éclairé, avec une limite nette */
-function mursEclaires(i,a,portee){const e=SALLE.geo.E[i],J=new Set([i]);suiteMur(i).forEach(p=>{if(Math.abs(p.o-a)<SALLE.geo.E[p.j].len/2+portee)J.add(p.j)});
+function mursEclaires(i,a,portee){const e=SALLE.geo.E[i],J=new Set([i]);suiteMur(i).pans.forEach(p=>{if(Math.abs(p.o-a)<SALLE.geo.E[p.j].len/2+portee)J.add(p.j)});
   SALLE.geo.E.forEach((f,j)=>{if(memeLigne(e,f)&&Math.abs(surMur(e,f.m[0],f.m[1])-a)<f.len/2+portee)J.add(j)});return [...J]}
 function buildWorks(){accrocher();etapes('oeuvres')}
 function accrocher(){tenirPiles();if(S.ordAuto!==false)autoOrder();

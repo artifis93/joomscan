@@ -93,7 +93,7 @@ pxc.onpointerup=e=>{const m=PX.mode,st=PX.st;PX.mode=null;
   if(m==='draw'&&!st.q){const D=DEFD[PX.tool],t=PX.tool==='wall'?'rect':PX.tool;pxSnap();pxCreate(t,rd2(st.gx-D[0]/2),rd2(st.gz-D[1]/2),D[0],D[1]);PX.dirty=1}
   PX.ms.forEach(q=>{q.w=Math.max(.01,q.w);q.d=Math.max(.01,q.d)});
   /* point ou mur tiré par-dessus un autre : la salle serait retournée ou coupée en deux (œuvres accrochées dehors) ; la forme reprend son contour d'avant */
-  if(PX.dirty&&(m==='vtx'||m==='seg')&&!murCroise(st.P)){const P=shapePoly(st.q);if(murCroise(P)||aireP(P)*aireP(st.P)<=0){setPts(st.q,st.P);pxMsg('Les murs se croiseraient : la forme reprend son contour d’avant.',true)}}
+  if(PX.dirty&&(m==='vtx'||m==='seg')&&!MODULES.seCroise(st.P)){const P=shapePoly(st.q);if(MODULES.seCroise(P)||aireP(P)*aireP(st.P)<=0){setPts(st.q,st.P);pxMsg('Les murs se croiseraient : la forme reprend son contour d’avant.',true)}}
   if(PX.dirty){PX.dirty=0;pxApply()}pxFill();pxDraw()};
 pxc.oncontextmenu=e=>e.preventDefault();
 pxc.onpointerleave=()=>{if(!PX.mode){PX.mi=false;pxRedraw()}};

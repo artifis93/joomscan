@@ -1,0 +1,4 @@
+/* Calculs de la galerie, sans 3D ni page : formes du plan, murs. */
+export { areteDuMur, contour, contourDansBoite, enFormeLibre, enPilier, formeLibre, murDeLArete, poserContour } from './layout/formes.ts';
+export type { Forme } from './layout/formes.ts';
+export { bordMur, calerSuite, creuxMur, suiteDe, surSuite, tropEtroit } from './walls/suites.ts';

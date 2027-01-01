@@ -1,33 +1,8 @@
-/* ===== Murs courbes =====
-   Une salle ronde ou un angle arrondi est une suite de pans droits presque alignés (moins de 21° d'un pan au suivant). Pour accrocher, ces pans
-   forment un seul mur : un tableau peut déborder sur le pan voisin, et ce qui est accroché sur les pans voisins compte comme obstacle.
-   suiteMur(i) déroule le mur autour du pan i : [{j, o, t}] = pan j, position o de son milieu mesurée le long du mur depuis le milieu du pan i, angle t */
-const SUITES=new WeakMap();
-function suiteMur(i,E=SALLE.geo.E){let C=SUITES.get(E);if(!C)SUITES.set(E,C=[]);if(C[i])return C[i];const e=E[i],R=[{j:i,o:0,t:0}];R.vif=[true,true];if(!e)return C[i]=R;
-  [1,-1].forEach((s,k)=>{let c=i,o=0,t=0;for(;;){const q=E[c],x=q.m[0]+s*q.d[0]*q.len/2,z=q.m[1]+s*q.d[1]*q.len/2,
-      n=E.findIndex((f,j)=>j!==c&&f.d[0]*q.d[0]+f.d[1]*q.d[1]>.9335&&Math.abs(f.m[0]-s*f.d[0]*f.len/2-x)<.001&&Math.abs(f.m[1]-s*f.d[1]*f.len/2-z)<.001);
-    if(n<0)break;const f=E[n];t+=Math.acos(Math.min(1,f.d[0]*q.d[0]+f.d[1]*q.d[1]));if(t>2.6||R.some(p=>p.j===n)){R.vif[k]=false;break}o+=s*(q.len+f.len)/2;R.push({j:n,o,t});c=n}});return C[i]=R}
-/* position, le long du mur i, d'un objet accroché en a sur le mur j (null : ce n'est pas le même mur) ; et l'inverse : le pan et la position pour x mesuré depuis le pan i */
-const surSuite=(i,j,a)=>{if(i===j)return a;const p=suiteMur(i).find(p=>p.j===j);return p?p.o+a:null},
- calerSuite=(i,x)=>{const L=suiteMur(i),p=Math.abs(x)<=SALLE.geo.E[i].len/2+1e-6?L[0]:L.find(p=>Math.abs(x-p.o)<=SALLE.geo.E[p.j].len/2+1e-6);return p&&{wall:p.j,a:x-p.o}};
-/* jusqu'où le centre d'un objet de demi-largeur w peut aller sur le mur i, à « marge » mètres d'un vrai coin (négatif : trop large pour ce mur) */
-function bordMur(i,w,marge=.2,E=SALLE.geo.E){const e=E[i];if(!e)return -1;const L=suiteMur(i,E);
-  const bout=s=>{let x=e.len/2,vif=L.vif[s>0?0:1];for(const p of L)if(p.o*s>0){if(p.t>.79){vif=false;break}x=Math.max(x,p.o*s+E[p.j].len/2)}return x-(vif?marge:0)};
-  return Math.min(L.length>1?e.len/2:1e9,bout(1)-w,bout(-1)-w)}
-/* le mur i touche-t-il un autre mur par un vrai angle rentrant (coin de pièce) ? */
-function angleRentrant(i){const e=SALLE.geo.E[i];if(!e)return false/* mur supprimé du plan */;const bouts=[-1,1].map(s=>[e.m[0]+s*e.d[0]*e.len/2,e.m[1]+s*e.d[1]*e.len/2]);
-  return SALLE.geo.E.some(f=>[1,-1].some((s,k)=>{const x=f.m[0]+s*f.d[0]*f.len/2-bouts[k][0],z=f.m[1]+s*f.d[1]*f.len/2-bouts[k][1];return f!==e&&Math.abs(x)<.001&&Math.abs(z)<.001&&s*(f.d[0]*e.d[1]-f.d[1]*e.d[0])>.36}))}
-/* tableau de demi-largeur w plus large que le mur i, qui a un angle rentrant : il traverserait le mur voisin */
-const tropEtroit=(i,w)=>bordMur(i,w,0)<0&&angleRentrant(i);
-/* décollement du mur : dans un creux, un tableau plat est posé sur ses deux bords au lieu de s'enfoncer dans le mur */
-function creuxMur(i,a,w){i%=SALLE.geo.E.length;const L=suiteMur(i);if(L.length<2)return 0;const e=SALLE.geo.E[i];let v=0;
-  L.forEach(p=>{if(p.t>.79||!p.o)return;const f=SALLE.geo.E[p.j],h=[-1,1].map(s=>{const x=f.m[0]+s*f.d[0]*f.len/2-e.m[0],z=f.m[1]+s*f.d[1]*f.len/2-e.m[1];return [x*e.d[0]+z*e.d[1]-a,x*e.n[0]+z*e.n[1]]});
-    const [p0,p1]=h,y=x=>p0[1]+(p1[1]-p0[1])*(x-p0[0])/((p1[0]-p0[0])||1),b0=Math.max(-w,p0[0]),b1=Math.min(w,p1[0]);if(b0<b1)v=Math.max(v,y(b0),y(b1))});return v}
-function inTri(p,a,b,c){const t=(p1,p2,p3)=>(p1[0]-p3[0])*(p2[1]-p3[1])-(p2[0]-p3[0])*(p1[1]-p3[1]),d1=t(p,a,b),d2=t(p,b,c),d3=t(p,c,a);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))}
-function tri(p){const idx=[],V2=p.map((_,i)=>i),cr=(a,b,c)=>(p[b][0]-p[a][0])*(p[c][1]-p[a][1])-(p[b][1]-p[a][1])*(p[c][0]-p[a][0]);let g=0;
-  while(V2.length>3&&g++<2000){let ok=false;for(let i=0;i<V2.length;i++){const a=V2[(i+V2.length-1)%V2.length],b=V2[i],c=V2[(i+1)%V2.length];if(cr(a,b,c)<=0)continue;
-    if(V2.some(v=>v!==a&&v!==b&&v!==c&&inTri(p[v],p[a],p[b],p[c])))continue;idx.push(a,b,c);V2.splice(i,1);ok=true;break}if(!ok)break}
-  if(V2.length>=3)idx.push(V2[0],V2[1],V2[2]);return idx}
+/* murs courbes et bords des murs (gallery/walls/suites.ts), pour la salle construite */
+const suiteMur=i=>MODULES.suiteDe(SALLE.geo.E,i),surSuite=(i,j,a)=>MODULES.surSuite(SALLE.geo.E,i,j,a),calerSuite=(i,x)=>MODULES.calerSuite(SALLE.geo.E,i,x);
+const bordMur=(i,w,marge,E=SALLE.geo.E)=>MODULES.bordMur(E,i,w,marge),tropEtroit=(i,w)=>MODULES.tropEtroit(SALLE.geo.E,i,w),creuxMur=(i,a,w)=>MODULES.creuxMur(SALLE.geo.E,i,a,w);
+/* formes du plan (gallery/layout/formes.ts) */
+const {contour:shapePoly,poserContour:setPts,enFormeLibre:toPoly,formeLibre:newPoly,enPilier,areteDuMur:baseK,murDeLArete:baseE}=MODULES;
 function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>{ps.push(p[0],y,p[1]);uv.push(p[0],p[1])});let idx=T;
   BABYLON.VertexData.ComputeNormals(ps,idx,nm);if(nm[1]<0){idx=[];for(let i=0;i<T.length;i+=3)idx.push(T[i],T[i+2],T[i+1]);BABYLON.VertexData.ComputeNormals(ps,idx,nm)}
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}

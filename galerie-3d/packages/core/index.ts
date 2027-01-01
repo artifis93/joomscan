@@ -11,3 +11,6 @@ export type { EtatSalle, Geometrie, PanDeMur, SalleConstruite } from './applicat
 export { creerVisite, visite } from './application/visite.ts';
 export type { EtatVisite, Glisse, Place, Visite } from './application/visite.ts';
 export type { Choisis, Selection, TypeChoix } from './application/selection.ts';
+export { aire, boite, cotes, couper, dansPolygone, decaler, distanceSegment, entre, seCroise, trianguler } from './geometry/polygones.ts';
+export type { Boite } from './geometry/polygones.ts';
+export type { Point, Polygone } from './types/projet.ts';

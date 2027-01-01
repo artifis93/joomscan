@@ -88,7 +88,7 @@ const WALLT=.2,lumOf=h=>{if(!h)return 1;const m=/^#?([0-9a-f]{6})$/i.exec(h);if(
    L : [{o, x, y, A}] = œuvre ou null pour un repère vide, position le long du mur wl déroulé, hauteur, demi-dimensions ; rangé de gauche à droite.
    Rend {e : vide en mètres, X : nouvelles positions, bout : un côté va jusqu'au bout du mur}, ou un texte qui dit pourquoi c'est impossible */
 const demi=o=>o?hx(o):{w:.3,h:0},
- finMur=(i,s)=>{const L=suiteMur(i);return L.vif[s>0?0:1]?s*Math.max(...L.map(p=>p.o*s+SALLE.geo.E[p.j].len/2)):null}/* null : mur rond, sans bout */;
+ finMur=(i,s)=>{const {pans:L,vif}=suiteMur(i);return vif[s>0?0:1]?s*Math.max(...L.map(p=>p.o*s+SALLE.geo.E[p.j].len/2)):null}/* null : mur rond, sans bout */;
 function entreVoisins(wl,L){const lo=Math.min(...L.map(q=>q.x-q.A.w)),hi=Math.max(...L.map(q=>q.x+q.A.w)),x0=L[0].x,x1=L[L.length-1].x;
   const V=[...surMemeMur(null,wl).filter(([o])=>!L.some(q=>q.o===o)).map(([o,x])=>({x,y:o.y||1.5,A:hx(o)})),...winR(wl).map(o=>({x:o.a,y:o.y,A:{w:o.hw,h:o.hh},f:1}))]
     /* accroché au-dessus ou au-dessous : ce n'est pas un voisin de gauche ou de droite */.filter(v=>v.x+v.A.w<=lo+1e-3||v.x-v.A.w>=hi-1e-3||L.some(q=>Math.abs(q.y-v.y)<q.A.h+v.A.h));
