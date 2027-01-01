@@ -1250,3 +1250,4 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Les 2 échecs, dans `e2e/marche-murs`, montraient un vrai défaut, intermittent : depuis Babylon.js 9.40, l'élan du visiteur n'était plus arrêté quand on le changeait de place (il glissait de 1 à 5 m).
 - Corrigé (`arreterVisiteur`). Le test fixe la durée d'image et a un contrôle de plus, qui échoue sur l'ancienne version et passe sur la nouvelle. 13 séries relancées sur la version corrigée : 133 contrôles OK.
 - Non testés : vrai téléphone, Safari, Firefox, vraie carte graphique.
+- Cadres et arrêt du visiteur réunis : 14 séries, 127 contrôles OK, 0 échec.
