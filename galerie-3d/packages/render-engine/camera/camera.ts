@@ -34,3 +34,11 @@ export function arreterVisiteur(c: BABYLON.UniversalCamera): void {
   c.movement.panAccumulatedPixels.setAll(0);
   c.movement.resetPanVelocity();
 }
+
+/** Arrêt complet, regard compris : quand la direction est imposée (départ, place choisie, image de la vidéo). Contre un mur, le regard reste libre */
+export function figerVisiteur(c: BABYLON.UniversalCamera): void {
+  arreterVisiteur(c);
+  c.cameraRotation.setAll(0);
+  c.movement.rotationAccumulatedPixels.setAll(0);
+  c.movement.resetRotationVelocity();
+}
