@@ -2,6 +2,11 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Téléphone : ombres et ouverture d'un projet
+
+- Corrigé : en qualité Économique, choisie d'office sur téléphone, le bord des ombres était crénelé depuis le 31/12. Mêmes ombres que sur ordinateur.
+- « Ouvrir un projet… » accepte tous les fichiers : un téléphone peut griser un projet qu'il ne reconnaît pas comme `.json`. Un fichier qui n'est pas un projet est refusé avec un message.
+
 ## 01/01/2027 — Assemblage par Vite et simplifications
 
 - Rien ne change à l'écran : 316 combinaisons de toits, de meubles et de salles et 35 plantes ont exactement la même géométrie et les mêmes matières qu'avant.

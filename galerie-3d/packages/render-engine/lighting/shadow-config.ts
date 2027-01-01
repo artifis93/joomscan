@@ -31,12 +31,12 @@ export const SOLEIL_RENFORCE = {
 /** les trois niveaux de qualité, tels qu'ils sont enregistrés dans un projet : économique, élevé, ultra */
 export type Niveau = 'low' | 'mid' | 'high';
 
-/** réglages qui dépendent du niveau, avec « Réalisme renforcé » seulement. Élevé et ultra donnent les mêmes ombres : une carte plus fine les
-    rendait plus dures, et le rendu actuel a été choisi sur images par l'utilisateur le 31/12/2026.
-    soleil : points de sa carte d'ombre ; filtre : 0 fin, 2 léger (ShadowGenerator.QUALITY_…) ; points : côté de l'image de l'ombre au sol ;
+/** réglages qui dépendent du niveau, avec « Réalisme renforcé » seulement. Les ombres des objets sont les mêmes à tous les niveaux : une carte
+    plus fine les rendait plus dures, un filtre plus léger les crénelait sur téléphone (corrigé le 01/01/2027). Rendu choisi sur images le 31/12/2026.
+    soleil : points de sa carte d'ombre ; filtre : 0 fin (ShadowGenerator.QUALITY_…) ; points : côté de l'image de l'ombre au sol ;
     tableaux : cartes d'ombre de leurs projecteurs */
 export const NIVEAUX: Readonly<Record<Niveau, { readonly soleil: number; readonly filtre: number; readonly points: number; readonly tableaux: boolean }>> = {
-  low: { soleil: 512, filtre: 2, points: 110, tableaux: false },
+  low: { soleil: 512, filtre: 0, points: 170, tableaux: false },
   mid: { soleil: 512, filtre: 0, points: 170, tableaux: true },
   high: { soleil: 512, filtre: 0, points: 170, tableaux: true },
 };

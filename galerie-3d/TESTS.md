@@ -1208,3 +1208,9 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Fiches du visiteur : seul écart, le bouton « Site » vide d'une œuvre sans site a disparu (défaut corrigé à l'étape 8).
 - Géométrie et matières : 316 combinaisons de toits, meubles et salles et 35 plantes, 0 écart.
 - Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique, WebGPU, artefact ouvert dans l'application.
+
+## Téléphone : ombres et ouverture d'un projet (01/01/2027, format téléphone simulé)
+
+- Défaut reproduit : bord des ombres crénelé en qualité Économique, celle du téléphone. Les comparaisons d'images étaient faites en format ordinateur.
+- Ouverture au doigt : 6 projets (v174 à v190 et `exemple.json`) ouverts, « Dernier projet » compris. Blocage signalé par l'utilisateur non reproduit.
+- Tests ciblés après correction : 64 contrôles OK, 0 échec (ouvrir-telephone, ombres-niveaux, dernier-projet, menu-haut, demarrage-propre, ouvrir-sans-perdre, performances) ; 182 tests unitaires OK. Batterie entière non relancée.

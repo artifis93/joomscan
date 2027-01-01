@@ -8,7 +8,7 @@ const ouverts=()=>p.evaluate(()=>[...document.querySelectorAll('#mh .md')].filte
 await menu('f');let o=await ouverts();await p.hover('[aria-controls=mh_a]');const o2=await ouverts();ok('Fichier s’ouvre ; passer sur « Ajouter » ouvre son menu à la place',o+''==='mh_f'&&o2+''==='mh_a',[o,o2]);
 await p.mouse.click(640,500);ok('clic à côté : fermé',!(await ouverts()).length);
 /* fichiers : la fenêtre de choix s'ouvre avec le bon type */
-for(const [m,s,t] of [['f','#op','.json'],['a','#add','image/*'],['a','#addv','video/*']]){await menu(m);const [c]=await Promise.all([p.waitForEvent('filechooser',{timeout:8000}),p.click(s)]);const a=await c.element().getAttribute('accept');ok('« '+(await p.textContent(s))+' » ouvre le choix de fichier',a===t&&!(await ouverts()).length,a)}
+for(const [m,s,t] of [['f','#op',null],['a','#add','image/*'],['a','#addv','video/*']]){await menu(m);const [c]=await Promise.all([p.waitForEvent('filechooser',{timeout:8000}),p.click(s)]);const a=await c.element().getAttribute('accept');ok('« '+(await p.textContent(s))+' » ouvre le choix de fichier',a===t&&!(await ouverts()).length,a)}
 await menu('f');const [d]=await Promise.all([p.waitForEvent('download',{timeout:8000}),p.click('#mh [data-clic=sv]')]);ok('« Enregistrer le projet » télécharge le projet',/\.json$/.test(d.suggestedFilename()),d.suggestedFilename());
 await menu('f');await p.click('#pub');await W(300);let r=await p.evaluate(()=>{const e=document.elementFromPoint(innerWidth/2,innerHeight/2);const m=e.closest('.pbd');const v=!!m;if(m)m.remove();return v});ok('« Publier sur un site… » ouvre sa fenêtre',r);
 /* depuis le mode visite, ajouter passe en édition */

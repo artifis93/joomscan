@@ -22,11 +22,13 @@ describe('niveau automatique', () => {
 
 describe('réglages par niveau', () => {
   it('demandent de plus en plus à la carte graphique', () => {
-    expect(NIVEAUX.low.points).toBeLessThan(NIVEAUX.high.points);
     expect(NIVEAUX.low.tableaux).toBe(false);
-    expect(NIVEAUX.mid).toEqual(NIVEAUX.high);
     expect(occlusion('low', true, 'desktop')).toBeNull();
     expect(occlusion('mid', true, 'desktop')?.echantillons).toBeLessThan(occlusion('high', true, 'desktop')?.echantillons ?? 0);
+  });
+  it('gardent les mêmes ombres d’objets partout : sur téléphone, un filtre plus léger les crénelait', () => {
+    expect(NIVEAUX.mid).toEqual(NIVEAUX.high);
+    expect({ ...NIVEAUX.low, tableaux: true }).toEqual(NIVEAUX.high);
   });
   it('ne changent rien sans « Réalisme renforcé », ni sur une tablette', () => {
     expect(occlusion('mid', false, 'desktop')).toBeNull();

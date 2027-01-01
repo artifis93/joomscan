@@ -38,9 +38,9 @@ Réglage « Qualité » (Murs, Ambiance & rendu photo) : automatique ou choisi.
 
 | | Économique | Élevée | Ultra |
 |---|---|---|---|
-| Carte du soleil | 512, filtre léger | 512, filtre fin | 512, filtre fin |
+| Carte du soleil | 512, filtre fin | 512, filtre fin | 512, filtre fin |
 | Cartes des tableaux | non | oui | oui |
-| Image de l'ombre au sol | 110 points | 170 points | 170 points |
+| Image de l'ombre au sol | 170 points | 170 points | 170 points |
 | Occlusion | non | 12 échantillons, sur ordinateur | 32 échantillons |
 | Choix automatique | téléphone ; tablette ancienne | tablette ; ordinateur à carte intégrée ancienne | ordinateur |
 

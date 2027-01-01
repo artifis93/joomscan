@@ -16,9 +16,9 @@ const r=await p.evaluate(async()=>{const w=ms=>new Promise(z=>setTimeout(z,ms)),
   R.marche=await compter(()=>{cam.position.x+=.3});const n=chN[chN.length-1];R.meuble=await compter(()=>{n.position.x+=.3});R.tourne=await compter(()=>{n.rotation.y+=.3});R.cache=await compter(()=>n.setEnabled(false));
   return R});
 const vaut=(a,v)=>JSON.stringify(a.slice(0,4))===JSON.stringify(v);
-ok('économique : filtre léger, pas d’occlusion, cartes des tableaux coupées, petite image au sol',vaut(r.low,[512,2,0,false])&&r.low[4]<=110,r.low);
+ok('économique (téléphone) : mêmes ombres d’objets qu’en ultra, sans crénelage ; pas d’occlusion, cartes des tableaux coupées',vaut(r.low,[512,0,0,false])&&r.low[4]===r.high[4],r.low);
 ok('élevé : mêmes ombres qu’en ultra, occlusion allégée',vaut(r.mid,[512,0,12,true])&&r.mid[4]===r.high[4],r.mid);
-ok('ultra : filtre fin, occlusion complète, sous un toit comme sous une verrière',vaut(r.high,[512,0,32,true])&&r.verriere===512&&r.high[4]>r.low[4],[r.high,r.verriere]);
+ok('ultra : filtre fin, occlusion complète, sous un toit comme sous une verrière',vaut(r.high,[512,0,32,true])&&r.verriere===512,[r.high,r.verriere]);
 ok('automatique : selon l’appareil',r.auto[0]===undefined&&r.auto[1]==='high'&&r.tel==='low'&&r.tablette==='mid',[r.auto,r.tel,r.tablette]);
 ok('sans « Réalisme renforcé » : ombres d’avant, à tous les niveaux',JSON.stringify(r.sans)==='{"low":[2048,0,0,true],"mid":[2048,0,0,true],"high":[2048,0,16,true]}',r.sans);
 ok('cartes figées au repos',r.fige);

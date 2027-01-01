@@ -37,7 +37,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Plan 2D : mobilier | Placer et colorer les meubles vus de dessus | `ui/plan2d/` mobilier | mobilier-2d, mobilier-et-murs |
 | Plan 2D : menus, onglets, aperçu 3D | Barre de menus, outils groupés, historique | `ui/plan2d/` barre-menus, panneau-formes, onglets, outils-familles, historique | menu-plan, onglets-plan, apercu-3d |
 | Enregistrer, ouvrir | Fichier .json numéroté, réparé, migré | `core/types/` projet (TypeScript) ; `projects/serialization/` format (TypeScript), projet ; `projects/persistence/` enregistrer-sous, ouvrir ; `core/lifecycle/` exposition-neuve | E11, E12, format-seul, format-projet, enregistrer-fichier, fichier-incomplet, autre-projet, chargements-croises |
-| Sauvegarde automatique et reprise | Par onglet, dans le navigateur | `projects/persistence/` sauvegarde-auto | E13, reprise-auto, sauvegarde-images, deux-onglets, dernier-projet, ouvrir-sans-perdre |
+| Sauvegarde automatique et reprise | Par onglet, dans le navigateur | `projects/persistence/` sauvegarde-auto | E13, reprise-auto, sauvegarde-images, deux-onglets, dernier-projet, ouvrir-sans-perdre, ouvrir-telephone |
 | Annuler (Ctrl+Z) | Défait la dernière action | `core/application/` annuler | annuler |
 | Publier sur un site | Dossier ZIP, WordPress, Joomla, page visiteur | `export/site/` publier | E14, V01, publication |
 | Exporter en vidéo | Montage, génériques, 21 polices, logos, MP4 | `export/video/` montage, cartons, polices, export, panneau | export-video, video-textes, video-montage |
