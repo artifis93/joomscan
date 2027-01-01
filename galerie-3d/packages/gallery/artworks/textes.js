@@ -61,3 +61,7 @@ addEventListener('keydown',e=>{if(inField(e)||EDITION.mode!=='edit')return;
 /* plan 2D ouvert : rien n'est collé (avant : un texte apparaissait sur un mur, derrière le plan) */
 addEventListener('paste',e=>{if(inField(e)||EDITION.mode!=='edit'||!$('plx').hidden)return;const tx=e.clipboardData.getData('text');if(tx){e.preventDefault();newText('text',tx)}});
 buildTexts();
+APRES.choix.push(n=>{if(n==='texte')buildTexts()});
+/* texte construit plus haut que le mur (lettres énormes, ou trop de lignes) : ses lettres rétrécissent jusqu'à ce qu'il tienne ; avant, il traversait le sol et le plafond */
+function tenirLettres(t){if(t.wall<0||t.kind==='poster'||t.img)return;let n=0;while(t.h>100*SALLE.hauteur+.1&&n<40){const k=Math.min(.95,Math.max(.1,100*SALLE.hauteur/t.h)),r=v=>Math.max(.5,Math.floor(v*k*10)/10);t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)});n++;buildTexts()}
+  if(n){tenirTexte(t);buildTexts();notify('Lettres réduites : le texte était plus haut que le mur.')}}

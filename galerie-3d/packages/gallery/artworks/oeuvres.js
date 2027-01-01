@@ -1,14 +1,5 @@
 /* Œuvres */
 
-/* Plinthes : indépendantes des murs (gris #d2d2d2 par défaut) ; sinon couleur / texture choisies (la texture est teintée par la couleur, motif de 1 m) */
-const PIM={};
-function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveTexture.dispose();m.emissiveTexture=null}
-  if(!p){m.emissiveColor=BABYLON.Color3.FromHexString('#d2d2d2');return}
-  let src=null;
-  if(p.img){const im=PIM[p.img]||(PIM[p.img]=(()=>{const i=new Image;i.onload=()=>applyPlinth();i.src=p.img;return i})());if(im.naturalWidth){src=cnv(256,256);src.getContext('2d').drawImage(im,0,0,256,256)}}
-  else if(p.t&&p.t!=='none'&&PRE[p.t]){const q=PC[p.t]||(PC[p.t]=PRE[p.t]());if(q[0])src=cp(q[0])}
-  if(src){const x=src.getContext('2d');x.globalCompositeOperation='multiply';x.fillStyle=p.c||'#ffffff';x.fillRect(0,0,src.width,src.height);m.emissiveColor=BABYLON.Color3.Black();m.emissiveTexture=TT(src)}
-  else m.emissiveColor=BABYLON.Color3.FromHexString(p.c||'#d2d2d2')}
 function rich(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
 /* adresse de contact de l'exposition ('' si elle n'est pas valable) */
 function contact(){const a=String(S.contact??document.querySelector('meta[name=g3d-contact]')?.content??'').trim();return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(a)?a:''}
@@ -64,4 +55,5 @@ function updLights(force){const t=performance.now();if(!force&&t-LSt<300)return;
   const keep=new Set([...sc.entries()].sort((a,b)=>a[1]-b[1]).slice(0,N).map(e=>e[0])),key=[...keep].sort((a,b)=>a-b).join(',');if(key===LKey)return;LKey=key;
   lights.forEach(sp=>{if(sp._wi!==undefined)sp.setEnabled(keep.has(sp._wi))})}
 scene.onBeforeRenderObservable.add(()=>updLights());
-
+APRES.choix.push(n=>{if(n==='tableau')buildWorks()});
+function oterOeuvre(k){EXPO.retirer(k);CHOIX.oublierSi('tableau',k.id);buildWorks();syncPanel()}

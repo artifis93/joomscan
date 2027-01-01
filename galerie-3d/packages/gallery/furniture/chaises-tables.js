@@ -94,35 +94,6 @@ function meubles(){chN.forEach(n=>n.dispose());vider(chN);
     [-1,1].forEach(sx=>{const x=sx*.19;tube(r,c,V(x,.43,.05),V(sx*.21,0,-.3),.03,.016);tube(r,c,V(x,.43,-.05),V(sx*.21,0,.3),.03,.016);tube(r,c,V(sx*.17,.4,.215),V(sx*.17,.8,.255),.026,.018);tube(r,c,V(sx*.17,.4,.215),V(sx*.19,.4,0),.022,.022)});
     tube(r,c,V(-.19,.36,0),V(.19,.36,0),.014,.014)}
     const _rz=RZK&&RZK[c.k]?RZD(c):null;if(_rz)sg0.scaling.set((_rz[0]+.5)/1.3,1,(_rz[1]+.5)/1.3);const cl=Box(_rz?{width:_rz[0],height:_rz[2],depth:_rz[1]}:c.k==='t'?{width:c.tw,height:c.th,depth:c.sh==='round'?c.tw:c.td}:{width:c.k==='f'?.72:.5,height:.9,depth:c.k==='f'?.8:.5});cl.parent=r;cl.position.y=_rz?_rz[2]/2:c.k==='t'?c.th/2:.45;cl.isVisible=false;cl.checkCollisions=true;placeChair(c)});sunList()}
-/* Meubles posés par le logiciel (chaises de départ, banc d'un espace) : identifiant → état. Tant qu'aucun n'a été touché, ils sont refaits pour la nouvelle salle ;
-   tout le reste est le mobilier de l'utilisateur : gardé quand la salle change (avant : effacé et remplacé par trois chaises) */
-let POSES=null;const oublierPoses=()=>{POSES=null},etatMeuble=({_n,...c})=>JSON.stringify(c),noterPoses=L=>L.forEach(c=>(POSES||(POSES=new Map())).set(c.id,etatMeuble(c)));
-function meublesNouvelleSalle(){if(!POSES||![...POSES].every(([id,t])=>EXPO.meubles.some(c=>c.id===id&&etatMeuble(c)===t)))return;
-  const siens=EXPO.meubles.filter(c=>!POSES.has(c.id));defChairs();ramenerDansLaSalle(EXPO.meubles);/* une chaise de départ peut tomber dans une cloison */EXPO.remplacer({meubles:[...siens,...EXPO.meubles.filter(c=>siens.every(o=>Math.hypot(o.x-c.x,o.z-c.z)>rayonAuSol(o)+.4))]});POSES=new Map;noterPoses(EXPO.meubles.filter(c=>!siens.includes(c)))}
-/* un meuble ou un cube qui était dans la salle et ne l'est plus revient à la place libre la plus proche ; renvoie leur nombre */
-const rayonAuSol=o=>{if(EXPO.cubes.includes(o))return Math.hypot(o.w,o.d)/200;const [w,d]=o.k==='t'?[o.tw,o.sh==='round'?o.tw:o.td]:RZD(o);return o.sh==='round'?w/2:Math.hypot(w,d)/2};
-function ramenerDansLaSalle(etaientDedans){const perdus=etaientDedans.filter(o=>(EXPO.meubles.includes(o)||EXPO.cubes.includes(o))&&!inRoom(o.x,o.z));if(!perdus.length)return 0;
-  const {x0,x1,z0,z1}=bboxOf(SALLE.geo.pts),C=[];for(let x=x0+.3;x<x1;x+=.3)for(let z=z0+.3;z<z1;z+=.3)if(inRoom(x,z))C.push([x,z]);
-  perdus.forEach(o=>{const r=rayonAuSol(o),autres=[...EXPO.meubles,...EXPO.cubes].filter(q=>q!==o&&(!perdus.includes(q)||q._ok)),L=C.map(([x,z])=>[Math.hypot(x-o.x,z-o.z),x,z]).sort((a,b)=>a[0]-b[0]),
-      tient=([,x,z])=>[[r,0],[-r,0],[0,r],[0,-r]].every(([u,v])=>inRoom(x+u,z+v)),libre=([,x,z])=>autres.every(q=>Math.hypot(q.x-x,q.z-z)>=r+rayonAuSol(q)),
-      q=L.find(c=>tient(c)&&libre(c))||L.find(tient)||L[0];if(q){o.x=q[1];o.z=q[2]}o._ok=1});
-  perdus.forEach(o=>delete o._ok);return perdus.length}
-/* Forme de la salle changée dans le plan 2D. À appeler avant ; rend la fonction à appeler une fois la salle refaite :
-   salle entière déplacée : son mobilier la suit (sauf celui que la souris a déjà déplacé avec elle) ; mur, avancée ou pilier posé sur un objet : il revient à la place libre la plus proche. Un objet déjà dehors n'est pas touché */
-function meublesEtSalle(){const P0=SALLE.geo.pts.map(p=>[...p]),L=[...EXPO.meubles,...EXPO.cubes],etat=()=>{const T=HL();return L.map(o=>inRoom(o.x,o.z)?2:auSol(o.x,o.z,T)?1:0)},av=etat(),solide=!!S.solid;
-  return ()=>{const F=window._PXF,suivis=F&&F.suivis||new Set;if(F)F.suivis=null;
-    const P=SALLE.geo.pts,d=[P[0][0]-P0[0][0],P[0][1]-P0[0][1]];
-    if(!solide&&!S.solid&&P.length===P0.length&&Math.hypot(...d)>.001&&P.every((p,i)=>Math.hypot(p[0]-P0[i][0]-d[0],p[1]-P0[i][1]-d[1])<1e-6))L.forEach((o,i)=>{if(av[i]&&!suivis.has(o)){o.x=rd2(o.x+d[0]);o.z=rd2(o.z+d[1])}});
-    const ap=etat(),n=ramenerDansLaSalle(L.filter((o,i)=>ap[i]<av[i]));
-    if(n)notify(n>1?n+' meubles se trouvaient dans un mur ou hors de la salle : ils ont été déplacés à côté.':'Un meuble se trouvait dans un mur ou hors de la salle : il a été déplacé à côté.')}}
-/* Ajouter ou dupliquer un objet : toujours par ici. Près d'un mur, dans une salle étroite ou devant une colonne, il tombait dehors, invisible : il se pose alors à la place libre la plus proche */
-function poserMeuble(c){EXPO.meubles.push(c);ramenerDansLaSalle([c]);buildChairs();try{selChair(c)}catch(e){signale('fiche du meuble',e)}}
-function poserCube(b){EXPO.cubes.push(b);ramenerDansLaSalle([b]);selBlock(b)}
-function dupliquerCube(b,d){const {_n,_s,...o}=b;poserCube({...structuredClone(o),id:'b'+Date.now(),x:+b.x+d,z:+b.z+d})}
-function dupliquerMeuble(c,d){const {_n,...o}=c,n=structuredClone(o);n.id='c'+Date.now();n.x=+c.x+d;n.z=+c.z+d;poserMeuble(n)}
-function defChairs(){if(S.solid){EXPO.remplacer({meubles:[]});return}const E=SALLE.geo.E,e=E.reduce((a,b)=>b.len>=a.len?b:a),f=(e,a)=>({id:'c'+Math.random(),x:e.m[0]+e.d[0]*a+e.n[0]*.4,z:e.m[1]+e.d[1]*a+e.n[1]*.4,ry:Math.atan2(-e.n[0],-e.n[1])});
-  EXPO.remplacer({meubles:[f(e,-2.2),f(e,2.2)]});const e2=E.filter(x=>x!==e&&x.len>3).sort((a,b)=>b.len-a.len)[0];if(e2)EXPO.meubles.push(f(e2,0))}
 const fillUI=()=>{$('dw').value=S.door.w||3.5;$('dwe').value=S.door.e+1;$('dwa').value=S.door.a;$('fcg').value=S.fc;$('ccw').value=S.chW;$('ccm').value=S.chM;$('pw').value=S.planW;$('pt').value=S.title||'';$('pa').value=S.about||'';$('pbc').value=(S.pb&&S.pb.c)||'#d2d2d2';$('pbh').value=Math.round(SKH()*100);$('pbt').value=S.pb?(S.pb.img?'':S.pb.t||'none'):'none';$('pn').value=S.artist||'';$('py').value=S.year||'';$('pe').value=contact();updTitle();
   doorM.albedoColor=col(sf('d').c);chW.albedoColor=col(S.chW);faTint();chM.albedoColor=col(S.chM)};
-buildRoom();defChairs();POSES=new Map;noterPoses(EXPO.meubles);buildChairs();spawn();fillUI();
-
+APRES.choix.push((n,o)=>{if(n==='meuble'&&!o)EXPO.meubles.forEach(c=>c._n&&c._n.getChildMeshes().forEach(m=>m.renderOutline=false))});

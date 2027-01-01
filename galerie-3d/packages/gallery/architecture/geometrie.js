@@ -1,8 +1,3 @@
-/* murs courbes et bords des murs (gallery/walls/suites.ts), pour la salle construite */
-const suiteMur=i=>MODULES.suiteDe(SALLE.geo.E,i),surSuite=(i,j,a)=>MODULES.surSuite(SALLE.geo.E,i,j,a),calerSuite=(i,x)=>MODULES.calerSuite(SALLE.geo.E,i,x);
-const bordMur=(i,w,marge,E=SALLE.geo.E)=>MODULES.bordMur(E,i,w,marge),tropEtroit=(i,w)=>MODULES.tropEtroit(SALLE.geo.E,i,w),creuxMur=(i,a,w)=>MODULES.creuxMur(SALLE.geo.E,i,a,w);
-/* formes du plan (gallery/layout/formes.ts) */
-const {contour:shapePoly,poserContour:setPts,enFormeLibre:toPoly,formeLibre:newPoly,enPilier,areteDuMur:baseK,murDeLArete:baseE}=MODULES;
 function poly(pts,y,mat,name){const T=tri(pts),ps=[],uv=[],nm=[];pts.forEach(p=>{ps.push(p[0],y,p[1]);uv.push(p[0],p[1])});let idx=T;
   BABYLON.VertexData.ComputeNormals(ps,idx,nm);if(nm[1]<0){idx=[];for(let i=0;i<T.length;i+=3)idx.push(T[i],T[i+2],T[i+1]);BABYLON.VertexData.ComputeNormals(ps,idx,nm)}
   const vd=new BABYLON.VertexData(),m=new BABYLON.Mesh(name,scene);vd.positions=ps;vd.indices=idx;vd.normals=nm;vd.uvs=uv;vd.applyToMesh(m);m.material=mat;return m}
@@ -16,6 +11,15 @@ function habiller(key){const s=sf(key),isF=key==='f',isD=key==='d',m=isF?fm:isD?
   if(s.img)m.albedoTexture=T(s.img);
   else if(s.t==='murblanc'){m.albedoTexture=T(MURB);m.bumpTexture=T(MURB);m.bumpTexture.level=.5;if(!isF&&!isD)m.albedoColor=col(s.c).scale(1.43)}
   else if(PRE[s.t]){const q=PC[s.t]||(PC[s.t]=PRE[s.t]());if(q[0])m.albedoTexture=T(q[0]);m.bumpTexture=T(PC[s.t+'_n']||(PC[s.t+'_n']=nrm(cp(q[1]),1.6)));m.bumpTexture.level=.2}}
+/* Plinthes : indépendantes des murs (gris #d2d2d2 par défaut) ; sinon couleur / texture choisies (la texture est teintée par la couleur, motif de 1 m) */
+const PIM={};
+function applyPlinth(){const p=S.pb,m=skirt;if(m.emissiveTexture){m.emissiveTexture.dispose();m.emissiveTexture=null}
+  if(!p){m.emissiveColor=BABYLON.Color3.FromHexString('#d2d2d2');return}
+  let src=null;
+  if(p.img){const im=PIM[p.img]||(PIM[p.img]=(()=>{const i=new Image;i.onload=()=>applyPlinth();i.src=p.img;return i})());if(im.naturalWidth){src=cnv(256,256);src.getContext('2d').drawImage(im,0,0,256,256)}}
+  else if(p.t&&p.t!=='none'&&PRE[p.t]){const q=PC[p.t]||(PC[p.t]=PRE[p.t]());if(q[0])src=cp(q[0])}
+  if(src){const x=src.getContext('2d');x.globalCompositeOperation='multiply';x.fillStyle=p.c||'#ffffff';x.fillRect(0,0,src.width,src.height);m.emissiveColor=BABYLON.Color3.Black();m.emissiveTexture=TT(src)}
+  else m.emissiveColor=BABYLON.Color3.FromHexString(p.c||'#d2d2d2')}
 const applyAll=()=>{applySurf('f');applySurf('d');SALLE.geo.E.forEach((_,i)=>applySurf(i));applyPlinth()};
 function fillSurf(){const el=$('sfs'),v=el.value||'f';el.innerHTML='<option value="f">Sol</option>'+SALLE.geo.E.map((_,i)=>`<option value="${i}">${esc(wallName(i))}</option>`).join('');
   el.value=[...el.options].some(o=>o.value===v)?v:'f';loadSurf()}

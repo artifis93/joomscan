@@ -11,4 +11,4 @@ function efImg(inp,key,tk){inp.onchange=e=>{const f=e.target.files[0];e.target.v
 efImg($('ef_uif'),'ui','ut');efImg($('ef_wif'),'wi','wt');$('ef_ui').onclick=()=>$('ef_uif').click();$('ef_wi').onclick=()=>$('ef_wif').click();
 $('ef_del').onclick=()=>$('cd').click();
 $('ef_dup').onclick=()=>{const c=efF();if(!c)return;dupliquerMeuble(c,.7)};
-
+APRES.choix.push((n,o)=>{if(n==='meuble'&&o)efLoad()});

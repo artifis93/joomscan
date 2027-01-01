@@ -14,4 +14,4 @@ $('tb_b').onchange=e=>tbApply(c=>{c.bs=e.target.value});
 $('tb_del').onclick=()=>$('cd').click();
 $('tb_dup').onclick=()=>{const c=tbF();if(!c)return;dupliquerMeuble(c,.6)};
 $('atb').onclick=()=>{const VT=viewTarget(),e=VT.e,a=VT.a,w=MODULES.TABLE_NEUVE.tw;poserMeuble({...MODULES.TABLE_NEUVE,id:'c'+Date.now(),k:'t',x:e.m[0]+e.d[0]*a+e.n[0]*(w/2+.6),z:e.m[1]+e.d[1]*a+e.n[1]*(w/2+.6),ry:Math.atan2(-e.n[0],-e.n[1])})};
-
+APRES.choix.push((n,o)=>{if(n==='meuble'&&o)tbLoad()});

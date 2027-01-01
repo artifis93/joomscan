@@ -10,3 +10,4 @@ function cubes(){bN.forEach(m=>m.dispose(false,m._propre));vider(bN);/* rend d'a
     const W=b.w/100+1,D2=b.d/100+1,g=BABYLON.MeshBuilder.CreateGround('bs',{width:W,height:D2},scene);g.position.set(b.x,.004,b.z);g.rotation.y=b.ry||0;g.isPickable=false;
     g.material=shMat(softCv(Math.round(W*48),Math.round(D2*48),24,28));b._s=g;bS.push(g);
     if(b===CHOIX.cube){m.renderOutline=true;m.outlineColor=new BABYLON.Color3(.16,.24,.61);m.outlineWidth=.01}});sunList()}
+APRES.choix.push((n,o)=>{if(n==='cube')buildBlocks();else if(n==='meuble'&&o)bN.forEach(m=>m.renderOutline=false)});

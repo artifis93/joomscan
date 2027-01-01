@@ -92,49 +92,9 @@ const trousDesFormes=(E,LP,loopStart)=>percer(S.solid||!Array.isArray(S.rects)?[
 function percerParois({x,pos,y,hh,w,p0,p1,i},A){const long=p1-p0-.004,mid=(p0+p1)/2,ep=.006,
   paroi=(l,ht,dp,yy)=>{const b=A(Box(x?{width:long,height:ht,depth:l}:{width:l,height:ht,depth:long},'trou'));b.position.set(x?mid:pos+dp,yy,x?pos+dp:mid);b.material=wmat(i);b.isPickable=false;b.receiveShadows=true};
   paroi(w,ep,0,y+ep/2);paroi(w,ep,0,y+hh-ep/2);[-1,1].forEach(s=>paroi(ep,hh,s*(w/2-ep/2),y+hh/2))}
-/* les murs d'après le plan (gallery/walls/murs.ts) ; une colonne ronde posée dans une salle est aussi un vrai cylindre lisse */
-function aretes(){const pts=PL(),LP=S.solid&&S.plan?HL():[pts,...HL()],circ=S.rm&&S.rects&&(S.solid||(S.rects[0]&&S.rects[0].base))?S.rects.map(q=>q.t==='circle'&&!q.base):[];
-  return {pts,LP,circ,...MODULES.construireMurs(LP,circ,S.solid?null:S.door)}}
-/* Déplacer l'ouverture change les numéros des murs (av, ap : murs avant et après). Ce qui est attaché à un mur le suit d'après sa vraie position.
-   Couleurs, matières, noms et tranches : chaque mur reprend ceux de l'ancien mur qu'il recouvre le plus ; avant (annuler) : celles d'un mur qui n'existait plus */
-function suivreCouleurs(av,ap,avant){const de=MODULES.ancienMur(av,ap,!!avant);
-  if(de.length===av.length&&de.every((j,i)=>i===j))return;
-  [SF,S.wn,S.weW].forEach((o,n)=>{if(!o)return;const v={...o},a=avant&&avant[n]||{};Object.keys(o).forEach(k=>{if(+k>=0)delete o[k]});de.forEach((j,i)=>{const x=j<0?a[i]:v[j];if(x!==undefined)o[i]=x&&typeof x==='object'?{...x}:x})})}
-/* œuvres, textes et croix : même endroit dans la salle ; s'ils sont pris par l'ouverture, juste à côté */
-function suivreMurs(av,ap){suivreCouleurs(av,ap);
-  [[blocs(),o=>hx(o).w],[EXPO.textes,o=>o.w/200],[S.crosses||[],()=>0]].forEach(([L,large])=>L.forEach(o=>{const q=av[o.wall],w=large(o),b=q&&MODULES.memeEndroit(q,o.a,ap,(i,marge)=>bordMur(i,w,marge,ap));
-    if(b){o.wall=b.wall;if(b.a!==o.a)o.a=b.a}}));
-  if(S.crosses)S.crossN=ap.length}
-/* hauteur du centre pour qu'un objet de demi-hauteur H tienne entre le sol et le haut du mur */
-const bornerY=(y,H)=>2*H>=SALLE.hauteur?SALLE.hauteur/2:Math.max(H,Math.min(SALLE.hauteur-H,y));
-/* mur raccourci, abaissé ou disparu : œuvres et textes ramenés dans le mur ; ce qui tient ne bouge pas */
-function tenirObjet(o,L,H){if(o.wall<0)return;if(!SALLE.geo.E[o.wall]){o.wall=-1;return}
-    if(Math.abs(o.a)>bordMur(o.wall,L,0)+1e-6){const l=Math.max(0,bordMur(o.wall,L));o.a=Math.max(-l,Math.min(l,o.a))}
-    const y=o.y||1.5;if(y-H<-1e-6||y+H>SALLE.hauteur+1e-6)o.y=bornerY(y,H)}
-const tenirTexte=t=>tenirObjet(t,t.w/200,(t.h||0)/200);
-/* taille choisie (fiche, éditeur ou poignées) : un texte ou une affiche ne dépasse pas son mur, comme un tableau ; les proportions de l'affiche sont gardées.
-   lettres : les lettres suivent (poignées). La hauteur d'un texte seul vient de ses lignes : elle n'est pas forcée. Rend true si quelque chose a changé */
-function ajusterTexte(t,lettres){if(t.wall<0||!SALLE.geo.E[t.wall])return false;const av=[t.w,t.a,t.y]+'',P=t.kind==='poster'||!!t.img,k=Math.min(1,200*(bordMur(t.wall,99,0)+99)/t.w,P&&t.h?100*SALLE.hauteur/t.h:1);
-  if(k<1){const r=v=>Math.round(v*k*100)/100;t.w=r(t.w);if(P)t.h=r(t.h);if(lettres){t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)})}notify((P?'Affiche réduite':'Texte réduit')+' à la taille du mur.')}
-  tenirTexte(t);return av!==[t.w,t.a,t.y]+''}
-/* texte construit plus haut que le mur (lettres énormes, ou trop de lignes) : ses lettres rétrécissent jusqu'à ce qu'il tienne ; avant, il traversait le sol et le plafond */
-function tenirLettres(t){if(t.wall<0||t.kind==='poster'||t.img)return;let n=0;while(t.h>100*SALLE.hauteur+.1&&n<40){const k=Math.min(.95,Math.max(.1,100*SALLE.hauteur/t.h)),r=v=>Math.max(.5,Math.floor(v*k*10)/10);t.size=r(t.size);(t.lines||[]).forEach(l=>{if(l.size)l.size=r(l.size)});n++;buildTexts()}
-  if(n){tenirTexte(t);buildTexts();notify('Lettres réduites : le texte était plus haut que le mur.')}}
-/* hauteur la plus basse possible pour les murs : 2,4 m, et jamais moins que l'objet le plus haut, qui traverserait le plafond.
-   Un tableau ou un texte compte pour sa taille, pas pour sa place : accroché trop haut, il descend avec le mur (tenirSurMurs). m : hauteur, quoi : l'objet qui l'impose */
-function hauteurMini(){const L=[[2.4,'']];blocs().forEach(w=>{if(w.wall>=0)L.push([2*hx(w).h,w instanceof Bloc?'une pile de tableaux':'un tableau'])});EXPO.textes.forEach(t=>{if(t.wall>=0)L.push([(t.h||0)/100,t.kind==='poster'?'une affiche':'un texte'])});EXPO.cubes.forEach(b=>L.push([b.h/100,'un cube']));
-  EXPO.meubles.forEach(c=>{if(c._n&&!c._n.isDisposed())L.push([c._n.getHierarchyBoundingVectors().max.y,'un meuble'])});
-  const [v,quoi]=L.reduce((a,b)=>b[0]>a[0]+1e-6?b:a);return {m:Math.ceil(v*100-1e-6)/100,quoi}}
-/* mur devenu trop étroit pour un tableau : il va sur un autre mur */
-function tenirSurMurs(){const sortis=blocs().filter(w=>w.wall>=0&&tropEtroit(w.wall,hx(w).w));sortis.forEach(w=>w.wall=-1);
-  const orphelins=EXPO.textes.filter(t=>t.wall>=0&&!SALLE.geo.E[t.wall]);blocs().forEach(w=>{const A=hx(w);tenirObjet(w,A.w,A.h)});EXPO.textes.forEach(t=>{if(!orphelins.includes(t))tenirTexte(t)});
-  if(sortis.length){sortis.forEach(placeFree);notify(sortis.length>1?'Mur trop étroit : '+sortis.length+' tableaux changent de mur.':'Mur trop étroit : un tableau change de mur.')}orphelins.forEach(reposerTexte)}
-/* texte ou affiche dont le mur n'existe plus : place libre sur un autre mur, sinon le plus long. Un texte n'a pas de catalogue : décroché, il était invisible et perdu */
-function reposerTexte(t){t.wall=-1;const T={w:t.w,h:t.h||40},A=hx(T),q=freeSpot(T,(wi,a,y)=>EXPO.textes.some(o=>o!==t&&o.wall===wi&&Math.abs(o.a-a)<A.w+o.w/200+GAP&&Math.abs(o.y-y)<A.h+(o.h||40)/200+GAP));
-  if(q){t.wall=q.wall;t.a=q.a;t.y=q.y}else{t.wall=SALLE.geo.E.reduce((b,e,i,E)=>e.len>E[b].len?i:b,0);t.a=0;tenirTexte(t)}}
 function salle(){const kh=SKH();/* hauteur des plinthes : le mur commence au-dessus */
   {SALLE.changer({hauteur:MODULES.hauteurDesMurs(S.wh)});const ph=document.getElementById('pwh');if(ph&&document.activeElement!==ph)ph.value=String(SALLE.hauteur).replace('.',',')}
-  viderSalle();if(winUI.fill)try{winUI.fill()}catch(e){signale('fenêtres',e)}setTimeout(()=>{try{winRelocate()}catch(e){signale('salle',e)}},0);setTimeout(()=>{try{buildRoof()}catch(e){signale('toit',e)}},0);
+  viderSalle();
   const {pts,LP,E,circ,loopStart,gap,gapI}=aretes();
   const {x0,x1,z0,z1}=bboxOf(pts);
   SALLE.changer({geo:{pts,E,bw:x1-x0,bh:z1-z0,H:S.solid?LP:null,gapI,gap}});const A=m=>{room.push(m);return m};

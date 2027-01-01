@@ -39,3 +39,5 @@ setTimeout(()=>{try{winUI()}catch(e){signale('salle',e)}},0);
 function winRelocate(){if(!SALLE.geo||!SALLE.geo.E)return;let mv=0;blocs().forEach(k=>{if(k.wall<0)return;const y=k.y||1.5;if(!hits(k,k.wall,k.a,y))return;/* son repère le suit */if(S.crosses)dxBind(k);const lim=bordMur(k.wall,hx(k).w),fa=lim>=0?freeA(k,k.wall,k.a,y,lim):null;if(fa!==null&&fa!==undefined)k.a=fa;else placeFree(k);if(S.crosses){if(k.wall>=0)dxDrop();else DX.w=DX.c=null}mv++});if(!mv)return;
   /* plan ouvert : le tableau décalé y garde un emplacement numéroté (le repère n'était refait qu'à la modification suivante) */
   const plan=!$('plx').hidden;if(plan)slotAdopt();buildWorks();if(plan)etapes('plan')}
+/* salle refaite : la liste des fenêtres, puis les tableaux qu'une fenêtre gêne */
+APRES.salle.push(()=>{if(winUI.fill)winUI.fill();setTimeout(()=>{try{winRelocate()}catch(e){signale('salle',e)}},0)});
