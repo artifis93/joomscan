@@ -5,7 +5,7 @@ document.querySelectorAll('#pad [data-p]').forEach(b=>{const k=b.dataset.p;b.onp
 scene.onBeforeRenderObservable.add(()=>{if(PD.l)cam.rotation.y-=.008;if(PD.r)cam.rotation.y+=.008;
   if(PD.f||PD.b){const d=cam.getDirection(V(0,0,1));d.y=0;d.normalize();cam.cameraDirection.addInPlace(d.scale(PD.f?.0022:-.0022))}});
 scene.onBeforeRenderObservable.add(()=>{const x=cam.position.x,z=cam.position.z;
-  if(inRoom(x,z))VISITE.changer({place:{x,z}});else if(VISITE.place){cam.position.x=VISITE.place.x;cam.position.z=VISITE.place.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({but:null})}else spawn();
+  if(inRoom(x,z))VISITE.changer({place:{x,z}});else if(VISITE.place){cam.position.x=VISITE.place.x;cam.position.z=VISITE.place.z;MODULES.arreterVisiteur(cam);VISITE.changer({but:null})}else spawn();
   if(KR.q)cam.rotation.y-=.025;if(KR.e)cam.rotation.y+=.025;
   if(VISITE.cap!==null){const d=MODULES.angleVers(cam.rotation.y,VISITE.cap);cam.rotation.y+=d*.08;if(Math.abs(d)<.01)VISITE.changer({cap:null})}});
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if((k==='q'||k==='e')&&!inField(e)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)KR[k]=1});

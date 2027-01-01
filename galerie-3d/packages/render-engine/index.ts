@@ -1,5 +1,5 @@
 /* Ce que le moteur 3D donne au reste de la galerie. */
-export { creerCamera } from './camera/camera.ts';
+export { arreterVisiteur, creerCamera } from './camera/camera.ts';
 export { creerBoucle, suivreInterruptions } from './engine/boucle.ts';
 export { creerMoteur } from './engine/moteur.ts';
 export { suivreNettete } from './engine/nettete.ts';

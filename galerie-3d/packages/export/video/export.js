@@ -40,7 +40,7 @@ function videoScene(W,H){const etait=EDITION.mode,taille=eng.resize,echelle=eng.
     cam.position.copyFrom(ou.p);cam.rotation.copyFrom(ou.r);cam.fov=ou.fov;VISITE.changer({hauteur:ou.viewY,inclinaison:ou.viewPitch,champVoulu:ou.FOVT,champ:ou.FOVB,place:ou.lastOK,but:null,cap:null});
     eng.runRenderLoop(BOUCLE.dessiner);if(etait!==EDITION.mode)$('mode').click()}}
 /* une image de la 3D vue depuis pose */
-function videoVue(p){cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.ry,0);cam.fov=p.fov;VISITE.changer({champVoulu:p.fov,hauteur:p.y,inclinaison:p.pitch,but:null,cap:null,place:{x:p.x,z:p.z}});cam.cameraDirection.setAll(0);
+function videoVue(p){cam.position.set(p.x,p.y,p.z);cam.rotation.set(p.pitch,p.ry,0);cam.fov=p.fov;VISITE.changer({champVoulu:p.fov,hauteur:p.y,inclinaison:p.pitch,but:null,cap:null,place:{x:p.x,z:p.z}});MODULES.arreterVisiteur(cam);
   eng.beginFrame();scene.render();eng.endFrame()}
 /* l'image complète à l'instant t, sur le canevas 2D c ; P : {M, images, legendes} */
 function videoImage(c,W,H,P,t){const I=videoInstant(P.M,t),p=I.plan;

@@ -2,6 +2,10 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Le visiteur s'arrête net
+
+- Changé de place en marchant (plan, recentrage, autre exposition), le visiteur ne continue plus sur son élan.
+
 ## 01/01/2027 — Cadres des tableaux : 20 modèles
 
 - Fiche d'un tableau, « Affichage 3D » : 10 cadres modernes et 10 anciens, en vraies moulures 3D, avec une vignette pour choisir.

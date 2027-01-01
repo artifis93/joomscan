@@ -2,7 +2,7 @@
 const CAMERA={
   lieu:()=>({x:cam.position.x,z:cam.position.z,cap:cam.rotation.y}),
   /* au même endroit, sans élan */
-  poser(x,z){cam.position.x=x;cam.position.z=z;cam.cameraDirection.scaleInPlace(0)},
+  poser(x,z){cam.position.x=x;cam.position.z=z;MODULES.arreterVisiteur(cam)},
   orienter(cap){cam.rotation.y=cap},
   /* point à d mètres devant le visiteur */
   devant(d){const f=cam.getForwardRay(1).direction;return {x:cam.position.x+f.x*d,z:cam.position.z+f.z*d}}};

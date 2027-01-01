@@ -27,3 +27,10 @@ export function creerCamera(scene: BABYLON.Scene, toile: HTMLCanvasElement): BAB
   c.keysRight = [...TOUCHES.droite];
   return c;
 }
+
+/** Le visiteur s'arrête net. Babylon garde l'élan à part (movement) : remettre seulement cameraDirection à zéro le laissait continuer */
+export function arreterVisiteur(c: BABYLON.UniversalCamera): void {
+  c.cameraDirection.setAll(0);
+  c.movement.panAccumulatedPixels.setAll(0);
+  c.movement.resetPanVelocity();
+}
