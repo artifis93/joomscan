@@ -177,7 +177,7 @@ s=lire('apps/web/page.html').replace('<body>','<body>'+lire('apps/web/overlay.ht
 def modules():
   if not os.path.exists('apps/web/modules.ts'):return ''
   if not os.path.exists(ESBUILD):sys.exit('Assemblage arrêté : esbuild absent. Lancer une fois « npm ci » dans galerie-3d/ (ou indiquer son chemin : ESBUILD=…)')
-  r=subprocess.run([ESBUILD,'apps/web/modules.ts','--bundle','--format=iife','--global-name=MODULES','--target=es2022','--charset=utf8','--log-level=warning'],capture_output=True)
+  r=subprocess.run([ESBUILD,'apps/web/modules.ts','--bundle','--jsx=automatic','--define:process.env.NODE_ENV="production"','--format=iife','--global-name=MODULES','--target=es2022','--charset=utf8','--log-level=warning'],capture_output=True)
   if r.returncode or r.stderr:sys.exit('Assemblage arrêté : modules refusés : '+r.stderr.decode('utf-8','replace')[:800])
   return r.stdout.decode('utf-8')+'\n'
 code=modules()+js(A)+'\n'+''.join(js([n])+'\n' for n in B)+js(C)+'\n'+js(D)+'\n'

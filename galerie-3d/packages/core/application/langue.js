@@ -11,3 +11,4 @@ const TXT={fr:{fs:'Accédez au Plein Écran',help:'Aide',back:'Retour',tour:'Dé
 const tr=k=>(TXT[LANG]&&TXT[LANG][k])||TXT.en[k];
 /* textes écrits par l'auteur : en anglais, le champ « …En » (titleEn, mediumEn, descEn) ; vide, le français reste */
 const selonLangue=(o,c)=>(LANG==='en'&&o[c+'En'])||o[c]||'';
+const motFermer=()=>LANG==='en'?'Close':'Fermer';

@@ -1,0 +1,6 @@
+/* Panneaux React de l'interface : ils reçoivent ce qu'ils montrent et annoncent ce que l'utilisateur fait. Aucun ne lit la scène 3D ni l'état du projet. */
+export { monter } from './react/monter.tsx';
+export { FenetreAide } from './visiteur/aide.tsx';
+export { FenetreAPropos } from './visiteur/a-propos.tsx';
+export { FenetreListeOeuvres } from './visiteur/liste-oeuvres.tsx';
+export { PanneauFicheOeuvre } from './visiteur/fiche-oeuvre.tsx';

@@ -48,7 +48,7 @@ kbd{border:1px solid #999;border-radius:4px;padding:2px 7px;font-size:12px}#ab2{
 #card>div{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:36px;background:#fff;border-radius:0;padding:36px;width:min(1000px,100%);max-width:none;max-height:92vh;align-items:start}
 #card img{margin:0;max-height:78vh;max-width:100%;object-fit:contain}#card section{min-width:0;font:14px/1.5 Arial,Helvetica,sans-serif;color:#333}
 #ca{margin:0 40px 9px 0;font-size:14px;letter-spacing:.5px;text-transform:uppercase}#ct{margin:0 40px 9px 0;font-size:14px;font-weight:400}#cm{margin:0}#cm .cl{display:block;margin-bottom:9px}#cm .cj{text-align:justify;overflow-wrap:anywhere}
-#card .ccb{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin-top:14px;max-width:none;overflow:visible;background:none}#card .ccb a{padding:10px 16px;border:1px solid #1a5fd6;border-radius:10px;color:#1a5fd6;text-decoration:none}#card .ccb a[hidden]{display:none}#card #cq{background:#1a5fd6;color:#fff}
+#card .ccb{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin-top:14px;max-width:none;overflow:visible;background:none}#card .ccb a{padding:10px 16px;border:1px solid #1a5fd6;border-radius:10px;color:#1a5fd6;text-decoration:none}#card .ccb [hidden]{display:none!important}#card #cq{background:#1a5fd6;color:#fff}
 @media(max-width:700px){#card>div{grid-template-columns:1fr;padding:18px}}
 /* téléphone : la fiche tient dans la partie visible de l'écran (dvh : sans les barres du navigateur). L'image se réduit, le texte défile,
    la croix et les boutons restent toujours à portée */

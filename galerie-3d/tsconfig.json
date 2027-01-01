@@ -18,7 +18,8 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
+    "jsx": "react-jsx",
     "noEmit": true
   },
-  "include": ["outils/**/*.mts", "packages/**/*.ts", "apps/**/*.ts", "vitest.config.mts"]
+  "include": ["outils/**/*.mts", "packages/**/*.ts", "packages/**/*.tsx", "apps/**/*.ts", "vitest.config.mts"]
 }

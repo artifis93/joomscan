@@ -9,14 +9,16 @@ const fsAlt=()=>{let fr=false;try{fr=window.self!==window.top}catch(x){fr=true}
   const t=document.getElementById('tip');t.textContent=b?"Plein écran indisponible sur ce navigateur : interface allégée. Pour masquer la barre Safari : Partager → Sur l'écran d'accueil.":'Interface normale';t.style.display='block';t.style.left='20px';t.style.top='70px';setTimeout(()=>{t.style.display='none'},4500);
   try{window.scrollTo(0,1)}catch(x){signale('visite',x)}};
 
-function fillVL(){const L=$('vll');L.innerHTML='';EXPO.tableaux.filter(k=>k.wall>=0).forEach((k,i)=>{const r=document.createElement('div');r.className='ci';
-  r.innerHTML=`<img src="${esc(k.img)}" alt=""><div><b>${i+1}. ${esc(selonLangue(k,'title'))}</b><br><small>${esc(k.h)} x ${esc(k.w)} cm${k.audio?' · 🎧':''}</small></div><span class="go">⌖</span>`;r.onclick=()=>{tour(0);toWork(k);$('vl').hidden=true};L.append(r)})}
-const menuAct={fs:fsT,help:()=>{$('hp').hidden=false},/* « Retour » : face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, au centre de la salle */
-  back:()=>{tour(0);const k=EXPO.tableaux.find(k=>k.wall>=0);k?toWork(k):g3dCenter()},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false},
-  about:()=>{$('ab2t').textContent=S.title||'Exposition';$('ab2p').innerHTML=(S.artist?'<b>'+esc(S.artist)+'</b>'+(S.year?' · '+esc(S.year):'')+'<br>':'')+esc(S.about||'')+'<br><small>'+EXPO.tableaux.filter(k=>k.wall>=0).length+' '+tr('works')+'</small>';$('ab2').hidden=false}};
+/* liste des œuvres et aide : fenêtres React (ui/visiteur), remplies à l'ouverture */
+const vueListe=MODULES.monter($('vl'),MODULES.FenetreListeOeuvres),vueAide=MODULES.monter($('hp'),MODULES.FenetreAide);
+function fillVL(){const L=EXPO.tableaux.filter(k=>k.wall>=0),fermer=()=>$('vl').hidden=true;
+  vueListe.afficher({titre:tr('list'),fermer:motFermer(),oeuvres:L.map((k,i)=>({cle:k.id||String(i),image:k.img,titre:selonLangue(k,'title'),h:String(k.h),l:String(k.w),audio:!!k.audio})),onChoisir:i=>{tour(0);toWork(L[i]);fermer()},onFermer:fermer})}
+function remplirAide(){vueAide.afficher({mot:tr,fermer:motFermer(),onFermer:()=>$('hp').hidden=true})}
+const menuAct={fs:fsT,help:()=>{remplirAide();$('hp').hidden=false},/* « Retour » : face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, au centre de la salle */
+  back:()=>{tour(0);const k=EXPO.tableaux.find(k=>k.wall>=0);k?toWork(k):g3dCenter()},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false}}; /* about : ui/dialogs/a-propos */
 document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.dataset.a]();$('vm').hidden=true});
-document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{choisirLangue(a.dataset.l);etatModifie();if(VISITE.tableau&&!$('card').hidden)showCard(VISITE.tableau)});
-$('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;$('vlx').onclick=()=>$('vl').hidden=true;$('hpx').onclick=()=>$('hp').hidden=true;$('ab2x').onclick=()=>$('ab2').hidden=true;
+document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{choisirLangue(a.dataset.l);etatModifie()});
+$('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;
 /* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
 addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||[' ','Enter'].includes(e.key)&&e.target.closest&&e.target.closest('button,a,summary,[role=button]'))return;const k=e.key.toLowerCase();
   if(k==='f')fsT();else if(k==='k')tour(!tourT);
@@ -33,3 +35,5 @@ $('fs').onclick=fsT;
 /* les boutons suivent l’œuvre regardée et les œuvres accrochées ; exposition changée : la liste se ferme */
 APRES.oeuvres.push(updNav);APRES.regard.push(k=>{updNav();if(!k)$('vl').hidden=true});updNav();
 setTimeout(()=>{try{updNav()}catch(e){signale('visite',e)}},600);addEventListener('resize',()=>{try{updNav()}catch(e){signale('visite',e)}});
+/* langue changée, fenêtre ouverte : elle suit */
+APRES.langue.push(()=>{if(!$('vl').hidden)fillVL();if(!$('hp').hidden)remplirAide();if(!$('ab2').hidden)menuAct.about()});
