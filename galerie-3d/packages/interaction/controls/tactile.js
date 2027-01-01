@@ -6,8 +6,8 @@
   ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{ids.delete(e.pointerId)},true));
   /* observateur ajouté en dernier : s'il n'y a ni objet saisi ni geste à deux doigts, le doigt pilote la marche */
   scene.onPointerObservable.add(pi=>{const ev=pi.event;if(!ev||ev.pointerType!=='touch')return;
-    if(pi.type===BABYLON.PointerEventTypes.POINTERDOWN){if(ids.size!==1||PIN.on||EDITION.auMur||EDITION.auSol||VISITE.glisse)return;
-      if(EDITION.mode==='edit'){const p=pi.pickInfo&&pi.pickInfo.hit?pi.pickInfo:scene.pick(scene.pointerX,scene.pointerY);if(p&&p.hit&&p.pickedMesh&&p.pickedMesh.metadata&&(p.pickedMesh.metadata.work||p.pickedMesh.metadata.chair||p.pickedMesh.metadata.text||p.pickedMesh.metadata.win!==undefined))return}
+    if(pi.type===BABYLON.PointerEventTypes.POINTERDOWN){if(ids.size!==1||DOIGTS.pince||EDITION.auMur||EDITION.auSol||VISITE.glisse)return;
+      /* en édition, un doigt posé sur un objet ou une poignée ne fait pas marcher */if(EDITION.mode==='edit'){const p=pi.pickInfo&&pi.pickInfo.hit?pi.pickInfo:scene.pick(scene.pointerX,scene.pointerY),m=p&&p.hit&&p.pickedMesh&&p.pickedMesh.metadata;if(m&&(m.work||m.text||m.thandle||m.chair||m.block||m.win!==undefined))return}
       one={x:ev.clientX,y:ev.clientY,t:performance.now()};VISITE.changer({glisse:{x:ev.clientX,y:ev.clientY,m:'floor'}});try{cam.detachControl(cv)}catch(e){signale('caméra',e)}}
     else if(pi.type===BABYLON.PointerEventTypes.POINTERMOVE&&VISITE.glisse&&one){if(Math.hypot(ev.clientX-one.x,ev.clientY-one.y)>=10){one=null;VISITE.arreter();VISITE.changer({recentrage:0})}}
     else if(pi.type===BABYLON.PointerEventTypes.POINTERUP){one=null}});

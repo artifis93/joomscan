@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Gestes et déplacements
+
+- Corrigé : un clic très bref sur un cube pouvait faire marcher le visiteur vers lui.
+- Visite, marche, fiche du visiteur, menu, langue et plan de situation ont chacun leur fichier. Cadrage, marche, recentrage, pincement, double toucher et déplacement
+  des objets sont des modules typés et testés (`packages/interaction/`).
+
 ## 01/01/2027 — Calculs de la galerie en TypeScript
 
 - Rien ne change à l'écran : 20 vues identiques au point près, et plus de 700 000 calculs comparés à l'ancien code sans différence.

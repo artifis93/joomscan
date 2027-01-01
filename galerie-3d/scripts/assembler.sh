@@ -12,6 +12,7 @@ cd "$(dirname "$0")/.." && python3 - <<'P'
 import glob,sys,os,subprocess
 A='''
 core/application/outils
+core/application/langue
 platform/hardware/appareils
 core/geometry/lieux
 render-engine/engine/moteur-3d
@@ -42,7 +43,14 @@ interaction/selection/souris-3d
 ui/panels/reglages-salle
 gallery/rooms/choisir-espace
 interaction/manipulation/deplacer
+ui/panels/edition-mobilier
+ui/panels/exposition
+interaction/navigation/marche
 interaction/navigation/visite
+ui/panels/fiche-visiteur
+ui/menus/menu-visiteur
+ui/components/langue
+ui/panels/mini-plan
 gallery/artworks/textes
 ui/panels/fiche-oeuvre
 ui/panels/superposer
@@ -61,7 +69,7 @@ ui/plan2d/modifier
 ui/plan2d/souris
 ui/plan2d/champs
 gallery/artworks/videos
-interaction/navigation/lecteur-video
+ui/components/lecteur-video
 interaction/navigation/gestes
 render-engine/performance/repos
 ui/components/onglets-couleurs

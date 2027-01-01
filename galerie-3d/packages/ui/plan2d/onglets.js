@@ -80,7 +80,7 @@
     for(let r=0;r<=6&&!p;r+=.25)for(let k=0,n=r?Math.max(8,Math.round(r*16)):1;k<n;k++){const a=k/n*Math.PI*2,x=c0.x+r*Math.cos(a),z=c0.z+r*Math.sin(a);if(free(x,z)){p={x,z};break}}
     if(!p)p=freeNear(c0.x,c0.z)||c0;
     VISITE.arreter();cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({place:{x:p.x,z:p.z},hauteur:1.7,inclinaison:0});
-    VISITE.changer({recentrage:0,champ:FOV0,champVoulu:FOV0});
+    VISITE.changer({recentrage:0,champ:MODULES.CHAMP_NORMAL,champVoulu:MODULES.CHAMP_NORMAL});
     let ry=null;const k0=EXPO.tableaux.find(x=>x.wall>=0);if(k0){const q=pos(k0.wall,k0.a,k0.y);ry=Math.atan2(q[0]-p.x,q[2]-p.z);VISITE.changer({tableau:k0})}else if(S.start&&isFinite(S.start.ry))ry=S.start.ry;else{const e=[...SALLE.geo.E].sort((a,b)=>b.len-a.len)[0];if(e)ry=Math.atan2(-e.n[0],-e.n[1])}
     if(ry!==null&&isFinite(ry))cam.rotation.y=ry;refaireMiniPlan();try{updNav()}catch(e){signale('navigation',e)}return p};
 }

@@ -12,4 +12,7 @@ const F={oeuvre:'ed',texte:'et',cube:'eb',meuble:'ef'};let av='rien';
 for(const n of ['oeuvre','meuble','oeuvre','cube','texte','meuble','cube','oeuvre']){const q=await ou(n);await p.mouse.move(...q);await p.mouse.down();await p.mouse.up();
  await p.waitForFunction(i=>$(i).getClientRects().length>0,F[n],{timeout:20000}).catch(()=>{});await p.waitForTimeout(150);
  const r=await p.evaluate(()=>({fiches:['ed','et','eb','etb','ef','erz'].filter(i=>$(i)&&$(i).getClientRects().length),choisis:[sel,selT,selB,selC].filter(Boolean).length}));ok(n+' après '+av+' : une seule fiche, la sienne',r.fiches.join()===F[n]&&r.choisis===1,r);av=n}
+/* clic très bref (appui et relâchement dans la même image) sur un cube : il est choisi, le visiteur ne se met pas à marcher */
+{const q=await ou('cube'),r=await p.evaluate(([x,y])=>{const c=$('c'),e=(t,b)=>c.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:y,pointerId:1,pointerType:'mouse',button:t==='pointermove'?-1:0,buttons:b,bubbles:true,isPrimary:true}));
+  e('pointermove',0);e('pointerdown',1);e('pointerup',0);return {choisi:selB===blocks[0],marche:!!MODULES.visite.but}},q);ok('clic très bref sur un cube : il est choisi, le visiteur reste sur place',r.choisi&&!r.marche,r)}
 ok('aucune erreur JavaScript',!errs.length,errs.slice(0,4));await b.close()})();

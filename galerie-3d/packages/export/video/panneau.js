@@ -22,7 +22,7 @@ const videoOeuvres=()=>EXPO.tableaux.filter(k=>k.wall>=0);
 function videoPreparer(voix){const r=videoReglages(),d=VID_DESTINATIONS[r.dest],asp=d.w/d.h;
   const arrets=videoOeuvres().filter(k=>!r.exclus.includes(k.id)).map(k=>{const q=cadrage(k,asp,asp<1?.9:.82,true),son=voix&&voix.get(k.id);
     return {id:k.id,pose:{x:q.x,z:q.z,vise:q.vise,y:q.vy,ry:q.ry,pitch:q.pitch,fov:q.fovb},duree:Math.max(+k.tps||r.duree,son?son.duration+.8:0),nom:{titre:selonLangue(k,'title')||'',artiste:k.artist||''}}});
-  const centre=centerPoint(),vers=arrets[0]?Math.atan2(arrets[0].pose.x-centre.x,arrets[0].pose.z-centre.z):0,depart={x:centre.x,z:centre.z,y:1.7,ry:vers,pitch:0,fov:FOV0};
+  const centre=centerPoint(),vers=arrets[0]?Math.atan2(arrets[0].pose.x-centre.x,arrets[0].pose.z-centre.z):0,depart={x:centre.x,z:centre.z,y:1.7,ry:vers,pitch:0,fov:MODULES.CHAMP_NORMAL};
   const fin=r.fin.map((c,i)=>i===r.fin.length-1&&r.lien?{...c,sous:(c.sous?c.sous+'\n':'')+r.lien}:c);
   const images=new Map;[...r.gen,...r.fin].forEach(c=>{if(c.logo)images.set(c.logo,videoImageDe(c.logo));if(c.fond!=='oeuvre')return;const k=EXPO.tableaux.find(w=>w.id===c.image)||videoOeuvres()[0];if(!k)return;c.image=k.id;images.set(k.id,videoImageDe(k.img))});
   return {M:videoMontage({gen:r.gen,fin,depart,arrets,libre:inRoom,vitesse:r.vitesse}),depart,images,legendes:r.legendes,style:r.leg,police:r.police,arrets}}

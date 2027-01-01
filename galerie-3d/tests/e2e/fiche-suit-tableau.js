@@ -17,7 +17,7 @@ await va('Alpha');await p.evaluate(()=>tour(1));await p.waitForTimeout(300);awai
 await p.waitForTimeout(500);let f=await p.evaluate(()=>[__fiche(),!!tourT]);ok('fiche ouverte pendant la visite guidée : la visite s’arrête',f[0]==='Alpha'&&!f[1],f);
 await p.keyboard.press('k');await p.waitForTimeout(400);f=await p.evaluate(()=>[__fiche(),curW.title]);ok('visite relancée au clavier : la fiche se ferme',f[0]==='',f);await p.evaluate(()=>tour(0));
 await va('Alpha');await p.evaluate(()=>showCard(curW));await p.evaluate(()=>stepW(1));await p.waitForTimeout(200);f=await p.evaluate(()=>[__fiche(),curW.title]);ok('autre tableau : la fiche de l’ancien se ferme',f[0]===''&&f[1]!=='Alpha',f);
-await va('Alpha');await p.evaluate(()=>{LT.ct=setTimeout(()=>showCard(works.find(w=>w.title==='Alpha')),450);stepW(1)});await p.waitForTimeout(700);f=await fiche();ok('toucher puis flèche aussitôt : la fiche de l’ancien ne s’ouvre pas',f==='',f);
+await va('Alpha');await p.evaluate(()=>{DOIGTS.plusTard(()=>showCard(works.find(w=>w.title==='Alpha')),450);stepW(1)});await p.waitForTimeout(700);f=await fiche();ok('toucher puis flèche aussitôt : la fiche de l’ancien ne s’ouvre pas',f==='',f);
 await va('Alpha');await p.mouse.move(5,5);await p.evaluate(()=>document.activeElement.blur());await p.keyboard.press(' ');await p.waitForTimeout(200);await va('Bravo');await p.keyboard.press('Enter');await p.waitForTimeout(200);f=await fiche();ok('Espace sur l’un, passage à l’autre, Entrée : fiche du tableau regardé',f==='Bravo',f);
 await p.keyboard.press('Escape');ok('Échap ferme la fiche',await fiche()==='');
 /* édition : le panneau suit le tableau choisi */

@@ -1170,3 +1170,12 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
   relancé : 19 OK. La page n'a pas changé.
 - Nouveau test `demarrage-propre` : la galerie s'ouvre sans erreur ni avertissement, salle et meubles construits.
 - 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
+
+## Étape 5 : moteur 3D (01/01/2027, Linux, Chromium à rendu logiciel)
+
+- Batterie entière : 125 fichiers, 1626 contrôles ciblés OK, 4 en échec, test complet 54 OK, images de référence et projets anciens compris. Les 4 échecs :
+  - `ombres` (1) : le test appelait la boucle d'affichage par un nom retiré. Test corrigé, même contrôle, relancé : 17 OK.
+  - `une-fiche` (3, par intermittence) : vrai défaut, sans lien avec le moteur. Un clic très bref sur un cube finissait sur le sol, parce que le cube choisi est redessiné : le
+    visiteur se mettait à marcher. Corrigé dans la page livrée, contrôle ajouté ; relancé 4 fois : 10 OK.
+- Après cette correction, 8 fichiers relancés sur la page livrée : 77 contrôles OK, 0 échec. La batterie entière n'a pas été refaite sur cette page.
+- 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
