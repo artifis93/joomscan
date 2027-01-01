@@ -17,4 +17,4 @@ $('eb_i').onclick=()=>$('eb_if').click();
 $('eb_if').onchange=e=>{const f=e.target.files[0],b=CHOIX.cube;e.target.value='';if(b)fileImg(f,768,.88,src=>{b.im=src;b.t='img';b.c='#ffffff';buildBlocks();fillBlock()})};
 $('eb_dup').onclick=()=>{if(CHOIX.cube)dupliquerCube(CHOIX.cube,.6)};
 $('eb_del').onclick=()=>{EXPO.retirer(CHOIX.cube);CHOIX.oublier('cube');buildBlocks();syncPanel()};
-$('ab').onclick=()=>{const f=cam.getForwardRay(1).direction,b={...MODULES.CUBE_NEUF,id:'b'+Date.now(),x:Math.round((cam.position.x+f.x*2.5)*10)/10,z:Math.round((cam.position.z+f.z*2.5)*10)/10};poserCube(b)};
+$('ab').onclick=()=>{const p=CAMERA.devant(2.5),b={...MODULES.CUBE_NEUF,id:'b'+Date.now(),x:Math.round(p.x*10)/10,z:Math.round(p.z*10)/10};poserCube(b)};

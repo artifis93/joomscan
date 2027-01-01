@@ -1,6 +1,6 @@
 /* ===== 30. v190 : plan 2D — barre de menus façon Illustrator (Fichier, Édition, Objet, Sélection, Affichage, Galerie, Fenêtre, Aide),
    fenêtre d'aperçu 3D (orbite, coupe, agrandissable) et panneau « Formes » (formes paramétriques, percer) ===== */
-{const plx=$('plx'),side=$('pxside'),cvs=$('c');
+{const plx=$('plx'),side=$('pxside');
   const MAC=/Mac|iPhone|iPad/.test(navigator.platform||''),K=s=>!s?'':MAC?s.replace(/Maj\+/g,'⇧').replace(/Alt\+/g,'⌥').replace(/Ctrl\+/g,'⌘'):s;
   const clk=id=>{const e=$(id);if(e&&!e.disabled)e.click()},on=id=>{const e=$(id);return !!e&&!e.disabled};
   const mine=()=>PX.ms.filter(q=>!q.base),refresh=()=>{pxFill();pxDraw()};
@@ -139,54 +139,35 @@
   const fr=document.createElement('div');fr.id='pxpv';fr.className='pxw';fr.hidden=true;
   fr.innerHTML='<div class="pvh"><b>Aperçu 3D</b><span><button type="button" data-v="mode" title="Vue en orbite autour de la salle / vue du visiteur">Orbite</button><button type="button" data-v="cut" class="on" title="Couper au-dessus des murs pour voir l’intérieur">Coupe</button><button type="button" data-v="fit" title="Recentrer la vue (double-clic)">⌖</button><button type="button" data-v="big" title="Agrandir / réduire (double-clic sur la barre)">⤢</button><button type="button" data-v="x" title="Fermer (Maj+F3)">✕</button></span></div><div class="pvb"></div><span class="pvn">'+(matchMedia('(pointer:coarse)').matches?'Un doigt : tourner · deux doigts : zoom et déplacement':'Glisser : tourner · Maj ou clic droit : déplacer · molette : zoom')+'</span><i class="pvr"></i>';
   document.body.appendChild(fr);
-  const pv={on:false,big:false,vis:false,cut:true,r:null,st:null,cam:null};const pvb=fr.querySelector('.pvb');
-  const ocam=()=>{if(!pv.cam){const c=pv.cam=new BABYLON.ArcRotateCamera('pxpvCam',-Math.PI/2,.9,20,new BABYLON.Vector3(0,1.4,0),scene);c.minZ=.05;c.maxZ=2000;c.fov=.8;rzPipe()}return pv.cam};
-  /* cadrage : le sol et les murs de la salle (pas le décor extérieur) */
-  function pvFit(){const c=ocam();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,y1=0;const box=re=>scene.meshes.forEach(m=>{try{if(!re.test(m.name)||!m.isEnabled()||!m.getTotalVertices())return;const b=m.getBoundingInfo().boundingBox,a=b.minimumWorld,e=b.maximumWorld;
-      x0=Math.min(x0,a.x);x1=Math.max(x1,e.x);z0=Math.min(z0,a.z);z1=Math.max(z1,e.z);y1=Math.max(y1,e.y)}catch(e){signale('cadrage de l’aperçu',e)}});box(/^floor$/);if(!(x1>x0))box(/^wp$/);
-    if(!(x1>x0))[x0,x1,z0,z1]=[-6,6,-4,4];c.target=new BABYLON.Vector3((x0+x1)/2,Math.min(1.2,y1/3),(z0+z1)/2);c.alpha=-Math.PI/2;c.beta=.85;
-    const ext=Math.max(x1-x0,z1-z0,4);c.radius=ext/(2*Math.tan(c.fov/2))*.95+2;c.lowerRadiusLimit=.5;c.upperRadiusLimit=ext*6+20}
-  function pvCut(){const orb=pv.on&&!plx.hidden&&!pv.vis;if(orb&&pv.fog===undefined){pv.fog=scene.fogEnabled;scene.fogEnabled=false}else if(!orb&&pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}scene.clipPlane=pvCoupe()?new BABYLON.Plane(0,1,0,-(SALLE.hauteur+.004)):null}
-  /* « Coupe » : on voit le dessus des murs (leur épaisseur de 20 cm), comme sur une maquette. Le plan de coupe passe 4 mm au-dessus
-     des murs (il tranche pignons et rives), et le toit (roofN : plafond, poutres, verrières, rails) est masqué pendant le dessin de
-     l'aperçu seulement, puis remis à chaque image : un toit reconstruit pendant que l'aperçu est ouvert est masqué lui aussi.
-     Les fenêtres (vitre, cadre, halo : GE.VIT) le sont toujours dans l'aperçu : on y voit des ouvertures vides, sans reflet. */
-  const pvCoupe=()=>pv.on&&!plx.hidden&&!pv.vis&&pv.cut;let pvCache=null;
-  scene.onBeforeRenderObservable.add(()=>{if(!pv.on||plx.hidden)return;pvCache=[...(pvCoupe()?roofN:[]),...(SALLE.geo&&SALLE.geo.VIT||[])].filter(m=>m&&!m.isDisposed()&&m.isVisible);pvCache.forEach(m=>{m.isVisible=false})});
-  scene.onAfterRenderObservable.add(()=>{if(!pvCache)return;pvCache.forEach(m=>{if(!m.isDisposed())m.isVisible=true});pvCache=null});
+  const pv={on:false,big:false,vis:false,cut:true,r:null,st:null,vu:false};const pvb=fr.querySelector('.pvb');
   function rect(){const W=$('pxcw').getBoundingClientRect();if(pv.big)return {x:W.left+6,y:W.top+6,w:W.width-12,h:W.height-36};
     /* écran étroit : toute la largeur, en bas ; le plan reste visible au-dessus */if(!pv.r)pv.r=W.width<500?{w:W.width-12,h:W.height*.42,x:W.left+6}:{w:Math.min(400,W.width*.45),h:Math.min(270,W.height*.45)};const r=pv.r;if(r.y==null){r.x??=W.right-r.w-14;r.y=W.bottom-r.h-34}
     r.w=Math.max(220,Math.min(r.w,innerWidth-8));r.h=Math.max(150,Math.min(r.h,innerHeight-8));r.x=Math.max(0,Math.min(r.x,innerWidth-r.w));r.y=Math.max(0,Math.min(r.y,innerHeight-r.h));return r}
   function placerApercu(){if(!pv.on||plx.hidden)return;const r=rect();Object.assign(fr.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
-    const b=pvb.getBoundingClientRect(),s=cvs.style;[['left',b.left+'px'],['top',b.top+'px'],['width',b.width+'px'],['height',b.height+'px'],/* au-dessus du plan (+ 1), sous la fenêtre d'aperçu (+ 3) */['z-index','calc(var(--z-drawer) + 2)']].forEach(([k,v])=>s.setProperty(k,v,'important'));try{eng.resize()}catch(e){signale('taille de l’image',e)}}
-  function attach(){if(pv.st===null)pv.st=cvs.getAttribute('style')||'';fr.hidden=false;scene.activeCamera=pv.vis?cam:ocam();fr.classList.toggle('vis',pv.vis);pvCut();placerApercu()}
-  function detach(){fr.hidden=true;if(pv.st!==null){if(pv.st)cvs.setAttribute('style',pv.st);else cvs.removeAttribute('style');pv.st=null}scene.activeCamera=cam;scene.clipPlane=null;if(pv.fog!==undefined){scene.fogEnabled=pv.fog;pv.fog=undefined}try{eng.resize()}catch(e){signale('taille de l’image',e)}}
-  function pvShow(v){if(v&&!pv.on){pv.on=true;const first=!pv.cam;attach();if(first)pvFit()}else if(!v&&pv.on){pv.on=false;detach()}btnPv.classList.toggle('on',pv.on)}
+    const b=pvb.getBoundingClientRect(),s=$('c').style;[['left',b.left+'px'],['top',b.top+'px'],['width',b.width+'px'],['height',b.height+'px'],/* au-dessus du plan (+ 1), sous la fenêtre d'aperçu (+ 3) */['z-index','calc(var(--z-drawer) + 2)']].forEach(([k,v])=>s.setProperty(k,v,'important'));APERCU.taille()}
+  function attach(){const c=$('c');if(pv.st===null)pv.st=c.getAttribute('style')||'';fr.hidden=false;APERCU.montrer(pv.vis);fr.classList.toggle('vis',pv.vis);placerApercu()}
+  function detach(){const c=$('c');fr.hidden=true;if(pv.st!==null){if(pv.st)c.setAttribute('style',pv.st);else c.removeAttribute('style');pv.st=null}APERCU.cacher()}
+  function pvShow(v){if(v&&!pv.on){pv.on=true;const first=!pv.vu;pv.vu=true;attach();if(first)APERCU.cadrer()}else if(!v&&pv.on){pv.on=false;detach()}btnPv.classList.toggle('on',pv.on)}
   function pvBig(v){pv.big=v;fr.querySelector('[data-v="big"]').classList.toggle('on',v);placerApercu()}
   fr.querySelector('.pvh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
-    if(v==='x')pvShow(false);else if(v==='big')pvBig(!pv.big);else if(v==='fit'){pv.vis=false;b.parentNode.querySelector('[data-v="mode"]').textContent='Orbite';attach();pvFit()}
-    else if(v==='cut'){pv.cut=!pv.cut;b.classList.toggle('on',pv.cut);pvCut()}else if(v==='mode'){pv.vis=!pv.vis;b.textContent=pv.vis?'Visiteur':'Orbite';attach()}});
+    if(v==='x')pvShow(false);else if(v==='big')pvBig(!pv.big);else if(v==='fit'){pv.vis=false;b.parentNode.querySelector('[data-v="mode"]').textContent='Orbite';attach();APERCU.cadrer()}
+    else if(v==='cut'){pv.cut=!pv.cut;b.classList.toggle('on',pv.cut);APERCU.couper(pv.cut)}else if(v==='mode'){pv.vis=!pv.vis;b.textContent=pv.vis?'Visiteur':'Orbite';attach()}});
   fr.querySelector('.pvh').addEventListener('dblclick',e=>{if(!e.target.closest('button'))pvBig(!pv.big)});
   const drag=(el,fn)=>el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();el.setPointerCapture(e.pointerId);let lx=e.clientX,ly=e.clientY;const btn=e.button,sh=e.shiftKey;
     const mv=ev=>{fn(ev.clientX-lx,ev.clientY-ly,btn,sh||ev.shiftKey);lx=ev.clientX;ly=ev.clientY},up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up)};
     el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)});
   drag(fr.querySelector('.pvh'),(dx,dy)=>{if(pv.big)return;const r=rect();r.x+=dx;r.y+=dy;placerApercu()});
   drag(fr.querySelector('.pvr'),(dx,dy)=>{if(pv.big)pvBig(false);const r=rect();r.w+=dx;r.h+=dy;placerApercu()});
-  const pvPan=(dx,dy)=>{const c=ocam(),k=c.radius*.0016,ca=Math.cos(c.alpha),sa=Math.sin(c.alpha);c.target.x+=(-sa*dx+ca*dy)*k;c.target.z+=(ca*dx+sa*dy)*k},
-    pvZoom=k=>{const c=ocam();c.radius=Math.max(c.lowerRadiusLimit||.5,Math.min(c.upperRadiusLimit||500,c.radius*k))};
   /* deux doigts : écarter ou pincer = zoom, glisser ensemble = déplacer */
   const DG=new Map(),pince=()=>{const [a,b]=[...DG.values()];return {d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y)),x:(a.x+b.x)/2,y:(a.y+b.y)/2}};
   pvb.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')DG.set(e.pointerId,{x:e.clientX,y:e.clientY})});
-  pvb.addEventListener('pointermove',e=>{if(!DG.has(e.pointerId))return;const a=DG.size===2&&pince();DG.set(e.pointerId,{x:e.clientX,y:e.clientY});if(a){const b=pince();pvZoom(a.d/b.d);pvPan(b.x-a.x,b.y-a.y)}});
+  pvb.addEventListener('pointermove',e=>{if(!DG.has(e.pointerId))return;const a=DG.size===2&&pince();DG.set(e.pointerId,{x:e.clientX,y:e.clientY});if(a){const b=pince();APERCU.zoomer(a.d/b.d);APERCU.glisser(b.x-a.x,b.y-a.y)}});
   ['pointerup','pointercancel'].forEach(t=>pvb.addEventListener(t,e=>DG.delete(e.pointerId)));
-  drag(pvb,(dx,dy,b,sh)=>{if(DG.size>1)return;const c=ocam();if(b===2||b===1||sh)pvPan(dx,dy);
-    else{c.alpha-=dx*.008;c.beta=Math.max(.05,Math.min(1.55,c.beta-dy*.008))}});
-  pvb.addEventListener('wheel',e=>{e.preventDefault();pvZoom(Math.exp(e.deltaY*.0012))},{passive:false});
-  pvb.addEventListener('contextmenu',e=>e.preventDefault());pvb.addEventListener('dblclick',()=>pvFit());
+  drag(pvb,(dx,dy,b,sh)=>{if(DG.size<2)APERCU[b===2||b===1||sh?'glisser':'tourner'](dx,dy)});
+  pvb.addEventListener('wheel',e=>{e.preventDefault();APERCU.zoomer(Math.exp(e.deltaY*.0012))},{passive:false});
+  pvb.addEventListener('contextmenu',e=>e.preventDefault());pvb.addEventListener('dblclick',()=>APERCU.cadrer());
   new MutationObserver(()=>{if(!pv.on)return;if(plx.hidden)detach();else attach()}).observe(plx,{attributes:true,attributeFilter:['hidden']});
   addEventListener('resize',()=>setTimeout(placerApercu,0));try{new ResizeObserver(()=>placerApercu()).observe($('pxcw'))}catch(e){signale('aperçu 3D',e)}
-  /* le toit et la hauteur des murs peuvent changer : la coupe suit */
-  APRES.etat.push(()=>{if(pv.on&&!plx.hidden)pvCut()});
   const btnPv=document.createElement('button');btnPv.className='tg2';btnPv.id='pxpvb';btnPv.type='button';btnPv.title='Afficher / masquer la fenêtre d’aperçu 3D (Maj+F3)';btnPv.textContent='Aperçu 3D';
   const btnFm=document.createElement('button');btnFm.type='button';btnFm.className='tg2';btnFm.id='pxfmb';btnFm.title='Formes paramétriques et perçage';btnFm.textContent='Formes';
   /* Aperçu 3D et Voir en 3D restent visibles à droite quand la barre défile (téléphone, tablette) */const fixes=document.createElement('span');fixes.id='pxmbd';fixes.append(btnPv,$('pxok'));$('pxmbn').before(btnFm,fixes);[btnFm,btnPv].forEach(b=>b.addEventListener('click',e=>e.stopPropagation()));btnPv.onclick=()=>pvShow(!pv.on);btnFm.onclick=()=>fm.hidden?showForms():(fm.hidden=true);

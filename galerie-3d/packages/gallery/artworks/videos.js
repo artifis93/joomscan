@@ -6,6 +6,15 @@ function libererVideos(){if(!VADR.size)return;clearTimeout(vadrT);vadrT=setTimeo
 function vidApply(cm,k){let vt=VT[k.id];if(vt&&VTS[k.id]!==k.vsrc){vt.dispose();vt=null}
   if(!vt){vt=VT[k.id]=new BABYLON.VideoTexture(k.id,k.vsrc,scene,false,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE,{autoPlay:false,loop:true,muted:false,autoUpdateTexture:true});VTS[k.id]=k.vsrc;vt.video.volume=VB.vol}
   cm.unlit=true;cm.albedoTexture=vt;cm.emissiveTexture=null}
+/* vidéo accrochée la plus centrée à l'écran, à moins de 9 m, parmi celles que « choisie » retient : milieu, bas et largeur en pixels de la page. Au passage, le son de chacune baisse avec la distance */
+function videoEnVue(choisie){const rc=$('c').getBoundingClientRect(),rw=eng.getRenderWidth(),rh=eng.getRenderHeight(),sx=rc.width/rw,sy=rc.height/rh,tm=scene.getTransformMatrix(),vp=cam.viewport.toGlobal(rw,rh),fw=cam.getForwardRay(1).direction;let best=null,bd=1e9;
+  EXPO.tableaux.forEach(k=>{if(!k.video||k.wall<0||!VT[k.id])return;const q=pos(k.wall,k.a,k.y),E=SALLE.geo.E[k.wall%SALLE.geo.E.length],dist=Math.hypot(q[0]-cam.position.x,q[2]-cam.position.z),v=VT[k.id].video;
+    v.volume=Math.max(0,Math.min(1,VB.vol*(1-(dist-1.5)/9)));if(dist>9||!choisie(k))return;
+    if(BABYLON.Vector3.Dot(V(q[0]-cam.position.x,0,q[2]-cam.position.z),fw)<=.2)return;
+    const hw=k.w/200,yb=k.y-k.h/200,P=g=>BABYLON.Vector3.Project(V(q[0]+E.d[0]*hw*g+E.n[0]*.03,yb,q[2]+E.d[1]*hw*g+E.n[1]*.03),BABYLON.Matrix.Identity(),tm,vp),L=P(-1),R=P(1),
+      X0=rc.left+L.x*sx,X1=rc.left+R.x*sx,Y=rc.top+L.y*sy,w=Math.abs(X1-X0),cx=(X0+X1)/2;
+    if(w<100||cx<rc.left||cx>rc.right||Y<rc.top||Y>rc.bottom+40)return;const off=Math.abs(cx-(rc.left+rc.width/2));if(off<bd){bd=off;best={k,cx,Y,w}}});
+  return best}
 const vidOf=()=>VB.k&&VT[VB.k.id]&&VT[VB.k.id].video;
 const addVideos=(files,target)=>patienter('Lecture de la vidéo…',()=>ajouterVideos(files,target));
 async function ajouterVideos(files,target){for(const f of files){const url=URL.createObjectURL(f),vid=document.createElement('video');vid.preload='auto';vid.muted=true;vid.src=url;

@@ -35,7 +35,7 @@ $('pbt').onchange=e=>{if(e.target.value===''){/* « Image perso » : comme pour 
   S.pb=S.pb||{c:'#d2d2d2',t:'none'};S.pb.t=e.target.value;S.pb.img=null;if(S.pb.t!=='none'){S.pb.c='#ffffff';$('pbc').value='#ffffff'}applyPlinth()};
 $('pbi').onclick=()=>$('pbf').click();
 $('pbf').onchange=async e=>{const f=e.target.files[0];e.target.value='';const l=f&&await lireImg(f);if(!l)return;S.pb=S.pb||{c:'#ffffff',t:''};S.pb.img=l.u;S.pb.t='';S.pb.c='#ffffff';$('pbc').value='#ffffff';$('pbt').value='';applyPlinth()};
-$('stb').onclick=()=>{S.start={x:cam.position.x,z:cam.position.z,ry:cam.rotation.y};buildStartMarker()};$('str').onclick=()=>{S.start=null;buildStartMarker()};
+$('stb').onclick=()=>{const c=CAMERA.lieu();S.start={x:c.x,z:c.z,ry:c.cap};buildStartMarker()};$('str').onclick=()=>{S.start=null;buildStartMarker()};
 $('sfxb').onclick=()=>{const k=EXPO.tableaux.filter(x=>x.wall>=0)[Math.max(1,+$('sfx').value||1)-1];if(!k){notify('Aucun tableau ne porte ce numéro.');return}const q=SL().find(z=>slotMatch(z,k));if(!q){notify('Ce tableau n’est pas sur une croix : placez-le sur une croix puis réessayez.');return}S.off=(S.off||SL.ao)+q.n-1;S.ordAuto=true;buildWorks();syncPanel()};$('sfxr').onclick=()=>{S.off=0;S.ordAuto=true;buildWorks();syncPanel()};
 $('pbr').onclick=()=>{S.pb=null;$('pbc').value='#d2d2d2';$('pbt').value='none';applyPlinth();if(SKH()!==.1){delete S.pbh;$('pbh').value=10;rebuildAll()}};
 $('pbh').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>=0&&v<=30)){e.target.value=Math.round(SKH()*100);if(typeof notify==='function')notify('Hauteur des plinthes : entre 0 (sans plinthe) et 30 cm.');return}S.pbh=Math.round(v)/100;try{rebuildAll()}catch(err){signale('salle',err)}});

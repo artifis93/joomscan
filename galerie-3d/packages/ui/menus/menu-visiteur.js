@@ -26,7 +26,7 @@ addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||['
   else if(e.key===' '){e.preventDefault();if(viserVisible()){const t=$('tip');t.textContent=selonLangue(focusW,'title')+(LANG==='en'?' – Enter':' – Entrée');t.style.display='block';t.style.left='45%';t.style.top='62%';setTimeout(()=>t.style.display='none',2500)}}
   else if(e.key==='Enter'&&focusW&&EDITION.mode==='visit')showCard(focusW);
   else if(e.key==='Escape')[$('vm'),$('vl'),$('hp'),$('ab2'),$('card')].forEach(x=>x.hidden=true)});
-/* la cible : au centre de la salle (g3dCenter, dans ui/plan2d/onglets.js) */
+/* la cible : au centre de la salle (g3dCenter, dans interaction/navigation/centre.js) */
 $('ctr').onclick=()=>g3dCenter();
 function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=EXPO.tableaux.filter(k=>k.wall>=0);n.style.display=(L.length&&EDITION.mode==='visit')?'flex':'none';
   suivreSon()/* il redessine ces boutons */}
@@ -37,7 +37,7 @@ function dessinerBarre(){const v=VISITE.tableau,w=EXPO.tableaux.includes(v)&&v.w
 APRES.son.push(dessinerBarre);APRES.langue.push(dessinerMenu,dessinerBarre);APRES.visite.push(dessinerMenu);dessinerMenu();
 $('fs').onclick=fsT;
 /* les boutons suivent l’œuvre regardée et les œuvres accrochées ; exposition changée : la liste se ferme */
-APRES.oeuvres.push(updNav);APRES.regard.push(k=>{updNav();if(!k)$('vl').hidden=true});updNav();
+APRES.oeuvres.push(updNav);APRES.place.push(updNav);APRES.regard.push(k=>{updNav();if(!k)$('vl').hidden=true});updNav();
 setTimeout(()=>{try{updNav()}catch(e){signale('visite',e)}},600);addEventListener('resize',()=>{try{updNav()}catch(e){signale('visite',e)}});
 /* langue changée, fenêtre ouverte : elle suit */
 APRES.langue.push(()=>{if(!$('vl').hidden)fillVL();if(!$('hp').hidden)remplirAide();if(!$('ab2').hidden)menuAct.about()});

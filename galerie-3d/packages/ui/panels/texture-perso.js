@@ -8,9 +8,6 @@
     fi.addEventListener('change',()=>{done=true},{once:true});fi.addEventListener('cancel',back,{once:true});
     addEventListener('focus',()=>setTimeout(()=>{if(!fi.files||!fi.files.length)setTimeout(back,600)},300),{once:true});
     fi.click()},true);
-  /* proportions de l'image : sans échelle donnée, l'image couvre la hauteur du mur et se répète en largeur sans être déformée */
-  APRES.surface.push(key=>{const s=sf(key);if(!s||!s.img||s.z||key==='f'||key==='d')return;const e=SALLE.geo.E[key];if(!e)return;const m=wmat(key),t=m&&m.albedoTexture;if(!t)return;
-      const L=e.wl||e.len+.2,H=SALLE.hauteur,fit=()=>{const z=t.getSize&&t.getSize();if(!z||!z.width||!z.height)return;const ar=z.width/z.height;t.uScale=Math.max(.05,(L/H)/ar);t.vScale=1;t.wrapU=BABYLON.Texture.WRAP_ADDRESSMODE};
-      if(t.isReady())fit();else t.onLoadObservable.addOnce(fit)})}}
+}}
 /* ===== 27. v171 : animation d'ouverture — titre de l'exposition à la place de « Galerie 3D » (s'il y en a un) ===== */
 APRES.titre.push(()=>{const l=$('ldr');if(l&&!l.classList.contains('out')&&window.__ldrTitle)window.__ldrTitle(S.title||'')});try{if(S.title)window.__ldrTitle&&window.__ldrTitle(S.title)}catch(e){signale('titre',e)}

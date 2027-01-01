@@ -2,7 +2,7 @@
 const mmc=$('mm').getContext('2d');let mmT=0;const refaireMiniPlan=()=>{mmT=0};
 function mmMap(){const {x0,x1,z0,z1}=bboxOf(SALLE.geo.pts),bw=x1-x0||1,bh=z1-z0||1,sc=Math.min(184/bw,134/bh),ox=8+(184-bw*sc)/2,oy=8+(134-bh*sc)/2;
   return {X:x=>ox+(x-x0)*sc,Z:z=>150-oy-(z-z0)*sc,sc,x0,z0,ox,oy}}
-scene.onAfterRenderObservable.add(()=>{const t=performance.now();if(t-mmT<100)return;mmT=t;const M=mmMap(),c=mmc;c.clearRect(0,0,200,150);c.fillStyle='rgba(255,255,255,.92)';c.fillRect(0,0,200,150);
+apresImage(()=>{const t=performance.now();if(t-mmT<100)return;mmT=t;const M=mmMap(),c=mmc;c.clearRect(0,0,200,150);c.fillStyle='rgba(255,255,255,.92)';c.fillRect(0,0,200,150);
   /* v132 : plan de navigation = toutes les structures 3D en plan simplifié (murs épais, ouverture, fenêtres, colonnes et volumes, socles, mobilier) */
   const poly=(p,close=true)=>{c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](M.X(q[0]),M.Z(q[1])));if(close)c.closePath()},WC='#3a3d42',WT=Math.max(2,.2*M.sc);
   const rr=(x,z,w,d,ry)=>{const C=Math.cos(ry||0),Sn=Math.sin(ry||0);return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([a,b])=>[x+a*C+b*Sn,z-a*Sn+b*C])};
@@ -20,7 +20,7 @@ scene.onAfterRenderObservable.add(()=>{const t=performance.now();if(t-mmT<100)re
     const _rz=RZK&&RZK[k.k]?RZD(k):null,w=_rz?_rz[0]:k.k==='t'?(k.tw||1.2):k.k==='f'?.72:.5,d=_rz?_rz[1]:k.k==='t'?(k.td||.8):k.k==='f'?.8:.5;poly(rr(k.x,k.z,w,d,k.ry));c.fill();c.stroke()});
   c.restore();
   EXPO.tableaux.forEach(k=>{if(k.wall<0)return;const [px,,pz]=pos(k.wall,k.a,k.y),n=nO(k.wall);c.fillStyle=k.id===CHOIX.tableau?'#2a3d9c':'#c0392b';c.fillRect(M.X(px+n[0]*.1)-3,M.Z(pz+n[1]*.1)-3,6,6)});
-  c.save();c.translate(M.X(cam.position.x),M.Z(cam.position.z));c.rotate(cam.rotation.y);c.fillStyle='#1a5fd6';c.beginPath();c.moveTo(0,-9);c.lineTo(6,6);c.lineTo(-6,6);c.closePath();c.fill();c.restore()});
+  const ici=CAMERA.lieu();c.save();c.translate(M.X(ici.x),M.Z(ici.z));c.rotate(ici.cap);c.fillStyle='#1a5fd6';c.beginPath();c.moveTo(0,-9);c.lineTo(6,6);c.lineTo(-6,6);c.closePath();c.fill();c.restore()});
 /* v86 : plan de situation : glisser = déplacer la caméra, molette = tourner le regard, clic = s'y rendre */
 const MMD={p:null,drag:0};
 {const mm=$('mm'),TC="url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke-linecap='round'><circle cx='12' cy='12' r='7' stroke='%23fff' stroke-width='4'/><path d='M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4' stroke='%23fff' stroke-width='4'/><circle cx='12' cy='12' r='7' stroke='%231a5fd6' stroke-width='2'/><circle cx='12' cy='12' r='2.2' fill='%231a5fd6'/><path d='M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4' stroke='%231a5fd6' stroke-width='2'/></svg>\") 9 9, crosshair";mm.style.cursor=TC;mm.style.touchAction='none';
@@ -29,7 +29,9 @@ const MMD={p:null,drag:0};
  mm.addEventListener('pointermove',e=>{const P=MMD.p;if(!P||P.id!==e.pointerId)return;if(!P.mv&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<3)return;P.mv=1;MMD.drag=1;
    /* v134 : la caméra suit le doigt / la souris, et se colle au point libre le plus proche quand on passe sur un mur ou une forme */
    const q=toW(e),p=inRoom(q.x,q.z)?q:MODULES.libreAutour(q.x,q.z,inRoom,{de:.1,a:1.6,pas:.1,rayons:24});
-   if(p){try{tour(0)}catch(e){signale('arrêt de la visite',e)}VISITE.arreter();cam.position.x=p.x;cam.position.z=p.z;cam.cameraDirection.scaleInPlace(0);VISITE.changer({place:{x:p.x,z:p.z}})}mmT=0});
+   if(p){try{tour(0)}catch(e){signale('arrêt de la visite',e)}VISITE.arreter();CAMERA.poser(p.x,p.z);VISITE.changer({place:{x:p.x,z:p.z}})}mmT=0});
  ['pointerup','pointercancel'].forEach(t=>mm.addEventListener(t,e=>{if(MMD.p&&MMD.p.id===e.pointerId)MMD.p=null}));
- mm.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();VISITE.changer({cap:null});cam.rotation.y+=(e.deltaY||e.deltaX)*.004;mmT=0},{passive:false})}
+ mm.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();VISITE.changer({cap:null});CAMERA.orienter(CAMERA.lieu().cap+(e.deltaY||e.deltaX)*.004);mmT=0},{passive:false})}
 $('mm').onclick=e=>{if(MMD.drag){MMD.drag=0;return}const r=$('mm').getBoundingClientRect(),M=mmMap(),x=((e.clientX-r.left)*200/r.width-M.ox)/M.sc+M.x0,z=(150-M.oy-(e.clientY-r.top)*150/r.height)/M.sc+M.z0;if(inRoom(x,z))jumpTo(x,z)};
+/* caméra posée ailleurs : le plan se redessine sans attendre */
+APRES.place.push(refaireMiniPlan);

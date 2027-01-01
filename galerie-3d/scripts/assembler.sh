@@ -18,6 +18,7 @@ core/geometry/lieux
 render-engine/engine/moteur-3d
 render-engine/materials/verre
 render-engine/scene/scene
+render-engine/scene/acces
 render-engine/scene/objets-construits
 render-engine/scene/photo
 render-engine/materials/formes-matieres
@@ -118,6 +119,7 @@ ui/plan2d/fenetres
 ui/plan2d/historique
 ui/plan2d/renfoncements
 ui/panels/texture-perso
+gallery/walls/proportions-image
 interaction/controls/tactile
 projects/persistence/sauvegarde-auto
 projects/history/annuler
@@ -126,9 +128,11 @@ ui/plan2d/mobilier
 ui/plan2d/couleurs
 ui/plan2d/orientation
 ui/plan2d/onglets
+interaction/navigation/centre
 ui/plan2d/outils-familles
 render-engine/performance/nettete
 gallery/furniture/fauteuils-chaises-v188
+gallery/furniture/matieres-meuble
 ui/panels/fiche-meuble
 core/lifecycle/exposition-neuve
 gallery/ceilings/raccord
@@ -144,6 +148,7 @@ export/video/polices
 export/video/cartons
 export/video/export
 export/video/panneau
+gallery/rooms/apercu-3d
 ui/plan2d/barre-menus
 '''.split()
 # noms de la liste : relatifs à packages/, sauf les bibliothèques officielles (vendor/)

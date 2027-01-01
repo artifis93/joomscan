@@ -2,7 +2,7 @@
    à sa suite, au lieu de la remplacer ou d'être appelé par elle : la fonction centrale ne connaît pas ceux qui la suivent.
    Les étapes s'exécutent dans l'ordre d'ajout ; une étape en erreur n'arrête pas les autres. Rien ici ne touche à la page ni à la 3D. */
 
-export type NomEtape = 'etat' | 'surface' | 'salle' | 'meubles' | 'cubes' | 'oeuvres' | 'titre' | 'panneau' | 'visite' | 'espace' | 'plan' | 'ajout' | 'exposition' | 'annule' | 'reprise' | 'reperes' | 'mur' | 'choix' | 'langue' | 'regard' | 'fiche' | 'son' | 'enregistre';
+export type NomEtape = 'etat' | 'surface' | 'salle' | 'meubles' | 'cubes' | 'oeuvres' | 'titre' | 'panneau' | 'visite' | 'espace' | 'plan' | 'ajout' | 'exposition' | 'annule' | 'reprise' | 'reperes' | 'mur' | 'choix' | 'langue' | 'regard' | 'fiche' | 'son' | 'place' | 'matieres' | 'enregistre';
 /* chaque suite a ses propres arguments ; l'ancien code, qui n'a pas de types, les choisit */
 export type Etape = (...valeurs: readonly unknown[]) => void;
 
@@ -18,7 +18,7 @@ export interface Etapes {
 
 /** signaler : où écrire l'erreur d'une étape ; plusTard : attend la fin de l'action en cours */
 export function creerEtapes(signaler: (ou: string, erreur: unknown) => void, plusTard: (suite: () => void) => void = (f) => { setTimeout(f, 0); }): Etapes {
-  const suites: Record<NomEtape, Etape[]> = { etat: [], surface: [], salle: [], meubles: [], cubes: [], oeuvres: [], titre: [], panneau: [], visite: [], espace: [], plan: [], ajout: [], exposition: [], annule: [], reprise: [], reperes: [], mur: [], choix: [], langue: [], regard: [], fiche: [], son: [], enregistre: [] };
+  const suites: Record<NomEtape, Etape[]> = { etat: [], surface: [], salle: [], meubles: [], cubes: [], oeuvres: [], titre: [], panneau: [], visite: [], espace: [], plan: [], ajout: [], exposition: [], annule: [], reprise: [], reperes: [], mur: [], choix: [], langue: [], regard: [], fiche: [], son: [], place: [], matieres: [], enregistre: [] };
   let annonce = false;
   const jouer = (nom: NomEtape, ...valeurs: readonly unknown[]): void => {
     suites[nom].forEach((etape) => {
