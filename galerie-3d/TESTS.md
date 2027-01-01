@@ -1187,3 +1187,8 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
   64 contrôles OK, 0 échec. La batterie entière n'a pas été refaite sur cette page.
 - 20 vues identiques à la version d'avant ; plus de 700 000 calculs comparés à l'ancien code, aucune différence.
 - 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
+
+## Étape 7 : gestes et déplacements (01/01/2027, Linux, Chromium à rendu logiciel)
+
+- Batterie entière : 126 fichiers, 1643 contrôles ciblés OK, 0 en échec, test complet 54 OK, gestes tactiles simulés compris.
+- 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
