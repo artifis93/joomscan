@@ -42,16 +42,5 @@ function slotRows(wl,G){const e=SALLE.geo.E[wl];if(!e)return [];let c=Math.max(1
 function slotApplyWall(wl,G){const old=slotsNow(),os=old.filter(s=>s.wall===wl).sort((p,q)=>p.n-q.n),ws=os.map(s=>slotMatches(s).w[0]||null),y0=os.length?os[0].y:1.5;xmat();
   S.crosses=S.crosses.filter(c=>c.wall!==wl);slotRows(wl,G).forEach(a=>S.crosses.push({wall:wl,a,y:y0}));S.crossN=SALLE.geo.E.length;
   const nw=slotsNow().filter(s=>s.wall===wl).sort((p,q)=>p.n-q.n);ws.forEach((w,i)=>{if(w&&nw[i]){w.wall=wl;w.a=nw[i].a;w.y=nw[i].y}})}
-/* Espacement automatique : le même vide à gauche et à droite, de cadre à cadre, jusqu'au voisin (tableau, pile ou fenêtre) ou, s'il n'y en a pas, jusqu'au bout du mur.
-   L : [{o, x, y, A}] = œuvre ou null pour un repère vide, position le long du mur wl déroulé, hauteur, demi-dimensions ; rangé de gauche à droite.
-   Rend {e : vide en mètres, X : nouvelles positions, bout : un côté va jusqu'au bout du mur}, ou un texte qui dit pourquoi c'est impossible */
-const demi=o=>o?hx(o):{w:.3,h:0},
- finMur=(i,s)=>{const {pans:L,vif}=suiteMur(i);return vif[s>0?0:1]?s*Math.max(...L.map(p=>p.o*s+SALLE.geo.E[p.j].len/2)):null}/* null : mur rond, sans bout */;
-function entreVoisins(wl,L){const lo=Math.min(...L.map(q=>q.x-q.A.w)),hi=Math.max(...L.map(q=>q.x+q.A.w)),x0=L[0].x,x1=L[L.length-1].x;
-  const V=[...surMemeMur(null,wl).filter(([o])=>!L.some(q=>q.o===o)).map(([o,x])=>({x,y:o.y||1.5,A:hx(o)})),...winR(wl).map(o=>({x:o.a,y:o.y,A:{w:o.hw,h:o.hh},f:1}))]
-    /* accroché au-dessus ou au-dessous : ce n'est pas un voisin de gauche ou de droite */.filter(v=>v.x+v.A.w<=lo+1e-3||v.x-v.A.w>=hi-1e-3||L.some(q=>Math.abs(q.y-v.y)<q.A.h+v.A.h));
-  if(V.some(v=>v.x>x0&&v.x<x1))return V.some(v=>v.f&&v.x>x0&&v.x<x1)?'Une fenêtre sépare ces tableaux : espacez-les un par un.':'Sélectionnez aussi les tableaux placés entre eux.';
-  const G=V.filter(v=>v.x<=x0),D=V.filter(v=>v.x>=x1&&!G.includes(v)),g=G.length?Math.max(...G.map(v=>v.x+v.A.w)):finMur(wl,-1),d=D.length?Math.min(...D.map(v=>v.x-v.A.w)):finMur(wl,1);
-  if(g===null||d===null)return 'Il faut un tableau voisin de chaque côté.';
-  const e=(d-g-L.reduce((t,q)=>t+2*q.A.w,0))/(L.length+1);if(e<GAP-1e-6)return 'Pas assez de place entre les voisins.';
-  let x=g;return {e,bout:!G.length||!D.length,X:L.map(q=>{x+=e+q.A.w;const c=x;x+=q.A.w;return c})}}
+/* bout du mur wl déroulé, du côté s ; null : mur rond, sans bout */
+const finMur=(i,s)=>{const {pans:L,vif}=suiteMur(i);return vif[s>0?0:1]?s*Math.max(...L.map(p=>p.o*s+SALLE.geo.E[p.j].len/2)):null};

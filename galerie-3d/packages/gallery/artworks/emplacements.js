@@ -10,26 +10,21 @@ const ON=w=>EXPO.tableaux.filter(k=>k.wall>=0).indexOf(w)+1;
 function autoOrder(){const H=EXPO.tableaux.filter(k=>k.wall>=0);if(H.length<2)return;const cmp=(p,q)=>{const P=bloc(p),Q=bloc(q);return P===Q?q.y-p.y||0:Q.wall-P.wall||Q.a-P.a||(Q.y||1.5)-(P.y||1.5)};let q1=null;try{q1=SL().find(z=>z.n===1)}catch(e){signale('emplacements',e)}
   const arr=(q1?[{_m:1,wall:q1.wall,a:q1.a+.9,y:99}]:[]).concat(H).sort(cmp),m=arr.findIndex(o=>o._m),seq=m<0?arr:arr.slice(m+1).concat(arr.slice(0,m));
   EXPO.remplacer({tableaux:seq.concat(EXPO.tableaux.filter(k=>k.wall<0))})}
-/* v75 : anti-chevauchement : deux tableaux d'un même mur gardent toujours au moins 5 cm entre leurs cadres */
-const GAP=.05;
+/* place parmi ce qui occupe le mur, 5 cm au moins entre deux cadres (gallery/artworks/placement.ts) */
+const hx=MODULES.encombrement,GAP=MODULES.ECART;
 /* v100 : les fenêtres comptent comme des obstacles pour les tableaux (5 cm d'écart minimum) */
 const winR=wi=>((SALLE.geo&&SALLE.geo.WIN)||[]).flatMap(o=>{const a=surSuite(wi,o.wall,o.a);return a===null?[]:[{...o,wall:wi,a}]});
 /* ce qui est accroché au mur wi, sauf k : [œuvre ou pile, position le long de ce mur] */
 const surMemeMur=(k,wi)=>blocs().flatMap(o=>{const a=o===k||o.wall<0?null:surSuite(wi,o.wall,o.a);return a===null?[]:[[o,a]]});
-function winHit(wi,a,y,A){const o=winR(wi).find(o=>Math.abs(o.a-a)<A.w+o.hw+GAP-1e-6&&Math.abs(o.y-y)<A.h+o.hh+GAP-1e-6);return o?{wall:wi,a:o.a,y:o.y,w:o.hw*200,h:o.hh*200,cont:1,sc:1,_win:1}:null}
-function hx(k){const s=k.sc||1,fr=k.cont?0:2*((k.m||0)+(k.f||0));return {w:(k.w+fr)/200*s,h:(k.h+fr)/200*s}}
-function hits(k,wi,a,y){if(wi<0)return null;const A=hx(k);return surMemeMur(k,wi).find(([o,x])=>{const B=hx(o);return Math.abs(x-a)<A.w+B.w+GAP-1e-6&&Math.abs((o.y||1.5)-y)<A.h+B.h+GAP-1e-6})?.[0]||winHit(wi,a,y,A)}
-function freeA(k,wi,a,y,lim){if(!hits(k,wi,a,y))return a;const A=hx(k),c=[];surMemeMur(k,wi).forEach(([o,x])=>{const B=hx(o);if(Math.abs((o.y||1.5)-y)<A.h+B.h+GAP)c.push(x-A.w-B.w-GAP-1e-4,x+A.w+B.w+GAP+1e-4)});winR(wi).forEach(o=>{if(Math.abs(o.y-y)<A.h+o.hh+GAP)c.push(o.a-A.w-o.hw-GAP-1e-4,o.a+A.w+o.hw+GAP+1e-4)});
-  c.sort((p,q)=>Math.abs(p-a)-Math.abs(q-a));for(const x of c)if(Math.abs(x)<=lim&&!hits(k,wi,x,y))return x;return null}
+/* la même chose, pour le calcul : demi-dimensions et position le long du mur ; une fenêtre garde son objet w */
+const occupe=(o,x,y)=>({...hx(o),x,y:y||1.5,o}),vitres=wi=>winR(wi).map(w=>({x:w.a,y:w.y,w:w.hw,h:w.hh,fenetre:true})),occupants=(k,wi)=>surMemeMur(k,wi).map(([o,x])=>occupe(o,x,o.y));
+/* ce que le tableau k toucherait, posé en a sur le mur wi (une fenêtre : sans « o ») ; null : rien */
+const hits=(k,wi,a,y)=>{if(wi<0)return null;const q={...hx(k),x:a,y};return [...occupants(k,wi),...vitres(wi)].find(o=>MODULES.seGenent(q,o))||null};
+const freeA=(k,wi,a,y,lim)=>MODULES.placeLibre({...hx(k),x:a,y},[...occupants(k,wi),...vitres(wi)],lim);
 /* Un tableau change de taille ou de hauteur : il reste en place, ce sont ses voisins qui s'écartent le long du mur, juste assez pour garder 5 cm.
    voisinsEcartes rend la liste [voisin, nouvelle position, mur] pour les dimensions q du tableau k, ou null si la place manque (bout du mur, fenêtre) */
-function voisinsEcartes(k,q){const Q=hx(q),yo=o=>o.y||1.5,poses=winR(k.wall).map(o=>({a:o.a,y:o.y,A:{w:o.hw,h:o.hh}})),R=[];
-  const gene=(a,y,A)=>poses.find(b=>Math.abs(b.a-a)<A.w+b.A.w+GAP-1e-6&&Math.abs(b.y-y)<A.h+b.A.h+GAP-1e-6);
-  if(gene(q.a,yo(q),Q))return null;poses.push({a:q.a,y:yo(q),A:Q});
-  const L=surMemeMur(k,k.wall).sort((o,p)=>Math.abs(o[1]-q.a)-Math.abs(p[1]-q.a));
-  for(const s of [1,-1])for(const [o,x] of L){if((x>=q.a?1:-1)!==s)continue;const A=hx(o);let a=x,b;while((b=gene(a,yo(o),A)))a=b.a+s*(A.w+b.A.w+GAP+1e-4);
-    if(a!==x){const c=calerSuite(k.wall,a);if(!c||s*c.a>bordMur(c.wall,A.w))return null;R.push([o,c.a,c.wall])}poses.push({a,y:yo(o),A})}
-  return R}
+const voisinsEcartes=(k,q)=>{const sur=x=>calerSuite(k.wall,x),R=MODULES.ecarter(occupe(q,q.a,q.y),occupants(k,k.wall),vitres(k.wall),(x,w,s)=>{const c=sur(x);return !!c&&s*c.a<=bordMur(c.wall,w)});
+  return R&&R.map(({o,x})=>{const c=sur(x);return [o,c.a,c.wall]})};
 const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre limité à',.5],m:['marge limitée à',.5],sc:['facteur d’échelle limité à',.05],y:['hauteur du centre limitée à',.01]},
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
@@ -52,25 +47,10 @@ function freeSpot(k,pris){let vt=0;try{vt=viewTarget().wi}catch(e){signale('mur 
   const pile=k instanceof Bloc;for(const y of pile?[bornerY(1.5,A.h)]:[1.5,2.3,.9]){if(!pile&&(y+A.h>SALLE.hauteur-.1||y-A.h<.15))continue;for(const wi of ord){const e=SALLE.geo.E[wi];if(!e||e.circ)continue;const lim=bordMur(wi,A.w);if(lim<0)continue;
     for(let d=0;d<=lim+1e-6;d+=.05)for(const a of d?[-d,d]:[0]){const r=Math.round(a*100)/100;if(!hits(k,wi,r,y)&&!(pris&&pris(wi,r,y)))return {wall:wi,a:r,y}}}}return null}
 function placeFree(k){const sp=freeSpot(k);if(sp){k.wall=sp.wall;k.a=sp.a;k.y=sp.y}else if(k instanceof Bloc){/* aucune place pour la pile entière : ses tableaux sont accrochés séparément */const m=[...k.m];m.forEach(o=>{delete o.pile;o.wall=-1});m.forEach(placeFree)}else{k.wall=-1;notify('Plus aucune place libre sur les murs : le tableau est rangé dans le catalogue. Agrandissez la salle, ajoutez des murs ou réduisez les tableaux.')}}
-/* Fichier numéroté : « 00-nom.jpg », « 01_nom.jpg », « 02 nom.jpg »… → {n:numéro, titre:nom sans le numéro}. Sans numéro : n = Infinity, titre = nom entier.
-   Une date (« 24-12-2025 ») ou une année (« 2019-nom ») n'est pas un numéro ; « 12 roses » non plus : devant un simple espace, il faut un zéro (« 01 nom »),
-   d'autres fichiers écrits ainsi dans le même lot (zero), ou le nom complet « 12 NOM, 2026 65x55cm » */
-function nomNumerote(nom,zero){const t=nom.replace(/\.[^.]+$/,'').trim(),m=/^(\d{1,3})$/.exec(t)||(/^\d{1,2}[-_. ]\d{1,2}[-_. ]\d{2,4}(\D|$)/.test(t)?null:/^(\d{1,3})\s*[-–_.)]+\s*(.*)$/.exec(t)||(zero||(q=>q.year&&q.taille)(infosNom(t))?/^(\d{1,3})\s+(.+)$/:/^(0\d{0,2})\s+(.+)$/).exec(t));return {n:m?+m[1]:Infinity,...infosNom(m&&m[2]||t)}}
-/* « NOM, 2026 65x55cm » → {titre, year, taille} ; aussi « NOM-65x55cm-2026 », « NOM_2026_65x55cm », et « NOM, 2026 65x55cm, Paris » (lieu rangé avec la taille).
-   Sans taille ni année reconnue, le titre est le nom tel quel. « IMG_2019 » est un numéro d'appareil photo, pas une année */
-function infosNom(brut){const t=brut.replace(/_+/g,' ').replace(/\s*\(\d+\)$/,'')/* « (1) » : copie du même fichier */,net=s=>s.replace(/^[\s,;–—-]+|[\s,;–—-]+$/g,''),AN='((?:1[4-9]|20)\\d\\d(?:\\s?[-–/]\\s?(?:1[4-9]|20)\\d\\d)?)',m=DIMENSIONS.exec(t);
-  let av=m?t.slice(0,m.index):t,ap=m?t.slice(m.index+m[0].length):'',year='',lieu='',q=new RegExp('^[\\s,;–—-]*'+AN+'(?!\\d)').exec(ap);if(q){year=q[1];ap=ap.slice(q[0].length)}
-  else if((q=new RegExp('^(.*?)[\\s,;–—-]+'+AN+'[\\s,;–—-]*$').exec(av))&&(m||/\p{L}/u.test(q[1])&&!/^(img|dsc[nf]?|pxl|photo|image|scan|mvi|vid|p)$/i.test(net(q[1])))){av=q[1];year=q[2]}
-  if(!m&&!year)return {titre:brut,year:'',taille:''};q=/^\s*,\s*(.*\p{L}.*)$/u.exec(ap);if(q){lieu=net(q[1]);ap=''}
-  return {titre:[net(av),net(ap)].filter(Boolean).join(' '),year,taille:m?m[0]+(lieu?', '+lieu:''):''}}
 /* donne au nouveau tableau k (déjà aux proportions de son image) l'année et la taille lues dans le nom du fichier. Hauteur x largeur ; écrites dans l'autre sens, l'image permet de les remettre à l'endroit.
    Rend faux si la taille ne va pas avec l'image, ou si elle est trop haute pour la salle : elle est inscrite, mais le tableau garde sa taille de départ */
 function appliquerNom(k,{year,taille}){k.year=year;if(!taille)return true;const m=DIMENSIONS.exec(taille),[H,L]=[m[1],m[2]].map(v=>+v.replace(',','.')),R=k.h/k.w,va=(a,b)=>Math.abs(a/b/R-1)<=.08,inverse=!va(H,L)&&va(L,H),[hh,ll]=inverse?[L,H]:[H,L];
   ecrireTaille(k,taille.replace(m[0],[hh,ll,...m[0].match(/[\d.,]+/g).slice(2)].join(' x ').replace(/\./g,',')+' cm'));if(!va(hh,ll)||Math.min(hh,ll)<1||hh>200*Math.min(1.5,SALLE.hauteur-1.5)-20)return false;k.h=hh;k.w=ll;return true}
-/* rend les fichiers [{f, n, titre}] rangés par numéro (sans numéro : à la fin, dans l'ordre reçu), ou null si moins de deux sont numérotés */
-function listeNumerotee(files){const zero=files.some(f=>/^0\d{0,2}\s/.test(f.name.trim())),L=files.map((f,i)=>({f,i,...nomNumerote(f.name,zero)}));
-  if(L.filter(o=>o.n<Infinity).length<2)return null;
-  return L.sort((p,q)=>p.n===q.n?(p.n<Infinity?p.f.name.localeCompare(q.f.name,'fr',{numeric:true}):0)||p.i-q.i:p.n-q.n)}
 /* Accroche les tableaux L l'un après l'autre dans le sens de la visite, à partir de l'emplacement d (défaut : le n° 1) : sur les emplacements libres s'ils suffisent, sinon à intervalles réguliers le long des murs. Rend le nombre de tableaux qui n'ont pas tenu à la suite (posés où il reste de la place, ou rangés dans le catalogue) */
 function accrocherSuite(L,d){const sl=SL(),i0=d?sl.findIndex(z=>z.wall===d.wall&&Math.abs(z.a-d.a)<.9):0,suite=i0>0?sl.slice(i0).concat(sl.slice(0,i0)):sl,libres=suite.filter(z=>!EXPO.tableaux.some(w=>slotMatch(z,w))),poser=(k,wall,a,y)=>{k.wall=wall;k.a=a;k.y=y};
   if(libres.length>=L.length){L.forEach((k,i)=>poser(k,libres[i].wall,libres[i].a,libres[i].y));if(L.every(k=>!hits(k,k.wall,k.a,k.y)&&(SALLE.geo.E[k.wall].circ||Math.abs(k.a)<=bordMur(k.wall,hx(k).w,0))))return 0;L.forEach(k=>k.wall=-1)}

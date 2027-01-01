@@ -11,7 +11,7 @@ function delVertex(q,k){const P=shapePoly(q),c=P.length;if(c<=3){pxMsg('Une form
   const fk=j=>{if(j===k)j=(k-1+c)%c;return j>k?j-1:j},garder=surPlace();if(q.base)baseRemap(fk,c-1);else{numeroterForme(q,sansArrondi(q));remapEdges(q,fk,c-1)}P.splice(k,1);setPts(q,P);if(!q.base){coinRetire(q,k);NUMEROS.set(q,sansArrondi(q));numeroterForme(q)}garder();return true}
 /* Pathfinder */
 function pxPath(op){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de base est ignorée par le Pathfinder.');const L=PX.ms.filter(q=>!q.base).sort((a,b)=>S.rects.indexOf(a)-S.rects.indexOf(b));if(L.length<2){pxMsg('Pathfinder : sélectionnez au moins 2 formes (Maj + clic).',true);return}
-  let res;try{res=PF.run(op,L.map(shapePoly))}catch(e){pxMsg(e.message==='trou'?'Impossible : le résultat contiendrait un trou fermé (anneau). Gardez des formes séparées, ou faites déborder la forme.':'Pathfinder : opération impossible sur ces formes.',true);return}
+  let res;try{res=MODULES.combiner(op,L.map(shapePoly))}catch(e){pxMsg(e.message==='trou'?'Impossible : le résultat contiendrait un trou fermé (anneau). Gardez des formes séparées, ou faites déborder la forme.':'Pathfinder : opération impossible sur ces formes.',true);return}
   res=res.filter(P=>P&&P.length>=3);if(!res.length){pxMsg('Le résultat est vide : aucune modification.',true);return}
   pxRemove(L);const nw=res.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();pxFill();pxDraw();
   pxMsg('Pathfinder : '+({u:'union',d:'soustraction',i:'intersection',x:'exclusion'}[op])+' effectuée ('+nw.length+' forme'+(nw.length>1?'s':'')+'). Les tableaux des formes fusionnées sont à replacer.')}

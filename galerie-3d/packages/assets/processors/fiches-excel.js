@@ -51,7 +51,8 @@ const lireNom=o=>[o.title,o.year].filter(Boolean).join(', ');
 function ecrireNom(o,t){t=t.replace(/\s+/g,' ').trim();const m=t.match(/^(.*?)[\s,;–—-]*\b(\d{4}(?:\s?[-–/]\s?\d{4})?)$/);if(m&&m[1].trim()){o.title=m[1].trim();o.year=m[2]}else{o.title=t;o.year=''}}
 const ecrireTechnique=t=>t.split(/\n+/).map(x=>x.replace(/^[\s–—•·*-]+/,'').replace(/[\s,]+$/,'')).filter(Boolean).join(', ');
 /* dimensions écrites dans la technique : « 65 x 50 cm » (hauteur x largeur, comme partout dans la galerie) */
-const DIMENSIONS=/(\d+(?:[.,]\d+)?)\s*[x×]\s*(\d+(?:[.,]\d+)?)(?:\s*[x×]\s*\d+(?:[.,]\d+)?)?\s*cm\b/i;
+/* dimensions et noms de fichiers (noms-fichiers.ts) */
+const {DIMENSIONS,nomNumerote,listeNumerotee}=MODULES;
 /* « Technique mixte sur papier, 65 x 50 cm, Paris » → une ligne pour la technique, une pour les dimensions et le lieu */
 const partsTechnique=t=>{t=String(t||'');const m=DIMENSIONS.exec(t),i=m?m.index:t.length;return [t.slice(0,i),t.slice(i)].map(x=>x.replace(/^[\s,–—-]+|[\s,–—-]+$/g,''))},
   lignesTechnique=t=>partsTechnique(t).filter(Boolean);

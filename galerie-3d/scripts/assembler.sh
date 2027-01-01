@@ -47,7 +47,6 @@ gallery/rooms/formes
 ui/panels/reglages-toit
 projects/serialization/projet
 gallery/artworks/ajouter
-gallery/layout/pathfinder
 gallery/layout/emplacements
 gallery/layout/modele
 ui/plan2d/plan

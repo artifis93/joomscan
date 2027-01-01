@@ -14,7 +14,7 @@ function pxLayers(){const row=(id,name,o={})=>'<div class="lr'+(PX.la===id?' on'
   $('pxlcnt').textContent='6 calques'}
 function lyFill(){const L=S.layer,on=!!(L&&L.src);['lyo','lyw','lyx','lyz','lyr','lymv','lyc','lyd'].forEach(i=>$(i).disabled=!on);$('pxly').classList.toggle('off',!on);
   if(on){$('lyo').value=Math.round((L.op==null?.45:L.op)*100);$('lyw').value=rd2(L.w);$('lyx').value=rd2(L.x);$('lyz').value=rd2(L.z);$('lyr').value=rd2(L.rot||0)}else $('lymv').checked=false}
-const polyArea=P=>Math.abs(PF.area(P));
+const polyArea=P=>Math.abs(aireP(P));
 const PRIM=['#e03131','#f76707','#fcc419','#2f9e44','#1971c2','#7048e8','#e64980','#212529','#868e96','#d6d6d6','#ffffff'];
 const hexOk=v=>{v=String(v||'').trim();const m=/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);if(!m)return null;let h=m[1];if(h.length===3)h=h.split('').map(c=>c+c).join('');return '#'+h.toLowerCase()};
 const toRGB=h=>{const v=parseInt(h.slice(1),16);return [v>>16&255,v>>8&255,v&255]},fromRGB=(r,g,b)=>'#'+[r,g,b].map(x=>Math.max(0,Math.min(255,Math.round(+x||0))).toString(16).padStart(2,'0')).join('');
@@ -74,7 +74,7 @@ TOOLN.addw='Ajouter un tableau';HINT.addw='cliquez sur un mur à l’endroit où
 const pdPt=(X,Y,sh)=>{let x=snapV(wx(X),'x'),z=snapV(wz(Y),'z');const P=PD.P;if(sh&&P&&P.length){const a=P[P.length-1],dx=wx(X)-a[0],dz=wz(Y)-a[1],L=Math.hypot(dx,dz),an=Math.round(Math.atan2(dz,dx)/(Math.PI/4))*(Math.PI/4);x=rd2(a[0]+Math.cos(an)*L);z=rd2(a[1]+Math.sin(an)*L)}return [x,z]};
 function pdFinish(){const P=PD.P;PD.P=null;PD.m=null;if(!P||P.length<3){if(P)pxMsg('Il faut au moins 3 points pour faire une forme.',true);pxDraw();return}
   let Q=P.filter((p,i)=>!i||Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1])>.01);if(Q.length>3&&Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<.01)Q.pop();
-  if(Q.length<3||Math.abs(PF.area(Q))<.01){pxMsg('Forme trop petite : elle n’a pas été créée.',true);pxDraw();return}
+  if(Q.length<3||Math.abs(aireP(Q))<.01){pxMsg('Forme trop petite : elle n’a pas été créée.',true);pxDraw();return}
   Q=enPilier(Q);S.rects=S.rects||[];const q=newPoly(Q);S.rects.push(q);PX.sel=q;PX.ms=[q];pxApply();pxFill();pxDraw();pxMsg('Forme créée ('+Q.length+' côtés, '+fmN(polyArea(Q))+' m²).')}
 ['pointerdown','mousedown'].forEach(t=>window.addEventListener(t,e=>{if(e.target!==pxc||PX.tool!=='pen'||$('plx').hidden||e.button>0||PX.space)return;
   const r=pxc.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;

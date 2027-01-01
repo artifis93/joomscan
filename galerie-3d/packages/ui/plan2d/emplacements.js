@@ -42,8 +42,10 @@ function slotSpaceSel(){const L=PX.ss.slice();if(L.length<2){pxMsg('Sélectionne
   cs.forEach((o,i)=>{const a=Math.max(-lim,Math.min(lim,rd2(mean+(i-(cs.length-1)/2)*G)));o.m.w.forEach(w=>w.a=a);o.m.t.forEach(t=>t.a=a);o.c.a=a});
   PX.ss=cs.map(o=>({wall:o.c.wall,a:o.c.a,y:o.c.y}));slotCommit();pxMsg('Emplacements espacés de '+fmN(G)+' m.')}
 const WALLT=.2,lumOf=h=>{if(!h)return 1;const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return 1;const v=parseInt(m[1],16);return (.299*(v>>16&255)+.587*(v>>8&255)+.114*(v&255))/255};
+/* le même vide à gauche et à droite des œuvres L, entre leurs voisins du mur wl */
+const entreVoisins=(wl,L)=>MODULES.repartir(L,[...occupants(null,wl).filter(v=>!L.some(q=>q.o===v.o)),...vitres(wl)],finMur(wl,-1),finMur(wl,1));
 function slotEntre(){const wl=PX.ss[0]&&PX.ss[0].wall;if(wl===undefined){pxMsg('Cliquez d’abord un tableau.',true);return}
-  const L=PX.ss.map(s=>{const m=slotMatches(s),o=m.w[0]||null;return {s,o,t:m.t,x:surSuite(wl,s.wall,s.a),y:o?o.y||1.5:s.y,A:demi(o)}}).sort((p,q)=>p.x-q.x);
+  const L=PX.ss.map(s=>{const m=slotMatches(s),o=m.w[0]||null;return {s,o,t:m.t,x:surSuite(wl,s.wall,s.a),y:o?o.y||1.5:s.y,...(o?hx(o):{w:.3,h:0})}}).sort((p,q)=>p.x-q.x);
   if(L.some(q=>q.x===null)){pxMsg('Les tableaux doivent être sur le même mur.',true);return}
   const r=entreVoisins(wl,L);if(typeof r==='string'){pxMsg(r,true);return}
   const P=r.X.map(x=>calerSuite(wl,x));if(P.some(p=>!p)){pxMsg('Pas assez de place entre les voisins.',true);return}

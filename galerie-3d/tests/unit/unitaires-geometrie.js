@@ -13,12 +13,12 @@ const bout=(debut,fin)=>{const i=html.indexOf(debut),j=html.indexOf(fin,i+1);if(
 const EXPO={tableaux:[]},C=vm.createContext({console,S:{},EXPO,get works(){return EXPO.tableaux},set works(v){EXPO.tableaux=v},h:3,notify(){},RT0:null,SALLE:{hauteur:3,geo:{E:[],WIN:[]}}});
 const ligne=d=>bout(d,'\n').replace(/,\s*$/,'').replace(/;\s*$/,'');
 /* calculs déjà passés en TypeScript : les modules eux-mêmes, assemblés comme dans la page */
-const {outputFiles:[modules]}=require(path.join(__dirname,'../../node_modules/esbuild')).buildSync({stdin:{contents:"export * from './packages/core/geometry/polygones.ts';export * from './packages/gallery/walls/suites.ts'",resolveDir:path.join(__dirname,'../..')},
+const {outputFiles:[modules]}=require(path.join(__dirname,'../../node_modules/esbuild')).buildSync({stdin:{contents:"export * from './packages/core/geometry/polygones.ts';export * from './packages/gallery/walls/suites.ts';export * from './packages/gallery/layout/pathfinder.ts';export * from './packages/gallery/artworks/placement.ts'",resolveDir:path.join(__dirname,'../..')},
   bundle:true,write:false,format:'iife',globalName:'MODULES',target:'es2022'});
-vm.runInContext(modules.text.replace(/^"use strict";/,'')+';const {dansPolygone:ptIn,aire:aireP,trianguler:tri}=MODULES,angleRentrant=i=>MODULES.angleRentrant(SALLE.geo.E,i);'
- +bout('const suiteMur=i=>','/* formes du plan (gallery')+bout('const PF=(()=>','\n\n')
+vm.runInContext(modules.text.replace(/^"use strict";/,'')+';const {dansPolygone:ptIn,aire:aireP,trianguler:tri}=MODULES,PF={bool:MODULES.combinerDeux,run:MODULES.combiner},angleRentrant=i=>MODULES.angleRentrant(SALLE.geo.E,i);'
+ +bout('const suiteMur=i=>','/* formes du plan (gallery')
  +bout('class Bloc{','/* avant chaque construction')+'const '+ligne('bornerY=')+';'
- +bout('const GAP=.05','const TAILLE=')
+ +bout('const hx=MODULES','const TAILLE=')
  +';Object.assign(globalThis,{ptIn,aireP,tri,suiteMur,surSuite,calerSuite,bordMur,angleRentrant,creuxMur,PF,Bloc,blocs,bloc,hx,hits,freeA,voisinsEcartes,GAP,salle:P=>{SALLE.geo={WIN:[],E:P.map((a,i)=>{const b=P[(i+1)%P.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]),d=[(b[0]-a[0])/len,(b[1]-a[1])/len];return {len,d,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],n:[-d[1],d[0]]}})};return SALLE.geo}})',C);
 const {ptIn,aireP,tri,PF,salle,suiteMur,calerSuite,surSuite,bordMur,angleRentrant,hx,hits,freeA,voisinsEcartes,blocs,GAP}=C;
 let g=20261225;const al=()=>{g=(g+0x6D2B79F5)|0;let t=Math.imul(g^g>>>15,1|g);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296},ent=(a,b)=>a+Math.floor(al()*(b-a+1));
