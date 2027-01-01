@@ -29,14 +29,14 @@ const TAILLE={w:['largeur limitée à',1],h:['hauteur limitée à',1],f:['cadre 
  taille=k=>Object.fromEntries(Object.keys(TAILLE).map(p=>[p,k[p]]));
 /* av : les dimensions d'avant (taille(k)). Si la place manque : la plus grande valeur qui tient quand un seul réglage a changé, sinon les dimensions d'avant. Rend true dans ce cas */
 /* cm → unité affichée dans la fiche du tableau */
-const uv=v=>Math.round(v*(+$('e_un').value||1)*100)/100;
+const uv=v=>Math.round(v*EDITION.unite.parCm*100)/100;
 function ajusterTaille(k,av){const e=SALLE.geo.E[k.wall],B=bloc(k),forme=q=>B===k?q:B.si(q)/* dans une pile, c'est la pile entière qui doit tenir */,ch=Object.keys(TAILLE).filter(p=>k[p]!==av[p]&&!(p==='y'&&k.pile));if(k.wall<0||!e||!ch.length)return;
   const large=q=>!e.circ&&Math.abs(q.a)>bordMur(k.wall,hx(q).w,0)+1e-6,haut=q=>{const y=q.y||0,H=hx(q).h;return y-H<-1e-6||y+H>SALLE.hauteur+1e-6},q0=forme({...k,...av}),dl=large(q0),dh=haut(q0),
    essai=d=>{const q=forme({...k,...d});return (!dl&&large(q))||(!dh&&haut(q))?null:voisinsEcartes(B,q)};
   let R=essai({}),msg='';
   if(!R){if(!essai(av))return;const p=ch[0],[nom,pas]=TAILLE[p];
     if(ch.length===1){const plus=k[p]>(av[p]||0),bas=plus?'floor':'ceil';let n0=Math[bas]((av[p]||0)/pas),n1=Math[plus?'ceil':'floor'](k[p]/pas),v=av[p];while(Math.abs(n1-n0)>1){const n=Math.trunc((n0+n1)/2),x=Math.round(n*pas*100)/100;if(essai({[p]:x})){n0=n;v=x}else n1=n}
-      k[p]=v;const u=$('e_un');msg=nom+' '+String(p==='w'||p==='h'?uv(v):p==='y'?Math.round(v*100):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?u.options[u.selectedIndex].text:'cm'))}
+      k[p]=v;msg=nom+' '+String(p==='w'||p==='h'?uv(v):p==='y'?Math.round(v*100):v??1).replace('.',',')+(p==='sc'?'':' '+(p==='w'||p==='h'?EDITION.unite.nom:'cm'))}
     else{Object.assign(k,av);msg='dimensions inchangées'}
     R=essai({})}
   R.forEach(([o,a,wall])=>{dxBind(o);o.wall=wall;o.a=a;dxDrop()});

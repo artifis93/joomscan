@@ -5,6 +5,11 @@ import type { Cube, Meuble, Oeuvre } from '../types/projet.ts';
 /** Endroit d'un mur : numéro du mur, position le long du mur et hauteur, en mètres */
 export interface Emplacement { readonly wall: number; readonly a: number; readonly y: number }
 
+/** Unité des dimensions dans la fiche d'un tableau ; « parCm » : combien en vaut un centimètre */
+export interface Unite { readonly nom: string; readonly parCm: number }
+const CM: Unite = { nom: 'cm', parCm: 1 };
+export const UNITES: readonly Unite[] = [CM, { nom: 'mm', parCm: 10 }, { nom: 'm', parCm: 0.01 }, { nom: 'pouces', parCm: 0.3937 }];
+
 export interface EtatEdition {
   readonly mode: 'visit' | 'edit';
   /** tableau, texte ou emplacement tenu par la souris, sur un mur */
@@ -15,6 +20,7 @@ export interface EtatEdition {
   readonly mouvements: number;
   /** où accrocher la prochaine image ajoutée ; null : première place libre */
   readonly emplacement: Emplacement | null;
+  readonly unite: Unite;
   /** tableau dont la taille est en cours de frappe, et ses dimensions d'avant */
   readonly saisie: { readonly k: Oeuvre; readonly av: Readonly<Record<string, unknown>> } | null;
 }
@@ -27,13 +33,14 @@ export interface Edition extends EtatEdition {
 }
 
 export function creerEdition(): Edition {
-  const e: { -readonly [K in keyof EtatEdition]: EtatEdition[K] } = { mode: 'visit', auMur: null, auSol: null, mouvements: 0, emplacement: null, saisie: null };
+  const e: { -readonly [K in keyof EtatEdition]: EtatEdition[K] } = { mode: 'visit', auMur: null, auSol: null, mouvements: 0, emplacement: null, saisie: null, unite: CM };
   return {
     get mode() { return e.mode; },
     get auMur() { return e.auMur; },
     get auSol() { return e.auSol; },
     get mouvements() { return e.mouvements; },
     get emplacement() { return e.emplacement; },
+    get unite() { return e.unite; },
     get saisie() { return e.saisie; },
     changer: (valeurs) => { Object.assign(e, valeurs); },
     compterMouvement: () => { e.mouvements += 1; },

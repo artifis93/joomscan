@@ -48,6 +48,8 @@ ui/components/langue
 ui/panels/mini-plan
 gallery/artworks/textes
 ui/panels/fiche-oeuvre
+ui/panels/fiche-informations
+ui/panels/fiche-actions
 ui/panels/superposer
 ui/panels/cadres
 gallery/rooms/formes

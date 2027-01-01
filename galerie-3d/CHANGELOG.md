@@ -5,6 +5,7 @@ Du plus récent au plus ancien. Le détail technique de la migration est dans `M
 ## 01/01/2027 — Regard arrêté net, onglet « Affichage 3D » en React
 
 - Retour au départ, petit plan, bouton « centre », images de la vidéo : si l'on venait de faire tourner la vue, elle continuait d'environ 20 degrés. Elle s'arrête ; contre un mur, le regard reste libre.
+- Toute la fiche d'un tableau est en React : onglet « Informations », audio, copier, coller, décrocher, supprimer. Image identique, sauf 8 pixels de vide retirés en bas de l'onglet.
 - L'onglet « Affichage 3D » d'un tableau (épaisseur, couleur, passe-partout, transparence, échelle) est passé en React, image identique au pixel près. Deux anciens champs de couleur invisibles retirés.
 
 ## 01/01/2027 — Même allure sur tous les appareils

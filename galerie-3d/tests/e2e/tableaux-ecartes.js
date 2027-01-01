@@ -33,7 +33,7 @@ const {ok,ouvrir}=require('../outils');
   const fen=await p.evaluate(async()=>{works[0].a=1.4;works[0].y=1.5;buildWorks();return winR(0)});
   if(fen.length){r=await saisir('e_w','300');ok('à côté d’une fenêtre : limité, message',r.d[0][0]<300&&r.d[0][0]>=80&&r.libre&&r.a[0]===1.4&&/limitée/.test(r.msg),{fen,...r})}else ok('fenêtre posée pour le test',false,fen);
   await p.evaluate(()=>{S.win=[]});
-  await poser([{a:0},{a:1}]);await p.evaluate(()=>{$('e_un').value='10';$('e_un').dispatchEvent(new Event('change'))});r=await saisir('e_w','99999');ok('message dans l’unité choisie',/ mm\.$/.test(r.msg)&&r.d[0][0]>80,r);await p.evaluate(()=>{$('e_un').value='1'});
+  await poser([{a:0},{a:1}]);await p.evaluate(()=>{$('e_un').value='10';$('e_un').dispatchEvent(new Event('change'))});r=await saisir('e_w','99999');ok('message dans l’unité choisie',/ mm\.$/.test(r.msg)&&r.d[0][0]>80,r);await p.evaluate(()=>{$('e_un').value='1';$('e_un').dispatchEvent(new Event('change'))});
   /* boutons d'épaisseur et collage */
   await poser([{a:0},{a:.89}]);r=await p.evaluate(()=>{document.querySelector('#ed .chips [data-f="3.5"]').click();return {...lire(),libre:libre()}});ok('bouton « 3,5 cm » : le voisin s’écarte',r.libre&&r.d[0][2]===3.5&&r.a[1]>.89,r);
   await poser([{a:0,w:200},{a:2},{a:3,h:140}]);r=await p.evaluate(()=>{$('e_cp').click();$('e_pa').click();return {...lire(),libre:libre()}});ok('coller sur toutes les œuvres : aucun chevauchement',r.libre&&r.mur.every(m=>m===0),r);await memes('coller');

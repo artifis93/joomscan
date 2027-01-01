@@ -1259,3 +1259,10 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - Onglet « Affichage 3D » : image avant et après identique, ordinateur et téléphone simulé.
 - Environ 2 200 gestes au hasard : aucun défaut de la galerie. 24 ouvertures et 30 retouches avec les 20 cadres : aucun objet 3D laissé en mémoire.
 - Non testés : vrai téléphone, écran à 120 images par seconde, batterie entière sur cette version.
+
+## Fiche d'un tableau en React, vérification sur GitHub (01/01/2027, Chromium à rendu logiciel)
+
+- Huit images avant et après (ordinateur et téléphone simulé, fiche simple et fiche remplie) : aucun pixel différent, une étiquette vide retirée mise à part.
+- 12 séries ciblées : 226 contrôles OK. Dans `e2e/tableaux-ecartes`, le test change maintenant d'unité comme un utilisateur (il envoie l'événement du choix).
+- Vérification automatique sur GitHub : réussie dès son premier passage.
+- Non testés : vrai téléphone, batterie entière sur cette version.

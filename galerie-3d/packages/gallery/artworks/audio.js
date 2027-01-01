@@ -35,16 +35,3 @@ function ecouter(w){if(!w||!w.audio)return;
   if(src.startsWith('data:'))try{src=SON.adresse=URL.createObjectURL(new Blob([Uint8Array.from(atob(src.slice(src.indexOf(',')+1)),c=>c.charCodeAt(0))],{type:'audio/mpeg'}))}catch(e){signale('audio',e)}
   SON.de=w;SON.vu=VISITE.tableau;SON.source=w.audio;SON.a.src=src;SON.a.play().catch(e=>{signale('audio',e);if(e&&e.name==='NotSupportedError')notify(document.documentElement.lang==='en'?'This audio cannot be played.':'Ce fichier audio ne peut pas être lu.')})}
 ['play','pause','ended'].forEach(ev=>SON.a.addEventListener(ev,boutonsSon));
-
-/* fiche du tableau, en édition : ajouter, essayer, retirer */
-function ficheSon(k){const a=$('e_au');$('e_aun').textContent=k.audio?'Audio : '+(k.audioNom||'fichier MP3'):'';$('e_aus').hidden=!k.audio;$('e_aub').lastChild.textContent=k.audio?'Remplacer l’audio (MP3)…':'Ajouter un audio (MP3)…';
-  a.hidden=!k.audio;if(a.dataset.pour!==(k.audio?k.id+k.audio.length:'')){a.pause();a.dataset.pour=k.audio?k.id+k.audio.length:'';if(k.audio)a.src=k.audio;else a.removeAttribute('src')}}
-$('e_aub').onclick=()=>$('e_auf').click();
-$('e_auf').onchange=async e=>{const f=e.target.files[0],k=cur();e.target.value='';if(!f||!k)return;
-  if(!/\.mp3$/i.test(f.name)&&f.type!=='audio/mpeg')return notify('Choisissez un fichier MP3.');
-  if(f.size>15*1048576)return notify('Ce fichier pèse '+Math.round(f.size/1048576)+' Mo : 15 Mo au plus par tableau (un MP3 à 128 kbit/s d’un quart d’heure).');
-  const u=await lireFic(f,'Lecture de l’audio…');if(!u)return notify('« '+f.name+' » n’a pas pu être lu.');
-  k.audio='data:audio/mpeg;base64,'+u.slice(u.indexOf(',')+1);k.audioNom=f.name;syncPanel();etatModifie()};
-$('e_aus').onclick=()=>{const k=cur();if(!k)return;delete k.audio;delete k.audioNom;syncPanel();etatModifie()};
-/* panneau refermé : l'essai s'arrête */
-APRES.etat.push(()=>{if($('ed').hidden)$('e_au').pause()});

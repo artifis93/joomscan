@@ -2,8 +2,8 @@
 export { creerEtapes } from './events/etapes.ts';
 export type { Etape, Etapes, NomEtape } from './events/etapes.ts';
 export { choix, creerSelection } from './application/selection.ts';
-export { creerEdition, edition } from './application/edition.ts';
-export type { Edition, Emplacement, EtatEdition } from './application/edition.ts';
+export { creerEdition, edition, UNITES } from './application/edition.ts';
+export type { Edition, Emplacement, EtatEdition, Unite } from './application/edition.ts';
 export { creerExposition, expo } from './application/exposition.ts';
 export type { Contenu, ContenuExposition, TypeContenu } from './application/exposition.ts';
 export { creerSalle, hauteurDesMurs, salle } from './application/salle.ts';

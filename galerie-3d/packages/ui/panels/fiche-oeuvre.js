@@ -1,35 +1,17 @@
 const HINT0=$('hint').textContent;
 
 APRES.panneau.push(panneau);
-function panneau(){const k=cur();$('ec').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble);$('etb').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='t');$('ef').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='f');$('et').hidden=!(EDITION.mode==='edit'&&CHOIX.texte);$('eb').hidden=!(EDITION.mode==='edit'&&CHOIX.cube);$('ed').hidden=!(EDITION.mode==='edit'&&k);if(!k||EDITION.mode!=='edit')return;
-  ficheSon(k);
-  $('e_yr').value=k.year||'';$('e_vr').hidden=!k.video;$('e_md').value=k.medium||'';$('e_a').value=k.artist||'';$('e_s').value=k.desc||'';$('e_l').value=k.url||'';$('e_px').value=k.price??'';$('e_ten').value=k.titleEn||'';$('e_men').value=k.mediumEn||'';$('e_sen').value=k.descEn||'';$('e_t').value=k.title;$('e_w').value=uv(k.w);$('e_h').value=uv(k.h);$('e_g').value=k.genre||'';$('e_y').value=Math.round(k.y*100);$('e_k').value=uv(k.t||((k.f>0||k.m>0)?2.5:2));$('e_ord').value=k.wall>=0?ON(k):'';$('e_ord').disabled=k.wall<0;$('e_oa').checked=S.ordAuto!==false}
+function panneau(){const k=cur();$('ec').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble);$('etb').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='t');$('ef').hidden=!(EDITION.mode==='edit'&&CHOIX.meuble&&CHOIX.meuble.k==='f');$('et').hidden=!(EDITION.mode==='edit'&&CHOIX.texte);$('eb').hidden=!(EDITION.mode==='edit'&&CHOIX.cube);$('ed').hidden=!(EDITION.mode==='edit'&&k);}
+/* remplir(k) : appelé quand la fiche du tableau k est à montrer */
+const surFiche=remplir=>APRES.panneau.push(()=>{const k=cur();if(k&&EDITION.mode==='edit')remplir(k)});
 
 function del(){const k=cur();if(k)oterOeuvre(k)}
-[['e_t','title'],['e_w','w'],['e_h','h'],['e_y','y'],['e_k','t']].forEach(([id,key])=>$(id).oninput=e=>{const k=cur();if(!k)return;
-  k[key]=key==='title'?e.target.value:(+e.target.value||0)/(key==='y'?100:(key==='w'||key==='h'||key==='t')?UN():1);k.w=Math.max(5,k.w);k.h=Math.max(5,k.h);if(key==='t')k.t=Math.max(0,Math.min(100,k.t));/* 1 m au plus, quelle que soit l'unité affichée */buildWorks()});
-$('e_k').onchange=()=>syncPanel();
-[['e_a','artist'],['e_s','desc'],['e_l','url'],['e_yr','year'],['e_md','medium'],['e_px','price'],['e_ten','titleEn'],['e_men','mediumEn'],['e_sen','descEn']].forEach(([id,k])=>$(id).oninput=e=>{const w=cur();if(w)w[k]=e.target.value});
 /* taille ou hauteur saisie : les voisins s'écartent une fois la valeur validée (pas à chaque chiffre tapé) */
 const CT={e_w:'w',e_h:'h',e_f:'f',e_m:'m',e_y:'y',e_sc:'sc'};const finTaille=e=>{const r=EDITION.saisie,p=e&&CT[e.target.id];EDITION.changer({saisie:null});if(r&&EXPO.tableaux.includes(r.k)){if(p&&e.target.value==='')r.k[p]=r.av[p];/* champ laissé vide : l'ancienne valeur revient */ajusterTaille(r.k,r.av);buildWorks();syncPanel()}};
 $('ed').addEventListener('input',e=>{const k=cur();if(!k||!CT[e.target.id]||EDITION.saisie?.k===k)return;finTaille();EDITION.changer({saisie:{k,av:taille(k)}})},true);
 ['change','focusout'].forEach(t=>$('ed').addEventListener(t,finTaille));
 const retailler=(k,f)=>{const av=taille(k);f(k);return ajusterTaille(k,av)};
-/* Copier / coller les paramètres d'une œuvre (sauf titre, description et lien web) ; la largeur est copiée, la hauteur suit les proportions de l'image */
-const CPK=['cd','w','f','m','t','fc','mc','y','artist','year','medium','genre','tr','sc','np'];let CPB=null;
-const pasteTo=k=>{if(!CPB)return;CPK.forEach(p=>{if(!(p in CPB))return;if(p==='w'){const r=k.h/k.w;k.w=CPB.w;k.h=Math.round(CPB.w*r)}else if(p!=='y'||!k.pile){if(CPB[p]===undefined)delete k[p];else k[p]=CPB[p]}})};
-/* réglage d'aspect laissé par défaut : copié aussi (undefined), sinon le tableau d'arrivée gardait sa transparence, son échelle, son épaisseur ou sa couleur */
-const CPD=['cd','t','fc','mc','tr','sc','np'];
-$('e_cp').onclick=()=>{const k=cur();if(!k)return;CPB={};CPK.forEach(p=>{if(k[p]!==undefined||CPD.includes(p))CPB[p]=k[p]});const mot=$('e_cp').lastChild/* le texte seul : l'icône reste */;mot.textContent='Paramètres copiés ✓';setTimeout(()=>mot.textContent='Copier les paramètres',1500)};
-$('e_pp').onclick=()=>{const k=cur();if(!k||!CPB)return;retailler(k,pasteTo);buildWorks();syncPanel()};
-$('e_pa').onclick=()=>{if(!CPB)return;const n=EXPO.tableaux.filter(k=>retailler(k,pasteTo)).length;if(n)notify('Pas assez de place sur les murs : '+(n>1?n+' tableaux gardent leurs dimensions.':'1 tableau garde ses dimensions.'));buildWorks();syncPanel()};
-$('e_sb').onclick=()=>{const ta=$('e_s'),a=ta.selectionStart,b=ta.selectionEnd;if(a===b)return;ta.setRangeText('**'+ta.value.slice(a,b)+'**');ta.dispatchEvent(new Event('input'))};
-$('e_d').onclick=del;
 addEventListener('keydown',e=>{if(EDITION.mode==='edit'&&CHOIX.tableau&&(e.key==='Delete'||e.key==='Backspace')&&!inField(e)){e.preventDefault();del()}});
-/* panneau Tableau : onglets, unités, valeurs 3D */
-const UN=()=>+$('e_un').value||1;
-$('e_un').onchange=()=>syncPanel();
-$('e_g').oninput=e=>{const w=cur();if(w)w.genre=e.target.value};
 /* v71 : choisir le numéro d'ordre d'un tableau (passe en ordre manuel) ; la case remet l'ordre automatique gauche → droite */
 function changerOrdre(k,n){const H=EXPO.tableaux.filter(x=>x.wall>=0);n=Math.max(1,Math.min(H.length,Math.round(+n||1)));H.splice(H.indexOf(k),1);H.splice(n-1,0,k);EXPO.remplacer({tableaux:H.concat(EXPO.tableaux.filter(x=>x.wall<0))});S.ordAuto=false;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}}
 /* Ordre changé dans la liste : les tableaux changent aussi de place, le n° 3 occupe la 3e place de la visite. Les places ne bougent pas ; si un tableau plus large n'y tient pas,
@@ -50,5 +32,3 @@ function deplacerOeuvre(k,n){const auto=S.ordAuto!==false,U=()=>[...new Set(EXPO
   let msg='';if(!U().every(u=>tient(u)||!bouges.some(([b])=>b.wall===u.wall))){P.forEach(p=>{p.u.wall=p.wall;p.u.a=p.a;p.u.y=p.y});S.crosses=JSON.parse(croix);msg='Pas assez de place sur les murs pour échanger ces tableaux : seul le numéro change.'}
   if(auto&&!msg){S.ordAuto=true;autoOrder();if(EXPO.tableaux.map(x=>x.id).join('|')!==voulu){const V=voulu.split('|');EXPO.tableaux.sort((p,q)=>V.indexOf(p.id)-V.indexOf(q.id));S.ordAuto=false}}
   buildWorks();syncPanel();if(!$('plx').hidden){try{slotAdopt()}catch(e){signale('emplacements',e)}pxFill();pxDraw()}ordAfter();return msg}
-$('e_ord').onchange=e=>{const k=cur();if(k&&k.wall>=0)changerOrdre(k,e.target.value)};
-$('e_oa').onchange=e=>{S.ordAuto=e.target.checked;buildWorks();syncPanel();try{ordAfter()}catch(_){signale('œuvres',_)}};

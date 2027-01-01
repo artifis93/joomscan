@@ -14,7 +14,7 @@
  const vuePile=MODULES.monter($('sup_l'),MODULES.ListeVignettes),vueAjout=MODULES.monter($('sup_v'),MODULES.ListeVignettes),
   vignette=(w,detail,actions,onChoisir)=>({cle:w.id,image:w.img,titre:w.title||'',choisie:w.id===CHOIX.tableau,detail,actions,onChoisir});
  function remplir(){const k=cur();if(!k||EDITION.mode!=='edit'||$('p3').hidden)return;const seul=k.wall<0,B=bloc(k),m=membres(k),pile=m.length>1;
-   $('sup_n').hidden=!seul;$('sup_o').hidden=seul;$('e_y').disabled=!!k.pile;if(seul)return;
+   $('sup_n').hidden=!seul;$('sup_o').hidden=seul;if(seul)return;
    vuePile.afficher({oeuvres:m.map((w,i)=>vignette(w,'Centre à '+Math.round(w.y*100)+' cm du sol',pile?[{signe:'-1',nom:'▲',titre:'Monter',inactif:!i,onClic:()=>echanger(w,-1)},{signe:'1',nom:'▼',titre:'Descendre',inactif:i===m.length-1,onClic:()=>echanger(w,1)},
      {signe:'0',nom:'✕',titre:'Sortir de la pile',onClic:()=>sortirDePile([w])}]:[],()=>select(w)))});
    $('sup_t').textContent=pile?'Hauteur totale '+metres(B.h/100)+' · encore '+metres(Math.max(0,SALLE.hauteur-B.h/100))+' libres sur le mur':'Ajoutez un tableau : il se place sous celui-ci, et les deux restent ensemble.';
@@ -30,4 +30,4 @@
  $('sup_s').onclick=()=>{const k=cur();if(k&&k.pile)sortirDePile(bloc(k).m.slice(1))};
  /* bouton du catalogue : ouvre l'onglet sur le tableau choisi, sinon sur le premier accroché */
  $('csup').onclick=()=>{const k=cur(),q=k&&k.wall>=0?k:EXPO.tableaux.find(w=>w.wall>=0);if(!q){notify('Accrochez d’abord un tableau : les autres se placeront dessous.');return}onglet(3);choix=true;select(q)};
- APRES.panneau.push(remplir);APRES.panneau.push(()=>{const k=cur();if(k)$('e_y').disabled=!!k.pile})}
+ APRES.panneau.push(remplir);}

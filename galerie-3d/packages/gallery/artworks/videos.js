@@ -36,5 +36,3 @@ async function ajouterVideos(files,target){for(const f of files){const url=URL.c
   if(!im.length&&!vi.length)notify('Seules les images et les vidéos se déposent ici. Pour un projet : menu Fichier › Ouvrir.')})}
 $('addv').onclick=()=>$('vf').click();
 $('vf').onchange=e=>{const F=[...e.target.files];e.target.value='';addVideos(F)};
-$('e_vr').onclick=()=>$('e_vf').click();
-$('e_vf').onchange=e=>{const f=e.target.files[0],k=cur();e.target.value='';if(f&&k)addVideos([f],k)};

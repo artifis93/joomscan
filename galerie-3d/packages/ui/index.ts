@@ -11,3 +11,4 @@ export { PanneauFicheObjet } from './edition/fiche-objet.tsx';
 export { codeRvb, lireCouleur, PALETTE } from './react/couleurs.ts';
 export { DESSINS } from './react/icones.tsx';
 export { ListeCatalogue, ListeVignettes } from './edition/catalogue.tsx';
+export { BasTableau, InformationsTableau } from './edition/fiche-tableau.tsx';
