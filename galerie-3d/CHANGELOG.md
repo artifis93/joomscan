@@ -4,7 +4,7 @@ Du plus récent au plus ancien. Le détail technique de la migration est dans `M
 
 ## 01/01/2027 — Gestes et déplacements
 
-- Corrigé : un clic très bref sur un cube pouvait faire marcher le visiteur vers lui.
+- Corrigé : un clic très bref sur un cube pouvait faire marcher le visiteur vers lui. Au doigt, tirer la poignée d'un texte ne fait plus bouger la vue.
 - Visite, marche, fiche du visiteur, menu, langue et plan de situation ont chacun leur fichier. Cadrage, marche, recentrage, pincement, double toucher et déplacement
   des objets sont des modules typés et testés (`packages/interaction/`).
 

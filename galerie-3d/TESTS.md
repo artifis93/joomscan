@@ -1179,3 +1179,11 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
     visiteur se mettait à marcher. Corrigé dans la page livrée, contrôle ajouté ; relancé 4 fois : 10 OK.
 - Après cette correction, 8 fichiers relancés sur la page livrée : 77 contrôles OK, 0 échec. La batterie entière n'a pas été refaite sur cette page.
 - 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
+
+## Étape 6 : galerie (01/01/2027, Linux, Chromium à rendu logiciel)
+
+- Batterie entière : 125 fichiers, 1627 contrôles ciblés OK, 3 en échec, test complet 54 OK, images de référence et projets anciens compris.
+- Les 3 échecs sont ceux de `une-fiche`, même défaut que dans la batterie de l'étape 5 (clic très bref sur un cube). Corrigé dans la page livrée ; 8 fichiers relancés dessus :
+  64 contrôles OK, 0 échec. La batterie entière n'a pas été refaite sur cette page.
+- 20 vues identiques à la version d'avant ; plus de 700 000 calculs comparés à l'ancien code, aucune différence.
+- 2 contrôles vidéo non vérifiables ici. Non testés : Safari, Firefox, vrai téléphone, vraie carte graphique.
