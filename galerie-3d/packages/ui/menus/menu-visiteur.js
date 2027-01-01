@@ -16,9 +16,10 @@ function fillVL(){const L=EXPO.tableaux.filter(k=>k.wall>=0),fermer=()=>$('vl').
 function remplirAide(){vueAide.afficher({mot:tr,fermer:motFermer(),onFermer:()=>$('hp').hidden=true})}
 const menuAct={fs:fsT,help:()=>{remplirAide();$('hp').hidden=false},/* « Retour » : face au tableau n° 1 (même déplacement que les flèches) ; sans tableau, au centre de la salle */
   back:()=>{tour(0);const k=EXPO.tableaux.find(k=>k.wall>=0);k?toWork(k):g3dCenter()},tour:()=>tour(!tourT),list:()=>{fillVL();$('vl').hidden=false}}; /* about : ui/dialogs/a-propos */
-document.querySelectorAll('#vm [data-a]').forEach(b=>b.onclick=()=>{menuAct[b.dataset.a]();$('vm').hidden=true});
-document.querySelectorAll('#vm .lg a').forEach(a=>a.onclick=()=>{choisirLangue(a.dataset.l);etatModifie()});
-$('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vmx').onclick=()=>$('vm').hidden=true;$('vfs').onclick=fsT;
+const vueMenu=MODULES.monter($('vm'),MODULES.MenuVisiteur),fermerMenu=()=>$('vm').hidden=true;
+/* langue changée, visite guidée lancée ou arrêtée : le menu suit */
+function dessinerMenu(){vueMenu.afficher({langue:LANG,visite:!!tourT,mot:tr,fermer:motFermer(),onAction:a=>{menuAct[a]();fermerMenu()},onLangue:l=>{choisirLangue(l);etatModifie()},onFermer:fermerMenu})}
+$('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vfs').onclick=fsT;
 /* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
 addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||[' ','Enter'].includes(e.key)&&e.target.closest&&e.target.closest('button,a,summary,[role=button]'))return;const k=e.key.toLowerCase();
   if(k==='f')fsT();else if(k==='k')tour(!tourT);
@@ -28,9 +29,12 @@ addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||['
 /* la cible : au centre de la salle (g3dCenter, dans ui/plan2d/onglets.js) */
 $('ctr').onclick=()=>g3dCenter();
 function updNav(){const n=document.getElementById('wnav');if(!n)return;const L=EXPO.tableaux.filter(k=>k.wall>=0);n.style.display=(L.length&&EDITION.mode==='visit')?'flex':'none';
-  const w=L.includes(VISITE.tableau)?VISITE.tableau:null,ok=!!w&&/^https?:\/\//i.test(w.url||'');$('wl').hidden=!ok;$('wa').hidden=!(w&&w.audio);suivreSon()}
-$('wp').onclick=()=>stepW(-1);$('wn').onclick=()=>stepW(1);
-$('wlb').onclick=()=>{if(VISITE.tableau&&/^https?:\/\//i.test(VISITE.tableau.url||''))window.open(VISITE.tableau.url,'_blank','noopener')};
+  suivreSon()/* il redessine ces boutons */}
+const vueBarre=MODULES.monter($('wnav'),MODULES.BoutonsOeuvres),aUnSite=w=>/^https?:\/\//i.test(w.url||'');
+function dessinerBarre(){const v=VISITE.tableau,w=EXPO.tableaux.includes(v)&&v.wall>=0?v:null,en=LANG==='en';
+  vueBarre.afficher({mots:{precedente:en?'Previous work':'Œuvre précédente',suivante:en?'Next work':'Œuvre suivante',lien:en?'Open the link':'Ouvrir le lien'},son:w&&w.audio?{nom:motSon(),joue:sonJoue(w)}:null,lien:!!w&&aUnSite(w),
+    onPas:stepW,onSon:()=>ecouter(VISITE.tableau),onLien:()=>{if(VISITE.tableau&&aUnSite(VISITE.tableau))window.open(VISITE.tableau.url,'_blank','noopener')}})}
+APRES.son.push(dessinerBarre);APRES.langue.push(dessinerMenu,dessinerBarre);APRES.visite.push(dessinerMenu);dessinerMenu();
 $('fs').onclick=fsT;
 /* les boutons suivent l’œuvre regardée et les œuvres accrochées ; exposition changée : la liste se ferme */
 APRES.oeuvres.push(updNav);APRES.regard.push(k=>{updNav();if(!k)$('vl').hidden=true});updNav();

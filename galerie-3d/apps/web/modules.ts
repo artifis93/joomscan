@@ -5,4 +5,4 @@ export { CUBE_NEUF, FORMAT, TABLE_NEUVE, ecrireFormat, lireFormat, lirePlan, mig
 export { ECART, ancienMur, areteDuMur, bordMur, calerSuite, combiner, construireMurs, contour, creuxMur, ecarter, encombrement, enFormeLibre, enPilier, facesAlignees, formeLibre, glissement, memeEndroit, memeLigne, murDeLArete, placeLibre, poserContour, raisonRefus, rangerDansLaSalle, repartir, seGenent, suiteDe, surSuite, tropEtroit, trousEnTravers } from '../../packages/gallery/index.ts';
 export { DIMENSIONS, listeNumerotee, nomNumerote } from '../../packages/assets/index.ts';
 export { aimanter, angleVers, auPas, bornerChamp, cadrer, centreSalle, contreMur, devantMur, doigts, estCentre, glisser, libreAutour, rangSuivant, recentrer, tientEntier } from '../../packages/interaction/index.ts';
-export { FenetreAide, FenetreAPropos, FenetreListeOeuvres, monter, PanneauFicheOeuvre } from '../../packages/ui/index.ts';
+export { BoutonsOeuvres, FenetreAide, FenetreAPropos, FenetreListeOeuvres, MenuVisiteur, monter, PanneauFicheOeuvre } from '../../packages/ui/index.ts';

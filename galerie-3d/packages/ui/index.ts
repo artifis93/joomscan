@@ -3,4 +3,6 @@ export { monter } from './react/monter.tsx';
 export { FenetreAide } from './visiteur/aide.tsx';
 export { FenetreAPropos } from './visiteur/a-propos.tsx';
 export { FenetreListeOeuvres } from './visiteur/liste-oeuvres.tsx';
+export { BoutonsOeuvres } from './visiteur/barre-oeuvres.tsx';
+export { MenuVisiteur } from './visiteur/menu.tsx';
 export { PanneauFicheOeuvre } from './visiteur/fiche-oeuvre.tsx';

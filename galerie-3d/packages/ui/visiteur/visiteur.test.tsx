@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { FenetreAide } from './aide.tsx';
 import { FenetreAPropos, type APropos } from './a-propos.tsx';
 import { PanneauFicheOeuvre, type FicheOeuvre } from './fiche-oeuvre.tsx';
+import { BoutonsOeuvres } from './barre-oeuvres.tsx';
 import { FenetreListeOeuvres } from './liste-oeuvres.tsx';
+import { MenuVisiteur } from './menu.tsx';
 
 const rien = (): void => undefined;
 const APROPOS: APropos = { titre: 'Formes', artiste: 'Ana', annee: '2026', texte: '<p>Un <b>texte</b></p>', compte: '2 œuvres', visitable: true,
@@ -43,5 +45,17 @@ describe('fenêtres du visiteur', () => {
   it('aide : toutes les lignes dans la langue demandée', () => {
     const h = rendre(<FenetreAide mot={(c) => `[${c}]`} fermer="Close" onFermer={rien} />);
     for (const c of ['how', 'h1', 'h2', 'h3', 'h4', 'kb', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6']) expect(h).toContain(`[${c}]`);
+  });
+  it('menu : pendant la visite guidée, le bouton l’arrête ; langue choisie marquée', () => {
+    const h = rendre(<MenuVisiteur langue="en" visite mot={(c) => `[${c}]`} fermer="Close" onAction={rien} onLangue={rien} onFermer={rien} />);
+    expect(h).toContain('data-a="tour" class="on" aria-label="[stop]" title="[stop]"');
+    expect(h).toContain('<a data-l="en" class="on">EN</a><a data-l="fr">FR</a>');
+  });
+  it('boutons des œuvres : audio et lien seulement s’ils existent', () => {
+    const mots = { precedente: 'P', suivante: 'S', lien: 'L' };
+    const h = rendre(<BoutonsOeuvres mots={mots} son={null} lien={false} onPas={rien} onSon={rien} onLien={rien} />);
+    expect(h).toMatch(/id="wa" hidden=""/);
+    expect(h).toMatch(/id="wl" hidden=""/);
+    expect(rendre(<BoutonsOeuvres mots={mots} son={{ nom: 'Pause', joue: true }} lien onPas={rien} onSon={rien} onLien={rien} />)).toContain('class="rb joue"');
   });
 });

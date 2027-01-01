@@ -1,6 +1,6 @@
 /* Fiche d'une œuvre, pour le visiteur */
 import { Fragment, type ReactNode } from 'react';
-import { Croix, html, type HtmlSur } from '../react/commun.tsx';
+import { Casque, Croix, html, type HtmlSur } from '../react/commun.tsx';
 
 export interface FicheOeuvre {
   readonly image: string;
@@ -21,11 +21,6 @@ export interface FicheOeuvre {
   readonly onSon: () => void;
   readonly onFermer: () => void;
 }
-const Casque = (): ReactNode => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M4 18v-6a8 8 0 0 1 16 0v6" /><path d="M4 14h3v6H5.5A1.5 1.5 0 0 1 4 18.5zM20 14h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z" />
-  </svg>
-);
 export const PanneauFicheOeuvre = (p: FicheOeuvre): ReactNode => (
   <div>
     <img id="ci" src={p.image} alt="" />
