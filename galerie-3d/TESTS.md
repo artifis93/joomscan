@@ -1219,3 +1219,9 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 
 - 21 séries ciblées : 203 contrôles OK, 0 échec (réalisme, ombres, images de référence, anciens projets, format, reprise, publication, mémoire, performances…).
 - 182 tests unitaires OK. Batterie entière non relancée. Vrai téléphone non testé ici.
+
+## Ombres près d'un mur, galerie vide sans introduction (01/01/2027, Chromium à rendu logiciel)
+
+- 23 séries ciblées : 251 contrôles OK, 0 échec. 185 tests unitaires OK.
+- Comparé sur images : chaise et cube à 40 cm d'un mur, salles de 12 et 24 m. Batterie entière non relancée. Vrai téléphone non testé.
+- Bord dentelé vu sur une capture de téléphone, sous une chaise : non reproduit ici.

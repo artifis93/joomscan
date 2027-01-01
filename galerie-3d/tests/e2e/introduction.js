@@ -1,12 +1,16 @@
-// Texte d'introduction : écrit dans la fenêtre, montré au démarrage suivant avec la jauge puis « Entrer », gardé à l'enregistrement.
+// Texte d'introduction : absent d'une galerie vide ; écrit dans la fenêtre, gardé à l'enregistrement, montré au visiteur avec la jauge puis « Entrer ».
 // node e2e/introduction.js ../index.html
-const {ok,ouvrir,pret}=require('../outils');
+const {ok,ouvrir,pret,servirBabylon,servirVisiteur}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{console:'avert',intro:true,charger:false});
 const url='file://'+require('path').resolve(process.argv[2]||'../index.html');
-await p.goto(url);await p.waitForSelector('#ldr button',{timeout:90000});
-const o=await p.evaluate(()=>({t:document.querySelector('#ldrin h3')?.textContent,n:document.querySelectorAll('#ldrin p').length,j:getComputedStyle(document.querySelector('#ldrin p')).textAlign}));
-ok('sans texte écrit : le texte d’origine, titre et paragraphes justifiés',o.t==='Du portrait à la Métamorphose'&&o.n===4&&o.j==='justify',o);
-await p.click('#ldr button');await pret(p);await p.waitForTimeout(1500);
+/* copie laissée par une ancienne version : ne doit plus reparaître */
+await p.addInitScript(()=>{if(!sessionStorage.vu){sessionStorage.vu=1;localStorage.setItem('g3dintro','<p>Ancien texte</p>')}
+  /* tout ce que l'écran de chargement a montré, du début à la fin */window.__vus=[];new MutationObserver(()=>{const l=document.getElementById('ldr');if(l){const t=(l.querySelector('#ldrin')?.textContent||'')+(l.querySelector('button')?.textContent||'');if(t)__vus.push(t.slice(0,60))}}).observe(document,{subtree:true,childList:true})});
+await p.goto(url);const titre=await p.evaluate(()=>document.getElementById('ldrh')?.textContent);await pret(p);await p.waitForTimeout(1500);
+const o=await p.evaluate(()=>({vus:__vus,texte:INTRO.texte()+INTRO.texteEn(),titre:S.title||'',copie:localStorage.getItem('g3dintro')}));
+ok('galerie vide : ni texte d’introduction ni titre d’une exposition, l’écran se ferme seul',titre==='Galerie 3D'&&!o.vus.length&&!o.texte&&!o.titre&&o.copie===null,{titre,...o});
+const t0=await p.evaluate(()=>{const de=title=>{loadProject({S:{title},works:[],chairs:[],blocks:[],texts:[]});return [INTRO.texte(),INTRO.texteEn()].map(h=>/<h3[^>]*>([^<]*)/.exec(h)?.[1]||h)};return [de('Une autre exposition'),de('Du portrait à la métamorphose'),de('')]});
+ok('projet enregistré sans introduction : aucune, sauf l’exposition d’origine qui garde la sienne',JSON.stringify(t0)===JSON.stringify([['',''],['Du portrait à la Métamorphose','From Portrait to Metamorphosis'],['','']]),t0);
 const r=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));window.rtOpenIntro();await z(100);const ed=document.querySelector('#rte .ed');
   ed.innerHTML='<h3 style="text-align:center">Mon exposition</h3><p style="text-align:justify">Un <b>long</b> texte <img src=x onerror="window.__x=1"> de présentation.</p>';
   /* le navigateur exécute l'image piégée que ce test vient d'écrire lui-même dans la page : attendre ce déclenchement, puis repartir de zéro. Tout ce qui suit vient de la galerie */
@@ -15,15 +19,21 @@ const r=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));wi
   /* fichier de projet piégé (français et anglais) : ouvert, montré en aperçu, relu dans l'éditeur */
   const bon=projectText(),k=JSON.parse(bon);k.S.intro=k.S.introEn='<p>Piège<img src=y onerror="window.__x=2"></p>';loadProject(k);document.getElementById('intro_vu').click();await z(300);document.querySelector('#ldr button').click();window.rtOpenIntro();await z(1200);
   const piege=window.__x;document.getElementById('rte').hidden=true;loadProject(JSON.parse(bon));await z(300);
-  return {amorce,piege,intro:S.intro,fichier:j.S.intro,copie:localStorage.getItem('g3dintro'),v,ferme:!document.getElementById('ldr'),x:window.__x||0}});
-ok('texte enregistré, nettoyé, dans le fichier et copié',r.intro&&!/img|onerror/.test(r.intro)&&r.fichier===r.intro&&r.copie===r.intro&&!r.x,r);
+  return {amorce,piege,intro:S.intro,fichier:j.S.intro,v,ferme:!document.getElementById('ldr'),x:window.__x||0}});
+ok('texte enregistré, nettoyé, et dans le fichier',r.intro&&!/img|onerror/.test(r.intro)&&r.fichier===r.intro&&!r.x,r);
 ok('code caché dans une image : jamais exécuté par la galerie, même venant d’un fichier de projet',r.amorce===1&&r.piege===0,{amorce:r.amorce,piege:r.piege});
 ok('aperçu : titre, texte justifié, jauge, puis fermé',r.v.titre==='Mon exposition'&&r.v.justifie==='justify'&&r.v.jauge&&r.ferme,r.v);
-await p.reload();await p.waitForSelector('#ldr button',{timeout:90000});
-const d=await p.evaluate(()=>({texte:document.querySelector('#ldrin')?.textContent||'',b:document.querySelector('#ldr button').textContent,jauge:document.getElementById('ldrb').style.width}));
-ok('au démarrage suivant : le texte, la jauge pleine et « Entrer »',/présentation/.test(d.texte)&&d.b==='Entrer dans la galerie'&&d.jauge==='100%',d);
-await p.screenshot({path:process.env.CAPTURE||require('os').tmpdir()+'/introduction.png'});
-await p.click('#ldr button');await p.waitForTimeout(1300);ok('« Entrer » ouvre la galerie',await p.evaluate(()=>!document.getElementById('ldr')));
+await p.reload();await pret(p);ok('au démarrage suivant, galerie vide : toujours aucun texte',await p.evaluate(()=>!__vus.length));
+/* le visiteur de la galerie publiée ; l'édition est en pause pendant ce temps, pour ne pas dessiner deux galeries à la fois */
+await p.evaluate(()=>eng.stopRenderLoop());
+let expo={S:{title:'Mon exposition',intro:r.intro},works:[],chairs:[],blocks:[],texts:[]};const w=await b.newPage();await servirVisiteur(w,require('path').resolve(process.argv[2]||'../index.html'),()=>expo);await servirBabylon(w);
+await w.goto('http://galerie.test/index.html',{waitUntil:'commit'});await w.waitForSelector('#ldr button',{timeout:90000});
+const d=await w.evaluate(()=>({texte:document.querySelector('#ldrin')?.textContent||'',b:document.querySelector('#ldr button').textContent,jauge:document.getElementById('ldrb').style.width}));
+ok('visiteur : le texte, la jauge pleine et « Entrer »',/présentation/.test(d.texte)&&d.b==='Entrer dans la galerie'&&d.jauge==='100%',d);
+await w.screenshot({path:process.env.CAPTURE||require('os').tmpdir()+'/introduction.png'});
+await w.click('#ldr button');await w.waitForTimeout(1300);ok('« Entrer » ouvre la galerie',await w.evaluate(()=>!document.getElementById('ldr')));
+expo={...expo,S:{title:'Mon exposition'}};await w.reload();const seul=await pret(w).then(()=>true,()=>false);ok('visiteur, exposition sans texte : l’écran de chargement se ferme seul',seul&&await w.evaluate(()=>S.title==='Mon exposition'));await w.close();
+await p.evaluate(()=>eng.runRenderLoop(BOUCLE.dessiner));
 /* mise en forme : gras, majuscules, couleur, encadré — par les boutons, puis gardés à l'enregistrement */
 const m=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));window.rtOpenIntro();await z(100);const ed=document.querySelector('#rte .ed'),btn=s=>document.querySelector('#rte '+s),
   choisir=(n,a,b)=>{ed.focus();const r=document.createRange();if(a===undefined)r.selectNodeContents(n);else{r.setStart(n,a);r.setEnd(n,b)}const s=getSelection();s.removeAllRanges();s.addRange(r)};
@@ -46,15 +56,13 @@ const g=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));wi
   const v={depart,ed,cadre:[s.borderTopStyle,s.borderTopWidth,s.borderTopColor],h:Math.round(b.left-(innerWidth-b.right)),/* l'ensemble commence aux boutons FR · EN quand il y a deux langues */v:Math.round((o.querySelector('#ldrlg')?.getBoundingClientRect().top??b.top)-(innerHeight-fin)),fichier:JSON.parse(projectText()).S.introCadre};o.querySelector('button').click();return v});
 ok('cadre général : trait fin gris au départ, puis style, épaisseur et couleur choisis',g.depart.join()==='solid,1,#8f8c86'&&g.ed==='6px'&&g.cadre.join()==='double,6px,rgb(170, 34, 0)'&&g.fichier==='double|6|#aa2200',g);
 ok('l’ensemble est centré horizontalement et verticalement',Math.abs(g.h)<=2&&Math.abs(g.v)<=40,g);
-/* texte vidé par l'auteur : titre et jauge seuls, sans bouton */
+/* texte vidé par l'auteur */
 await p.evaluate(()=>{window.rtOpenIntro();document.querySelector('#rte .ed').innerHTML='<p><br></p>';document.querySelector('#rte [data-c=save]').click()});
-await p.waitForTimeout(400);await p.reload();await pret(p);
-ok('texte vidé : l’écran de chargement se ferme seul',await p.evaluate(()=>S.intro===''||S.intro===undefined&&localStorage.getItem('g3dintro')===''));
+ok('texte vidé par l’auteur : plus d’introduction',await p.evaluate(()=>S.intro===''&&!INTRO.texte()));
 /* avant que le moteur 3D soit là (code principal retenu) : jamais l'ancien dessin animé */
 {const s=require('fs').readFileSync(require('path').resolve(process.argv[2]||'../index.html'),'utf8'),debut=s.slice(0,s.indexOf('<script id="reflets3d"'))+'</body></html>';
-const q=await b.newPage(),vu=async h=>{await q.route('http://g3d.test/**',x=>x.fulfill({contentType:'text/html; charset=utf-8',body:debut}));await q.goto('http://g3d.test/p');if(h!==undefined){await q.evaluate(h=>localStorage.setItem('g3dintro',h),h);await q.reload()}
+const q=await b.newPage(),vu=async h=>{await q.unroute('http://g3d.test/**');await q.route('http://g3d.test/**',x=>x.fulfill({contentType:'text/html; charset=utf-8',body:h}));await q.goto('http://g3d.test/p');
   return q.evaluate(()=>{const voit=s=>{const e=document.querySelector(s);return !!e&&e.getClientRects().length>0};return {dessin:!!document.querySelector('#ldr svg'),titre:voit('#ldrh'),texte:voit('#ldrin'),jauge:voit('#ldr .br')}})};
-const n=await vu();ok('avant la galerie : le texte d’origine et la jauge, ni dessin ni titre',!n.dessin&&!n.titre&&n.texte&&n.jauge,n);
-const e=await vu('<p>à moi</p>');ok('avant la galerie, texte écrit par l’auteur : la jauge seule',!e.dessin&&!e.titre&&!e.texte&&e.jauge,e);
-const v=await vu('');ok('avant la galerie, texte vidé : titre et jauge',!v.dessin&&v.titre&&!v.texte&&v.jauge,v);await q.close()}
+const n=await vu(debut);ok('avant la galerie, édition : titre et jauge, ni dessin ni texte',!n.dessin&&n.titre&&!n.texte&&n.jauge,n);
+const v=await vu(debut.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="g3d-visiteur" content="1">'));ok('avant la galerie, visiteur : la jauge seule',!v.dessin&&!v.titre&&!v.texte&&v.jauge,v);await q.close()}
 ok('aucune erreur',!errs.length,errs);await b.close()})();

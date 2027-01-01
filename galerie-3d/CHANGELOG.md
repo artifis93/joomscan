@@ -2,6 +2,11 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Galerie vide sans texte d'introduction
+
+- Une galerie vide, ou un projet sans introduction, n'affiche plus celle de l'exposition d'origine, ni son titre. Seule cette exposition, enregistrée sans son texte, le retrouve.
+- L'introduction du dernier projet ouvert ne reparaît plus au démarrage de l'édition. Les visiteurs d'une galerie publiée la voient toujours.
+
 ## 01/01/2027 — Ombres près d'un mur
 
 - Corrigé : l'ombre d'un objet placé près d'un mur s'arrêtait net 22 cm avant lui. Elle se fond maintenant jusqu'au pied du mur, et s'arrête toujours derrière une cloison.

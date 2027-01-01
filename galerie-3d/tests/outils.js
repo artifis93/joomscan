@@ -108,4 +108,7 @@ async function ouvrir(fichier,o={}){
 /* page dont l'image de reflets est absente (texte vide) ou illisible */
 const reflets=(page,texte)=>page.replace(/(<script id="reflets3d"[^>]*>)[\s\S]*?(<\/script>)/,(_,a,z)=>a+texte+z);
 
-module.exports={reflets,sansMoteur,ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,passerIntro,facade,INTERNES,ALIAS,BJS};
+/* galerie publiée, vue par un visiteur : http://galerie.test/index.html, avec l'exposition que rend expo() */
+const servirVisiteur=(p,f,expo)=>{const page=require('fs').readFileSync(f,'utf8').replace('<meta charset="utf-8">','<meta charset="utf-8"><meta name="g3d-visiteur" content="1">');
+  return p.route('http://galerie.test/**',q=>{const u=q.request().url();q.fulfill(/index/.test(u)?{body:page,contentType:'text/html; charset=utf-8'}:/expo\.json/.test(u)?{body:JSON.stringify(expo())}:{status:404,body:''})})};
+module.exports={servirVisiteur,reflets,sansMoteur,ok,attentesSures,servirBabylon,attendre,nonVerifie,ouvrir,pret,passerIntro,facade,INTERNES,ALIAS,BJS};

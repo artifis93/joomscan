@@ -1,14 +1,16 @@
 // Version anglaise : introduction (FR · EN dès le chargement), fiche d'œuvre, liste, Excel et « À propos ».
 // node e2e/anglais.js ../index.html
-const {ok,ouvrir,pret}=require('../outils');
+const {ok,ouvrir,pret,servirVisiteur}=require('../outils');
 (async()=>{const {b,p,errs}=await ouvrir(process.argv[2]||'../index.html',{console:'avert',intro:true,charger:false});
 const url='file://'+require('path').resolve(process.argv[2]||'../index.html');
-await p.goto(url);await p.waitForSelector('#ldr button',{timeout:90000});
-const lit=()=>p.evaluate(()=>({titre:document.querySelector('#ldrin h3')?.textContent,liens:[...document.querySelectorAll('#ldrlg a')].map(a=>a.textContent+(a.className?'*':'')).join(' '),bouton:document.querySelector('#ldr button')?.textContent,langue:LANG}));
+/* l'introduction s'affiche chez le visiteur. Exposition d'origine, enregistrée sans texte : elle retrouve le sien, dans les deux langues */
+const v=await b.newPage();await servirVisiteur(v,require('path').resolve(process.argv[2]||'../index.html'),()=>({S:{title:'Du portrait à la métamorphose'},works:[],chairs:[],blocks:[],texts:[]}));
+await require('../outils').servirBabylon(v);await v.goto('http://galerie.test/index.html');await v.waitForSelector('#ldr button',{timeout:90000});
+const lit=()=>v.evaluate(()=>({titre:document.querySelector('#ldrin h3')?.textContent,liens:[...document.querySelectorAll('#ldrlg a')].map(a=>a.textContent+(a.className?'*':'')).join(' '),bouton:document.querySelector('#ldr button')?.textContent,langue:LANG}));
 const fr=await lit();ok('chargement : choix FR · EN, français au départ',fr.liens==='FR* EN'&&fr.titre==='Du portrait à la Métamorphose'&&fr.langue==='fr',fr);
-await p.click('#ldrlg a[data-lg=en]');const en=await lit();
+await v.click('#ldrlg a[data-lg=en]');const en=await lit();
 ok('clic sur EN : texte d’introduction et bouton en anglais',en.titre==='From Portrait to Metamorphosis'&&en.liens==='FR EN*'&&en.bouton==='Enter the gallery'&&en.langue==='en',en);
-await p.click('#ldr button');await pret(p);await p.waitForTimeout(1500);
+await v.close();await p.goto(url);await pret(p);await p.waitForTimeout(1500);await p.evaluate(()=>choisirLangue('en'));
 /* une œuvre avec ses textes anglais, saisis dans les champs de la fiche */
 const f=await p.evaluate(async()=>{const z=t=>new Promise(r=>setTimeout(r,t));
   if(!works.filter(k=>k.wall>=0).length){const c=document.createElement('canvas');c.width=300;c.height=400;works.push({id:'a1',img:c.toDataURL(),w:60,h:80,f:1,m:1,wall:0,a:0,y:1.5,title:'Envol'});buildWorks()}
