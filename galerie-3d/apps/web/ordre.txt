@@ -84,6 +84,7 @@ core/lifecycle/branchements
 vendor/earcut
 gallery/ceilings/plafonds-matieres
 render-engine/lighting/plafonds-luminaires
+gallery/artworks/spots-tableaux
 gallery/ceilings/plafonds-puits
 gallery/ceilings/plafonds-halle
 gallery/ceilings/plafonds-detailles

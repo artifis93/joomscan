@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 01/01/2027 — Projecteurs : deux par tableau
+
+- Rails : deux projecteurs en face de chaque tableau, tournés vers lui ; ils le suivent quand il est déplacé. Un tableau qu'aucun rail n'éclaire (cloison) reçoit son petit rail.
+- Lumière sur le mur : lueur douce à la couleur du mur, au lieu des taches blanches. Les textes posés sur le mur ne sont plus effacés.
+- Projecteurs bien inclinés, lentille allumée visible.
+
 ## 01/01/2027 — Ambiances : un menu, 10 de plus
 
 - Les boutons d'ambiance deviennent un menu rangé par famille : claires, chaleureuses, industrielles, sombres. Il montre l'ambiance en place, tant que le décor n'est pas changé à la main.

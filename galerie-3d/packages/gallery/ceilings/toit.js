@@ -28,6 +28,7 @@ function caissonsToit({R,rise,bw,umin,umax,vmin,vmax,W,inP}){const cs=Math.max(1
 function buildRoof(){const T=TOIT,avant=new Set(scene.materials),etape=(n,...a)=>{try{return T[n]&&T[n](...a)}catch(e){signale('toit, étape « '+n+' »',e)}};
   etape('ancienneForme');            /* formes retirées du menu → leur équivalent */
   if(!etape('detaille'))toitDeBase();/* modèles détaillés (cat*), sinon formes simples */
+  etape('projecteurs');              /* rails : deux projecteurs par tableau */
   etape('reglagesHalle');            /* panneau : réglages de la halle */
   etape('reglages');                 /* panneau : réglages utiles à la forme choisie */
   etape('jour');                     /* lumière des verrières */

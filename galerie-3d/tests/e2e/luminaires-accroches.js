@@ -9,7 +9,7 @@ await p.evaluate(()=>{eng.stopRenderLoop();if(mode!=='edit')$('mode').click();
   S.plan=[[-6,-4],[6,-4],[6,4],[2,4],[2,4.8],[-1,4.8],[-1,4],[-6,4]];S.rects=null;S.holes=null;rebuildAll();
   window.__choisir=async(id,v)=>{const e=$(id);e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(z=>setTimeout(z,60))};
   window.__etat=()=>{roofN.forEach(m=>m.computeWorldMatrix(true));const L=roofN.filter(m=>m.name==='luminaire'),A=(L.find(m=>m.accroches)||{}).accroches||[],vitre=m=>/^(sky|rgl|glass|rsk|rcl)$/.test(m.name)||!!(m.material&&m.material.alpha<.98),
-      dur=roofN.filter(m=>m.name!=='luminaire'&&!vitre(m)&&m.getTotalVertices()),S0=[];L.filter(m=>m.material!==ctHaloM()&&m.material!==ctScallopM()).forEach(m=>{const V0=m.getVerticesData('position'),W=m.getWorldMatrix();for(let i=0;i<V0.length;i+=3)S0.push(BABYLON.Vector3.TransformCoordinates(new BABYLON.Vector3(V0[i],V0[i+1],V0[i+2]),W))});
+      dur=roofN.filter(m=>m.name!=='luminaire'&&!vitre(m)&&m.getTotalVertices()),S0=[];L.filter(m=>m.material!==ctHaloM()&&m.material!==ctLueurM()).forEach(m=>{const V0=m.getVerticesData('position'),W=m.getWorldMatrix();for(let i=0;i<V0.length;i+=3)S0.push(BABYLON.Vector3.TransformCoordinates(new BABYLON.Vector3(V0[i],V0[i+1],V0[i+2]),W))});
     const libres=A.filter(([x,y,z])=>{const ray=new BABYLON.Ray(new BABYLON.Vector3(x+.0013,y-.06,z+.0017),new BABYLON.Vector3(0,1,0),.12);return !dur.some(m=>ray.intersectsMesh(m,false).hit)}),
       seuls=A.filter(([x,y,z])=>!S0.some(q=>Math.abs(q.y-y)<.03&&Math.hypot(q.x-x,q.z-z)<.08)),dehors=S0.filter(q=>q.y>.1&&!ptIn(q.x,q.z,GE.pts)).length;
     return {n:A.length,libres:libres.slice(0,3),nl:libres.length,seuls:seuls.length,dehors}}});

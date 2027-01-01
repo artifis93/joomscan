@@ -1230,3 +1230,10 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 
 - 12 séries ciblées : 168 contrôles OK, 0 échec (nouvelle série `e2e/ambiances`, 7 contrôles). 185 tests unitaires OK.
 - Images des 10 nouvelles ambiances regardées une à une, salle de 12 × 8 m. Batterie entière non relancée. Vrai téléphone non testé.
+
+## Projecteurs : deux par tableau (01/01/2027, Chromium à rendu logiciel)
+
+- 15 séries ciblées : 161 contrôles OK (nouvelle série `e2e/spots-tableaux`, 11 contrôles, et 5 tests unitaires : 190 en tout).
+- `e2e/images-reference` : 5 vues sur 9 diffèrent de la référence, celles qui montrent des rails. Différence voulue ; références pas encore remplacées, en attente d'accord.
+- `e2e/une-fiche` échouait déjà sur la version précédente : le test visait le centre du meuble, ombre comprise. Visée corrigée, 10 contrôles OK.
+- Batterie entière non relancée. Vrai téléphone non testé.

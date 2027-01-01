@@ -7,12 +7,12 @@ await p.evaluate(()=>loadProject({S:{title:'Ombres',rr:0,roof:{t:'flat',lt:'rail
   chairs:[{k:'tb',x:0,z:1,ry:.3},{k:'c',x:-1.8,z:.6,ry:2},{k:'c',x:-1.8,z:-.8,ry:1}],blocks:[],texts:[]}));await p.waitForTimeout(1200);
 const etat=()=>p.evaluate(()=>({cs:chairs.map(c=>{const m=c._n.getChildMeshes(true).find(x=>x.name==='cs');return [m.material.uniqueId,...m.scaling.asArray(),...m.position.asArray()]}),
   ds:works.map(k=>{const m=k._r.getChildMeshes(true).find(x=>x.name==='ds');return [m.material.uniqueId,...m.scaling.asArray(),...m.position.asArray()]}),
-  soleil:[sun.intensity,sunSG.darkness,sunSG.bias,sun.shadowFrustumSize,sun.shadowMaxZ??null,...sun.position.asArray()],ambiante:[hemi.intensity,hemi.diffuse.r],taches:roofN.filter(m=>m.material&&m.material._tache).map(m=>m.material._tache)}));
+  soleil:[sun.intensity,sunSG.darkness,sunSG.bias,sun.shadowFrustumSize,sun.shadowMaxZ??null,...sun.position.asArray()],ambiante:[hemi.intensity,hemi.diffuse.r],lueurs:roofN.filter(m=>m.material===ctLueurM()).map(m=>m.alphaIndex)}));
 const a=await etat();ok('décochée : cadre de l’ombre portée non modifié',a.soleil[3]===0&&a.soleil[2]===.0006,a.soleil);
 await cocher(true);const c=await etat();
 ok('cochée : la profondeur de l’ombre portée est celle de la salle',c.soleil[4]>3&&c.soleil[4]<60,c.soleil);
 ok('cochée : chaque meuble a l’ombre de sa place et de sa forme',new Set(c.cs.map(q=>q[0])).size===3);
-ok('cochée : le cadre a sa propre ombre',c.ds[0][0]!==a.ds[0][0]);ok('cochée : taches des projecteurs adoucies',c.taches.length>0&&c.taches.every(t=>t===2),c.taches);
+ok('cochée : le cadre a sa propre ombre',c.ds[0][0]!==a.ds[0][0]);ok('lueur des projecteurs : dessinée avant les textes posés sur le mur',c.lueurs.length===1&&c.lueurs[0]===0,c.lueurs);
 /* assombrissement (0 à 255) lu dans l'image de l'ombre, au point (x, z) du repère du meuble */
 const sombre=await p.evaluate(async()=>{const m=chairs[0]._n.getChildMeshes(true).find(x=>x.name==='cs'),t=m.material.diffuseTexture,{width:w,height:hh}=t.getSize(),d=await t.readPixels(),o=[...OMBRES.values()].find(q=>q&&q.mat===m.material),
   lire=(x,z)=>d[(Math.min(hh-1,Math.max(0,Math.round(((z-o.cz)/o.p+.5)*hh)))*w+Math.min(w-1,Math.max(0,Math.round(((x-o.cx)/o.l+.5)*w))))*4+3];

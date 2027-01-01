@@ -8,3 +8,4 @@ export { creerLumieres, laisseJour, reglerAmbiance, reglerSoleil } from './eclai
 export { arrondirSources, cadreDuSoleil, lampesDuSol, piedDesMurs, presDuBord, solDevant } from './shadow-sources.ts';
 export { creerReserve, peindreOmbre, poserOmbre, triangles } from './shadow-planes.ts';
 export type { Niveau } from './shadow-config.ts';
+export { etalerLueur, placerProjecteurs } from './spots.ts';

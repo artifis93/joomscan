@@ -51,7 +51,6 @@ function ombrePied(){const on=rzRenforce()&&!!SALLE.geo;if(piedMurs&&on&&piedMur
 /* appelée chaque fois que la liste des objets qui font de l'ombre est refaite, et quand le rendu change */
 var OMBRES_PRET=1;/* avant cette ligne, la page se charge encore : rien à faire */
 function ombresJour(){if(!OMBRES_PRET)return;try{ombreCadrer();
-  /* taches des projecteurs sur les murs : bords fondus avec « Réalisme renforcé » */const on=rzRenforce();roofN.forEach(m=>{const t=m.material&&m.material._tache;if(t&&t!==(on?2:1))m.material=ctScallopM(on)});
   ombrePied();ombresMaj()}catch(e){signale('ombres',e)}}
 /* -- 3. Ombres portées plus marquées en mode photo (le « soleil » zénithal pèse plus, l'ambiance un peu moins) -- */
 function rzShadows(){try{lumiereJour();MODULES.reglerSoleil(sun,sunSG,rendu());/* refait la liste de ce qui jette une ombre, puis ombresJour */sunList()}catch(e){signale('lumière',e)}}
