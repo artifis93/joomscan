@@ -1,11 +1,5 @@
 /* Toits détaillés 1/5 : parquet, matières et formes de base */
 /* ===== v146 : toits détaillés des espaces du catalogue (plafond à puits de lumière, lanterneau, halle métallique), fidèles aux images proposées ===== */
-/* parquet de chêne à lames décalées (comme les images du catalogue) */
-PRE.oak=()=>{const S=1024,RH=64,PL=512,G=rzN(512,4,2,18,1),N=rzN(512,3,6),R=rzRand(21),tn=[...Array(64).keys()].map(()=>[.86+R()*.24,R()*512|0,R()*512|0]);
-  const at=i=>{const x=i%S,y=(i/S)|0,row=(y/RH)|0,xo=(x+(row%2)*PL/2+row*97)%S,pi=(xo/PL)|0,id=(row*2+pi)%64,yl=y%RH,xl=xo%PL,seam=yl<1.2||xl<1.5,t=tn[id];return {t,u:(xl+t[1])%512,v:((yl*3+t[2])|0)%512,seam}};
-  return [toC(S,i=>{const q=at(i);if(q.seam)return [92,72,52];const g=G[q.v*512+q.u],n=N[q.v*512+q.u],f=q.t[0]*(.86+.22*g+.08*n);return [rzClamp(214*f),rzClamp(186*f),rzClamp(150*f)]}),
-          toC(S,i=>{const q=at(i),v=q.seam?14:130+G[q.v*512+q.u]*90;return [v,v,v]})]};
-RZZ.oak=3.2;RZG.oak=.22;
 {const sel=$('sft');if(sel&&![...sel.options].some(o=>o.value==='oak')){const o=document.createElement('option');o.value='oak';o.textContent='Parquet chêne (lames)';sel.insertBefore(o,sel.querySelector('option[value="chevron"]'))}}
 
 /* dalle horizontale percée (dessous, dessus, chants extérieurs et parois des trémies) */

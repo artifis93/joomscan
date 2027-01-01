@@ -81,7 +81,7 @@ const lireImg=(f,texte='Lecture de l’image…')=>patienter(texte,async()=>{con
 const fileImg=async(f,max,q,cb)=>{const l=f&&await lireImg(f);if(!l)return;let src;try{src=fitCv(l.im,max).toDataURL('image/jpeg',q)}catch(_){src=l.u}cb(src)};
 /* copie de l'image dans un canevas d'au plus max pixels de côté */
 const fitCv=(im,max)=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
-const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const cnv=MODULES.toile;
 function contour(c){const N=96,s=cnv(N,N),x=s.getContext('2d');x.drawImage(c,0,0,N,N);const d=x.getImageData(0,0,N,N).data;let a=0;
   for(let i=3;i<d.length;i+=4)if(d[i]<250)a++;if(a<N*N*.01)return null;
   const out=[];for(let q=0;q<72;q++){const th=q/72*2*Math.PI;let r=N/2-1;

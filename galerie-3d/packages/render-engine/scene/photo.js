@@ -1,53 +1,7 @@
 /* ===== v143 : rendu photoréaliste — matières haute définition, reflets du sol, occlusion ambiante, gorges lumineuses, ambiances ===== */
-/* -- 1. Matières procédurales haute définition (sol et murs) -- */
 const RZ={on:true,refl:null,mir:null,ao:null,probe:null};
-function rzRand(seed){let s=seed>>>0||1;return ()=>(s=(s*1664525+1013904223)>>>0)/4294967296}
-function rzN(S,oct,base,ax,ay){return fbm(S,oct,base,ax,ay)}
-const rzClamp=v=>v<0?0:v>255?255:v;
-Object.assign(PRE,{
- /* béton ciré poli : nuages de teinte, traces de lissage, pores et microfissures */
- polished:()=>{const S=1024,A=rzN(S,6,2),B=rzN(S,5,6),T=rzN(S,3,3,1,8),R=rzRand(7),c=toC(S,i=>{const v=196+(A[i]-.5)*58+(B[i]-.5)*16+(T[i]-.5)*8;return [rzClamp(v),rzClamp(v+.5),rzClamp(v+2)]}),x=c.getContext('2d');
-   for(let k=0;k<5200;k++){const px=R()*S,py=R()*S,r=.4+R()*1.3;x.fillStyle=`rgba(90,90,92,${.08+R()*.14})`;x.beginPath();x.arc(px,py,r,0,7);x.fill()}
-   x.lineCap='round';for(let k=0;k<26;k++){let px=R()*S,py=R()*S,a=R()*7;x.strokeStyle=`rgba(90,90,92,${.05+R()*.08})`;x.lineWidth=.6+R()*.6;x.beginPath();x.moveTo(px,py);for(let s=0;s<40+R()*90;s++){a+=(R()-.5)*.7;px+=Math.cos(a)*3;py+=Math.sin(a)*3;x.lineTo(px,py)}x.stroke()}
-   for(let k=0;k<70;k++){const px=R()*S,py=R()*S,rr=60+R()*160,a0=R()*7;x.strokeStyle=`rgba(255,255,255,${.025+R()*.03})`;x.lineWidth=8+R()*18;x.beginPath();x.arc(px,py,rr,a0,a0+.6+R()*.9);x.stroke()}
-   return [c,gry(S,B,90,170)]},
- /* terrazzo : liant clair et éclats de marbre */
- terrazzo:()=>{const S=1024,A=rzN(S,4,4),R=rzRand(11),c=toC(S,i=>{const v=232+(A[i]-.5)*10;return [v,v-2,v-6]}),x=c.getContext('2d'),h=cnv(S,S),hx=h.getContext('2d');hx.fillStyle='#808080';hx.fillRect(0,0,S,S);
-   const pal=[[70,70,72],[40,40,42],[150,150,148],[200,196,188],[176,160,140],[120,108,98],[245,243,238],[188,120,96]],wt=[2,1,4,5,3,1,6,1],tot=wt.reduce((a,b)=>a+b);
-   for(let k=0;k<5200;k++){let q=R()*tot,j=0;while(q>wt[j]){q-=wt[j];j++}const p=pal[j],sz=1.2+Math.pow(R(),2.6)*11,px=R()*S,py=R()*S,nv=5+((R()*4)|0),a0=R()*7,f=.9+R()*.2;
-     const pts=[...Array(nv).keys()].map(t=>{const a=a0+t/nv*6.283,rr=sz*(.55+R()*.6);return [Math.cos(a)*rr,Math.sin(a)*rr]});
-     [-S,0,S].forEach(ox=>[-S,0,S].forEach(oy=>{if(px+ox<-20||px+ox>S+20||py+oy<-20||py+oy>S+20)return;[[x,`rgb(${p[0]*f|0},${p[1]*f|0},${p[2]*f|0})`],[hx,'#9a9a9a']].forEach(([g,cl])=>{g.fillStyle=cl;g.beginPath();pts.forEach((q,t)=>g[t?'lineTo':'moveTo'](px+ox+q[0],py+oy+q[1]));g.closePath();g.fill()})}))}
-   return [c,h]},
- /* parquet point de Hongrie en chêne */
- chevron:()=>{const S=1024,CW=128,TB=64,G=rzN(512,4,2,20,1),N=rzN(512,3,5),R=rzRand(5),tn=[...Array(256).keys()].map(()=>[.82+R()*.3,R()*512|0,R()*512|0]);
-   const at=i=>{const x=i%S,y=(i/S)|0,col=(x/CW)|0,xl=x%CW,s=col%2?1:-1,vp=((y+s*xl)%S+S)%S,bi=(vp/TB)|0,vl=vp%TB,id=(col*16+bi)%256,t=tn[id],u=((xl*1.414+t[1])|0)%512,v=((vl*2+t[2])|0)%512,seam=xl<1.2||xl>CW-1.2||vl<1.2;return {t,u,v,seam}};
-   return [toC(S,i=>{const q=at(i);if(q.seam)return [58,40,26];const g=G[q.v*512+q.u],n=N[q.v*512+q.u],f=q.t[0]*(.8+.36*g+.1*n);return [rzClamp(200*f),rzClamp(164*f),rzClamp(124*f)]}),
-           toC(S,i=>{const q=at(i);const v=q.seam?10:120+G[q.v*512+q.u]*100;return [v,v,v]})]},
- /* grand carrelage grès cérame gris 60 × 60 */
- tiles:()=>{const S=1024,A=rzN(S,5,6),B=rzN(S,4,40),R=rzRand(3),tt=[...Array(4).keys()].map(()=>(R()-.5)*14);
-   return [toC(S,i=>{const x=i%S,y=(i/S)|0,j=(x%512)<2.5||(y%512)<2.5,t=tt[((x/512)|0)+2*((y/512)|0)],v=j?120:172+t+(A[i]-.5)*20+(B[i]-.5)*10;return [v,v,v+2]}),
-           toC(S,i=>{const x=i%S,y=(i/S)|0,v=((x%512)<2.5||(y%512)<2.5)?20:128+(B[i]-.5)*30;return [v,v,v]})]},
- /* marbre de Carrare poli, dalles jointives */
- marblep:()=>{const S=1024,F=rzN(S,4,2),F2=rzN(S,4,3),T=rzN(S,5,3),C=rzN(S,3,2);return [toC(S,i=>{const x=i%S,y=(i/S)|0,r1=1-Math.abs(Math.sin(6.283*(.9*x/S+1.6*y/S)+5.5*F[i])),r2=1-Math.abs(Math.sin(6.283*(2*x/S-1*y/S)+7*F2[i])),
-   halo=Math.pow(r1,7)*.45+Math.pow(r2,9)*.25,core=Math.pow(r1,48)*.55+Math.pow(r2,70)*.3,v=246-(T[i]-.5)*9-(C[i]-.5)*8,j=(x%512)<1.5||(y%512)<1.5;
-   if(j)return [200,198,194];const d=halo*48+core*80;return [rzClamp(v-d),rzClamp(v-d*.98),rzClamp(v-d*.9-4*halo)]}),gry(S,T,118,138)]},
- /* travertin clair à bandes et alvéoles */
- travertin:()=>{const S=1024,A=rzN(S,5,2,1,6),B=rzN(S,4,8),R=rzRand(9),c=toC(S,i=>{const v=(A[i]-.5)*30+(B[i]-.5)*10;return [rzClamp(222+v),rzClamp(206+v),rzClamp(180+v)]}),x=c.getContext('2d'),h=gry(S,B,100,160),hx=h.getContext('2d');
-   for(let k=0;k<900;k++){const px=R()*S,py=R()*S,w=2+R()*14,hh=1+R()*2.5;x.fillStyle=`rgba(150,128,98,${.25+R()*.35})`;x.beginPath();x.ellipse(px,py,w,hh,0,0,7);x.fill();hx.fillStyle='rgba(0,0,0,.6)';hx.beginPath();hx.ellipse(px,py,w,hh,0,0,7);hx.fill()}
-   x.fillStyle='rgba(120,100,80,.5)';for(let k=0;k<2;k++)x.fillRect(0,k*512,S,1.5);x.fillRect(0,0,1.5,S);x.fillRect(512,0,1.5,S);return [c,h]},
- /* enduit à la chaux : nuances douces de taloche */
- chaux:()=>{const S=1024,A=rzN(S,6,2),B=rzN(S,5,10);return [toC(S,i=>{const v=236+(A[i]-.5)*20+(B[i]-.5)*6;return [rzClamp(v+1),rzClamp(v),rzClamp(v-4)]}),gry(S,B,60,200)]},
- /* béton banché : planches de coffrage et trous de banche */
- banche:()=>{const S=1024,A=rzN(S,5,3),B=rzN(S,5,12),W=rzN(512,3,2,16,1),R=rzRand(13),ro=[...Array(8).keys()].map(()=>(R()-.5)*14),c=toC(S,i=>{const x=i%S,y=(i/S)|0,b=(y/128)|0,v=188+(A[i]-.5)*40+(B[i]-.5)*12+ro[b]+(W[(y%512)*512+(x%512)]-.5)*10-((y%128)<2?24:0);return [rzClamp(v),rzClamp(v),rzClamp(v+2)]}),x=c.getContext('2d'),h=gry(S,B,70,190),hx=h.getContext('2d');
-   for(let i=0;i<2;i++)for(let j=0;j<2;j++){const px=256+i*512,py=192+j*512;x.fillStyle='rgba(70,70,72,.75)';x.beginPath();x.arc(px,py,9,0,7);x.fill();x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(px,py,16,0,7);x.fill();hx.fillStyle='#000';hx.beginPath();hx.arc(px,py,9,0,7);hx.fill()}
-   hx.fillStyle='rgba(0,0,0,.5)';for(let k=0;k<8;k++)hx.fillRect(0,k*128,S,2);return [c,h]}
-});
-/* dimension conseillée d'un motif (m) et brillance du sol pour chaque matière */
-const RZZ={polished:5,terrazzo:1.6,chevron:1.8,tiles:1.2,marblep:2.4,travertin:2.4,chaux:3,banche:2.4,marble:2,wood:2,concrete:3},
-  RZG={polished:.55,terrazzo:.45,marblep:.6,marble:.5,tiles:.4,travertin:.22,chevron:.25,wood:.22,concrete:.2,none:.12,whitewall:.1,plaster:.1,murblanc:.1,metal:.3,brick:.05,chaux:.1,banche:.12};
-
 /* -- 2. Reflets du sol (miroir flouté selon la brillance de la matière) -- */
-function rzFloorGloss(){const s=sf('f');return s.img?.15:(RZG[s.t]??.15)}
+function rzFloorGloss(){const s=sf('f');return s.img?.15:(MODULES.BRILLANCES[s.t]??.15)}
 function rzFloor(){try{if(!SALLE.geo?.sol)return;const g=rzFloorGloss()*(S.rf??1)*(rzRenforce()?1.7:1),on=RZ.on&&g>.04&&DEVQ()!=='low';
   if(!on){if(RZ.mir){fm.reflectionTexture=null;RZ.mir.dispose();RZ.mir=null}fm.environmentIntensity=0;fm.roughness=.4;return}
   if(!RZ.mir){const mr=new BABYLON.MirrorTexture('rzm',{ratio:DEVQ()==='high'?.6:.4},scene,true);mr.mirrorPlane=new BABYLON.Plane(0,-1,0,0);
