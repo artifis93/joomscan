@@ -32,8 +32,4 @@
     const t=document.createElement('div');t.id='ldrin';t.innerHTML=h;t.style.border=css(S.introCadre);const j=document.createElement('div');j.className='br';j.innerHTML='<i style="width:100%"></i>';
     const b=document.createElement('button');b.type='button';b.textContent='Fermer l’aperçu';b.onclick=()=>o.remove();o.onkeydown=e=>{if(e.key==='Escape')o.remove();e.stopPropagation()};
     o.append(t,j,b);langues(o,h,texteEn(),false);document.body.append(o);b.focus()};
-  INTRO.enregistree=appliquer;
-  const zone=document.getElementById('paw');if(zone){const r=document.createElement('div');r.className='rw3';r.id='intro_bt';
-    r.innerHTML='<button type="button" id="intro_ed" title="Le texte affiché pendant le chargement de la galerie">✎ Texte d’introduction</button><button type="button" id="intro_vu">Aperçu</button>';
-    zone.closest('label')?zone.closest('label').after(r):zone.after(r);
-    r.querySelector('#intro_ed').onclick=()=>window.rtOpenIntro();r.querySelector('#intro_vu').onclick=apercu}}
+  INTRO.enregistree=appliquer;INTRO.apercu=apercu}

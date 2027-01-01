@@ -94,9 +94,6 @@ body.touron #pad,body.touron #wnav,body.touron #pnav,body.touron #mmw,body.touro
 #rte footer small{flex:1;color:#777}
 #rte footer button{height:36px;padding:0 16px;border-radius:8px;border:1px solid #cfd3dc;background:#fff;cursor:pointer;font:14px system-ui}
 #rte footer .ok{background:#1a5fd6;border-color:#1a5fd6;color:#fff}
-#paw{display:flex;gap:6px;align-items:center}
-#paw #pa{flex:1;min-width:0;cursor:pointer}
-#pae{height:34px;padding:0 10px;border-radius:8px;border:1px solid #cfd3dc;background:#fff;cursor:pointer;white-space:nowrap}
 /* aperçu du texte dans la fiche */
 #etl .pv{border:1px solid #dcdce2;border-radius:10px;padding:10px;max-height:180px;overflow:auto;cursor:pointer;line-height:1.25;background:#fafafa}
 #etl .pv:hover{border-color:#1a5fd6}

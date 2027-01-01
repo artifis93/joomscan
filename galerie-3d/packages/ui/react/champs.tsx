@@ -6,14 +6,14 @@ import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefOb
 import { codeRvb, lireCouleur, PALETTE } from './couleurs.ts';
 import { Icone, type Dessin } from './icones.tsx';
 
-interface Base { readonly id: string; readonly nom: string; readonly cache?: boolean }
+interface Base { readonly id: string; readonly nom: string; readonly cache?: boolean; /** bulle montrée au survol */ readonly aide?: string }
 type Recevoir = (valeur: string) => void;
 export type Champ =
   | (Base & { readonly type: 'nombre'; readonly valeur: number | string; readonly min?: number; readonly max?: number; readonly pas?: number | 'any'; readonly inactif?: boolean;
     /** à chaque frappe */ readonly onFrappe?: Recevoir; /** Entrée, ou champ quitté */ readonly onValide?: Recevoir; readonly onEntree?: () => void })
   | (Base & { readonly type: 'curseur'; readonly valeur: number; readonly min: number; readonly max: number; readonly pas: number; readonly onFrappe: Recevoir })
   /** « large » : sous son nom, sur toute la largeur ; « propositions » : mots proposés à la frappe */
-  | (Base & { readonly type: 'texte'; readonly valeur: string; readonly large?: boolean; readonly invite?: string; readonly langue?: string; readonly propositions?: readonly string[]; readonly onFrappe: Recevoir })
+  | (Base & { readonly type: 'texte'; readonly valeur: string; /** adresse e-mail */ readonly email?: boolean; readonly large?: boolean; readonly invite?: string; readonly langue?: string; readonly propositions?: readonly string[]; readonly onFrappe: Recevoir })
   /** texte de plusieurs lignes ; « gras » : bouton qui entoure la sélection de ** */
   | (Base & { readonly type: 'texteLong'; readonly valeur: string; readonly langue?: string; readonly gras?: boolean; readonly onFrappe: Recevoir })
   | (Base & { readonly type: 'choix'; readonly valeur: string; readonly options: readonly (readonly [valeur: string, nom: string])[]; readonly onValide: Recevoir })
@@ -38,7 +38,7 @@ function useRemplir<E extends HTMLInputElement | HTMLSelectElement | HTMLTextAre
   });
   return ref;
 }
-const Etiquette = ({ c, classe, children }: { readonly c: Base; readonly classe?: string | undefined; readonly children: ReactNode }): ReactNode => <label id={`${c.id}l`} className={classe} hidden={c.cache}>{c.nom}{children}</label>;
+const Etiquette = ({ c, classe, children }: { readonly c: Base; readonly classe?: string | undefined; readonly children: ReactNode }): ReactNode => <label id={`${c.id}l`} className={classe} hidden={c.cache} title={c.aide}>{c.nom}{children}</label>;
 
 const Nombre = ({ c }: { readonly c: De<'nombre'> }): ReactNode => {
   const ref = useRemplir<HTMLInputElement>(c, (e) => {
@@ -54,7 +54,7 @@ const Texte = ({ c }: { readonly c: De<'texte'> }): ReactNode => {
     e.value = c.valeur;
     e.oninput = () => { c.onFrappe(e.value); };
   }), liste = c.propositions ? `${c.id}_p` : undefined;
-  return <><Etiquette c={c} classe={c.large ? 'w1' : undefined}><input ref={ref} id={c.id} placeholder={c.invite} lang={c.langue} list={liste} /></Etiquette>{c.propositions && <datalist id={liste}>{c.propositions.map((m) => <option key={m}>{m}</option>)}</datalist>}</>;
+  return <><Etiquette c={c} classe={c.large ? 'w1' : undefined}><input ref={ref} id={c.id} placeholder={c.invite} lang={c.langue} list={liste} {...(c.email && { type: 'email', autoCapitalize: 'off', spellCheck: false })} /></Etiquette>{c.propositions && <datalist id={liste}>{c.propositions.map((m) => <option key={m}>{m}</option>)}</datalist>}</>;
 };
 const TexteLong = ({ c }: { readonly c: De<'texteLong'> }): ReactNode => {
   const ref = useRemplir<HTMLTextAreaElement>(c, (e) => {
