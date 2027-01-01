@@ -9,4 +9,4 @@ export { PanneauFicheOeuvre } from './visiteur/fiche-oeuvre.tsx';
 export { PanneauFicheObjet } from './edition/fiche-objet.tsx';
 export { codeRvb, lireCouleur, PALETTE } from './react/couleurs.ts';
 export { DESSINS } from './react/icones.tsx';
-export { ListeCatalogue } from './edition/catalogue.tsx';
+export { ListeCatalogue, ListeVignettes } from './edition/catalogue.tsx';
