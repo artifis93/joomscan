@@ -1,5 +1,6 @@
 /* Publication sur un site et export en vidéo, sans 3D. */
 export { FenetrePublier } from './site/fenetre-publier.tsx';
+export { champATraduire, muralATraduire, traducteurClaude, traducteurNavigateur, traduireTextes } from './site/traduction.ts';
 export { allegerImages, separerImages } from './site/images.ts';
 export { adresseDossier, codeACopier, modeEmploi, nomDossier } from './site/integration.ts';
 export { CHOIX_VIDEO, dessinerCarton, dessinerLegende } from './video/cartons.ts';
