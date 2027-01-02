@@ -2,6 +2,8 @@
 export { areteDuMur, contour, contourDansBoite, enFormeLibre, enPilier, formeLibre, murDeLArete, poserContour } from './layout/formes.ts';
 export type { Forme } from './layout/formes.ts';
 export { bordMur, calerSuite, creuxMur, suiteDe, surSuite, tropEtroit } from './walls/suites.ts';
+export { ecarterReperes, rangeeReguliere } from './layout/reperes.ts';
+export { depasse, hauteurMinimale, reductionAuMur, reduireTexte, renumeroter, tenirEnLargeur } from './walls/tenir.ts';
 export { combiner } from './layout/pathfinder.ts';
 export { ECART, ecarter, encombrement, placeLibre, repartir, seGenent } from './artworks/placement.ts';
 export { IMAGE_PERSO, MATIERES_PLINTHES, MATIERES_SALLE, poserImage, poserMatiere, tranchesLiees } from './walls/surfaces.ts';
