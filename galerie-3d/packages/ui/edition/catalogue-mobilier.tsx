@@ -27,7 +27,7 @@ export const CatalogueMobilier = ({ onAjouter }: { readonly onAjouter: (cle: str
   };
   return (
     <>
-      <p className="ds">Ajoutez des objets dans la salle, puis déplacez-les à la souris.</p>
+      <p className="ds">Ajoutez des objets dans la salle, puis déplacez-les à la souris ou au doigt.</p>
       <div className="cd2"><h4><Picto dessin={PLUS} />Ajouter un objet</h4>
         <div id="fams">
           <label id="fsrch" title="Rechercher un objet"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>

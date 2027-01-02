@@ -2,6 +2,14 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 02/01/2027 — Une allure propre au téléphone
+
+- Édition : les onglets sont en bas, sous le pouce. Les réglages s'ouvrent dans une feuille que l'on monte, descend ou replie au doigt ; la salle reste visible au-dessus, redessinée à la bonne taille.
+- Toucher un objet ouvre sa fiche dans la même feuille, à son nom ; un onglet la remplace.
+- Menu : des tuiles en bas de l'écran, toutes visibles sans défiler. Champs en 16 points : l'iPhone ne zoome plus en les touchant.
+- Visite : une seule barre en bas (recentrer, œuvre précédente, nom et rang, suivante, menu). Toucher le nom ouvre la fiche.
+- Ordinateur, tablette et téléphone couché : rien ne change.
+
 ## 02/01/2027 — Réglages de la salle en React
 
 - Les cinq onglets (Murs, Salle, Toit, Mobilier, Expo) sont en React et en TypeScript, avec les mêmes champs, les mêmes limites et les mêmes noms.

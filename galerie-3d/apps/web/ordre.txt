@@ -145,3 +145,4 @@ export/video/panneau
 gallery/rooms/apercu-3d
 ui/plan2d/panneau-formes
 ui/plan2d/barre-menus
+ui/components/telephone

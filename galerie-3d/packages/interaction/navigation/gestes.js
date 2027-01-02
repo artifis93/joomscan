@@ -57,4 +57,6 @@ scene.onPointerObservable.add(pi=>{const ev=pi.event;if(DOIGTS.pince){appui=null
   else if(pi.type===BABYLON.PointerEventTypes.POINTERUP&&VISITE.glisse){VISITE.changer({glisse:null});cam.attachControl($('c'),true)}});
 $('c').addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){VISITE.changer({champVoulu:cam.fov=MODULES.bornerChamp(cam.fov*Math.exp(e.deltaY*.01))});return}const f=cam.getDirection(V(0,0,1));f.y=0;f.normalize();cam.cameraDirection.addInPlace(f.scale(-e.deltaY*.0012));VISITE.changer({but:null,cap:null,hauteur:1.7})},{passive:false});
 $('c').addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('resize',()=>{eng.resize();if(DEV!=='desktop'&&VISITE.tableau&&!VISITE.but)VISITE.changer({recentrage:1})});
+/* la place de la salle à l'écran a changé (fenêtre, ou feuille de réglages du téléphone) */
+function vueRedimensionnee(){eng.resize();if(DEV!=='desktop'&&VISITE.tableau&&!VISITE.but)VISITE.changer({recentrage:1})}
+addEventListener('resize',vueRedimensionnee);

@@ -1,0 +1,82 @@
+/* Téléphone tenu debout : une allure à part. L'ordinateur, la tablette et le téléphone couché ne sont pas concernés.
+   En haut, la salle, toujours visible ; en bas, sous le pouce, les onglets ; entre les deux, une feuille de réglages qui se monte et se replie.
+   « --feuille » : sa hauteur ; ui/components/telephone.js pose « feuille-mi » ou « feuille-haute » sur la page, et rien quand elle est repliée.
+   « :is(#_z#_z,*) » : même force que boutons.css, pour passer devant. */
+#poi,#pnom{display:none}
+@media(max-width:700px){
+body.dev-phone{--ong:calc(62px + var(--bas));--poi:46px;--feuille:0px;--doux:cubic-bezier(.2,.8,.2,1)}
+body.dev-phone.feuille-mi{--feuille:38vh;--feuille:38dvh}
+body.dev-phone.feuille-haute{--feuille:calc(100vh - 210px - var(--ong));--feuille:calc(100dvh - 210px - var(--ong))}
+body.dev-phone #hint{display:none!important}
+
+/* barre du haut : le titre, puis seulement ce qui sert ici */
+body.dev-phone #bar{padding:0 12px;border:0;box-shadow:0 1px 0 #0000000f}
+body.dev-phone #mhd{gap:4px}
+body.dev-phone #mhd #fs{display:none}/* déjà dans le menu de la visite */
+body.dev-phone #mhd button:is(#_z#_z,*):not(#sv,#mode){border-color:transparent;background:transparent;box-shadow:none}
+body.dev-phone:not(.edit) #mhd #sv{display:none}/* dans le menu, ligne « Enregistrer le projet » */
+body.dev-phone:not(.edit) #mhd #mode{width:auto!important;height:38px;padding:0 15px!important;gap:7px;font-size:14px;background:#161a20;border-color:#161a20;color:#fff}
+body.dev-phone:not(.edit) #mhd #mode::before{width:17px;height:17px}
+
+/* ----- édition ----- */
+body.dev-phone.edit #c{height:calc(100vh - 56px - var(--ong) - var(--pris,0px));height:calc(100dvh - 56px - var(--ong) - var(--pris,0px))}
+body.dev-phone.edit #rc2{inset:auto 0 0 0;width:auto;max-height:none;overflow:visible;gap:0;z-index:calc(var(--z-drawer) - 1)}
+body.dev-phone #rc2 #rtabs{order:9;gap:0;height:var(--ong);box-sizing:border-box;padding:5px 4px var(--bas);border-radius:0;border-top:1px solid #e6e8ed;box-shadow:none}
+body.dev-phone #rc2 #rtabs button:is(#_z#_z,*){gap:3px;padding:0;border:0;background:none;color:#667085;font-size:11px;font-weight:500}
+body.dev-phone #rc2 #rtabs button .ic{box-sizing:content-box;width:22px;height:22px;padding:3px 13px;border-radius:99px;transition:background .18s}
+body.dev-phone #rc2 #rtabs button.on:is(#_z#_z,*){color:#0f47a8;font-weight:600}
+body.dev-phone #rc2 #rtabs button.on .ic{background:#dfeaff}
+
+/* la feuille : réglages d'un onglet, ou fiche de l'objet choisi par-dessus */
+body.dev-phone.edit #rc2>#cat,body.dev-phone.edit #rc2>#sf,body.dev-phone.edit :is(#ed,#et,#eb,#etb,#ef,#erz){
+  box-sizing:border-box;width:auto;height:var(--feuille);max-height:none;margin:0;padding:2px 16px 18px;border-radius:0;box-shadow:none;background:#fff;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-content:start}
+body.dev-phone.edit :is(#ed,#et,#eb,#etb,#ef,#erz){inset:auto 0 var(--ong) 0}
+body.dev-phone.edit:not(.feuille-mi,.feuille-haute,.feuille-tiree) :is(#rc2>#cat,#rc2>#sf,#ed,#et,#eb,#etb,#ef,#erz){display:none!important}
+body.dev-phone.edit #poi:not([hidden]){position:fixed;left:0;right:0;bottom:calc(var(--ong) + var(--feuille));height:var(--poi);display:flex;align-items:center;padding:8px 8px 0 18px;box-sizing:border-box;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -6px 22px #1b1f2721;z-index:var(--z-drawer);touch-action:none;cursor:grab}
+#poi::before{content:"";position:absolute;top:7px;left:50%;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:#cfd4dd}
+#poi b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;color:#161a20}
+#poi button:is(#_z#_z,*){width:44px;height:38px;padding:0;border:0;background:none;box-shadow:none;color:#667085;display:grid;place-items:center}
+#poi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* réglages à plat, séparés par un trait : plus de cartes dans une carte ; champs assez grands pour que l'iPhone ne zoome pas */
+body.dev-phone #sf .cd2{padding:14px 0;border-radius:0;box-shadow:none}body.dev-phone #sf .cd2+.cd2{border-top:1px solid #eceef2}
+body.dev-phone #sf .tp{gap:0}body.dev-phone #sf .ds{padding:0 0 4px;font-size:13px}
+body.dev-phone #cat{padding-top:6px}
+body.dev-phone.edit :is(#rc2,#ed,#et,#eb,#etb,#ef,#erz) label{font-size:14.5px;min-height:44px}
+body.dev-phone.edit :is(#rc2,#ed,#et,#eb,#etb,#ef,#erz) label:not(.ck,.cl,#fsrch){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+body.dev-phone.edit :is(#rc2,#ed,#et,#eb,#etb,#ef,#erz) label:not(.ck,.cl,#fsrch)>:is(input:not([type=checkbox]),select){width:100%!important;max-width:none}
+body.dev-phone.edit :is(#et,#eb,#etb,#ef,#erz) .ph{display:none}/* ce nom est le titre de la feuille */
+body.dev-phone.edit :is(#rc2,#ed,#et,#eb,#etb,#ef,#erz) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){font-size:16px!important;min-height:42px;border-radius:11px}
+body.dev-phone.edit :is(#rc2,#ed,#et,#eb,#etb,#ef,#erz) input[type=checkbox]{width:24px!important;height:24px!important;justify-self:end}
+body.dev-phone.edit :is(#rc2,#ed,#et,#eb,#etb,#ef,#erz) :is(.cws button.sw2){width:32px;height:32px;border-radius:9px}
+body.dev-phone.edit :is(.ptabs,#ed .tabs){position:sticky;top:0;z-index:2;border-radius:14px}
+body.dev-phone.edit :is(.ptabs,#ed .tabs) button:is(#_z#_z,*){flex-direction:row;justify-content:center;gap:0;min-height:38px;padding:0 4px;border:0;border-radius:11px;font-size:13px}
+body.dev-phone.edit :is(.ptabs,#ed .tabs) button .ic{display:none}
+body.dev-phone.edit :is(.ptabs,#ed .tabs) button.on:is(#_z#_z,*){background:#fff;color:#161a20;box-shadow:0 1px 4px #1b1f2726}
+
+/* au-dessus de la feuille : les boutons de l'objet choisi ; feuille repliée : outils, flèches et petit plan */
+body.dev-phone.edit #ec{left:50%;right:auto;transform:translateX(-50%);bottom:calc(var(--ong) + var(--pris,0px) + 10px);padding:5px;border-radius:99px;z-index:calc(var(--z-drawer) - 2)}body.dev-phone #ec b{display:none}
+body.dev-phone.edit #ec button:is(#_z#_z,*){display:flex;flex-direction:row;align-items:center;gap:6px;min-height:40px;padding:0 14px;font-size:14px}
+body.dev-phone.edit #tb{bottom:calc(var(--ong) + 10px)}
+body.dev-phone.edit :is(#pad,#mmw){bottom:calc(var(--ong) + 66px)!important}
+body.dev-phone.edit:is(.feuille-mi,.feuille-haute,.feuille-tiree) :is(#tb,#pad,#mmw),body.dev-phone.edit:has(#ec:not([hidden])) #tb{display:none}
+body.dev-phone.edit #rul{bottom:calc(var(--ong) + var(--pris,0px) + 62px)}
+
+/* menu : une feuille de tuiles, sous le pouce */
+body.dev-phone #mh.ouv{inset:auto 0 0 0;top:auto;max-height:calc(100dvh - 70px);padding:6px 14px calc(14px + var(--bas));gap:0;border:0;border-radius:22px 22px 0 0;box-shadow:0 0 0 200vmax #0f141c73}
+body.dev-phone #mh .mg>b,body.dev-phone #mh .mt0:is(#_z#_z,*){padding:12px 2px 6px;border:0;background:none;box-shadow:none;text-align:left;font-size:13px;font-weight:600;color:#667085}
+body.dev-phone #mh .md,body.dev-phone #mh .mg.dir{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}body.dev-phone #mh .mg.dir>b{grid-column:1/-1;padding-bottom:0}
+body.dev-phone #mh .mi:is(#_z#_z,*){flex-direction:column;justify-content:center;gap:6px;height:74px!important;padding:6px 4px;border:0;border-radius:15px;background:#f3f5f9;box-shadow:none;white-space:normal;text-align:center;font-size:12.5px;line-height:1.2;color:#161a20}
+body.dev-phone #mh .mi span{text-align:center;line-height:1.2}body.dev-phone #mh #opdn{display:none}
+body.dev-phone #mh .mi svg{width:23px;height:23px;stroke:#1a5fd6}
+
+/* ----- visite : une seule barre, sous le pouce ----- */
+body.dev-phone:not(.edit) #pnav{left:12px;right:12px;bottom:calc(10px + var(--bas));height:58px;box-sizing:border-box;align-items:center;gap:0;padding:0 54px;border-radius:99px;background:#fffffff2;box-shadow:0 6px 24px #1b1f2733}
+body.dev-phone #pnav .rb:is(#_z#_z,*),body.dev-phone:not(.edit) #rcb:is(#_z#_z,*),body.dev-phone:not(.edit) #vmn:is(#_z#_z,*){width:46px;height:46px;border:0;background:none;box-shadow:none;color:#161a20;flex:none}
+body.dev-phone #pnav svg{width:20px;height:20px;fill:currentColor}
+body.dev-phone:not(.edit) #rcb{left:18px;bottom:calc(16px + var(--bas));z-index:calc(var(--z-hud) + 2)}
+body.dev-phone:not(.edit) #rcb svg{width:22px;height:22px}
+body.dev-phone:not(.edit) #vui{top:auto;right:18px;bottom:calc(16px + var(--bas));z-index:calc(var(--z-hud) + 2)}
+body.dev-phone #pnom{flex:1;min-width:0;height:46px;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.25;cursor:pointer}
+#pnom b,#pnom small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pnom b{font-size:15px;color:#161a20}#pnom small{font-size:12px;color:#667085}
+}

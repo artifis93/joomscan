@@ -19,7 +19,7 @@ const menuAct={fs:fsT,help:()=>{remplirAide();$('hp').hidden=false},/* « Retour
 const vueMenu=MODULES.monter($('vm'),MODULES.MenuVisiteur),fermerMenu=()=>$('vm').hidden=true;
 /* langue changée, visite guidée lancée ou arrêtée : le menu suit */
 function dessinerMenu(){vueMenu.afficher({langue:LANG,visite:!!tourT,mot:tr,fermer:motFermer(),onAction:a=>{menuAct[a]();fermerMenu()},onLangue:l=>{choisirLangue(l);etatModifie()},onFermer:fermerMenu})}
-$('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);m.style.setProperty('top',top+'px','important');m.style.setProperty('right',right+'px','important')}};$('vfs').onclick=fsT;
+$('vmn').onclick=()=>{const m=$('vm'),b=$('vmn').getBoundingClientRect();m.hidden=false;if(b.width){const top=Math.max(8,b.top),right=Math.max(8,innerWidth-b.right);const bas=b.top>innerHeight/2;/* bouton en bas (téléphone) : le menu s'ouvre vers le haut */m.style.setProperty('top',bas?'auto':top+'px','important');m.style.setProperty('bottom',bas?Math.max(8,innerHeight-b.bottom)+'px':'auto','important');m.style.setProperty('right',right+'px','important')}};$('vfs').onclick=fsT;
 /* Ctrl, Cmd ou Alt : raccourci du navigateur (Ctrl+F cherche, il ne met pas en plein écran) ; Espace et Entrée sur un bouton : c'est lui qu'on actionne */
 addEventListener('keydown',e=>{if(inField(e)||e.ctrlKey||e.metaKey||e.altKey||[' ','Enter'].includes(e.key)&&e.target.closest&&e.target.closest('button,a,summary,[role=button]'))return;const k=e.key.toLowerCase();
   if(k==='f')fsT();else if(k==='k')tour(!tourT);

@@ -25,6 +25,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Parcours audio | Un MP3 par tableau, casque au mur | `gallery/artworks/` audio | audio |
 | Textes et affiches aux murs | Textes accrochés, polices, couleurs | `gallery/artworks/` textes | E08, textes-taille, fichier-piege |
 | Liste des tableaux et Excel | Tableur, import et export .xlsx, ordre | `ui/panels/` liste-oeuvres ; `assets/processors/` et `ui/panels/` fiches-excel | liste-oeuvres, liste-deplacer, liste-numerotee, fiches-excel |
+| Allure du téléphone | Feuille de réglages, onglets et barre de visite en bas (téléphone debout) | `ui/components/` telephone ; `ui/styles/` telephone.css | telephone, fiche-telephone, gestes-tactiles |
 | Mobilier | Chaises, tables, fauteuils, canapés, bancs, objets, familles, fiche | `gallery/furniture/` places, catalogue (TypeScript), ajouter, poses, depart, chaises-tables, chaises-bois, matieres-meuble, objets, banc, canapes, canapes-design, fauteuils-chaises-v188 ; `ui/edition/` catalogue-mobilier (TypeScript) ; `ui/panels/` mobilier, fiche-meuble | E07, nouveaux-meubles, fiche-meubles, mobilier-outils, matieres-objets, mobilier-abime |
 | Plantes | Plantes et pots détaillés | `gallery/furniture/` plantes, plantes-detaillees | nouveaux-meubles |
 | Cubes, vitrine et objets 3D importés | GLB, OBJ, STL, 3DS, PLY… | `gallery/furniture/` cubes ; `assets/loaders/` et `gallery/furniture/` formes-importees | formes-3d, vitrine, cube-enregistrement |
