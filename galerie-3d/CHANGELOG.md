@@ -2,6 +2,12 @@
 
 Du plus récent au plus ancien. Le détail technique de la migration est dans `MIGRATION.md`.
 
+## 02/01/2027 — Navigateurs anciens, publication en TypeScript
+
+- Corrigé : sur un appareil resté à Safari 15.3 ou avant, la galerie ne s'ouvrait plus. Les fonctions qui manquent à ces navigateurs sont maintenant ajoutées avant tout le reste (`core/application/anciens-navigateurs.ts`), avec deux oubliées : l'une sert à ouvrir un projet, l'autre à la vidéo.
+- Corrigé : galerie posée dans une page de site, sur téléphone : le bouton ☰ est au bout de la barre du bas, comme en plein écran.
+- Publier sur un site : archive ZIP, images à part, codes à coller et mode d'emploi en TypeScript, fenêtre en React. Le dossier obtenu est le même.
+
 ## 02/01/2027 — Une allure propre au téléphone
 
 - Édition : les onglets sont en bas, sous le pouce. Les réglages s'ouvrent dans une feuille que l'on monte, descend ou replie au doigt ; la salle reste visible au-dessus, redessinée à la bonne taille.

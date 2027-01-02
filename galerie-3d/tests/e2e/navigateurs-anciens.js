@@ -1,7 +1,7 @@
 // Usage : node e2e/navigateurs-anciens.js ../index.html
-// Navigateur sans les fonctions récentes (structuredClone, at, roundRect, verrous) : copier, superposer et sauvegarder fonctionnent quand même
+// Navigateur sans les fonctions récentes (structuredClone, at, hasOwn, findLastIndex, roundRect, verrous) : copier, superposer et sauvegarder fonctionnent quand même
 const {ok,ouvrir}=require('../outils');
-(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:900,height:600},dialogues:true,pause:200,console:'avert',init:()=>{delete window.structuredClone;delete CanvasRenderingContext2D.prototype.roundRect;delete Array.prototype.at;Object.defineProperty(navigator,'locks',{value:undefined})}});
+(async()=>{const {b,p,errs}=await ouvrir(process.argv[2],{viewport:{width:900,height:600},dialogues:true,pause:200,console:'avert',init:()=>{delete window.structuredClone;delete CanvasRenderingContext2D.prototype.roundRect;delete Array.prototype.at;delete Array.prototype.findLastIndex;delete Array.prototype.findLast;delete Object.hasOwn;Object.defineProperty(navigator,'locks',{value:undefined})}});
 await p.evaluate(()=>{eng.stopRenderLoop();eng.setHardwareScalingLevel(4);if(mode!=='edit')$('mode').click();const im=n=>{const c=document.createElement('canvas');c.width=c.height=40;const x=c.getContext('2d');x.fillStyle='hsl('+n*90+',80%,50%)';x.fillRect(0,0,40,40);return c.toDataURL()};
  loadProject({S:{},works:[0,1].map(i=>({id:'w'+i,title:'O'+i,img:im(i),w:50,h:40,wall:0,a:i*1.5-1,y:1.5,f:0,m:0}))})});
 let s=await p.evaluate(()=>{newText('text','Bonjour');dupText();const t=texts.length;chairs=[{id:'c1',k:'c',x:0,z:0,ry:0,mo:{a:{c:'#ff0000'}}}];buildChairs();dupliquerMeuble(chairs[0],.5);chairs[1].mo.a.c='#00ff00';return {t,ids:new Set(texts.map(x=>x.id)).size,m:chairs.length,c:chairs[0].mo.a.c}});

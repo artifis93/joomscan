@@ -76,7 +76,8 @@ body.dev-phone #pnav .rb:is(#_z#_z,*),body.dev-phone:not(.edit) #rcb:is(#_z#_z,*
 body.dev-phone #pnav svg{width:20px;height:20px;fill:currentColor}
 body.dev-phone:not(.edit) #rcb{left:18px;bottom:calc(16px + var(--bas));z-index:calc(var(--z-hud) + 2)}
 body.dev-phone:not(.edit) #rcb svg{width:22px;height:22px}
-body.dev-phone:not(.edit) #vui{top:auto;right:18px;bottom:calc(16px + var(--bas));z-index:calc(var(--z-hud) + 2)}
+/* même place quand la galerie est posée dans une page de site */
+body.dev-phone:not(.edit) #vui:is(#_z,*){top:auto!important;right:18px;bottom:calc(16px + var(--bas));z-index:calc(var(--z-hud) + 2)}
 body.dev-phone #pnom{flex:1;min-width:0;height:46px;display:flex;flex-direction:column;justify-content:center;text-align:center;line-height:1.25;cursor:pointer}
 #pnom b,#pnom small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pnom b{font-size:15px;color:#161a20}#pnom small{font-size:12px;color:#667085}
 }

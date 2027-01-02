@@ -1266,3 +1266,14 @@ Bilan complété pour cette version : 21 fichiers de tests ciblés sans échec ;
 - 12 séries ciblées : 226 contrôles OK. Dans `e2e/tableaux-ecartes`, le test change maintenant d'unité comme un utilisateur (il envoie l'événement du choix).
 - Vérification automatique sur GitHub : réussie dès son premier passage.
 - Non testés : vrai téléphone, batterie entière sur cette version.
+
+## Batterie complète du 2 janvier 2027 (téléphone, réglages en React, publication)
+
+Copie figée de la version dbc722f, Chromium, rendu 3D sans carte graphique.
+
+- Tests ciblés : 133 fichiers, 1 712 contrôles OK, 6 en échec dans 3 fichiers. Test complet : 54 sur 54.
+- `navigateurs-anciens` : vrai défaut, la page ne démarrait pas sans `Array.prototype.at` (Safari 15.3 et avant). Corrigé ; le test retire aussi `Object.hasOwn` et `findLastIndex`.
+- `visiteur-cadre` : vrai défaut de la nouvelle allure du téléphone, le bouton ☰ restait en haut, sans fond. Corrigé ; les places attendues sont celles de la nouvelle barre.
+- `audio` : le test appelait une fonction renommée. Adapté, sans changer ce qu'il contrôle.
+- Après correction, relancés seuls et réussis : ces trois tests, projets-anciens, publication, telephone, menu-bas. La batterie entière n'a pas été relancée.
+- Non vérifié : vrai téléphone, vrai Safari ancien, Firefox, vraie carte graphique.

@@ -7,7 +7,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Fonctionnalité | Rôle | Emplacement dans `packages/` | Tests |
 |---|---|---|---|
 | Démarrage et écran de chargement | Charge le moteur, la salle, puis lève le voile ; page de panne | `core/lifecycle/` chargement, branchements | T01, E16, moteur-verifie, visiteur-pannes, navigateurs-anciens |
-| Outils communs, messages, journal, diagnostic | Notifications, erreurs, « Copier le diagnostic » | `core/application/` outils | diagnostic, erreurs-muettes, signal-etat |
+| Outils communs, messages, journal, diagnostic | Notifications, erreurs, « Copier le diagnostic » | `core/application/` outils, anciens-navigateurs (TypeScript, chargé en premier) | navigateurs-anciens, diagnostic, erreurs-muettes, signal-etat |
 | Projecteurs des tableaux | Deux par tableau, sur les rails, et leur lueur sur le mur | `gallery/artworks/` spots-tableaux, `render-engine/lighting/` spots | spots-tableaux, luminaires-accroches |
 | Cadres des tableaux | 20 moulures en 3D, finitions, reflets, patine, relief | `gallery/artworks/` cadres (formes), cadres-matieres ; `ui/panels/` cadres, `ui/edition/` choix-cadre | cadres |
 | Ambiances prêtes à l’emploi | Menu de 17 décors : sol, murs, plafond, éclairage, plinthes, mobilier | `ui/panels/` ambiances, reglages-murs | ambiances, reinitialiser-rendu |
