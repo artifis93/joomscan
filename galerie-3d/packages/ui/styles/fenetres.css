@@ -175,7 +175,7 @@ body.pub.embed{--bas:0px}
 #g3drec button.pr{background:#1a6fe0;border-color:#1a6fe0;color:#fff}
 /* catalogue du mobilier */
 #fams{display:grid;gap:6px}
-#fsrch{display:flex;align-items:center;gap:6px;border:1px solid #d9dbe1;border-radius:10px;padding:0 10px;height:36px;background:#fff;margin-bottom:4px}
+#sf #fsrch{grid-template-columns:auto minmax(0,1fr)}#fsrch{display:flex;align-items:center;gap:6px;border:1px solid #d9dbe1;border-radius:10px;padding:0 10px;height:36px;background:#fff;margin-bottom:4px}
 #fsrch input{text-align:left!important;border:0!important;outline:0;flex:1;min-width:0;height:32px;padding:0!important;font:14px system-ui;background:transparent;box-shadow:none!important}
 #fsrch svg{width:16px;height:16px;fill:none;stroke:#777;stroke-width:2}
 .fam{border:1px solid #e4e6eb;border-radius:12px;background:#fff;overflow:hidden}
