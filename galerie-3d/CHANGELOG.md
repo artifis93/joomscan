@@ -5,6 +5,11 @@ Du plus récent au plus ancien. Le détail technique de la migration est dans `M
 ## 02/01/2027 — Navigateurs anciens, publication en TypeScript
 
 - Sauvegarde automatique : si l'exposition ne peut pas être lue, l'auteur est prévenu (rien ne le disait) et la sauvegarde précédente reste entière.
+- Sauvegarde automatique : si le navigateur coupe sa base (appareil mis en veille), elle est rouverte et la sauvegarde continue ; avant, plus rien n'était gardé jusqu'au rechargement.
+- Sauvegarde automatique : si la sauvegarde précédente ne peut pas être lue à l'ouverture, elle n'est plus écrasée ; l'auteur est prévenu et la retrouve en rechargeant.
+- Le navigateur est prié de ne pas effacer les sauvegardes quand l'appareil manque de place (il décide seul ; pas demandé sur Firefox, qui poserait une question).
+- Enregistrer : un refus dit sa vraie cause ; il accusait toujours les images.
+- Plan 2D : historique, arrondis et renfoncement en React, mêmes mesures à l'écran.
 - « Annuler » ne garde plus en mémoire les images qu'aucun de ses pas ne montre.
 - Traduction, repères, suivi des murs, géométrie et historique du plan 2D : calculs en TypeScript, comparés à l'ancien code.
 - Corrigé : sur un appareil resté à Safari 15.3 ou avant, la galerie ne s'ouvrait plus. Les fonctions qui manquent à ces navigateurs sont maintenant ajoutées avant tout le reste (`core/application/anciens-navigateurs.ts`), avec deux oubliées : l'une sert à ouvrir un projet, l'autre à la vidéo.
