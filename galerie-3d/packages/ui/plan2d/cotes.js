@@ -18,10 +18,8 @@
     return out};
   /* cotes à gauche et à droite de l'intervalle [lo,hi] */
   const both=(c,ln,lo,hi,F,nx,ny,off)=>{const P=t=>[sx(ln.m[0]+ln.d[0]*t),sz(ln.m[1]+ln.d[1]*t)];
-    const L=F.filter(f=>f[1]<=lo+1e-3),Rr=F.filter(f=>f[0]>=hi-1e-3);
-    const l=L.length?L.reduce((a,b)=>b[1]>a[1]?b:a):null,rr=Rr.length?Rr.reduce((a,b)=>b[0]<a[0]?b:a):null;
-    const D=[[lo,l?l[1]:-ln.L/2,l],[hi,rr?rr[0]:ln.L/2,rr]],pareil=Math.abs((lo-D[0][1])-(D[1][1]-hi))<.006;
-    D.forEach(([a,b,f])=>{const d=Math.abs(b-a);if(d<.01)return;
+    const {cotes:D,pareil}=MODULES.cotesVoisins(lo,hi,ln.L,F);
+    D.forEach(({de:a,a:b,voisin:f})=>{const d=Math.abs(b-a);if(d<.01)return;
       cote(c,P(a),P(b),nx,ny,off,(pareil?'= ':'')+fmN(d)+' m'+(f?(f[2]==='w'?' (fenêtre)':''):' (bout du mur)'),pareil?'#2b8a3e':f?(f[2]==='w'?CW:CO):GR)})};
   PXC.dessin.push(()=>{try{const c=pxx;if(!SALLE.geo||!SALLE.geo.E)return;
     /* emplacements de tableaux */

@@ -9,24 +9,19 @@
   const tenir=i=>!verrous?Promise.resolve(i?null:()=>{}):new Promise(ok=>{verrous.request('g3dAuto place '+i,{ifAvailable:true},v=>{if(!v){ok(null);return}return new Promise(lacher=>ok(lacher))}).catch(e=>{signale('sauvegarde automatique',e);ok(i?null:()=>{})})});
   let ready=false,fileT=null,lastT=null,dbP=null,warned=false;
   /* Les images pèsent presque tout : chacune est rangée une seule fois, à part (clé KI+numéro), et le texte de l'exposition n'en garde
-     que la référence. Une sauvegarde n'écrit donc que ce qui a changé. IMG : contenu → numéro ; deux textes sont égaux si et seulement si
-     les expositions le sont. K : ancien format (tout dans un seul texte), encore relu, remplacé à la première sauvegarde. */
-  const IMG=new Map(),REF='\u0001img:',SES=Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'-';let nImg=0;
-  const alleger=o=>JSON.stringify(o,(_,v)=>{if(typeof v!=='string'||v.length<2000)return v;let id=IMG.get(v);if(!id)IMG.set(v,id=SES+(++nImg));return REF+id});
-  const refs=t=>new Set([...(t||'').matchAll(/"\\u0001img:([^"]+)"/g)].map(m=>m[1]));
-  const remplir=(t,im)=>{let perdues=0;const j=JSON.parse(t,(_,v)=>{if(typeof v!=='string'||!v.startsWith(REF))return v;const x=im.get(v.slice(REF.length));if(x===undefined){perdues++;return ''}return x});return {j,perdues}};
+     que la référence (images-a-part.ts). K : ancien format (tout dans un seul texte), encore relu, remplacé à la première sauvegarde. */
+  const IMAGES=new MODULES.ImagesAPart(Date.now().toString(36)+Math.random().toString(36).slice(2,8)+'-'),alleger=o=>IMAGES.alleger(o),refs=MODULES.references;
   const idb=()=>dbP||(dbP=new Promise((ok,ko)=>{try{const r=indexedDB.open('g3d',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)}catch(e){ko(e)}}));
   const plage=()=>IDBKeyRange.bound(KI,KI+'\uffff');
   /* textes des sauvegardes de toutes les places, et images dont ils ont besoin */
   const textes=()=>IDBKeyRange.bound(K2,K2+':\uffff'),imagesDe=(cles,vals,garde)=>new Set(cles.flatMap((k,i)=>garde(k)&&vals[i]?[...refs(vals[i].t)]:[]));
-  const put=async v=>{const ids=refs(v.t),im=new Map();
-    {const g=refs(fileT);for(const [x,id] of IMG){if(ids.has(id))im.set(id,x);else if(!g.has(id))IMG.delete(x)}}
+  const put=async v=>{IMAGES.garder([v.t,fileT]);const im=IMAGES.de(v.t);
     /* une seule transaction : images nouvelles, texte et ménage passent ensemble ou pas du tout. On regarde ce que la base contient vraiment :
        un autre onglet a pu y faire le ménage */
     try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction('kv','readwrite'),s=t.objectStore('kv'),T=s.getAll(textes()),TK=s.getAllKeys(textes()),q=s.getAllKeys(plage());
         q.onsuccess=()=>{try{const la=new Set(q.result.map(k=>k.slice(KI.length))),ailleurs=imagesDe(TK.result,T.result,x=>x!==cle(K2,place));for(const [id,x] of im)if(!la.has(id))s.put(x,KI+id);for(const id of la)if(!im.has(id)&&!ailleurs.has(id))s.delete(KI+id);s.put(v,cle(K2,place));if(!place)s.delete(K)}catch(e){try{t.abort()}catch(_){/* normal : déjà annulée */}ko(e)}};
         t.oncomplete=ok;t.onerror=()=>ko(t.error);t.onabort=()=>ko(t.error)});return true}catch(e){
-      try{const s=JSON.stringify({...v,t:JSON.stringify(remplir(v.t,im).j)});if(s.length<4.5e6){localStorage.setItem(cle(K,place),s);return true}}catch(_){/* normal : message juste après */}if(!warned){warned=true;notify('Sauvegarde automatique impossible dans ce navigateur (exposition trop lourde ou stockage bloqué). Pensez à cliquer sur « Enregistrer ».')}return false}};
+      try{const s=JSON.stringify({...v,t:JSON.stringify(IMAGES.remettre(v.t).j)});if(s.length<4.5e6){localStorage.setItem(cle(K,place),s);return true}}catch(_){/* normal : message juste après */}if(!warned){warned=true;notify('Sauvegarde automatique impossible dans ce navigateur (exposition trop lourde ou stockage bloqué). Pensez à cliquer sur « Enregistrer ».')}return false}};
   /* la sauvegarde la plus récente de chacune de ces places ; j : l'exposition, images remises en place. Une seule lecture de la base : sur un appareil lent, chaque aller-retour compte */
   const lire=async pls=>{const L=pls.map(()=>[]),im=new Map();
     try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction('kv','readonly'),s=t.objectStore('kv');
@@ -34,7 +29,7 @@
         const c=s.getAllKeys(plage()),x=s.getAll(plage());t.oncomplete=()=>{c.result.forEach((k,i)=>im.set(k.slice(KI.length),x.result[i]));ok()};t.onerror=()=>ko(t.error)})}catch(e){signale('sauvegarde automatique',e)}
     return pls.map((pl,n)=>{try{const s=localStorage.getItem(cle(K,pl));if(s)L[n].push(JSON.parse(s))}catch(e){signale('sauvegarde automatique',e)}
       L[n].sort((a,b)=>(b.at||0)-(a.at||0));
-      for(const v of L[n]){try{if(v.t)return {...v,...remplir(v.t,im)}}catch(e){signale('sauvegarde illisible',e)}}return null})};
+      for(const v of L[n]){try{if(v.t)return {...v,...MODULES.remettreImages(v.t,id=>im.get(id))}}catch(e){signale('sauvegarde illisible',e)}}return null})};
   const get=async(pl=place)=>(await lire([pl]))[0];
   const del=async(pls=[place])=>{const mes=pls.map(i=>cle(K2,i));
     try{const d=await idb();await new Promise((ok,ko)=>{const t=d.transaction('kv','readwrite'),s=t.objectStore('kv'),T=s.getAll(textes()),TK=s.getAllKeys(textes()),q=s.getAllKeys(plage());
@@ -50,7 +45,8 @@
   $('opd').onclick=async()=>{const v=dernierMem||await base('readonly',s=>s.get(D)).catch(e=>signale('dernier projet',e));
     if(!v)return notify('Aucun projet récent sur cet appareil : il apparaîtra ici dès que vous aurez enregistré ou ouvert un projet.');return ouvrirFichier(new File([v.t],v.nom+'.json',{type:'application/json'}))};
   base('readonly',s=>s.get(DI)).then(n=>{if(!dernierMem&&!$('opdn').textContent)direDernier(n)}).catch(e=>signale('dernier projet',e));
-  const now=()=>{try{return alleger(projet())}catch(_){return null}};
+  /* illisible : rien n'est écrit, la sauvegarde précédente reste ; il faut le dire, sinon l'auteur se croit protégé */
+  let illisible=false;const now=()=>{try{const t=alleger(projet());illisible=false;return t}catch(e){signale('sauvegarde automatique',e);if(!illisible){illisible=true;notify('Sauvegarde automatique interrompue : l’exposition ne peut pas être relue en ce moment. Cliquez sur « Enregistrer » ou annulez la dernière action.')}return null}};
   const hm=t=>{const d=new Date(t);return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'})+' à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
   /* pastille sur « Enregistrer » */
   const mark=t=>{const sv=document.getElementById('sv');if(!sv)return;const d=t!=null&&fileT!=null&&t!==fileT;if(sv.classList.contains('dirty')!==d){sv.classList.toggle('dirty',d);etatModifie()}sv.title=d?'Modifications non enregistrées dans un fichier'+(lastAt?' · sauvegarde automatique dans ce navigateur à '+new Date(lastAt).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''):'Enregistrer l’exposition dans un fichier'};
@@ -101,5 +97,5 @@
   const wait=()=>{const l=document.getElementById('ldr');if(l&&!l.classList.contains('out')&&performance.now()<60000)return setTimeout(wait,500);setTimeout(boot,800)};wait();
   window._autoSave={tick,get,del,noterDernier,
     /* dernière version enregistrée dans un fichier, ou ouverte ; après une reprise automatique il n'y en a pas (null) */
-    version:()=>fileT,enregistre:()=>fileT?remplir(fileT,new Map([...IMG].map(([x,id])=>[id,x]))).j:null,state:()=>({ready,dirty:fileT!=null&&now()!==fileT})}}}
+    version:()=>fileT,enregistre:()=>fileT?IMAGES.remettre(fileT).j:null,state:()=>({ready,dirty:fileT!=null&&now()!==fileT})}}}
 

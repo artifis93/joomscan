@@ -3,35 +3,11 @@
    (flèche noire : tous les coins, flèche blanche : un seul coin, Alt+clic : arrondi → inversé → chanfrein),
    « Options d'arrondi » dans les propriétés (un réglage par coin, chaîne pour les lier) ===== */
 {
-  const RAD=Math.PI/180;
-  const ori=pxOri,norm=pxNorm;
-  const ctr=P=>{const b=bboxOf(P);return [(b.x0+b.x1)/2,(b.z0+b.z1)/2]};
-  const rotPt=(p,C,cw)=>{const f=-cw*RAD,co=Math.cos(f),si=Math.sin(f),x=p[0]-C[0],z=p[1]-C[1];return [C[0]+x*co-z*si,C[1]+x*si+z*co]};
-  
-  function rotQ(q,cw,C){const a0=ori(q),own=ctr(shapePoly(q));C=C||own;const k=Math.round(cw/90);
-    if(Math.abs(cw-k*90)<1e-6){const n=((-k)%4+4)%4;for(let i=0;i<n;i++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=cx-q.w/2;q.z=cz-q.d/2}
-      const nc=rotPt(own,C,cw);q.x=rd3(q.x+nc[0]-own[0]);q.z=rd3(q.z+nc[1]-own[1])}
-    else{toPoly(q);setPts(q,shapePoly(q).map(p=>rotPt(p,C,cw)))}
-    q.ang=norm(a0+cw)}
+  const RAD=Math.PI/180,ori=pxOri,norm=pxNorm,rotQ=MODULES.pivoter;
   window.pxSetOri=(q,v)=>{if(!q||orLk([q])){orMsg();return}const d=norm(v)-ori(q);if(Math.abs(d)<.05)return;rotQ(q,d);pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()};
 
-  /* ---------- arrondis : q.cr = rayon par coin (m), q.ck = type par coin ('a' arrondi, 'i' inversé, 'c' chanfrein) ---------- */
-  const canRound=q=>q&&!q.base&&q.t!=='circle';
-  const corners=q=>{const P=shapePoly(q),N=P.length;return P.map((V,i)=>{const A=P[(i-1+N)%N],B=P[(i+1)%N],l1=Math.hypot(A[0]-V[0],A[1]-V[1]),l2=Math.hypot(B[0]-V[0],B[1]-V[1]);
-    if(l1<1e-6||l2<1e-6)return null;const u1=[(A[0]-V[0])/l1,(A[1]-V[1])/l1],u2=[(B[0]-V[0])/l2,(B[1]-V[1])/l2],c=Math.max(-1,Math.min(1,u1[0]*u2[0]+u1[1]*u2[1])),al=Math.acos(c);
-    if(al<.05||al>Math.PI-.02)return null;let b=[u1[0]+u2[0],u1[1]+u2[1]];const bl=Math.hypot(b[0],b[1])||1;b=[b[0]/bl,b[1]/bl];
-    return {i,V,u1,u2,b,al,s:Math.sin(al/2),max:Math.min(l1,l2)/2*Math.tan(al/2)}})};
-  const arrOf=(q,N)=>{const ok=a=>Array.isArray(a)&&a.length===N;return {cr:ok(q.cr)?q.cr:Array(N).fill(0),ck:ok(q.ck)?q.ck:Array(N).fill('a')}};
-  /* cotes (facultatif) : reçoit, pour chaque mur du contour, [côté de la forme, vrai si c'est le côté lui-même et non un pan d'arrondi] ; l'arrondi d'un coin compte avec le côté qui le précède */
-  window.pxRoundPoly=(q,cotes)=>{const P=shapePoly(q);if(!canRound(q)||!Array.isArray(q.cr)||q.cr.length!==P.length||!q.cr.some(r=>r>0)){if(cotes)P.forEach((_,i)=>cotes.push([i,true]));return P}
-    const C=corners(q),{cr,ck}=arrOf(q,P.length),out=[],cot=[];
-    P.forEach((V,i)=>{const k=C[i],r0=+cr[i]||0;const av=(i+P.length-1)%P.length;if(!k||r0<=0){out.push(V);cot.push([i,true]);return}const r=Math.min(r0,k.max),t=r/Math.tan(k.al/2),A=[V[0]+k.u1[0]*t,V[1]+k.u1[1]*t],B=[V[0]+k.u2[0]*t,V[1]+k.u2[1]*t],ty=ck[i]||'a';
-      if(ty==='c'){out.push(A,B);cot.push([av,false],[i,true]);return}
-      const O=ty==='i'?V:[V[0]+k.b[0]*r/k.s,V[1]+k.b[1]*r/k.s],R0=ty==='i'?t:r;let a0=Math.atan2(A[1]-O[1],A[0]-O[0]),a1=Math.atan2(B[1]-O[1],B[0]-O[0]),da=a1-a0;
-      while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const n=Math.max(3,Math.ceil(Math.abs(da)/(Math.PI/18)));
-      for(let j=0;j<=n;j++){const a=a0+da*j/n;out.push([O[0]+R0*Math.cos(a),O[1]+R0*Math.sin(a)]);cot.push(j<n?[av,false]:[i,true])}});
-    /* deux arrondis au maximum se rejoignent : leur point commun n'est gardé qu'une fois (avant : un mur de longueur nulle, qui mettait toute la salle « hors des murs » : visite bloquée au départ) */
-    return out.filter((p,i)=>{const s=out[(i+1)%out.length];const garde=Math.hypot(s[0]-p[0],s[1]-p[1])>1e-5;if(garde&&cotes)cotes.push(cot[i]);return garde})};
+  /* arrondis : q.cr = rayon par coin (m), q.ck = type par coin ('a' arrondi, 'i' inversé, 'c' chanfrein) ; calculs : gallery/layout/arrondis.ts */
+  const canRound=q=>q&&MODULES.arrondissable(q),corners=q=>MODULES.coins(shapePoly(q)),arrOf=MODULES.rayons;
   /* petits ronds dans les coins */
   const wOn=()=>(PX.tool==='sel'||PX.tool==='dsel')&&PX.ms.length===1&&PX.lv.sh&&canRound(PX.ms[0])&&!PX.mode;
   const widgets=()=>{const q=PX.ms[0];if(!q)return [];const P=shapePoly(q);if(P.length>12||Math.max(q.w,q.d)*PX.v.ps<40)return [];const C=corners(q),{cr}=arrOf(q,P.length),off=16/PX.v.ps;

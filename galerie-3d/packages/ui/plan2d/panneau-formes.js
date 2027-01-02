@@ -25,17 +25,7 @@ function creerPanneauFormes({bouton,drag,done,refresh}){const plx=$('plx');
   function setTy(k){ty=k;fm.querySelectorAll('[data-ty]').forEach(b=>b.classList.toggle('on',b.dataset.ty===k));['n','k','a','t','r','s'].forEach(f=>fm.querySelector('[data-k="'+f+'"]').hidden=!SHOW[k].includes(f));
     fm.querySelector('[data-k="n"]').firstChild.textContent=k==='star'?'Branches':'Côtés';draw()}
   /* contour d'une forme, centré sur (0, 0) */
-  function gen(t,p){const w=Math.max(.05,p.w)/2,d=Math.max(.05,p.d)/2,P=[];const E=(a,f)=>[w*f*Math.cos(a),d*f*Math.sin(a)];
-    if(t==='poly'||t==='ell'){const n=t==='ell'?Math.round(Math.max(8,Math.min(128,p.s))):Math.round(Math.max(3,Math.min(64,p.n))),o=t==='poly'?-Math.PI/2+(n%2?0:Math.PI/n):0;for(let i=0;i<n;i++)P.push(E(o+2*Math.PI*i/n,1))}
-    else if(t==='star'){const n=Math.round(Math.max(3,Math.min(40,p.n))),k=Math.max(.05,Math.min(.95,p.k/100));for(let i=0;i<2*n;i++)P.push(E(-Math.PI/2+Math.PI*i/n,i%2?k:1))}
-    else if(t==='arc'){const A=Math.max(10,Math.min(350,p.a))*Math.PI/180,n=Math.max(4,Math.round(Math.max(8,Math.min(128,p.s))*A/(2*Math.PI))),tt=Math.min(Math.max(.05,p.t),Math.min(w,d)*.95),a0=Math.PI/2-A/2;
-      for(let i=0;i<=n;i++)P.push(E(a0+A*i/n,1));for(let i=n;i>=0;i--){const a=a0+A*i/n;P.push([(w-tt)*Math.cos(a),(d-tt)*Math.sin(a)])}}
-    else if(t==='rr'){const r=Math.max(0,Math.min(p.r,w,d)),m=r>.001?6:0;[[w-r,d-r,0],[-w+r,d-r,1],[-w+r,-d+r,2],[w-r,-d+r,3]].forEach(([cx,cz,q])=>{for(let i=0;i<=m;i++){const a=(q+i/(m||1))*Math.PI/2;P.push([cx+r*Math.cos(a),cz+r*Math.sin(a)])}})}
-    else if(t==='cross'){const a=Math.min(Math.max(.05,p.t),w*1.9)/2,b=Math.min(Math.max(.05,p.t),d*1.9)/2;P.push([a,b],[a,d],[-a,d],[-a,b],[-w,b],[-w,-b],[-a,-b],[-a,-d],[a,-d],[a,-b],[w,-b],[w,b])}
-    else if(t==='rect')P.push([w,d],[-w,d],[-w,-d],[w,-d]);
-    const ro=(p.rot||0)*Math.PI/180,c=Math.cos(ro),s=Math.sin(ro),Q=P.map(([x,z])=>[rd3(x*c-z*s),rd3(x*s+z*c)]);
-    /* pas de sommets confondus (coins d'un arrondi maximal) */
-    return Q.filter((q,i)=>{const o=Q[(i+1)%Q.length];return Math.abs(q[0]-o[0])+Math.abs(q[1]-o[1])>.002})}
+  const gen=MODULES.contourReglable;
   /* 500 m au plus, comme les champs L et P du plan */const prm=()=>({w:Math.min(500,val('w',3)),d:Math.min(500,val('d',3)),rot:val('rot',0),n:val('n',6),k:val('k',45),a:val('a',180),t:val('t',.6),r:val('r',.5),s:val('s',32)});
   const at=(P,cx,cz)=>P.map(([x,z])=>[rd3(x+cx),rd3(z+cz)]);
   const sig=q=>JSON.stringify(shapePoly(q));
@@ -52,24 +42,18 @@ function creerPanneauFormes({bouton,drag,done,refresh}){const plx=$('plx');
     lastQ=q;lastSig=sig(q);lastC=c;done(TN[ty]);$('pxfmn').classList.remove('bad');$('pxfmn').textContent='« '+TN[ty]+' » créé. Modifiez les réglages : la forme suit tant qu’elle reste sélectionnée.'}
   /* percer : trous en grille, centrés sur la forme sélectionnée */
   function holePolys(q){const P=shapePoly(q),{x0,x1,z0,z1}=bboxOf(P),cx=(x0+x1)/2+val('ox',0),cz=(z0+z1)/2+val('oz',0);
-    const t=F('ht').value,g=F('hg').checked,nc=g?Math.round(Math.max(1,Math.min(20,val('hc',1)))):1,nr=g?Math.round(Math.max(1,Math.min(20,val('hr',1)))):1,gx=val('hx',2),gz=val('hz',2),p={w:val('hw',.6),d:val('hd',.6),n:val('hn',6),s:32,rot:0},o=gen(t==='ell'?'ell':t==='poly'?'poly':'rect',p),L=[];
-    for(let i=0;i<nc;i++)for(let j=0;j<nr;j++)L.push(at(o,cx+(i-(nc-1)/2)*gx,cz+(j-(nr-1)/2)*gz));return L}
+    const t=F('ht').value,g=F('hg').checked,nc=g?Math.round(Math.max(1,Math.min(20,val('hc',1)))):1,nr=g?Math.round(Math.max(1,Math.min(20,val('hr',1)))):1,gx=val('hx',2),gz=val('hz',2),p={w:val('hw',.6),d:val('hd',.6),n:val('hn',6),s:32,rot:0},o=gen(t==='ell'?'ell':t==='poly'?'poly':'rect',p);
+    return MODULES.grille(cx,cz,nc,nr,gx,gz).map(c=>at(o,...c))}
   /* sens X ou Z : la forme vue de face (longueur de la face × hauteur des murs), avec les trous déjà faits et celui que l'on règle */
   function travers(q,sens){const x=sens==='x',P=shapePoly(q),u=P.map(p=>x?p[1]:p[0]),long=Math.max(...u)-Math.min(...u),haut=SALLE.hauteur,n=$('pxfmhn'),
     w=val('tw',.6),ht=val('th',.6),d=val('td',0),y=val('ty',1.2),rect=(d,y,w,ht)=>[[d-w/2,y],[d+w/2,y],[d+w/2,y+ht],[d-w/2,y+ht]];
     paint($('pxfmh'),[rect(0,0,long,haut),...(q.tr||[]).filter(t=>t.ax===sens).map(t=>rect(t.d,t.y,t.w,t.h)),rect(d,y,w,ht)],true);
     const refus=S.solid||q.base?'Choisissez une cloison ou un volume posé dans la pièce (pour un mur de la pièce : outil Fenêtre).':q.t==='circle'?'Une forme ronde ne se perce pas en travers.':w<.1||ht<.1?'Le trou est trop petit.':
       Math.abs(d)+w/2>long/2-.2+1e-6?'La face fait '+fmN(long)+' m : gardez 20 cm de chaque côté du trou (essayez l’autre sens).':y<SKH()+.02||y+ht>haut-.1+1e-6?'Le trou doit rester au-dessus de la plinthe et à 10 cm sous le haut du mur.':
-      faces(P,sens,d,w)||'';
+      FERME[MODULES.refusDeTraverser(P,x,d,w)]||'';
     const pris=(q.tr||[]).some(t=>t.ax===sens&&Math.abs(t.d-d)<(t.w+w)/2&&y<t.y+t.h&&t.y<y+ht);
     return {refus,pris,t:{ax:sens,d,y,w,h:ht},n}}
-  /* le trou doit ressortir : chaque face qu'il rencontre le contient en entier (marge de 20 cm), et elles vont par deux. Sinon, dans un L, il ne serait percé que d'un côté */
-  function faces(P,sens,d,w){const m=sens==='x'?0:1,o=1-m,u=P.map(p=>p[o]),pos=(Math.min(...u)+Math.max(...u))/2+d,g=pos-w/2,dr=pos+w/2;let n=0;
-    const angle='Le trou rencontre un angle de la forme : déplacez-le ou réduisez-le (20 cm de chaque côté).',segs=[];
-    for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],lo=Math.min(a[o],b[o]),hi=Math.max(a[o],b[o]);if(hi-lo<1e-6)continue;
-      if(Math.abs(b[m]-a[m])>.33*(hi-lo)){if(hi>g+1e-6&&lo<dr-1e-6)return angle;continue}segs.push({p:(a[m]+b[m])/2,lo,hi})}
-    for(const f of MODULES.facesAlignees(segs)){if(f.hi<=g+1e-6||f.lo>=dr-1e-6)continue;if(g<f.lo+.2-1e-6||dr>f.hi-.2+1e-6)return angle;n++}
-    return n&&n%2===0?'':'Le trou ne traverserait pas la forme à cet endroit.'}
+  const FERME={angle:'Le trou rencontre un angle de la forme : déplacez-le ou réduisez-le (20 cm de chaque côté).',ferme:'Le trou ne traverserait pas la forme à cet endroit.'};
   function holes(only){if(!only)msgT=Date.now();const q=PX.ms.length===1?PX.ms[0]:null,n=$('pxfmhn'),b=$('pxfmhgo');b.disabled=!q;fm.querySelector('[data-k="hn"]').hidden=F('ht').value!=='poly';$('pxfmg').hidden=!F('hg').checked;
     const sens=F('sens').value;$('pxfmt').hidden=sens==='y';$('pxfmv').hidden=sens!=='y';$('pxfmhx').hidden=!(q&&q.tr&&q.tr.length);
     if(!q){paint($('pxfmh'),[]);if(only&&Date.now()-msgT<6000)return;n.classList.remove('bad');n.textContent='Sélectionnez une seule forme : la pièce (les trous deviennent des piliers) ou une autre forme (entaille sur son bord).';return}

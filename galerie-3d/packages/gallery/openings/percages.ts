@@ -55,3 +55,18 @@ export function trousEnTravers(formes: readonly FormePercee[], hauteurs: Hauteur
   }
   return { faces, tunnels };
 }
+/** Pourquoi un trou de largeur w, à d du milieu, ne ressortirait pas de la forme (vide : il ressort). Chaque face rencontrée doit le contenir en entier, à 20 cm
+    près, et les faces vont par deux. Sinon, dans un L, il ne serait percé que d'un côté */
+export function refusDeTraverser(P: Polygone, enX: boolean, d: number, w: number): '' | 'angle' | 'ferme' {
+  const m = enX ? 0 : 1, o = enX ? 1 : 0, u = P.map((p) => p[o]), pos = (Math.min(...u) + Math.max(...u)) / 2 + d, g = pos - w / 2, dr = pos + w / 2, morceaux: Morceau[] = [];
+  const touche = (lo: number, hi: number): boolean => hi > g + 1e-6 && lo < dr - 1e-6;
+  for (const [i, a] of P.entries()) {
+    const b = P[(i + 1) % P.length] ?? a, lo = Math.min(a[o], b[o]), hi = Math.max(a[o], b[o]);
+    if (hi - lo < 1e-6) continue;
+    if (Math.abs(b[m] - a[m]) <= 0.33 * (hi - lo)) morceaux.push({ i, p: (a[m] + b[m]) / 2, lo, hi });
+    else if (touche(lo, hi)) return 'angle';
+  }
+  const faces = facesAlignees(morceaux).filter((f) => touche(f.lo, f.hi));
+  if (faces.some((f) => g < f.lo + BORD - 1e-6 || dr > f.hi - BORD + 1e-6)) return 'angle';
+  return faces.length > 0 && faces.length % 2 === 0 ? '' : 'ferme';
+}

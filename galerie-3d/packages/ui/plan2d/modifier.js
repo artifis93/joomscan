@@ -16,15 +16,11 @@ function pxPath(op){if(shLk())return;if(PX.ms.some(q=>q.base))pxMsg('La forme de
   pxRemove(L);const nw=res.map(P=>newPoly(enPilier(P)));S.rects.push(...nw);PX.ms=nw;PX.sel=nw[nw.length-1];pxApply();pxFill();pxDraw();
   pxMsg('Pathfinder : '+({u:'union',d:'soustraction',i:'intersection',x:'exclusion'}[op])+' effectuée ('+nw.length+' forme'+(nw.length>1?'s':'')+'). Les tableaux des formes fusionnées sont à replacer.')}
 /* Alignement : sur la sélection (≥ 2 formes), sur l'ensemble du plan ou sur l'origine ; répartition régulière (≥ 3 formes) */
-function pxAlign(m){if(shLk())return;const L=PX.ms.filter(q=>!q.base),A=S.rects.filter(q=>!q.base);if(!L.length)return;let ref=$('pxref').value;if(ref==='sel'&&L.length<2)ref='all';const bs=ref==='sel'?L:A,o=ref==='org',
-  x0=o?0:Math.min(...bs.map(q=>q.x)),x1=o?0:Math.max(...bs.map(q=>q.x+q.w)),z0=o?0:Math.min(...bs.map(q=>q.z)),z1=o?0:Math.max(...bs.map(q=>q.z+q.d));
-  if(/^d/.test(m)){if(L.length<3){pxMsg('Répartition : sélectionnez au moins 3 formes.',true);return}const hz=m[1]==='h',cn=m[2]==='c',K=[...L].sort((a,b)=>cn?(hz?a.x+a.w/2-b.x-b.w/2:a.z+a.d/2-b.z-b.d/2):(hz?a.x-b.x:a.z-b.z)),la=K[K.length-1];
-    if(cn){const c0=hz?K[0].x+K[0].w/2:K[0].z+K[0].d/2,c1=hz?la.x+la.w/2:la.z+la.d/2;K.forEach((q,i)=>{const c=c0+(c1-c0)*i/(K.length-1);if(hz)q.x=c-q.w/2;else q.z=c-q.d/2})}
-    else{const a0=hz?K[0].x:K[0].z,a1=hz?la.x+la.w:la.z+la.d,tot=K.reduce((t,q)=>t+(hz?q.w:q.d),0),gap=(a1-a0-tot)/(K.length-1);let p=a0;K.forEach(q=>{if(hz){q.x=p;p+=q.w+gap}else{q.z=p;p+=q.d+gap}})}}
-  else L.forEach(q=>{if(m==='l')q.x=x0;else if(m==='r')q.x=x1-q.w;else if(m==='c')q.x=(x0+x1)/2-q.w/2;else if(m==='t')q.z=z1-q.d;else if(m==='b')q.z=z0;else if(m==='m')q.z=(z0+z1)/2-q.d/2});
+function pxAlign(m){if(shLk())return;const L=PX.ms.filter(q=>!q.base),A=S.rects.filter(q=>!q.base);if(!L.length)return;let ref=$('pxref').value;if(ref==='sel'&&L.length<2)ref='all';const bs=ref==='sel'?L:A;
+  if(/^d/.test(m)&&L.length<3){pxMsg('Répartition : sélectionnez au moins 3 formes.',true);return}MODULES.aligner(L,m,ref==='org'?[]:bs);
   L.forEach(q=>{q.x=rd2(q.x);q.z=rd2(q.z)});pxApply();pxFill();pxDraw()}
 /* orientation d'une forme : degrés dans le sens des aiguilles d'une montre sur le plan (comme les meubles) ; un quart de tour q.r+1 = −90° */
-const pxOri=q=>q.ang!=null?q.ang:(((4-((q.r|0)%4))%4)*90),pxNorm=a=>{a=Math.round(a*10)/10%360;return a<0?a+360:a};
+const pxOri=MODULES.orientation,pxNorm=MODULES.angleNormal;
 function pxRot(n){if(!PX.ms.length)return;if(orLk(PX.ms)){orMsg();return}PX.ms.forEach(q=>{const a=pxOri(q);for(let k=0;k<n;k++){const cx=q.x+q.w/2,cz=q.z+q.d/2;q.r=((q.r|0)+1)%4;[q.w,q.d]=[q.d,q.w];q.x=rd2(cx-q.w/2);q.z=rd2(cz-q.d/2)}if(n%4)q.ang=pxNorm(a-90*n)});pxApply();pxFill();pxDraw()}
 function pxFlip(ax){if(shLk())return;const L=PX.ms.filter(q=>!q.base);if(!L.length){pxMsg('Le miroir ne s’applique pas à la forme de base.',true);return}L.forEach(q=>{if(q.t==='circle')return;
     /* rectangle : seuls ses coins arrondis changent de place */

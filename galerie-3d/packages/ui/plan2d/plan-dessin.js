@@ -32,7 +32,7 @@ function pxDessin(){const c=pxx,W=W_(),H=H_(),ps=PX.v.ps,d=pxc.width/(W||1);if(!
       if(sub)gl(sub,'#f0f0ee');gl(st,'#e1e1dd');c.strokeStyle='#b0b0aa';c.beginPath();c.moveTo(Math.round(sx(0))+.5,sz(b.z1));c.lineTo(Math.round(sx(0))+.5,sz(b.z0));c.moveTo(sx(b.x0),Math.round(sz(0))+.5);c.lineTo(sx(b.x1),Math.round(sz(0))+.5);c.stroke()}}
   if(PX.lv.or)pxOrigDraw(c);
   {const L=S.layer,im=lyImg();if(im&&L.vis!==false){const w=L.w,h=w*im.height/im.width;c.save();c.globalAlpha=Math.max(.05,Math.min(1,L.op==null?.45:L.op));c.translate(sx(L.x),sz(L.z));c.rotate(-(L.rot||0)*Math.PI/180);c.drawImage(im,-w*ps/2,-h*ps/2,w*ps,h*ps);c.restore()}}
-  if(PX.lv.sh)(S.rects||[]).forEach(q=>{const on=PX.ms.includes(q),p=!q.base&&window.pxRoundPoly?window.pxRoundPoly(q):shapePoly(q);
+  if(PX.lv.sh)(S.rects||[]).forEach(q=>{const on=PX.ms.includes(q),p=pxRoundPoly(q);
     if(q.base){c.save();pathP(c,p);c.fillStyle='rgba(255,255,255,.55)';c.fill();c.restore();
       c.save();c.beginPath();c.rect(0,0,W,H);p.forEach(([x,z],i)=>i?c.lineTo(sx(x),sz(z)):c.moveTo(sx(x),sz(z)));c.closePath();c.clip('evenodd');pathP(c,p);c.lineJoin='miter';c.miterLimit=8;c.lineWidth=Math.max(3,2*WALLT*ps);c.strokeStyle=q.fill||'#3b3f46';c.stroke();c.restore();
       pathP(c,p);c.lineWidth=on?2.4:1.2;c.strokeStyle=on?'#2f4fd8':'#111';c.stroke();if(on&&pxDehorsVu(q)){pathP(c,pxDehors(p));c.lineWidth=1.6;c.stroke()}pxDoorDraw(c,q);return}
