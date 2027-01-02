@@ -9,4 +9,7 @@ const r=await p.evaluate(async()=>{const dits=[],titre=async()=>(await _autoSave
   delete S.boucle;S.title='Après';await _autoSave.tick(true);return {a,c,v1,v2,d:await titre()}});
 ok('la sauvegarde précédente reste entière',r.a==='Avant'&&r.c==='Avant',r);
 ok('l’auteur est prévenu, une seule fois',r.v1===1&&r.v2===1,r);
-ok('la sauvegarde reprend ensuite',r.d==='Après',r);await b.close()})();
+ok('la sauvegarde reprend ensuite',r.d==='Après',r);
+const m=await p.evaluate(()=>{S.boucle=S;const t=texteAEnregistrer();const dit=$('g3dnote').textContent;delete S.boucle;return {t,dit}});
+ok('« Enregistrer » : la vraie cause est dite, les images ne sont pas accusées',m.t===null&&/n’a pas pu être enregistrée/.test(m.dit)&&!/trop lourde/.test(m.dit),m);
+await b.close()})();

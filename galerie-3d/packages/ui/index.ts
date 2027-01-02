@@ -5,6 +5,7 @@ export { FenetreAPropos } from './visiteur/a-propos.tsx';
 export { FenetreListeOeuvres } from './visiteur/liste-oeuvres.tsx';
 export { BoutonsOeuvres } from './visiteur/barre-oeuvres.tsx';
 export { MenuVisiteur } from './visiteur/menu.tsx';
+export { ArrondisDesCoins, HistoriquePlan, ReglagesRenfoncement } from './plan2d/panneaux-plan.tsx';
 export { PanneauFicheOeuvre } from './visiteur/fiche-oeuvre.tsx';
 export { AffichageTableau } from './edition/choix-cadre.tsx';
 export { PanneauFicheObjet } from './edition/fiche-objet.tsx';

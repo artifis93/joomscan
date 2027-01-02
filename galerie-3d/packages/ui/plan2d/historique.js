@@ -12,8 +12,6 @@
   const MODEL={move:'Déplacer',size:'Redimensionner',vtx:'Déplacer un point',seg:'Déplacer un côté',draw:'Dessiner',guide:'Repère',gmove:'Déplacer un repère',dmove:'Déplacer l’ouverture',dw:'Largeur de l’ouverture',sdrag:'Déplacer un emplacement',ly:'Déplacer le calque de fond'};
   const TOOLL={rect:'Rectangle',wall:'Mur droit',circle:'Rond / ellipse',L:'Angle L',T:'Té',Lr:'L arrondi',pen:'Plume',scale:'Mise à l’échelle',slot:'Emplacement',start:'Carré de départ',addw:'Ajouter un tableau',door:'Ouverture',win:'Fenêtre'};
   const name=(o,n)=>{try{return MODULES.nommerAction(o,n,act)}catch(e){signale('historique',e);return act||'Modification'}};
-  const ICON={Fen:'▭',Ouv:'⇆',Sup:'✕',Rec:'▢',Mur:'▬',Ron:'◯',Dép:'✥',Red:'⤡',Pl:'✒',Emp:'▣',Rep:'┼',Ali:'☰',Piv:'↻',Mir:'⇋',Dup:'⧉',Cou:'◧',Ouvrir:'📂'};
-  const ico=l=>{if(/^Instantané/.test(l))return '📷';if(/fenêtre/i.test(l))return '<span style="color:#1a6fe0">▭</span>';if(/^Supprimer/.test(l))return '✕';for(const k in ICON)if(l.indexOf(k)===0)return ICON[k];return '•'};
   function record(lbl){if(busy||document.getElementById('plx').hidden)return;const n=stOf(),c=H.courant;if(c&&c.s===n){act=null;return}
     const L=lbl||name(c?c.s:n,n);H.ajouter(etat(L));act=null;draw()}
   let pend=null;const later=(l,ms)=>{if(l==null&&tmr&&pend)l=pend;pend=l;clearTimeout(tmr);tmr=setTimeout(()=>{tmr=0;pend=null;record(l)},ms||60)};
@@ -24,12 +22,10 @@
   const sec=document.createElement('section');sec.className='pp';sec.id='pxhis';
   sec.innerHTML='<div class="pph"><b>Historique</b><span><button id="pxhb" title="Étape précédente (Ctrl+Z)">↶</button><button id="pxhf" title="Étape suivante (Ctrl+Maj+Z)">↷</button></span></div><div id="pxhl"></div><div class="ppf"><span id="pxhc"></span><button id="pxhsn" title="Créer un instantané de l’état actuel (il reste en haut de la liste, même si l’historique est effacé)">📷 Instantané</button><button id="pxhdl" title="Supprimer cet état et tous ceux qui suivent">🗑</button><button id="pxhcl" title="Effacer l’historique (garde l’état actuel)">Effacer</button></div>';
   side.insertBefore(sec,side.firstChild);
-  const hl=sec.querySelector('#pxhl'),$h=$;
-  function draw(){let x='';H.snaps.forEach((e,i)=>{x+='<div class="hr hs" data-s="'+i+'" title="Instantané — cliquez pour revenir à cet état"><img src="'+e.im+'" alt=""><b>'+esc(e.l)+'</b><small>'+e.t+'</small></div>'});
-    H.L.forEach((e,i)=>{x+='<div class="hr'+(i===H.cur?' on':i>H.cur?' fu':'')+'" data-i="'+i+'" title="Cliquez pour revenir à cet état"><img src="'+e.im+'" alt=""><i>'+(i===0?'⌂':ico(e.l))+'</i><b>'+esc(e.l)+'</b><small>'+e.t+'</small></div>'});hl.innerHTML=x;
+  const hl=sec.querySelector('#pxhl'),$h=$,liste=MODULES.monter(hl,MODULES.HistoriquePlan);
+  function draw(){liste.afficher({instantanes:H.snaps,etats:H.L,courant:H.cur,onInstantane:i=>go(i,true),onEtat:i=>go(i)});
     const on=hl.querySelector('.on');if(on){const r=on.getBoundingClientRect(),R=hl.getBoundingClientRect();if(r.bottom>R.bottom)hl.scrollTop+=r.bottom-R.bottom;else if(r.top<R.top)hl.scrollTop-=R.top-r.top}
     $h('pxhc').textContent=(H.cur+1)+' / '+H.L.length+' état'+(H.L.length>1?'s':'');$h('pxhb').disabled=H.cur<=0;$h('pxhf').disabled=H.cur>=H.L.length-1;$h('pxhdl').disabled=H.cur<=0}
-  hl.addEventListener('click',e=>{const r=e.target.closest('.hr');if(!r)return;if(r.dataset.s!==undefined)go(+r.dataset.s,true);else go(+r.dataset.i)});
   $h('pxhb').onclick=()=>{flush();if(H.cur>0)go(H.cur-1)};$h('pxhf').onclick=()=>{flush();if(H.cur<H.L.length-1)go(H.cur+1)};
   $h('pxhsn').onclick=()=>{record();H.garder(thumb());draw()};
   $h('pxhdl').onclick=()=>{if(H.cur<=0)return;const i=H.cur;go(i-1);H.couper(i);draw()};

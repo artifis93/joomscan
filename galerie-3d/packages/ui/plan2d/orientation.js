@@ -51,25 +51,18 @@
   const box=document.createElement('div');box.id='pxround';
   if(anchor)anchor.before(box);else (document.getElementById('pxside')||pxc.parentNode).appendChild(box);
   let LINK=true;try{LINK=localStorage.getItem('g3dCrLink')!=='0'}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}
-  const ico=k=>'<svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" fill="none" stroke="#888" stroke-width="1.6"/><rect x="'+(k[1]==='l'?1:10)+'" y="'+(k[0]==='t'?1:10)+'" width="5" height="5" fill="#2f6fe0"/></svg>';
-  const v2=x=>String(Math.round((+x||0)*100)/100).replace('.',',');
-  const field=(i,r,k)=>'<input data-ci="'+i+'" type="text" inputmode="decimal" value="'+v2(r)+'" title="Rayon en mètres"><select data-ct="'+i+'" title="Forme de l’arrondi"><option value="a"'+(k==='a'?' selected':'')+'>Arrondi</option><option value="i"'+(k==='i'?' selected':'')+'>Inversé</option><option value="c"'+(k==='c'?' selected':'')+'>Chanfrein</option></select>';
-  let SIG='';
-  function fillR(){const q=PX.ms.length===1?PX.ms[0]:null;if(!q||!canRound(q)){box.classList.add('off');SIG='';if(q&&q.base)box.classList.add('off');return}box.classList.remove('off');
-    const P=shapePoly(q),N=P.length,{cr,ck}=arrOf(q,N),sig=S.rects.indexOf(q)+'|'+N+'|'+cr.join(',')+'|'+ck.join('')+'|'+LINK+'|'+(orLk([q])?1:0);if(sig===SIG&&box.firstChild)return;if(box.contains(document.activeElement))return;SIG=sig;
-    let h='<div class="lbl">Options d’arrondi — rayon (m) et forme de chaque coin</div>';
-    if(N===4){const sc=[(p=>-p[0]+p[1]),(p=>p[0]+p[1]),(p=>-p[0]-p[1]),(p=>p[0]-p[1])],used=new Set(),id=sc.map(f=>{let bi=-1,bv=-1e9;P.forEach((p,i)=>{if(!used.has(i)&&f(p)>bv){bv=f(p);bi=i}});used.add(bi);return bi});
-      h+='<div class="g4"><span class="crc">'+ico('tl')+field(id[0],cr[id[0]],ck[id[0]])+'</span><button type="button" class="lk'+(LINK?' on':'')+'" title="'+(LINK?'Coins liés : un réglage s’applique aux 4 coins (cliquer pour les délier)':'Coins indépendants (cliquer pour les lier)')+'">'+(LINK?'🔗':'⛓')+'</button><span class="crc">'+ico('tr')+field(id[1],cr[id[1]],ck[id[1]])+'</span>'+
-        '<span class="crc">'+ico('bl')+field(id[2],cr[id[2]],ck[id[2]])+'</span><span class="crc">'+ico('br')+field(id[3],cr[id[3]],ck[id[3]])+'</span></div>'}
-    else if(N<=12){h+='<div class="row"><button type="button" class="lk'+(LINK?' on':'')+'" style="grid-row:auto;height:24px" title="Lier / délier les coins">'+(LINK?'🔗':'⛓')+'</button><span>'+(LINK?'Coins liés':'Coins indépendants')+'</span></div><div class="gn">'+P.map((_,i)=>'<div class="row"><b>Coin '+(i+1)+'</b>'+field(i,cr[i],ck[i])+'</div>').join('')+'</div>'}
-    else h+='<small>Trop de coins pour un réglage un par un ('+N+').</small>';
-    h+='<small>Dans le plan : glissez un petit rond d’un coin vers l’intérieur (flèche noire : tous les coins, flèche blanche : ce coin seulement). Alt+clic sur un rond : arrondi → inversé → chanfrein.</small>';
-    box.innerHTML=h;box.querySelectorAll('input,select,button').forEach(el=>el.disabled=orLk([q]))}
-  box.addEventListener('click',e=>{if(!e.target.closest('.lk'))return;LINK=!LINK;try{localStorage.setItem('g3dCrLink',LINK?'1':'0')}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}SIG='';fillR()});
-  box.addEventListener('change',e=>{const q=PX.ms[0];if(!q||!canRound(q)||orLk([q]))return;const N=shapePoly(q).length,{cr,ck}=arrOf(q,N),C=corners(q);q.cr=cr.slice();q.ck=ck.slice();
-    const el=e.target;if(el.dataset.ci!==undefined){let v=parseFloat(String(el.value).replace(',','.'));if(!isFinite(v)||v<0)v=0;const i=+el.dataset.ci,set=j=>{q.cr[j]=C[j]?Math.min(v,Math.round(C[j].max*100)/100):0};if(LINK)q.cr.forEach((_,j)=>set(j));else set(i)}
-    else if(el.dataset.ct!==undefined){const i=+el.dataset.ct;if(LINK)q.ck=q.ck.map(()=>el.value);else q.ck[i]=el.value}
-    act(el.dataset.ct!==undefined?'Forme des coins : '+KN[el.value]:'Rayon des coins');SIG='';pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw();fillR()});
+  const vue=MODULES.monter(box,MODULES.ArrondisDesCoins);
+  /* f(rayons, sortes) : change les réglages de la forme choisie */
+  const regler=(nom,f)=>{const q=PX.ms[0];if(!q||!canRound(q)||orLk([q]))return;const {cr,ck}=arrOf(q,shapePoly(q).length);q.cr=cr.slice();q.ck=ck.slice();f(q,corners(q));act(nom);pxApply();try{pxFill()}catch(e){signale('fiche du plan',e)}pxDraw()};
+  const chaque=(L,i,f)=>{if(LINK)L.forEach((_,j)=>f(j));else f(i)};
+  function fillR(){const q=PX.ms.length===1?PX.ms[0]:null;box.classList.toggle('off',!canRound(q));if(!canRound(q))return;
+    const P=shapePoly(q),N=P.length,{cr,ck}=arrOf(q,N);let places;
+    /* quatre coins : lequel est en haut à gauche, en haut à droite, en bas à gauche, en bas à droite */
+    if(N===4){const pris=new Set();places=[p=>-p[0]+p[1],p=>p[0]+p[1],p=>-p[0]-p[1],p=>p[0]-p[1]].map(f=>{let bi=-1,bv=-1e9;P.forEach((p,i)=>{if(!pris.has(i)&&f(p)>bv){bv=f(p);bi=i}});pris.add(bi);return bi})}
+    vue.afficher({coins:P.map((_,i)=>({r:+cr[i]||0,sorte:ck[i]||'a'})),places,lies:LINK,inactif:orLk([q]),
+      onLier(){LINK=!LINK;try{localStorage.setItem('g3dCrLink',LINK?'1':'0')}catch(_){/* normal : stockage refusé ou illisible : réglage par défaut */}fillR()},
+      onRayon:(i,t)=>regler('Rayon des coins',(q,C)=>{let v=num(t);if(!isFinite(v)||v<0)v=0;chaque(q.cr,i,j=>{q.cr[j]=C[j]?Math.min(v,Math.round(C[j].max*100)/100):0})}),
+      onSorte:(i,k)=>regler('Forme des coins : '+KN[k],q=>chaque(q.ck,i,j=>{q.ck[j]=k}))})}
   box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}});
   PXC.fiche.push(()=>{try{fillR()}catch(err){signale('arrondis',err)}});
   fillR();

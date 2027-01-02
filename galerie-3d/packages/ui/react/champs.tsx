@@ -29,7 +29,7 @@ export type Champ =
 type De<T extends Champ['type']> = Extract<Champ, { type: T }>;
 
 /** écrit la valeur et branche les événements à chaque remplissage de la fiche (« champ » est alors un nouvel objet), pas quand on change d'onglet */
-function useRemplir<E extends HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(champ: object, remplir: (element: E) => void): RefObject<E | null> {
+export function useRemplir<E extends HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(champ: object, remplir: (element: E) => void): RefObject<E | null> {
   const ref = useRef<E>(null), dernier = useRef<object>(null);
   useLayoutEffect(() => {
     if (!ref.current || dernier.current === champ) return;

@@ -1,7 +1,10 @@
 /* l'exposition telle qu'elle est enregistrée (projet : objet, projectText : texte du fichier) */
 const projet=()=>MODULES.ecrireFormat({S,SF,chairs:EXPO.meubles,blocks:EXPO.cubes,texts:EXPO.textes,works:EXPO.tableaux}),projectText=()=>JSON.stringify(projet());
 /* texte à enregistrer ; trop lourd pour le navigateur : on dit quelles images alléger, et rien n'est perdu */
-function texteAEnregistrer(faire=projectText){try{return faire()}catch(e){signale('enregistrement',e);const L=EXPO.tableaux.map(k=>[(k.title||'Sans titre'),((k.img||'').length*.75/1048576)]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=.1).map(([t,m])=>'« '+t+' » ('+m.toFixed(m<10?1:0)+' Mo)');
+function texteAEnregistrer(faire=projectText){try{return faire()}catch(e){signale('enregistrement',e);
+  /* le navigateur annonce un texte trop long par RangeError ; toute autre erreur a une autre cause, ne pas accuser les images */
+  if(!(e instanceof RangeError)){notify('L’exposition n’a pas pu être enregistrée ('+(e&&e.message||e)+'). Annulez la dernière action, puis réessayez. Rien n’est perdu : l’exposition reste ouverte.');return null}
+  const L=EXPO.tableaux.map(k=>[(k.title||'Sans titre'),((k.img||'').length*.75/1048576)]).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(x=>x[1]>=.1).map(([t,m])=>'« '+t+' » ('+m.toFixed(m<10?1:0)+' Mo)');
   notify('Exposition trop lourde pour être enregistrée dans un seul fichier. '+(L.length?'Remplacez les images les plus lourdes par des versions réduites : '+L.join(', ')+'.':'Réduisez le nombre d’images.')+' Rien n’est perdu : l’exposition reste ouverte.');return null}}
 const enregistrerProjet=()=>{const t=texteAEnregistrer();return t?saveAs(t,S.title||'galerie','Galerie 3D'):Promise.resolve()};
 $('sv').onclick=enregistrerProjet;
