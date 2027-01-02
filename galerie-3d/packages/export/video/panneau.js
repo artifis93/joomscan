@@ -9,7 +9,7 @@ const videoNeuf=()=>({police:'georgia',polices:[],leg:videoLegendeNeuve(),dest:'
 /* les réglages de l'exposition, complétés et remis dans des valeurs utilisables (fichier modifié à la main) */
 function videoReglages(){const n=videoNeuf(),v=S.video&&typeof S.video==='object'?S.video:{},r=S.video=v;
   for(const k in n)if(typeof r[k]!==typeof n[k]||Array.isArray(n[k])!==Array.isArray(r[k]))r[k]=n[k];
-  if(!VID_DESTINATIONS[r.dest])r.dest='youtube';if(!MODULES.VITESSES[r.vitesse])r.vitesse='normale';r.duree=Math.max(1,Math.min(600,r.duree||6));
+  if(!MODULES.DESTINATIONS[r.dest])r.dest='youtube';if(!MODULES.VITESSES[r.vitesse])r.vitesse='normale';r.duree=Math.max(1,Math.min(600,r.duree||6));
   for(const k of ['gen','fin'])r[k]=r[k].filter(c=>c&&typeof c==='object');
   /* complété sans le remplacer : les champs affichés écrivent dans cet objet */
   if(!r.leg||typeof r.leg!=='object')r.leg={};const neuve=videoLegendeNeuve();for(const k in neuve)if(typeof r.leg[k]!==typeof neuve[k])r.leg[k]=neuve[k];r.polices=r.polices.filter(p=>p&&typeof p.id==='string'&&typeof p.nom==='string'&&/^data:/.test(p.data));
@@ -19,14 +19,13 @@ function videoAttendre(P){const r=videoReglages(),ids=new Set([r.police,r.leg.po
   return Promise.all([...[...ids].map(videoChargerPolice),...[...P.images.values()].map(i=>i.pret)])}
 const videoOeuvres=()=>EXPO.tableaux.filter(k=>k.wall>=0);
 /* tout ce qu'il faut pour dessiner : montage, images des cartons. voix : Map id → son décodé (allonge l'arrêt), vide pour une estimation */
-function videoPreparer(voix){const r=videoReglages(),d=VID_DESTINATIONS[r.dest],asp=d.w/d.h;
+function videoPreparer(voix){const r=videoReglages(),d=MODULES.DESTINATIONS[r.dest],asp=d.w/d.h;
   const arrets=videoOeuvres().filter(k=>!r.exclus.includes(k.id)).map(k=>{const q=cadrage(k,asp,asp<1?.9:.82,true),son=voix&&voix.get(k.id);
     return {id:k.id,pose:{x:q.x,z:q.z,vise:q.vise,y:q.vy,ry:q.ry,pitch:q.pitch,fov:q.fovb},duree:Math.max(+k.tps||r.duree,son?son.duration+.8:0),nom:{titre:selonLangue(k,'title')||'',artiste:k.artist||''}}});
   const centre=centerPoint(),vers=arrets[0]?Math.atan2(arrets[0].pose.x-centre.x,arrets[0].pose.z-centre.z):0,depart={x:centre.x,z:centre.z,y:1.7,ry:vers,pitch:0,fov:MODULES.CHAMP_NORMAL};
   const fin=r.fin.map((c,i)=>i===r.fin.length-1&&r.lien?{...c,sous:(c.sous?c.sous+'\n':'')+r.lien}:c);
   const images=new Map;[...r.gen,...r.fin].forEach(c=>{if(c.logo)images.set(c.logo,videoImageDe(c.logo));if(c.fond!=='oeuvre')return;const k=EXPO.tableaux.find(w=>w.id===c.image)||videoOeuvres()[0];if(!k)return;c.image=k.id;images.set(k.id,videoImageDe(k.img))});
   return {M:MODULES.monterVideo({gen:r.gen,fin,depart,arrets,libre:inRoom,vitesse:r.vitesse}),depart,images,legendes:r.legendes,style:r.leg,police:r.police,arrets}}
-const videoPoids=(duree,d)=>Math.max(1,Math.round(duree*(d.debit+160e3)/8/1e6));
 /* texte prêt à coller sous la vidéo : titre, lien, et les chapitres (YouTube : le premier à 0:00, au moins 10 s entre deux) */
 function videoDescription(P){const r=videoReglages(),L=['0:00 Générique'];let dernier=0;
   P.M.plans.forEach(p=>{if(p.type==='arret'&&p.nom.titre&&p.t0-dernier>=10){L.push(MODULES.repereVideo(p.t0)+' '+p.nom.titre+(p.nom.artiste?' — '+p.nom.artiste:''));dernier=p.t0}});
@@ -43,21 +42,21 @@ function videoOuvrir(){if(PUB)return;if(VID.fen)return;if(!videoOeuvres().length
   videoPage();videoMontrer(1)}
 /* un réglage a changé : gardé avec l'exposition, estimation et aperçu refaits */
 function videoChange(revoir){etatModifie();VID.resultat=null;if(revoir!==false)videoPage();else videoResume();if(!VID.occupe)videoMontrer(Math.min(VID.vu||1,videoPreparer().M.duree))}
-function videoResume(){const P=videoPreparer(),d=VID_DESTINATIONS[videoReglages().dest],avecSons=videoReglages().sons&&P.M.plans.some(p=>p.type==='arret'&&(EXPO.tableaux.find(k=>k.id===p.id)||{}).audio);
-  $('vd_total').textContent='Durée prévue : '+(avecSons?'au moins ':'')+MODULES.dureeDite(P.M.duree)+' · environ '+videoPoids(P.M.duree,d)+' Mo';
+function videoResume(){const P=videoPreparer(),d=MODULES.DESTINATIONS[videoReglages().dest],avecSons=videoReglages().sons&&P.M.plans.some(p=>p.type==='arret'&&(EXPO.tableaux.find(k=>k.id===p.id)||{}).audio);
+  $('vd_total').textContent='Durée prévue : '+(avecSons?'au moins ':'')+MODULES.dureeDite(P.M.duree)+' · environ '+MODULES.poidsVideo(P.M.duree,d)+' Mo';
   $('vd_frise').innerHTML='';P.M.plans.forEach(p=>{const i=document.createElement('i');i.className='v_'+p.type;i.style.flexGrow=p.d;
     const k=p.type==='arret'&&EXPO.tableaux.find(w=>w.id===p.id);if(k){const im=document.createElement('img');im.src=k.img;im.alt=p.nom.titre||'Tableau';i.append(im)}else if(p.type==='carton')i.textContent=p.carton.titre||'Carton';
     i.title=(p.type==='carton'?'Carton : '+(p.carton.titre||''):p.type==='arret'?p.nom.titre||'Tableau':'Déplacement')+' — '+Math.round(p.d)+' s';
     i.onclick=()=>{videoArretLecture();videoMontrer(p.t0+p.d/2)};$('vd_frise').append(i)});return P}
 /* dessine l’aperçu à l’instant t, réduit à 960 points au plus */
 const videoApercuK=d=>Math.min(1,960/Math.max(d.w,d.h));
-function videoVignette(P,t){const d=VID_DESTINATIONS[videoReglages().dest],k=videoApercuK(d),toile=$('vd_c');toile.width=Math.round(d.w*k);toile.height=Math.round(d.h*k);
+function videoVignette(P,t){const d=MODULES.DESTINATIONS[videoReglages().dest],k=videoApercuK(d),toile=$('vd_c');toile.width=Math.round(d.w*k);toile.height=Math.round(d.h*k);
   videoImage(toile.getContext('2d'),toile.width,toile.height,P,t);VID.vu=t;$('vd_t').value=Math.round(t/P.M.duree*1000);$('vd_h').textContent=MODULES.repereVideo(t)+' / '+MODULES.repereVideo(P.M.duree)}
-function videoMontrer(t){if(VID.occupe||!VID.fen)return;const P=videoPreparer(),d=VID_DESTINATIONS[videoReglages().dest],k=videoApercuK(d),remettre=videoScene(Math.round(d.w*k),Math.round(d.h*k));
+function videoMontrer(t){if(VID.occupe||!VID.fen)return;const P=videoPreparer(),d=MODULES.DESTINATIONS[videoReglages().dest],k=videoApercuK(d),remettre=videoScene(Math.round(d.w*k),Math.round(d.h*k));
   try{videoVignette(P,t)}catch(e){signale('aperçu de la vidéo',e)}finally{remettre()}
   /* une police ou une image pas encore prête : l’aperçu est redessiné quand elle arrive */
   const attendu=++VID.tour;videoAttendre(P).then(()=>{if(attendu!==VID.tour||!VID.fen||VID.occupe||VID.lecture)return;const r2=videoScene(Math.round(d.w*k),Math.round(d.h*k));try{videoVignette(P,t)}catch(e){signale('aperçu de la vidéo',e)}finally{r2()}})}
-function videoLire(){const P=videoPreparer(),d=VID_DESTINATIONS[videoReglages().dest],k=videoApercuK(d),remettre=videoScene(Math.round(d.w*k),Math.round(d.h*k)),t0=performance.now()-(VID.vu<P.M.duree-1?VID.vu||0:0)*1000;
+function videoLire(){const P=videoPreparer(),d=MODULES.DESTINATIONS[videoReglages().dest],k=videoApercuK(d),remettre=videoScene(Math.round(d.w*k),Math.round(d.h*k)),t0=performance.now()-(VID.vu<P.M.duree-1?VID.vu||0:0)*1000;
   const pas=()=>{const t=(performance.now()-t0)/1000;if(!VID.lecture)return;if(t>=P.M.duree)return videoArretLecture();try{videoVignette(P,t)}catch(e){signale('aperçu de la vidéo',e);return videoArretLecture()}VID.lecture=requestAnimationFrame(pas)};
   VID.remettre=remettre;VID.lecture=requestAnimationFrame(pas);$('vd_play').textContent='❚❚ Pause'}
 function videoArretLecture(){if(!VID.lecture)return;cancelAnimationFrame(VID.lecture);VID.lecture=0;if(VID.remettre){VID.remettre();VID.remettre=null}if($('vd_play'))$('vd_play').textContent='▶ Aperçu'}
@@ -105,10 +104,10 @@ const VID_PAGES={
       videoEl('label',{className:'vcase'},videoEl('input',{type:'checkbox',checked:r.legendes,onchange:e=>{r.legendes=e.target.checked;videoChange(false)}}),' Les écrire pendant l’arrêt devant un tableau'),
       videoChamp('Place',videoChoix(MODULES.CHOIX_VIDEO.placesLegende,r.leg.place,v=>{r.leg.place=v;videoChange(false);videoVoirTableau()})),...videoStyle(r,r.leg,videoLegendeNeuve()),
       videoEl('button',{type:'button',id:'vd_voir',onclick:()=>videoVoirTableau(true)},'Voir sur un tableau (le suivant à chaque clic)'))},
-  format(p,r){const d=VID_DESTINATIONS[r.dest],info=videoEl('p',{className:'vexp'},d.pourquoi),codec=videoEl('p',{className:'vexp',id:'vd_codec'},'Recherche des formats de cet appareil…');
-    p.append(videoChamp('Où sera publiée la vidéo ?',videoChoix(Object.fromEntries(Object.entries(VID_DESTINATIONS).map(([k,v])=>[k,v.nom])),r.dest,v=>{r.dest=v;videoChange()})),info,
+  format(p,r){const d=MODULES.DESTINATIONS[r.dest],info=videoEl('p',{className:'vexp'},d.pourquoi),codec=videoEl('p',{className:'vexp',id:'vd_codec'},'Recherche des formats de cet appareil…');
+    p.append(videoChamp('Où sera publiée la vidéo ?',videoChoix(Object.fromEntries(Object.entries(MODULES.DESTINATIONS).map(([k,v])=>[k,v.nom])),r.dest,v=>{r.dest=v;videoChange()})),info,
       videoChamp('Encodage',videoChoix({auto:'Automatique (conseillé)',h265:'H.265',h264:'H.264'},r.codec,v=>{r.codec=v;videoChange()})),codec);
-    videoCodecs(d).then(L=>{if(!codec.isConnected)return;const c=videoCodecChoisi(L,r.codec);
+    MODULES.codecsPossibles(d,signale).then(L=>{if(!codec.isConnected)return;const c=MODULES.choisirCodec(L,r.codec);
       codec.textContent=!c?'Ce navigateur ne sait pas créer de vidéo : ouvrez la galerie avec Chrome, Edge ou Safari à jour, sur un ordinateur.':c.id==='h265'?'La vidéo sera en H.265 : même qualité qu’en H.264 pour un fichier plus petit.':
         (r.codec==='h265'?'Cet appareil ne sait pas fabriquer du H.265 : la vidéo':'La vidéo')+' sera en '+c.nom+(L.some(x=>x.id==='h265')?'':' (le H.265 demande en général un Mac ou un PC récent avec Chrome ou Safari)')+'. YouTube et les réseaux sociaux l’acceptent.'})},
   debut(p,r){p.append(videoEl('p',{className:'vexp'},'Le générique d’ouverture : un ou plusieurs cartons, l’un après l’autre.'));videoCartons(p,r,'gen')},
@@ -120,7 +119,7 @@ const VID_PAGES={
       t.append(videoEl('tr',null,videoEl('td',null,videoEl('input',{type:'checkbox',checked:!r.exclus.includes(k.id),ariaLabel:'Filmer « '+nom+' »',onchange:e=>{r.exclus=r.exclus.filter(x=>x!==k.id);if(!e.target.checked)r.exclus.push(k.id);videoChange(false)}})),
         videoEl('td',null,videoEl('img',{src:k.img,alt:''}),' '+nom),videoEl('td',null,videoEl('input',{type:'number',min:1,max:600,step:.5,value:k.tps||'',placeholder:r.duree,ariaLabel:'Secondes devant « '+nom+' »',onchange:e=>{const v=+e.target.value;if(v>0)k.tps=Math.min(600,v);else delete k.tps;videoChange(false)}}))))});
     p.append(t,videoEl('p',{className:'vexp'},'Case « Secondes » vide : le temps général ci-dessus.'))},
-  son(p,r){const fichier=videoEl('input',{type:'file',accept:'audio/*',hidden:true,onchange:async e=>{const f=e.target.files[0];if(!f)return;try{VID.musique=await videoDecoder(f);VID.musiqueNom=f.name;VID.resultat=null}catch(x){signale('musique de la vidéo',x);notify('« '+f.name+' » n’a pas pu être lu : choisissez un MP3, M4A ou WAV.')}videoPage()}});
+  son(p,r){const fichier=videoEl('input',{type:'file',accept:'audio/*',hidden:true,onchange:async e=>{const f=e.target.files[0];if(!f)return;try{VID.musique=await MODULES.decoderSon(f);VID.musiqueNom=f.name;VID.resultat=null}catch(x){signale('musique de la vidéo',x);notify('« '+f.name+' » n’a pas pu être lu : choisissez un MP3, M4A ou WAV.')}videoPage()}});
     p.append(videoEl('p',{className:'vexp'},'Une musique pour toute la vidéo (elle recommence si elle est plus courte, et baisse pendant les commentaires). Vérifiez que vous avez le droit de la publier : YouTube coupe ou bloque les musiques protégées.'),
       videoEl('div',{className:'vlig'},videoEl('button',{type:'button',onclick:()=>fichier.click()},VID.musique?'Changer la musique…':'Ajouter une musique…'),VID.musique?videoEl('button',{type:'button',onclick:()=>{VID.musique=null;VID.musiqueNom='';VID.resultat=null;videoPage()}},'Retirer'):null),fichier,
       videoEl('p',null,VID.musique?VID.musiqueNom+' — '+MODULES.dureeDite(VID.musique.duration):'Aucune musique.'),
@@ -128,12 +127,12 @@ const VID_PAGES={
       videoEl('label',{className:'vcase'},videoEl('input',{type:'checkbox',checked:r.sons,onchange:e=>{r.sons=e.target.checked;videoChange(false)}}),' Faire entendre les commentaires audio des tableaux (🎧) ; l’arrêt dure au moins le temps du commentaire'))},
   fin(p,r){p.append(videoEl('p',{className:'vexp'},'Le générique de fin. Le lien est écrit sur le dernier carton. Dans une vidéo il ne se clique pas : l’onglet « Publier » prépare la description, où il est cliquable.'),
       videoChamp('Lien vers la galerie 3D',videoEl('input',{type:'url',placeholder:'https://…',value:r.lien,onchange:e=>{r.lien=e.target.value.trim();videoChange(false)}})));videoCartons(p,r,'fin')},
-  creer(p){const P=videoPreparer(),d=VID_DESTINATIONS[videoReglages().dest];
+  creer(p){const P=videoPreparer(),d=MODULES.DESTINATIONS[videoReglages().dest];
     const barre=videoEl('progress',{max:1,value:0,hidden:true}),etat=videoEl('p',{id:'vd_etat',role:'status'}),
       go=videoEl('button',{type:'button',className:'pri',id:'vd_go',onclick:()=>videoCreer(go,stop,barre,etat,garder)},'Créer la vidéo'),
       stop=videoEl('button',{type:'button',hidden:true,onclick:()=>{VID.stop=true}},'Arrêter'),
       garder=videoEl('button',{type:'button',className:'pri',id:'vd_sv',hidden:!VID.resultat,onclick:()=>enregistrerFichier(S.title||'galerie','.mp4',VID.resultat.blob,'Vidéo','video/mp4')},'Enregistrer la vidéo (.mp4)');
-    p.append(videoEl('p',{className:'vexp'},'Durée '+MODULES.dureeDite(P.M.duree)+', '+d.w+' × '+d.h+' points, '+VID_IPS+' images par seconde, qualité 3D maximale (images calculées plus fines puis réduites, photos en pleine définition, ombres renforcées). Le calcul se fait sur cet appareil, image par image : gardez cet onglet ouvert et visible jusqu’à la fin.'),
+    p.append(videoEl('p',{className:'vexp'},'Durée '+MODULES.dureeDite(P.M.duree)+', '+d.w+' × '+d.h+' points, '+MODULES.IPS+' images par seconde, qualité 3D maximale (images calculées plus fines puis réduites, photos en pleine définition, ombres renforcées). Le calcul se fait sur cet appareil, image par image : gardez cet onglet ouvert et visible jusqu’à la fin.'),
       videoEl('div',{className:'vlig'},go,stop,garder),barre,etat);if(VID.resultat)etat.textContent=VID.resultat.texte},
   aide(p){const texte=videoEl('textarea',{rows:9,value:videoDescription(videoPreparer()),id:'vd_desc'});
     const bloc=(titre,...L)=>[videoEl('h4',null,titre),videoEl('ol',null,...L.map(x=>videoEl('li',null,x)))];
@@ -147,17 +146,15 @@ function videoPage(){if(!VID.fen)return;const p=$('vd_p'),haut=p.scrollTop,meme=
 /* montre un tableau dans l’aperçu : celui qu’on regarde déjà, sinon le premier ; suivant : passe au tableau d’après (le bouton) */
 function videoVoirTableau(suivant){const L=videoPreparer().M.plans.filter(q=>q.type==='arret');if(!L.length)return notify('Aucun tableau n’est filmé : cochez-en un dans l’onglet Visite.');
   const i=L.findIndex(q=>(VID.vu||0)>=q.t0&&(VID.vu||0)<q.t0+q.d),p=L[i<0?0:suivant===true?(i+1)%L.length:i];videoArretLecture();videoMontrer(p.t0+p.d/2)}
-/* « Automatique » : le meilleur disponible ; un choix précis indisponible : le suivant */
-const videoCodecChoisi=(L,voulu)=>L.find(c=>c.id===voulu)||L[0]||null;
-async function videoCreer(go,stop,barre,etat,garder){const r=videoReglages(),d=VID_DESTINATIONS[r.dest];videoArretLecture();
-  let L=await videoCodecs(d);if(!L.length){etat.textContent='Ce navigateur ne sait pas créer de vidéo : ouvrez la galerie avec Chrome, Edge ou Safari à jour, sur un ordinateur.';return}
+async function videoCreer(go,stop,barre,etat,garder){const r=videoReglages(),d=MODULES.DESTINATIONS[r.dest];videoArretLecture();
+  let L=await MODULES.codecsPossibles(d,signale);if(!L.length){etat.textContent='Ce navigateur ne sait pas créer de vidéo : ouvrez la galerie avec Chrome, Edge ou Safari à jour, sur un ordinateur.';return}
   VID.occupe=true;VID.stop=false;VID.resultat=null;go.disabled=true;garder.hidden=true;stop.hidden=false;barre.hidden=false;barre.value=0;
   try{etat.textContent='Préparation du son…';const voix=new Map;
-    if(r.sons)for(const k of videoOeuvres())if(k.audio&&!r.exclus.includes(k.id))try{voix.set(k.id,await videoDecoder(k.audio))}catch(e){signale('commentaire audio',e);notify('Le commentaire de « '+(k.title||'Sans titre')+' » n’a pas pu être lu : il manquera dans la vidéo.')}
-    const P=videoPreparer(voix),son=await videoBandeSon(P.M,VID.musique,r.volume,voix);
+    if(r.sons)for(const k of videoOeuvres())if(k.audio&&!r.exclus.includes(k.id))try{voix.set(k.id,await MODULES.decoderSon(k.audio))}catch(e){signale('commentaire audio',e);notify('Le commentaire de « '+(k.title||'Sans titre')+' » n’a pas pu être lu : il manquera dans la vidéo.')}
+    const P=videoPreparer(voix),son=await MODULES.bandeSon(P.M,VID.musique,r.volume,voix);
     await videoAttendre(P);
     let sortie=null;/* un format annoncé peut échouer en route : le suivant prend le relais */
-    for(let codec=videoCodecChoisi(L,r.codec);codec&&!sortie&&!VID.stop;codec=L[0]){const t0=performance.now();
+    for(let codec=MODULES.choisirCodec(L,r.codec);codec&&!sortie&&!VID.stop;codec=L[0]){const t0=performance.now();
       try{sortie=await videoFabriquer(P,d,codec,son,(k,toile)=>{barre.value=k;const passe=(performance.now()-t0)/1000;
           etat.textContent='Calcul en '+codec.nom+' : '+Math.round(k*100)+' %'+(k>.03?' — encore environ '+MODULES.dureeDite(passe/k*(1-k)):'');const v=$('vd_c');v.getContext('2d').drawImage(toile,0,0,v.width,v.height)},()=>VID.stop)}
       catch(e){signale('vidéo en '+codec.nom,e);L=L.filter(c=>c!==codec);if(!L.length)throw e}

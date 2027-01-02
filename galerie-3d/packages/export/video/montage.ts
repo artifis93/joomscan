@@ -141,6 +141,14 @@ export function instantVideo(m: Montage, t: number): Instant | null {
   return { plan, i, k, t, pose: plan.type === 'trajet' ? enRoute(plan, k) : plan.type === 'carton' ? null : plan.pose };
 }
 
+/** Part de noir à l'instant t : fondu au début, à la fin, et au passage entre un carton et la visite */
+export function noirVideo(m: Montage, t: number): number {
+  const i = Math.max(0, m.plans.findLastIndex((p) => p.t0 <= t)), plan = m.plans[i];
+  if (!plan) return 0;
+  const coupure = (voisin: Plan | undefined): boolean => !!voisin && (voisin.type === 'carton') !== (plan.type === 'carton');
+  return Math.max(0, 1 - t / 0.5, 1 - (m.duree - t) / 0.8, coupure(m.plans[i - 1]) ? 1 - (t - plan.t0) / 0.35 : 0, coupure(m.plans[i + 1]) ? 1 - (plan.t0 + plan.d - t) / 0.35 : 0);
+}
+
 const deux = (n: number): string => String(n).padStart(2, '0');
 /** 1 min 05 s */
 export const dureeDite = (s: number): string => `${Math.floor(Math.round(s) / 60)} min ${deux(Math.round(s) % 60)} s`;

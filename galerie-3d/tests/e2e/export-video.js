@@ -21,8 +21,8 @@ ok('un carton ajouté au générique est gardé avec l’exposition',await p.eva
 await p.click('#vdm nav [data-o="aide"]');
 ok('publication : description avec chapitres et aide YouTube',await p.evaluate(()=>/0:00 Générique/.test($('vd_desc').value)&&/YouTube/.test($('vd_p').textContent)));
 /* une vraie vidéo, réduite au minimum */
-await p.evaluate(()=>{Object.assign(VID_DESTINATIONS.leger,{w:160,h:90,debit:4e5});S.video.dest='leger';S.video.duree=1;S.video.vitesse='rapide';S.video.exclus=[works[1].id];delete works[0].tps;S.video.gen=[{titre:'A',duree:1,fond:'noir'}];S.video.fin=[{titre:'Fin',duree:1,fond:'noir'}]});
-if(!await p.evaluate(async()=>videoPossible()&&(await videoCodecs(VID_DESTINATIONS.leger)).length>0))nonVerifie('création du fichier vidéo','ce navigateur ne sait pas encoder de vidéo');
+await p.evaluate(()=>{Object.assign(MODULES.DESTINATIONS.leger,{w:160,h:90,debit:4e5});S.video.dest='leger';S.video.duree=1;S.video.vitesse='rapide';S.video.exclus=[works[1].id];delete works[0].tps;S.video.gen=[{titre:'A',duree:1,fond:'noir'}];S.video.fin=[{titre:'Fin',duree:1,fond:'noir'}]});
+if(!await p.evaluate(async()=>(await MODULES.codecsPossibles(MODULES.DESTINATIONS.leger,signale)).length>0))nonVerifie('création du fichier vidéo','ce navigateur ne sait pas encoder de vidéo');
 else{/* tailles des cartes d'ombre avant le calcul, et la plus grande atteinte pendant */await p.evaluate(()=>{const c=()=>[sunSG,...gens].map(g=>g.mapSize);window._cartes={avant:c(),max:c()};window._cartes.t=setInterval(()=>c().forEach((v,i)=>{_cartes.max[i]=Math.max(_cartes.max[i]||0,v)}),20)});
   await p.click('#vdm nav [data-o="creer"]');await p.click('#vd_go');await p.waitForFunction(()=>VID.resultat||/pas pu/.test($('vd_etat').textContent),null,{timeout:600000,polling:1000});
   const r=await p.evaluate(async()=>{if(!VID.resultat)return {etat:$('vd_etat').textContent};const v=document.createElement('video');v.muted=true;v.src=URL.createObjectURL(VID.resultat.blob);await new Promise((a,z)=>{v.onloadedmetadata=a;v.onerror=z});
