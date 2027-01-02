@@ -8,7 +8,7 @@ const libre = (x: number, z: number): boolean => x > 0 && x < 10 && z > 0 && z <
 const pose = (x: number, z: number, ry: number, vise?: Point): Pose => ({ x, z, y: 1.5, ry, pitch: 0, fov: 1, vise });
 const montage = monterVideo({
   gen: [{ titre: 'A', duree: 3 }], fin: [{ titre: 'B', duree: 2 }], depart: pose(2, 2, 0), libre, vitesse: 'normale',
-  arrets: [{ pose: pose(3, 1, Math.PI, [3, 0]), duree: 5, id: 'a', nom: {} }, { pose: pose(8, 1, Math.PI, [8, 0]), id: 'b', nom: {}, duree: 700 }],
+  arrets: [{ pose: pose(3, 1, Math.PI, [3, 0]), duree: 5, id: 'a', nom: null }, { pose: pose(8, 1, Math.PI, [8, 0]), id: 'b', nom: null, duree: 700 }],
 });
 
 test('le chemin contourne la cloison sans la traverser ; droit quand rien ne gêne', () => {

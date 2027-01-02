@@ -7,6 +7,8 @@ import { createRoot, type Root } from 'react-dom/client';
 export interface Panneau<P> {
   /** montre ces valeurs ; l'écran est à jour au retour de la fonction */
   afficher(valeurs: P): void;
+  /** retire le panneau : ses attentes et ses écouteurs s'arrêtent */
+  fermer(): void;
 }
 export function monter<P extends object>(hote: Element, Composant: ComponentType<P>): Panneau<P> {
   let racine: Root | undefined;
@@ -15,6 +17,10 @@ export function monter<P extends object>(hote: Element, Composant: ComponentType
       racine ??= createRoot(hote);
       const r = racine;
       flushSync(() => { r.render(<Composant {...valeurs} />); });
+    },
+    fermer: () => {
+      racine?.unmount();
+      racine = undefined;
     },
   };
 }

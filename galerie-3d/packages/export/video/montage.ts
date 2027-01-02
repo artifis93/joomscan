@@ -11,7 +11,7 @@ const VITESSE_NORMALE = 1.3;
 /** Place et regard de la caméra ; « vise » : point regardé en chemin */
 export interface Pose { readonly x: number; readonly z: number; readonly y: number; readonly ry: number; readonly pitch: number; readonly fov: number; readonly vise?: Point | undefined }
 /** Ce que l'on sait d'un tableau pour sa légende */
-export type Legende = unknown;
+export type Legende = { readonly titre: string; readonly artiste: string } | null;
 export interface Arret { readonly pose: Pose; readonly duree?: number | string | undefined; readonly id: string; readonly nom: Legende }
 interface Duree { /** début, en secondes */ readonly t0: number; /** durée */ readonly d: number }
 export type Plan = Duree & (

@@ -20,7 +20,7 @@ export const DESTINATIONS: Readonly<Record<string, Destination>> = {
 /** Poids prévu du fichier, en Mo */
 export const poidsVideo = (duree: number, d: Destination): number => Math.max(1, Math.round((duree * (d.debit + DEBIT_SON)) / 8e6));
 
-interface Codec { readonly id: string; readonly nom: string; readonly mux: string; readonly codec: string; readonly codec4k: string; readonly plus: object }
+export interface Codec { readonly id: string; readonly nom: string; readonly mux: string; readonly codec: string; readonly codec4k: string; readonly plus: object }
 /** du meilleur au plus courant */
 const CODECS: readonly Codec[] = [
   { id: 'h265', nom: 'H.265', mux: 'hevc', codec: 'hvc1.1.6.L123.B0', codec4k: 'hvc1.1.6.L153.B0', plus: { hevc: { format: 'hevc' } } },

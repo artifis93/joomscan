@@ -6,7 +6,7 @@ Du plus récent au plus ancien. Le détail technique de la migration est dans `M
 
 - Corrigé : sur un appareil resté à Safari 15.3 ou avant, la galerie ne s'ouvrait plus. Les fonctions qui manquent à ces navigateurs sont maintenant ajoutées avant tout le reste (`core/application/anciens-navigateurs.ts`), avec deux oubliées : l'une sert à ouvrir un projet, l'autre à la vidéo.
 - Corrigé : galerie posée dans une page de site, sur téléphone : le bouton ☰ est au bout de la barre du bas, comme en plein écran.
-- Exporter en vidéo : polices, logos, bande-son et fabrication du fichier en TypeScript, testés à part. La bande-son est la même, échantillon par échantillon.
+- Exporter en vidéo : polices, logos, bande-son, réglages et fabrication du fichier en TypeScript, testés à part ; fenêtre en React, identique à l’image près. La bande-son est la même, échantillon par échantillon.
 - Publier sur un site : archive ZIP, images à part, codes à coller et mode d'emploi en TypeScript, fenêtre en React. Le dossier obtenu est le même.
 
 ## 02/01/2027 — Une allure propre au téléphone
