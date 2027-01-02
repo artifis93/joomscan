@@ -34,8 +34,8 @@ async function traducteur(){
     mis=async h=>{const d=new DOMParser().parseFromString(h,'text/html'),it=d.createNodeIterator(d.body,NodeFilter.SHOW_TEXT),N=[];for(let n;(n=it.nextNode());)if(n.nodeValue.trim())N.push(n);
       for(const n of N){const [,a,m,z]=/^(\s*)([\s\S]*?)(\s*)$/.exec(n.nodeValue);n.nodeValue=a+await T.translate(m)+z}return d.body.innerHTML};
   return async L=>{const r=[];for(const x of L)r.push(x.html?await mis(x.fr):await T.translate(x.fr));return r}}
-/* appelée par « Publier » avant de préparer le dossier. Une panne n'empêche pas de publier : le français reste, et un message le dit */
-async function traduireAvantPublication(bouton){const L=textesATraduire();if(!L.length)return;const nom=bouton.textContent;bouton.disabled=true;bouton.textContent='Traduction en anglais…';
+/* appelée par « Publier » avant de préparer le dossier ; « etape » reçoit ce qui est en cours, puis null. Une panne n'empêche pas de publier : le français reste, et un message le dit */
+async function traduireAvantPublication(etape){const L=textesATraduire();if(!L.length)return;etape('Traduction en anglais…');
   let fait=0;
   try{const tr=await traducteur();
     if(!tr)notify('Publié sans traduction : ce navigateur ne sait pas traduire. Publiez depuis l’artefact Claude, ou depuis Chrome sur ordinateur.');
@@ -45,4 +45,4 @@ async function traduireAvantPublication(bouton){const L=textesATraduire();if(!L.
       notify('Traduction en anglais faite : '+fait+' texte'+(fait>1?'s':'')+'. Les titres des œuvres ne sont pas traduits.')}}
   catch(e){signale('traduction',e);notify('La traduction en anglais n’a pas abouti : '+(fait?'une partie des textes reste':'les textes restent')+' en français dans le dossier. Recommencez « Publier » pour réessayer.')}
   if(fait){etatModifie();etapes('panneau')}
-  bouton.disabled=false;bouton.textContent=nom}
+  etape(null)}
