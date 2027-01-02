@@ -67,7 +67,7 @@ const videoChoix=(liste,valeur,quand)=>{const s=videoEl('select',{onchange:()=>q
 const videoChamp=(nom,champ,aide)=>videoEl('label',{className:'vch'},videoEl('span',null,nom),champ,aide?videoEl('small',null,aide):null);
 /* le choix d’une police : les familles par usage, puis celles que l’on a importées ; vide = « comme la vidéo » */
 function videoChoixPolice(r,valeur,quand,commun){const s=videoEl('select',{onchange:()=>quand(s.value)},commun?videoEl('option',{value:''},'Comme la vidéo'):null,
-    ...VID_POLICES.map(([nom,L])=>videoEl('optgroup',{label:nom},...L.map(([id,n])=>videoEl('option',{value:id},n)))),
+    ...MODULES.POLICES.map(([nom,L])=>videoEl('optgroup',{label:nom},...L.map(([id,n])=>videoEl('option',{value:id},n)))),
     r.polices.length?videoEl('optgroup',{label:'Mes polices'},...r.polices.map(x=>videoEl('option',{value:x.id},x.nom))):null);s.value=valeur||(commun?'':'georgia');return s}
 /* police, taille, couleur, contour et fond d’un texte ; o : le carton ou la légende ; d : ce qui s’affiche quand rien n’est réglé */
 function videoStyle(r,o,d){const garde=(k,v,revoir)=>{o[k]=v;videoChange(revoir)},
@@ -80,7 +80,7 @@ function videoStyle(r,o,d){const garde=(k,v,revoir)=>{o[k]=v;videoChange(revoir)
 const VID_STYLE_CARTON={taille:100,couleur:'#ffffff',contour:0,contourCouleur:'#000000',cadre:'aucun',cadreCouleur:'#0a0b0d',opacite:60};
 /* ajouter, placer, retirer le logo d’un carton */
 function videoLogo(c){const fichier=videoEl('input',{type:'file',accept:'.svg,.png,.ai,.pdf,.jpg,.jpeg,.webp,image/*',hidden:true,onchange:async e=>{const f=e.target.files[0];if(!f)return;
-      try{c.logo=await videoLireLogo(f);videoChange()}catch(x){signale('logo',x);notify('Logo non ajouté : '+(x&&x.message||'fichier illisible'))}e.target.value=''}});
+      try{c.logo=await MODULES.lireLogo(f,videoPdf);videoChange()}catch(x){signale('logo',x);notify('Logo non ajouté : '+(x&&x.message||'fichier illisible'))}e.target.value=''}});
   return [videoEl('div',{className:'vlig'},c.logo?videoEl('img',{className:'vlogo',src:c.logo,alt:'Logo'}):null,videoEl('button',{type:'button',className:'vajlogo',onclick:()=>fichier.click()},c.logo?'Changer le logo…':'Ajouter un logo (SVG, AI, PNG)…'),
       c.logo?videoEl('button',{type:'button',onclick:()=>{delete c.logo;videoChange()}},'Retirer le logo'):null,fichier),
     c.logo?videoEl('div',{className:'vlig'},videoChamp('Place du logo',videoChoix(MODULES.CHOIX_VIDEO.logos,c.logoPlace||'dessus',v=>{c.logoPlace=v;videoChange(false)})),
@@ -97,7 +97,7 @@ function videoCartons(p,r,cle){r[cle].forEach((c,i)=>{const garde=(k,v,revoir)=>
   p.append(videoEl('button',{type:'button',className:'vplus',onclick:()=>{r[cle].push({titre:'Nouveau carton',sous:'',duree:4,fond:'noir',effet:'fondu',couleur:'#ffffff',place:'centre'});videoChange()}},'+ Ajouter un carton'))}
 const VID_PAGES={
   textes(p,r){const fichier=videoEl('input',{type:'file',accept:'.woff2,.woff,.ttf,.otf',hidden:true,onchange:async e=>{const f=e.target.files[0];if(!f)return;
-        try{const x=await videoImporterPolice(f);r.polices.push(x);r.police=x.id;videoChange()}catch(err){signale('police importée',err);notify('Police non ajoutée : '+(err&&err.message||'fichier illisible'))}e.target.value=''}});
+        try{const x=await MODULES.importerPolice(f);r.polices.push(x);r.police=x.id;videoChange()}catch(err){signale('police importée',err);notify('Police non ajoutée : '+(err&&err.message||'fichier illisible'))}e.target.value=''}});
     p.append(videoEl('p',{className:'vexp'},'La police de toute la vidéo. Chaque carton peut en choisir une autre.'),videoChamp('Police de la vidéo',videoChoixPolice(r,r.police,v=>{r.police=v;videoChange(false)})),
       videoEl('div',{className:'vlig'},videoEl('button',{type:'button',onclick:()=>fichier.click()},'Importer une police…'),fichier),
       videoEl('p',{className:'vexp'},'Satoshi : sa licence ne permet pas de la livrer avec la galerie. Téléchargez-la sur fontshare.com, puis importez le fichier .otf ou .woff2.'),

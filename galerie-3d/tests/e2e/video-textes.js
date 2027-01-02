@@ -23,7 +23,7 @@ await champ('Taille (%)').fill('180');await champ('Contour (0 à 10)').fill('5')
 ok('taille, contour et police de la légende pris en compte',await p.evaluate(()=>{const l=S.video.leg;return l.taille===180&&l.contour===5&&l.police==='anton'}),await p.evaluate(()=>S.video.leg));
 await p.evaluate(()=>{S.video.leg={police:'',gras:false,taille:100,couleur:'#ffffff',contour:0,contourCouleur:'#000000',cadre:'boite',cadreCouleur:'#0a0b0d',opacite:62,place:'bas-gauche'};videoPage()});
 /* polices */
-const pol=await p.evaluate(async()=>{const ids=[...VID_FAMILLES.keys()].filter(i=>i!=='georgia');await Promise.all(ids.map(videoChargerPolice));
+const pol=await p.evaluate(async()=>{const ids=MODULES.POLICES.flatMap(([,L])=>L.map(([id])=>id)).filter(i=>i!=='georgia');await Promise.all(ids.map(videoChargerPolice));
   const c=document.createElement('canvas').getContext('2d'),large=f=>{c.font=f;return c.measureText('Exposition été 2026 — œuvres').width},defaut=large('400 40px monospace')/* pas system-ui : sur certaines machines c’est Inter */;
   return {n:ids.length,absentes:ids.filter(i=>!document.fonts.check(videoFonte(i,false,40))||![...document.fonts].some(f=>f.family.replace(/"/g,'')==='g3dv-'+i&&f.status==='loaded')),pareilles:ids.filter(i=>large(videoFonte(i,false,40))===defaut)}});
 ok('21 familles de polices écrites dans la page, toutes chargées et différentes de la police de secours',pol.n===21&&!pol.absentes.length&&!pol.pareilles.length,pol);

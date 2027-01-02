@@ -44,7 +44,7 @@ Les codes comme E05 désignent les contrôles de `tests/suite.js`.
 | Sauvegarde automatique et reprise | Par onglet, dans le navigateur | `projects/persistence/` sauvegarde-auto | E13, reprise-auto, sauvegarde-images, deux-onglets, dernier-projet, ouvrir-sans-perdre, ouvrir-telephone |
 | Annuler (Ctrl+Z) | Défait la dernière action | `core/application/` annuler | annuler |
 | Publier sur un site | Dossier ZIP, WordPress, Joomla, page visiteur | `export/site/` images, integration, fenetre-publier (TypeScript), publier, traduction ; `projects/persistence/` zip (TypeScript) | E14, V01, publication |
-| Exporter en vidéo | Montage, génériques, 21 polices, logos, MP4 | `export/video/` montage, cartons, polices, export, panneau | export-video, video-textes, video ; unitaire : montage.test.ts |
+| Exporter en vidéo | Montage, génériques, 21 polices, logos, MP4 | `export/video/` montage, cartons, polices, logos (TypeScript), polices (liens avec la page), export, panneau | export-video, video-textes, video ; unitaires : montage, polices, logos |
 | Rendu réaliste | Ombres, reflets, ambiances, effets, matières | `render-engine/` : `lighting/` et `reflections/`, `effects/`, `materials/` (TypeScript) ; `scene/` scene, photo et `shadows/` ombres les relient aux réglages ; `ui/panels/` ambiances | realisme, ombres, reinitialiser-rendu, miroir-sol, reflets-salle, reflets-reseau |
 | Moteur, caméra, fluidité et mémoire | Création, boucle d'affichage, repos, résolution adaptée, interruption de la carte graphique, grandes photos | `render-engine/engine/` et `camera/` (TypeScript) ; `render-engine/performance/` repos, nettete, grandes-photos | rendu-repos, lissage-3d, grandes-photos, memoire-3d, ressources, performances |
 
@@ -148,7 +148,7 @@ Avant le 31/12/2026, le code était dans `src/`. Les sections anciennes de `TEST
 | video/export | export/video/export |
 | video/montage | export/video/montage (TypeScript) |
 | video/panneau | export/video/panneau |
-| video/polices | export/video/polices |
+| video/polices | export/video/polices, logos (TypeScript) |
 | visite/appareils | platform/hardware/appareils |
 | visite/boutons | interaction/navigation/boutons |
 | visite/tactile | interaction/controls/tactile |

@@ -3,4 +3,6 @@ export { FenetrePublier } from './site/fenetre-publier.tsx';
 export { allegerImages, separerImages } from './site/images.ts';
 export { adresseDossier, codeACopier, modeEmploi, nomDossier } from './site/integration.ts';
 export { CHOIX_VIDEO, dessinerCarton, dessinerLegende, nombreBorne, teinteOuDefaut } from './video/cartons.ts';
+export { lireLogo } from './video/logos.ts';
+export { creerPolices, importerPolice, POLICES } from './video/polices.ts';
 export { dureeDite, instantVideo, monterVideo, repereVideo, VITESSES } from './video/montage.ts';
